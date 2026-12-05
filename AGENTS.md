@@ -1,4 +1,5 @@
 <!-- LOVABLE:BEGIN -->
+
 > [!IMPORTANT]
 > This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
 > published git history — force pushing, or rebasing/amending/squashing commits
@@ -27,4 +28,15 @@ use the editor.
   `LOVABLE_API_KEY`. When Lovable does not provide one, users can bring their
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
+
 <!-- LOVABLE:END -->
+
+## Prototype foundation
+
+- Retain TanStack Router and Tailwind v4 CSS-first configuration; the platform supplies these instead of React Router and a legacy Tailwind configuration file.
+- Keep demo scenario amounts and financial assumptions in `src/data/scenarios.ts` as integer fils; all rendered money must use the shared Money primitive to prevent inconsistent formatting and rounding.
+- Keep session state in DemoProvider with validated sessionStorage restoration after hydration; this prototype must not create remote persistence or real financial actions.
+- Define shared visual styles and tokens in `src/styles.css` and reuse the foundation primitives and shadcn variants; this keeps the supplied design consistent across future screens.
+- Keep every content screen in its own leaf route with unique metadata; parent app and settings routes only render Outlet so direct links mount correctly.
+- Keep financial calculations and permission classification pure and testable; classification never executes a transfer or substitutes for explicit user approval.
+- Keep the analytics stub console-only; no tracking requests or scripts belong in the prototype.

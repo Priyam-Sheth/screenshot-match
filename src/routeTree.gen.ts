@@ -10,33 +10,238 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AppRouteImport } from './routes/app'
+import { Route as AppIndexRouteImport } from './routes/app.index'
+import { Route as AppActivityRouteImport } from './routes/app.activity'
+import { Route as AppHomeRouteImport } from './routes/app.home'
+import { Route as AppSettingsRouteImport } from './routes/app.settings'
+import { Route as AppStoryApproveRouteImport } from './routes/app.$story.approve'
+import { Route as AppStoryProposalRouteImport } from './routes/app.$story.proposal'
+import { Route as AppStoryReviewRouteImport } from './routes/app.$story.review'
+import { Route as AppStoryShadowRouteImport } from './routes/app.$story.shadow'
+import { Route as AppArjunQuestionsRouteImport } from './routes/app.arjun.questions'
+import { Route as AppArjunStarterRouteImport } from './routes/app.arjun.starter'
+import { Route as AppArjunTrustRouteImport } from './routes/app.arjun.trust'
+import { Route as AppFarahConnectRouteImport } from './routes/app.farah.connect'
+import { Route as AppFarahPaydayRouteImport } from './routes/app.farah.payday'
+import { Route as AppFarahProtectRouteImport } from './routes/app.farah.protect'
+import { Route as AppSettingsIndexRouteImport } from './routes/app.settings.index'
+import { Route as AppSettingsLimitsRouteImport } from './routes/app.settings.limits'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AppRoute = AppRouteImport.update({
+  id: '/app',
+  path: '/app',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppIndexRoute = AppIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppActivityRoute = AppActivityRouteImport.update({
+  id: '/activity',
+  path: '/activity',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppHomeRoute = AppHomeRouteImport.update({
+  id: '/home',
+  path: '/home',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSettingsRoute = AppSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppStoryApproveRoute = AppStoryApproveRouteImport.update({
+  id: '/$story/approve',
+  path: '/$story/approve',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppStoryProposalRoute = AppStoryProposalRouteImport.update({
+  id: '/$story/proposal',
+  path: '/$story/proposal',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppStoryReviewRoute = AppStoryReviewRouteImport.update({
+  id: '/$story/review',
+  path: '/$story/review',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppStoryShadowRoute = AppStoryShadowRouteImport.update({
+  id: '/$story/shadow',
+  path: '/$story/shadow',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppArjunQuestionsRoute = AppArjunQuestionsRouteImport.update({
+  id: '/arjun/questions',
+  path: '/arjun/questions',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppArjunStarterRoute = AppArjunStarterRouteImport.update({
+  id: '/arjun/starter',
+  path: '/arjun/starter',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppArjunTrustRoute = AppArjunTrustRouteImport.update({
+  id: '/arjun/trust',
+  path: '/arjun/trust',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppFarahConnectRoute = AppFarahConnectRouteImport.update({
+  id: '/farah/connect',
+  path: '/farah/connect',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppFarahPaydayRoute = AppFarahPaydayRouteImport.update({
+  id: '/farah/payday',
+  path: '/farah/payday',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppFarahProtectRoute = AppFarahProtectRouteImport.update({
+  id: '/farah/protect',
+  path: '/farah/protect',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSettingsIndexRoute = AppSettingsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AppSettingsRoute,
+} as any)
+const AppSettingsLimitsRoute = AppSettingsLimitsRouteImport.update({
+  id: '/limits',
+  path: '/limits',
+  getParentRoute: () => AppSettingsRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/app': typeof AppRouteWithChildren
+  '/app/activity': typeof AppActivityRoute
+  '/app/home': typeof AppHomeRoute
+  '/app/settings': typeof AppSettingsRouteWithChildren
+  '/app/': typeof AppIndexRoute
+  '/app/$story/approve': typeof AppStoryApproveRoute
+  '/app/$story/proposal': typeof AppStoryProposalRoute
+  '/app/$story/review': typeof AppStoryReviewRoute
+  '/app/$story/shadow': typeof AppStoryShadowRoute
+  '/app/arjun/questions': typeof AppArjunQuestionsRoute
+  '/app/arjun/starter': typeof AppArjunStarterRoute
+  '/app/arjun/trust': typeof AppArjunTrustRoute
+  '/app/farah/connect': typeof AppFarahConnectRoute
+  '/app/farah/payday': typeof AppFarahPaydayRoute
+  '/app/farah/protect': typeof AppFarahProtectRoute
+  '/app/settings/limits': typeof AppSettingsLimitsRoute
+  '/app/settings/': typeof AppSettingsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/app/activity': typeof AppActivityRoute
+  '/app/home': typeof AppHomeRoute
+  '/app': typeof AppIndexRoute
+  '/app/$story/approve': typeof AppStoryApproveRoute
+  '/app/$story/proposal': typeof AppStoryProposalRoute
+  '/app/$story/review': typeof AppStoryReviewRoute
+  '/app/$story/shadow': typeof AppStoryShadowRoute
+  '/app/arjun/questions': typeof AppArjunQuestionsRoute
+  '/app/arjun/starter': typeof AppArjunStarterRoute
+  '/app/arjun/trust': typeof AppArjunTrustRoute
+  '/app/farah/connect': typeof AppFarahConnectRoute
+  '/app/farah/payday': typeof AppFarahPaydayRoute
+  '/app/farah/protect': typeof AppFarahProtectRoute
+  '/app/settings/limits': typeof AppSettingsLimitsRoute
+  '/app/settings': typeof AppSettingsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/app': typeof AppRouteWithChildren
+  '/app/activity': typeof AppActivityRoute
+  '/app/home': typeof AppHomeRoute
+  '/app/settings': typeof AppSettingsRouteWithChildren
+  '/app/': typeof AppIndexRoute
+  '/app/$story/approve': typeof AppStoryApproveRoute
+  '/app/$story/proposal': typeof AppStoryProposalRoute
+  '/app/$story/review': typeof AppStoryReviewRoute
+  '/app/$story/shadow': typeof AppStoryShadowRoute
+  '/app/arjun/questions': typeof AppArjunQuestionsRoute
+  '/app/arjun/starter': typeof AppArjunStarterRoute
+  '/app/arjun/trust': typeof AppArjunTrustRoute
+  '/app/farah/connect': typeof AppFarahConnectRoute
+  '/app/farah/payday': typeof AppFarahPaydayRoute
+  '/app/farah/protect': typeof AppFarahProtectRoute
+  '/app/settings/limits': typeof AppSettingsLimitsRoute
+  '/app/settings/': typeof AppSettingsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/app'
+    | '/app/activity'
+    | '/app/home'
+    | '/app/settings'
+    | '/app/'
+    | '/app/$story/approve'
+    | '/app/$story/proposal'
+    | '/app/$story/review'
+    | '/app/$story/shadow'
+    | '/app/arjun/questions'
+    | '/app/arjun/starter'
+    | '/app/arjun/trust'
+    | '/app/farah/connect'
+    | '/app/farah/payday'
+    | '/app/farah/protect'
+    | '/app/settings/limits'
+    | '/app/settings/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/app/activity'
+    | '/app/home'
+    | '/app'
+    | '/app/$story/approve'
+    | '/app/$story/proposal'
+    | '/app/$story/review'
+    | '/app/$story/shadow'
+    | '/app/arjun/questions'
+    | '/app/arjun/starter'
+    | '/app/arjun/trust'
+    | '/app/farah/connect'
+    | '/app/farah/payday'
+    | '/app/farah/protect'
+    | '/app/settings/limits'
+    | '/app/settings'
+  id:
+    | '__root__'
+    | '/'
+    | '/app'
+    | '/app/activity'
+    | '/app/home'
+    | '/app/settings'
+    | '/app/'
+    | '/app/$story/approve'
+    | '/app/$story/proposal'
+    | '/app/$story/review'
+    | '/app/$story/shadow'
+    | '/app/arjun/questions'
+    | '/app/arjun/starter'
+    | '/app/arjun/trust'
+    | '/app/farah/connect'
+    | '/app/farah/payday'
+    | '/app/farah/protect'
+    | '/app/settings/limits'
+    | '/app/settings/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AppRoute: typeof AppRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +253,181 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/app': {
+      id: '/app'
+      path: '/app'
+      fullPath: '/app'
+      preLoaderRoute: typeof AppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/app/': {
+      id: '/app/'
+      path: '/'
+      fullPath: '/app/'
+      preLoaderRoute: typeof AppIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/activity': {
+      id: '/app/activity'
+      path: '/activity'
+      fullPath: '/app/activity'
+      preLoaderRoute: typeof AppActivityRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/home': {
+      id: '/app/home'
+      path: '/home'
+      fullPath: '/app/home'
+      preLoaderRoute: typeof AppHomeRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/settings': {
+      id: '/app/settings'
+      path: '/settings'
+      fullPath: '/app/settings'
+      preLoaderRoute: typeof AppSettingsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/$story/approve': {
+      id: '/app/$story/approve'
+      path: '/$story/approve'
+      fullPath: '/app/$story/approve'
+      preLoaderRoute: typeof AppStoryApproveRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/$story/proposal': {
+      id: '/app/$story/proposal'
+      path: '/$story/proposal'
+      fullPath: '/app/$story/proposal'
+      preLoaderRoute: typeof AppStoryProposalRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/$story/review': {
+      id: '/app/$story/review'
+      path: '/$story/review'
+      fullPath: '/app/$story/review'
+      preLoaderRoute: typeof AppStoryReviewRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/$story/shadow': {
+      id: '/app/$story/shadow'
+      path: '/$story/shadow'
+      fullPath: '/app/$story/shadow'
+      preLoaderRoute: typeof AppStoryShadowRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/arjun/questions': {
+      id: '/app/arjun/questions'
+      path: '/arjun/questions'
+      fullPath: '/app/arjun/questions'
+      preLoaderRoute: typeof AppArjunQuestionsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/arjun/starter': {
+      id: '/app/arjun/starter'
+      path: '/arjun/starter'
+      fullPath: '/app/arjun/starter'
+      preLoaderRoute: typeof AppArjunStarterRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/arjun/trust': {
+      id: '/app/arjun/trust'
+      path: '/arjun/trust'
+      fullPath: '/app/arjun/trust'
+      preLoaderRoute: typeof AppArjunTrustRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/farah/connect': {
+      id: '/app/farah/connect'
+      path: '/farah/connect'
+      fullPath: '/app/farah/connect'
+      preLoaderRoute: typeof AppFarahConnectRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/farah/payday': {
+      id: '/app/farah/payday'
+      path: '/farah/payday'
+      fullPath: '/app/farah/payday'
+      preLoaderRoute: typeof AppFarahPaydayRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/farah/protect': {
+      id: '/app/farah/protect'
+      path: '/farah/protect'
+      fullPath: '/app/farah/protect'
+      preLoaderRoute: typeof AppFarahProtectRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/settings/': {
+      id: '/app/settings/'
+      path: '/'
+      fullPath: '/app/settings/'
+      preLoaderRoute: typeof AppSettingsIndexRouteImport
+      parentRoute: typeof AppSettingsRoute
+    }
+    '/app/settings/limits': {
+      id: '/app/settings/limits'
+      path: '/limits'
+      fullPath: '/app/settings/limits'
+      preLoaderRoute: typeof AppSettingsLimitsRouteImport
+      parentRoute: typeof AppSettingsRoute
+    }
   }
 }
 
+interface AppSettingsRouteChildren {
+  AppSettingsLimitsRoute: typeof AppSettingsLimitsRoute
+  AppSettingsIndexRoute: typeof AppSettingsIndexRoute
+}
+
+const AppSettingsRouteChildren: AppSettingsRouteChildren = {
+  AppSettingsLimitsRoute: AppSettingsLimitsRoute,
+  AppSettingsIndexRoute: AppSettingsIndexRoute,
+}
+
+const AppSettingsRouteWithChildren = AppSettingsRoute._addFileChildren(
+  AppSettingsRouteChildren,
+)
+
+interface AppRouteChildren {
+  AppActivityRoute: typeof AppActivityRoute
+  AppHomeRoute: typeof AppHomeRoute
+  AppSettingsRoute: typeof AppSettingsRouteWithChildren
+  AppIndexRoute: typeof AppIndexRoute
+  AppStoryApproveRoute: typeof AppStoryApproveRoute
+  AppStoryProposalRoute: typeof AppStoryProposalRoute
+  AppStoryReviewRoute: typeof AppStoryReviewRoute
+  AppStoryShadowRoute: typeof AppStoryShadowRoute
+  AppArjunQuestionsRoute: typeof AppArjunQuestionsRoute
+  AppArjunStarterRoute: typeof AppArjunStarterRoute
+  AppArjunTrustRoute: typeof AppArjunTrustRoute
+  AppFarahConnectRoute: typeof AppFarahConnectRoute
+  AppFarahPaydayRoute: typeof AppFarahPaydayRoute
+  AppFarahProtectRoute: typeof AppFarahProtectRoute
+}
+
+const AppRouteChildren: AppRouteChildren = {
+  AppActivityRoute: AppActivityRoute,
+  AppHomeRoute: AppHomeRoute,
+  AppSettingsRoute: AppSettingsRouteWithChildren,
+  AppIndexRoute: AppIndexRoute,
+  AppStoryApproveRoute: AppStoryApproveRoute,
+  AppStoryProposalRoute: AppStoryProposalRoute,
+  AppStoryReviewRoute: AppStoryReviewRoute,
+  AppStoryShadowRoute: AppStoryShadowRoute,
+  AppArjunQuestionsRoute: AppArjunQuestionsRoute,
+  AppArjunStarterRoute: AppArjunStarterRoute,
+  AppArjunTrustRoute: AppArjunTrustRoute,
+  AppFarahConnectRoute: AppFarahConnectRoute,
+  AppFarahPaydayRoute: AppFarahPaydayRoute,
+  AppFarahProtectRoute: AppFarahProtectRoute,
+}
+
+const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AppRoute: AppRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

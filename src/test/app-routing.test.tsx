@@ -14,4 +14,29 @@ describe("App routing", () => {
 
     expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
   });
+
+  it.each([
+    ["/app", "/app/"],
+    ["/app/arjun/trust", "/app/arjun/trust"],
+    ["/app/arjun/questions", "/app/arjun/questions"],
+    ["/app/arjun/starter", "/app/arjun/starter"],
+    ["/app/farah/connect", "/app/farah/connect"],
+    ["/app/farah/payday", "/app/farah/payday"],
+    ["/app/farah/protect", "/app/farah/protect"],
+    ["/app/arjun/proposal", "/app/$story/proposal"],
+    ["/app/farah/proposal", "/app/$story/proposal"],
+    ["/app/arjun/review", "/app/$story/review"],
+    ["/app/farah/review", "/app/$story/review"],
+    ["/app/arjun/shadow", "/app/$story/shadow"],
+    ["/app/farah/shadow", "/app/$story/shadow"],
+    ["/app/arjun/approve", "/app/$story/approve"],
+    ["/app/farah/approve", "/app/$story/approve"],
+    ["/app/home", "/app/home"],
+    ["/app/activity", "/app/activity"],
+    ["/app/settings", "/app/settings/"],
+    ["/app/settings/limits", "/app/settings/limits"],
+  ])("opens the correct leaf for %s", (path, routeId) => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    expect(router.matchRoutes(path).at(-1)?.routeId).toBe(routeId);
+  });
 });
