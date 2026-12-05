@@ -1,14 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { AppPlaceholder } from "@/components/foundation/placeholder";
+import { ProtectScreen } from "@/components/plan/farah-screens";
 import { pageHead } from "@/lib/page-head";
 export const Route = createFileRoute("/app/farah/protect")({
-  head: () =>
-    pageHead(
-      "Protect · Farah",
-      "Protect · Farah placeholder for the Trade Republic UAE payday plan prototype.",
-    ),
-  component: Page,
+  head: () => pageHead("What must stay untouched? · Farah", "Choose what your plan never cuts."),
+  component: ProtectScreen,
 });
-function Page() {
-  return <AppPlaceholder title="Protect" story="farah" />;
-}

@@ -1,18 +1,15 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
-import { AppPlaceholder } from "@/components/foundation/placeholder";
+import { ShadowScreen } from "@/components/plan/plan-screens";
 import { pageHead } from "@/lib/page-head";
 export const Route = createFileRoute("/app/$story/shadow")({
   beforeLoad: ({ params }) => {
     if (params.story !== "arjun" && params.story !== "farah") throw notFound();
   },
   head: ({ params }) =>
-    pageHead(
-      `Shadow · ${params.story === "farah" ? "Farah" : "Arjun"}`,
-      "Shadow placeholder for the Trade Republic UAE payday plan prototype.",
-    ),
+    pageHead(`30 days with AED 0 · ${params.story === "farah" ? "Farah" : "Arjun"}`, "See what your plan would have done without moving a dirham."),
   component: Page,
 });
 function Page() {
   const { story } = Route.useParams();
-  return <AppPlaceholder title="Shadow" story={story === "farah" ? "farah" : "arjun"} />;
+  return <ShadowScreen story={story === "farah" ? "farah" : "arjun"} />;
 }

@@ -1,14 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { AppPlaceholder } from "@/components/foundation/placeholder";
+import { ConnectScreen } from "@/components/plan/farah-screens";
 import { pageHead } from "@/lib/page-head";
 export const Route = createFileRoute("/app/farah/connect")({
-  head: () =>
-    pageHead(
-      "Connect · Farah",
-      "Connect · Farah placeholder for the Trade Republic UAE payday plan prototype.",
-    ),
-  component: Page,
+  head: () => pageHead("Connect your salary account · Farah", "Connect your salary account through AlTareq Open Finance."),
+  component: ConnectScreen,
 });
-function Page() {
-  return <AppPlaceholder title="Connect" story="farah" />;
-}

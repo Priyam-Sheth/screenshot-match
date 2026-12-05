@@ -20,8 +20,17 @@ function CountUp({ to, delay, duration, run }: { to: number; delay: number; dura
   return <span className="tr-money" aria-hidden="true">{formatMoney(value).visible}</span>;
 }
 
-export function PaydaySplit({ story }: { story: Story }) {
-  const scenario = scenarios[story];
+export function PaydaySplit({
+  story,
+  pots,
+  leftToSpend,
+}: {
+  story: Story;
+  pots?: Readonly<Record<PotId, number>>;
+  leftToSpend?: number;
+}) {
+  const base = scenarios[story];
+  const scenario = { ...base, pots: pots ?? base.pots, leftToSpend: leftToSpend ?? base.leftToSpend };
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, amount: 0.4 });
   const systemReduced = useReducedMotion();

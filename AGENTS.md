@@ -41,3 +41,4 @@ use the editor.
 - Keep financial calculations and permission classification pure and testable; classification never executes a transfer or substitutes for explicit user approval.
 - Keep the analytics stub console-only; no tracking requests or scripts belong in the prototype.
 - PaydaySplit in `src/components/foundation/payday-split.tsx` is the single signature animation; reuse it in the app instead of adding another animation.
+- Plan screens read the working plan through `usePlan` (session draft or scenario); plan-balance, duplicate and limit rules live in `src/lib/plan.ts` so every screen applies the same checks.

@@ -72,19 +72,26 @@ export function Sheet({
   trigger,
   children,
   defaultOpen = false,
+  open,
+  onOpenChange,
+  headingLevel = "h2",
 }: {
   title: string;
-  description: string;
-  trigger: ReactNode;
+  description?: string;
+  trigger?: ReactNode;
   children?: ReactNode;
   defaultOpen?: boolean;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  headingLevel?: "h1" | "h2";
 }) {
+  const controlled = open === undefined ? {} : { open };
   return (
-    <Dialog defaultOpen={defaultOpen}>
-      <DialogTrigger asChild>{trigger}</DialogTrigger>
-      <DialogContent variant="bottom">
-        <DialogTitle>{title}</DialogTitle>
-        <DialogDescription>{description}</DialogDescription>
+    <Dialog defaultOpen={defaultOpen} {...controlled} {...(onOpenChange ? { onOpenChange } : {})}>
+      {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
+      <DialogContent variant="bottom" {...(description ? {} : { "aria-describedby": undefined })}>
+        <DialogTitle asChild>{headingLevel === "h1" ? <h1>{title}</h1> : <h2>{title}</h2>}</DialogTitle>
+        {description && <DialogDescription>{description}</DialogDescription>}
         {children}
       </DialogContent>
     </Dialog>

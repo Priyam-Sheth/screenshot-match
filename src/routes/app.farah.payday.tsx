@@ -1,14 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { AppPlaceholder } from "@/components/foundation/placeholder";
+import { PaydayScreen } from "@/components/plan/farah-screens";
 import { pageHead } from "@/lib/page-head";
 export const Route = createFileRoute("/app/farah/payday")({
-  head: () =>
-    pageHead(
-      "Payday · Farah",
-      "Payday · Farah placeholder for the Trade Republic UAE payday plan prototype.",
-    ),
-  component: Page,
+  head: () => pageHead("Payday notification · Farah", "Your salary landed and your plan is ready."),
+  component: PaydayScreen,
 });
-function Page() {
-  return <AppPlaceholder title="Payday" story="farah" />;
-}
