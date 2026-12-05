@@ -21,8 +21,16 @@ export function VisuallyHidden({ children, ...props }: HTMLAttributes<HTMLSpanEl
     </span>
   );
 }
-export function Money({ amount, className }: { amount: Fils; className?: string }) {
-  const money = formatMoney(amount);
+export function Money({
+  amount,
+  className,
+  signed = false,
+}: {
+  amount: Fils;
+  className?: string;
+  signed?: boolean;
+}) {
+  const money = formatMoney(amount, { signed });
   return (
     <span className={cn("tr-money", className)}>
       <span aria-hidden="true">{money.visible}</span>
@@ -63,14 +71,16 @@ export function Sheet({
   description,
   trigger,
   children,
+  defaultOpen = false,
 }: {
   title: string;
   description: string;
   trigger: ReactNode;
   children?: ReactNode;
+  defaultOpen?: boolean;
 }) {
   return (
-    <Dialog>
+    <Dialog defaultOpen={defaultOpen}>
       <DialogTrigger asChild>{trigger}</DialogTrigger>
       <DialogContent variant="bottom">
         <DialogTitle>{title}</DialogTitle>

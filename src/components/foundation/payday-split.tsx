@@ -1,0 +1,85 @@
+import { useEffect, useRef, useState } from "react";
+import { animate, motion, useInView, useReducedMotion } from "framer-motion";
+import { Button, Ring, VisuallyHidden } from "@/components/foundation/primitives";
+import { useDemo } from "@/context/demo-context";
+import { potNames, scenarios, type PotId, type Story } from "@/data/scenarios";
+import { formatMoney } from "@/lib/money";
+
+const order: readonly PotId[] = ["bills", "home", "safety", "grow"];
+const ease = [0.2, 0.8, 0.2, 1] as const;
+
+/** Counts whole dirhams so intermediate frames never show stray fils. */
+function CountUp({ to, delay, duration, run }: { to: number; delay: number; duration: number; run: boolean }) {
+  const [value, setValue] = useState(run ? 0 : to);
+  useEffect(() => {
+    if (!run) { setValue(to); return; }
+    setValue(0);
+    const controls = animate(0, to, { delay, duration, ease, onUpdate: (v) => setValue(Math.round(v / 100) * 100) });
+    return () => controls.stop();
+  }, [to, delay, duration, run]);
+  return <span className="tr-money" aria-hidden="true">{formatMoney(value).visible}</span>;
+}
+
+export function PaydaySplit({ story }: { story: Story }) {
+  const scenario = scenarios[story];
+  const ref = useRef<HTMLDivElement>(null);
+  const inView = useInView(ref, { once: true, amount: 0.4 });
+  const systemReduced = useReducedMotion();
+  const { settings } = useDemo();
+  const still = Boolean(systemReduced) || settings.reduceMotion;
+  const [round, setRound] = useState(0);
+  const run = inView && !still;
+  const share = (amount: number) => Math.round((amount / scenario.salary) * 100);
+  const date = scenario.payday.split(" ").slice(0, 2).join(" ");
+  const show = (delay: number) =>
+    still ? { initial: false as const } : { initial: { opacity: 0 }, animate: inView ? { opacity: 1 } : { opacity: 0 }, transition: { delay, duration: 0.3, ease } };
+
+  return (
+    <div ref={ref} className="tr-split">
+      <div key={round} className="tr-split-body" aria-hidden="true">
+        <motion.p className="tr-split-label" {...show(0)}>Salary landed · {date}</motion.p>
+        <p className="tr-split-salary"><CountUp to={scenario.salary} delay={0} duration={0.4} run={run} /></p>
+        <ul className="tr-split-rows">
+          {order.map((pot, index) => {
+            const delay = 0.4 + index * 0.12;
+            const amount = scenario.pots[pot];
+            return (
+              <motion.li key={pot} className="tr-split-row" {...show(delay)}>
+                <RingFill percent={share(amount)} delay={delay} run={run} />
+                <span className="tr-split-name">{potNames[pot]}</span>
+                <CountUp to={amount} delay={delay} duration={0.5} run={run} />
+              </motion.li>
+            );
+          })}
+        </ul>
+        <motion.p className="tr-split-left" {...show(1.3)}>
+          <span>Left to spend</span>
+          <span className="tr-money">{formatMoney(scenario.leftToSpend).visible}</span>
+        </motion.p>
+      </div>
+      <VisuallyHidden>
+        <ul>
+          <li>Salary landed on {scenario.payday}: {formatMoney(scenario.salary).accessible}</li>
+          {order.map((pot) => (
+            <li key={pot}>{potNames[pot]}: {formatMoney(scenario.pots[pot]).accessible}, {share(scenario.pots[pot])}% of salary</li>
+          ))}
+          <li>Left to spend: {formatMoney(scenario.leftToSpend).accessible}</li>
+        </ul>
+      </VisuallyHidden>
+      <Button variant="text" className="tr-split-replay" onClick={() => setRound((r) => r + 1)} disabled={still}>
+        Replay
+      </Button>
+    </div>
+  );
+}
+
+function RingFill({ percent, delay, run }: { percent: number; delay: number; run: boolean }) {
+  const [value, setValue] = useState(run ? 0 : percent);
+  useEffect(() => {
+    if (!run) { setValue(percent); return; }
+    setValue(0);
+    const controls = animate(0, percent, { delay, duration: 0.5, ease, onUpdate: setValue });
+    return () => controls.stop();
+  }, [percent, delay, run]);
+  return <span aria-hidden="true" className="tr-split-ring"><Ring percentage={value} label="" /></span>;
+}

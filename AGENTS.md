@@ -40,3 +40,4 @@ use the editor.
 - Keep every content screen in its own leaf route with unique metadata; parent app and settings routes only render Outlet so direct links mount correctly.
 - Keep financial calculations and permission classification pure and testable; classification never executes a transfer or substitutes for explicit user approval.
 - Keep the analytics stub console-only; no tracking requests or scripts belong in the prototype.
+- PaydaySplit in `src/components/foundation/payday-split.tsx` is the single signature animation; reuse it in the app instead of adding another animation.

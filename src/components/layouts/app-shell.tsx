@@ -13,7 +13,9 @@ export function AppShell({
   title,
   children,
   story = "arjun",
+  helpOpen = false,
 }: {
+  helpOpen?: boolean;
   title: string;
   children: ReactNode;
   story?: "arjun" | "farah";
@@ -33,6 +35,7 @@ export function AppShell({
           <span className="tr-app-topbar-title">{title}</span>
           <Sheet
             title="Help"
+            defaultOpen={helpOpen}
             description="Prototype with demo data. Not an offer of financial services."
             trigger={
               <Button variant="text">

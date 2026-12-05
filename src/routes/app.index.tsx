@@ -2,6 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { AppPlaceholder } from "@/components/foundation/placeholder";
 import { pageHead } from "@/lib/page-head";
 export const Route = createFileRoute("/app/")({
+  validateSearch: (search: Record<string, unknown>): { help?: boolean } =>
+    search["help"] === true || search["help"] === "open" ? { help: true } : {},
   head: () =>
     pageHead(
       "Payday plan",
@@ -10,5 +12,6 @@ export const Route = createFileRoute("/app/")({
   component: Page,
 });
 function Page() {
-  return <AppPlaceholder title="Payday plan" />;
+  const { help } = Route.useSearch();
+  return <AppPlaceholder title="Payday plan" helpOpen={help === true} />;
 }
