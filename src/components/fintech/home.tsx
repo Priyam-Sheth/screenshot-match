@@ -23,18 +23,21 @@ import {
 import { potIds, potWhy, profiles, type SetAsideId } from "@/data/app-demo";
 import { potNames, scenarios } from "@/data/scenarios";
 import { holdingsValue, potsValue, useAppStore, useWallet, walletTotal } from "@/state/store";
+import { demoDates } from "@/data/demo-month";
 import { AccountChart } from "./chart";
 import { Action, DetailLine, Empty, Screen, TransactionRow } from "./shared";
 
 export function Home() {
   const t = useCopy();
   const story = useAppStore((state) => state.story);
+  const demoNow = useAppStore((state) => state.demoNow);
   const hidden = useAppStore((state) => state.hiddenAmounts);
   const reduced = useAppStore((state) => state.reduceMotion);
   const systemReduced = useReducedMotion();
   const hide = useAppStore((state) => state.setPreferences);
   const wallet = useWallet();
   const total = walletTotal(wallet);
+  const daysUntilPayday = (Date.parse(demoDates.payday) - Date.parse(demoNow)) / 86_400_000;
   const [live, setLive] = useState<{ source: number; value: number }>();
   const updateLive = useCallback(
     (source: number, value: number) =>
@@ -140,14 +143,16 @@ export function Home() {
             wallet.approved
               ? "December plan approved"
               : wallet.salaryPosted
-                ? "Plan ready"
-                : "Payday in 4 days"
+                ? "Salary is available to spend"
+                : t("Payday in {days} days", { days: Math.max(0, daysUntilPayday) })
           }
           subtitle={
             wallet.approved ? (
               <>
                 <AmountText value={scenarios[story].salary} /> {t("split")}
               </>
+            ) : wallet.salaryPosted ? (
+              "Your plan is waiting for approval"
             ) : (
               "Plan ready to review"
             )

@@ -7,6 +7,8 @@ import { Button, FaceGlyph, SegmentedControl, Sheet, Switch } from "@/components
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { useAppStore } from "@/state/store";
 import { haptic } from "@/lib/haptics";
+import { demoDates, demoMoments } from "@/data/demo-month";
+import { gregorianDate } from "@/lib/uae-dates";
 import {
   CopyContext,
   english,
@@ -216,6 +218,7 @@ function DemoOptions({ onAction }: { onAction?: () => void }) {
   const t = useCopy();
   const language = useLanguage();
   const story = useAppStore((state) => state.story);
+  const demoNow = useAppStore((state) => state.demoNow);
   const reducedMotion = useAppStore((state) => state.reduceMotion);
   const reducedTransparency = useAppStore((state) => state.reduceTransparency);
   const setPreferences = useAppStore((state) => state.setPreferences);
@@ -256,17 +259,31 @@ function DemoOptions({ onAction }: { onAction?: () => void }) {
         }
         onChange={(value) => action(() => setPreferences({ language: value }))}
       />
-      <Button
-        variant="secondary"
-        onClick={() =>
-          action(() => {
-            useAppStore.getState().jumpToPayday();
-            void navigate({ to: "/app/payday" });
-          })
-        }
-      >
-        {t("Jump to payday")}
-      </Button>
+      <fieldset className="fs-demo-dates">
+        <legend>{t("Demo date")}</legend>
+        <div>
+          {demoMoments
+            .filter(({ day }) => story === "farah" || day !== demoDates.schoolFees)
+            .map(({ label, day }) => (
+              <Button
+                key={day}
+                variant="secondary"
+                type="button"
+                data-demo-date={day}
+                aria-pressed={day === demoNow}
+                onClick={() =>
+                  action(() => {
+                    useAppStore.getState().setDemoDate(day);
+                    void navigate({ to: day <= demoDates.payday ? "/app/payday" : "/app/home" });
+                  })
+                }
+              >
+                <span>{t(label)}</span>
+                <small>{gregorianDate(day, language, { weekday: "short" })}</small>
+              </Button>
+            ))}
+        </div>
+      </fieldset>
       <Button
         variant="secondary"
         onClick={() => {

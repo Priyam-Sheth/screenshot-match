@@ -106,7 +106,7 @@ export function TransactionRow({
   const t = useCopy();
   const language = useLanguage();
   const [actions, setActions] = useState(false);
-  const date = useAppStore((state) => state.date);
+  const date = useAppStore((state) => state.demoNow);
   const path = `/app/payments/transaction/${transaction.id}`;
   return (
     <ListRow

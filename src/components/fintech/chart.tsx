@@ -115,7 +115,7 @@ export function AccountChart({
 }) {
   const t = useCopy();
   const language = useLanguage();
-  const date = useAppStore((state) => state.date);
+  const date = useAppStore((state) => state.demoNow);
   const masked = useAppStore((state) => state.hiddenAmounts);
   const reduced = useAppStore((state) => state.reduceMotion);
   const systemReduced = useReducedMotion();
@@ -367,7 +367,7 @@ export function Sparkline({
   movement: number;
 }) {
   const masked = useAppStore((state) => state.hiddenAmounts);
-  const date = useAppStore((state) => state.date);
+  const date = useAppStore((state) => state.demoNow);
   if (masked) return null;
   const points = priceSeries({ seed, date, range: "1D", finalValue: value, dayMovement: movement });
   const start = value - movement;

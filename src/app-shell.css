@@ -195,6 +195,14 @@
 .fs-controls-fields, .fs-fields, .fs-form { display: grid; gap: 0.75rem; align-content: start; }
 .fs-controls-fields .tr-button { position: relative; min-block-size: 2.25rem; padding-block: 0; font-size: 0.8125rem; line-height: 1.125rem; font-weight: 600; border-radius: 0.6rem; }
 .fs-controls-fields .tr-button::after { content: ""; position: absolute; inset: -4px 0; }
+.fs-demo-dates { border: 0; margin: 0; padding: 0; min-inline-size: 0; }
+.fs-demo-dates legend { margin-block-end: 0.3rem; font-size: 0.875rem; font-weight: 650; }
+.fs-demo-dates > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.4rem; }
+.fs-demo-dates .tr-button { display: grid; justify-items: start; gap: 0.12rem; min-block-size: 3rem; padding: 0.4rem 0.5rem; text-align: start; }
+.fs-demo-dates .tr-button::after { content: none; }
+.fs-demo-dates small { font-size: 0.75rem; line-height: 1.15; font-weight: 500; color: var(--fs-muted); }
+.fs-demo-dates .tr-button[aria-pressed="true"] { background: var(--fs-ink); color: var(--fs-surface); }
+.fs-demo-dates .tr-button[aria-pressed="true"] small { color: #e6e6e6; }
 .fs-control-switch { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; font-size: 0.875rem; min-block-size: 2.75rem; border-block-start: 1px solid var(--fs-divider); }
 .fs-field { display: grid; gap: 0.25rem; font-size: 0.875rem; font-weight: 600; }
 .fs-field :is(input, select, textarea), .fs-number { min-block-size: 2.75rem; border: 1px solid var(--fs-muted); padding: 0.55rem 0.7rem; border-radius: 0.75rem; color: var(--fs-ink); background: white; font: inherit; inline-size: 100%; }

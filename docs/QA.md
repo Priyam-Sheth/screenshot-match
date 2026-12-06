@@ -204,3 +204,17 @@ Playwright checked the Friday scheduled transfer estimate in English and Arabic,
 - [x] Halal as an explicit preference. Open Profile → Halal investing and then Home, Investment Search or the managed portfolio questionnaire.
 - [x] Local time and dirham amounts in salary notifications. Open Home → Notifications after a demo payday.
 - [x] UAE scope and licence pending information. Open Profile → About.
+- [x] A replayable month with an explicit demo clock. Open Prototype controls or tap Demo on a phone.
+
+## Demo dates
+
+| Moment | Date |
+|---|---|
+| Preview | Fri 25 Dec 2026 |
+| Payday | Mon 28 Dec 2026 |
+| School fees, Farah | Mon 4 Jan 2027 |
+| Mid-month | Mon 11 Jan 2027 |
+| Rent cheque | Fri 15 Jan 2027 |
+| Recap | Wed 27 Jan 2027 |
+
+Part 5 verified forward and backward jumps for both personas in both languages on three viewport sizes. Salary posted once, balances returned to their prior snapshots, and pots remained unfunded without approval. The Vitest matrix checked expected balances after external effects and the account-total equation on every date with and without approval. The six Playwright flows produced 39 screenshots, including the desktop controls and handset Demo sheet. [Arabic Demo controls](qa/uae/demo-date-ar-phone.webp)

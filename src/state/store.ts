@@ -2,6 +2,8 @@ import { create } from "zustand";
 import type { AppLanguage } from "@/i18n/language";
 import type { UaePassVerification } from "@/data/uae-identity";
 import { transferDates } from "@/lib/uae-dates";
+import { demoDates, demoMoments, type DemoDate } from "@/data/demo-month";
+import { initialCalendar, materialiseDemoDate, rememberDemoDate } from "./demo-replay";
 import { createJSONStorage, persist } from "zustand/middleware";
 import {
   aedPrice,
@@ -9,11 +11,9 @@ import {
   currencyRates,
   demoHistory,
   demoRecipients,
-  demoStart,
   initialPlan,
   potIds,
   planPartIds,
-  salaryTransaction,
   type Asset,
   type Recipient,
   type PlanPartId,
@@ -272,7 +272,8 @@ const fresh = () => ({
   story: "arjun" as Story,
   language: "en" as AppLanguage,
   wallets: { arjun: seedWallet("arjun"), farah: seedWallet("farah") },
-  date: demoStart,
+  demoNow: demoDates.preview as DemoDate,
+  calendar: initialCalendar(),
   reduceMotion: false,
   reduceTransparency: false,
   hiddenAmounts: false,
@@ -306,6 +307,7 @@ type AppStore = Snapshot & {
   reset: () => void;
   dismissBanner: () => void;
   jumpToPayday: () => void;
+  setDemoDate: (day: DemoDate) => void;
   updateWallet: (patch: Partial<Wallet>) => void;
   markRead: (id: string) => void;
   updatePart: (part: PlanPartId, amount: number) => void;
@@ -361,11 +363,23 @@ export const useAppStore = create<AppStore>()(
     (set, get) => {
       const replace = (wallet: Wallet, snapshot: Partial<Snapshot> = {}) => {
         const state = get();
-        set({ wallets: { ...state.wallets, [state.story]: wallet }, ...snapshot });
+        const previous = state.wallets[state.story];
+        const ledgerChanged =
+          wallet.cash !== previous.cash ||
+          wallet.approved !== previous.approved ||
+          wallet.history !== previous.history ||
+          wallet.transfers !== previous.transfers ||
+          wallet.pots !== previous.pots;
+        const calendar = rememberDemoDate(state.calendar[state.story], wallet, ledgerChanged);
+        set({
+          wallets: { ...state.wallets, [state.story]: wallet },
+          calendar: { ...state.calendar, [state.story]: calendar },
+          ...snapshot,
+        });
       };
       const active = () => get().wallets[get().story];
       const revision = () => ({ revision: get().revision + 1 });
-      const date = () => get().date;
+      const date = () => get().demoNow;
       const row = (
         name: string,
         amount: number,
@@ -422,48 +436,40 @@ export const useAppStore = create<AppStore>()(
         };
         return { transfer, transaction };
       }
+      const showMoment = (story: Story, day: DemoDate) => {
+        const state = get();
+        const activeWallet = state.wallets[story];
+        const { wallet, calendar } = materialiseDemoDate(
+          story,
+          activeWallet,
+          day,
+          state.calendar[story],
+          () => seedWallet(story),
+        );
+        const latest = wallet.notifications[0];
+        set({
+          story,
+          demoNow: day,
+          wallets: { ...state.wallets, [story]: wallet },
+          calendar: { ...state.calendar, [story]: calendar },
+          banner:
+            state.notificationsEnabled &&
+            latest &&
+            !activeWallet.notifications.some((item) => item.id === latest.id)
+              ? latest
+              : null,
+          ...revision(),
+        });
+      };
       return {
         ...fresh(),
         setPreferences: (patch) => set(patch),
-        setStory: (story) =>
-          set({
-            story,
-            banner: null,
-            date: get().wallets[story].salaryPosted ? "2026-12-28" : demoStart,
-          }),
+        setStory: (story) => showMoment(story, get().demoNow),
         setLocked: (locked) => set({ locked, resumeRequired: locked }),
         reset: () => set({ ...fresh(), generation: get().generation + 1 }),
         dismissBanner: () => set({ banner: null }),
-        jumpToPayday: () => {
-          const state = get();
-          const wallet = active();
-          if (wallet.salaryPosted) return;
-          const salary = salaryTransaction(state.story, "2026-12-28");
-          const banner: Notification = {
-            ...note(
-              "dec-salary",
-              "Salary landed",
-              "Your December plan is ready.",
-              "/app/payday/proposal",
-            ),
-            amount: salary.amount,
-            time: [9, 41],
-          };
-          replace(
-            {
-              ...wallet,
-              cash: wallet.cash + salary.amount,
-              salaryPosted: true,
-              history: [salary, ...wallet.history],
-              notifications: [banner, ...wallet.notifications],
-            },
-            {
-              date: salary.date,
-              banner: state.notificationsEnabled ? banner : null,
-              ...revision(),
-            },
-          );
-        },
+        jumpToPayday: () => showMoment(get().story, demoDates.payday),
+        setDemoDate: (day) => showMoment(get().story, day),
         updateWallet: (patch) => replace({ ...active(), ...patch }),
         markRead: (id) => {
           const wallet = active();
@@ -702,24 +708,36 @@ export const useAppStore = create<AppStore>()(
     },
     {
       name: appSessionKey,
-      version: 1,
-      migrate: (persisted) => {
-        const { wallets, ...rest } = persisted as Partial<Snapshot> & {
-          wallets?: Record<Story, LegacyWallet>;
+      version: 2,
+      migrate: (persisted, version) => {
+        const { wallets, date, ...rest } = persisted as Omit<Partial<Snapshot>, "wallets"> & {
+          date?: string;
+          wallets?: Record<Story, Wallet | LegacyWallet>;
         };
-        return wallets
-          ? {
-              ...rest,
-              wallets: { arjun: migrateWallet(wallets.arjun), farah: migrateWallet(wallets.farah) },
-            }
-          : rest;
+        const calendar = initialCalendar();
+        const demoNow = demoMoments.find((moment) => moment.day === date)?.day ?? demoDates.preview;
+        const migrated =
+          wallets &&
+          (version === 0
+            ? {
+                arjun: migrateWallet(wallets.arjun as LegacyWallet),
+                farah: migrateWallet(wallets.farah as LegacyWallet),
+              }
+            : (wallets as Record<Story, Wallet>));
+        if (migrated) {
+          for (const story of ["arjun", "farah"] as const) {
+            if (migrated[story].salaryPosted) calendar[story].current = demoDates.payday;
+          }
+        }
+        return { ...rest, demoNow, calendar, ...(migrated ? { wallets: migrated } : {}) };
       },
       storage: createJSONStorage(() => sessionStorage),
       skipHydration: true,
       partialize: ({
         story,
         wallets,
-        date,
+        demoNow,
+        calendar,
         reduceMotion,
         reduceTransparency,
         hiddenAmounts,
@@ -730,7 +748,8 @@ export const useAppStore = create<AppStore>()(
       }) => ({
         story,
         wallets,
-        date,
+        demoNow,
+        calendar,
         reduceMotion,
         reduceTransparency,
         hiddenAmounts,

@@ -207,3 +207,16 @@ The locale sweep checked 13 routes at all three sizes in both languages and exer
 | Documents | 4 / 4 / 4 / 4 / 5 / 4 / 4 / 5 / 5 / 5 | 4 / 4 / 4 / 4 / 5 / 4 / 4 / 5 / 5 / 5 |
 | About | 4 / 4 / 4 / 4 / 5 / 4 / 4 / 4 / 5 / 5 | 4 / 4 / 4 / 4 / 5 / 4 / 4 / 4 / 5 / 5 |
 | Notifications | 4 / 4 / 4 / 4 / 5 / 4 / 4 / 5 / 5 / 5 | 4 / 4 / 4 / 4 / 5 / 4 / 4 / 5 / 5 / 5 |
+
+## Made for the UAE · Part 5
+
+The bilingual calendar review checked each persona’s date choices at 390 × 844, 1280 × 800 and 1920 × 1080. The smaller controls keep the current date selected and the app’s actual balance visible after the sheet closes.
+
+| Screen | English | Arabic |
+|---|---:|---:|
+| Prototype controls | 4 / 4 / 4 / 4 / 5 / 5 / 4 / 5 / 5 / 5 | 4 / 4 / 4 / 4 / 5 / 5 / 4 / 5 / 5 / 5 |
+| Handset Demo sheet | 5 / 4 / 4 / 4 / 5 / 5 / 4 / 5 / 5 / 5 | 5 / 4 / 4 / 4 / 5 / 5 / 4 / 5 / 5 / 5 |
+| Payday before and after salary | 4 / 4 / 4 / 4 / 5 / 4 / 4 / 5 / 5 / 5 | 4 / 4 / 4 / 4 / 5 / 4 / 4 / 5 / 5 / 5 |
+| Home after date changes | 5 / 4 / 4 / 4 / 5 / 4 / 4 / 5 / 5 / 5 | 5 / 4 / 4 / 4 / 5 / 4 / 4 / 5 / 5 / 5 |
+
+The review kept the date and label on each control and placed the six choices in a two-column group. The ledger replay follows day order and restores captured checkpoints. [Arabic Demo controls](qa/uae/demo-date-ar-phone.webp)

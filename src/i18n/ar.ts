@@ -411,6 +411,13 @@ export const arabic = makeTranslator({
   "Expected {date}, by {time}": "متوقع في {date} بحلول {time}",
   Halal: "متوافق مع الشريعة",
   "Halal investing": "الاستثمار المتوافق مع الشريعة",
+  "Demo date": "تاريخ التجربة",
+  Preview: "المعاينة",
+  "Mid-month": "منتصف الشهر",
+  Recap: "ملخّص الشهر",
+  "Payday in {days} days": "يوم الراتب بعد {days} أيام",
+  "Salary is available to spend": "الراتب متاح للإنفاق",
+  "Your plan is waiting for approval": "خطتك بانتظار الموافقة",
   "Profit on cash (Islamic) · {rate} expected (Example)":
     "أرباح الرصيد النقدي (إسلامي) · {rate} متوقعة (مثال)",
   "Salary (WPS) · {employer}": "الراتب (نظام حماية الأجور) · {employer}",

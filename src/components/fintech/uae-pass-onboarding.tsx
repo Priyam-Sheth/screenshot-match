@@ -140,7 +140,7 @@ export function UaePassOnboarding() {
     const app = useAppStore.getState();
     if (!verified || !answers.tax || !answers.funds || !answers.pep) return;
     app.updateWallet({
-      uaePass: { verifiedDate: app.date, address: address.trim(), employer: employer.trim() },
+      uaePass: { verifiedDate: app.demoNow, address: address.trim(), employer: employer.trim() },
     });
     app.setPreferences({ faceId: true, passcodeConfigured: true });
     goHome();

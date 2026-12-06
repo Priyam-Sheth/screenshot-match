@@ -291,7 +291,7 @@ function CardPanel({ compact = false }: { compact?: boolean }) {
 }
 export function Transactions({ breakdown = false }: { breakdown?: boolean }) {
   const wallet = useWallet();
-  const date = useAppStore((state) => state.date);
+  const date = useAppStore((state) => state.demoNow);
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<(typeof filters)[number]>("All");
   const categoryTotals = categories
@@ -412,7 +412,7 @@ export function Transactions({ breakdown = false }: { breakdown?: boolean }) {
 export function TransactionDetail({ id }: { id: string }) {
   const wallet = useWallet();
   const story = useAppStore((state) => state.story);
-  const date = useAppStore((state) => state.date);
+  const date = useAppStore((state) => state.demoNow);
   const transaction = wallet.history.find((item) => item.id === id);
   const intent = useLocation({
     select: (location) => new URLSearchParams(location.searchStr).get("action"),
@@ -658,7 +658,7 @@ export function SendMoney() {
   const t = useCopy();
   const language = useLanguage();
   const wallet = useWallet();
-  const date = useAppStore((state) => state.date);
+  const date = useAppStore((state) => state.demoNow);
   const [recipient, setRecipient] = useState<Recipient | null>(null);
   const [newRecipient, setNewRecipient] = useState(false);
   const [name, setName] = useState("");
