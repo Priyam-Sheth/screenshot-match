@@ -1,6 +1,6 @@
 import { useEffect, useId, useState } from "react";
 import { useReducedMotion } from "framer-motion";
-import { Check, ScanFace } from "lucide-react";
+import { Check, UserFocus as ScanFace } from "@phosphor-icons/react";
 import { Button, LiveRegion } from "@/components/foundation/primitives";
 import { useDemo } from "@/context/demo-context";
 

@@ -1,6 +1,6 @@
 import { Link, useLocation } from "@tanstack/react-router";
 import type { ReactNode } from "react";
-import { ArrowLeft, House, LayoutGrid, List, Settings } from "lucide-react";
+import { ArrowLeft, House, SquaresFour as LayoutGrid, List, Gear as Settings } from "@phosphor-icons/react";
 import { Button, GlassBar, SkipLink } from "@/components/foundation/primitives";
 import { AppHelp } from "./app-help";
 import { PhoneFrame } from "./phone-frame";

@@ -1,6 +1,6 @@
 import { useId, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { ChevronRight, ScanFace } from "lucide-react";
+import { CaretRight as ChevronRight, UserFocus as ScanFace } from "@phosphor-icons/react";
 import { Button, Money, Sheet, Stepper, Switch } from "@/components/foundation/primitives";
 import { AppShell } from "@/components/layouts/app-shell";
 import { useDemo } from "@/context/demo-context";

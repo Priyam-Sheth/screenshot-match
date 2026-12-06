@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { Minus, Plus } from "lucide-react";
+import { Minus, Plus } from "@phosphor-icons/react";
 import { Button, Money, Ring, VisuallyHidden } from "@/components/foundation/primitives";
 import { PaydaySplit } from "@/components/foundation/payday-split";
 import { Outcomes } from "@/components/foundation/outcomes";

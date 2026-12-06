@@ -1,5 +1,5 @@
 import { useId, useRef, useState, type HTMLAttributes, type ReactNode } from "react";
-import { Minus, Plus } from "lucide-react";
+import { Minus, Plus } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,

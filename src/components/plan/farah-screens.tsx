@@ -1,6 +1,6 @@
 import { useEffect, useId, useState, type ReactNode } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Check, Plus } from "lucide-react";
+import { Check, Plus } from "@phosphor-icons/react";
 import { AppShell } from "@/components/layouts/app-shell";
 import { Button, Money, Sheet, Switch, VisuallyHidden } from "@/components/foundation/primitives";
 import { useDemo } from "@/context/demo-context";

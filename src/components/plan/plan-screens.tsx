@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Check, ChevronDown, ChevronUp, CircleAlert } from "lucide-react";
+import { Check, CaretDown as ChevronDown, CaretUp as ChevronUp, WarningCircle as CircleAlert } from "@phosphor-icons/react";
 import { AppShell } from "@/components/layouts/app-shell";
 import { PaydaySplit } from "@/components/foundation/payday-split";
 import { Button, ExampleTag, Money, Sheet, Stepper } from "@/components/foundation/primitives";

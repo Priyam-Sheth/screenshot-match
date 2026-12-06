@@ -5,8 +5,8 @@ WHO WE ARE
 You are working with the Trade Republic UAE launch team (product, design, engineering). We are building a high-fidelity, clickable pre-launch prototype of Trade Republic for UAE residents. It will be used in moderated usability tests and a leadership review. Bar: looks shippable, fully accessible, honest about money.
 
 WORKING AGREEMENT
-- If anything is unclear, ask before building. Number your questions, give your recommended answer for each, then wait. Never invent copy, numbers, colours or flows; they are specified here or in the prompt.
-- One prompt = one scoped change. Do not restyle or refactor anything the prompt does not mention.
+- Follow the active brief. For the full app shell, use docs/prompts/prompt-3-app-shell.md to resolve conflicts and record sensible choices without blocking work.
+- Make one commit per numbered part and push it to main after verification.
 - After each change, report: what you built, what you skipped, and any rule below you could not meet.
 
 THE PRODUCT IN ONE SENTENCE
@@ -18,31 +18,19 @@ USERS
 Design constraint: price sensitivity. Every fee and currency conversion is shown in AED before any approval.
 
 TECH
-React + Vite + TypeScript, Tailwind, shadcn/ui, Lucide icons only, Framer Motion, React Router. No backend, no auth, no external APIs, no tracking scripts. All demo data in src/data/scenarios.ts, typed, amounts stored as integers in fils (100 fils = AED 1). Demo state in React context, persisted to sessionStorage, with "Reset demo" in Settings. Every screen has its own route so testers can open it directly.
-Money: one <Money> component renders every amount: "AED 12,000" (comma thousands, decimals only when fils are not zero), tabular figures, plus visually hidden text "12,000 UAE dirhams". Never format money by hand.
+React + Vite + TypeScript, Tailwind, shadcn/Radix, Phosphor at Regular 24px, Framer Motion, TanStack Router, and Zustand persisted to sessionStorage in src/state/store.ts. Phosphor Fill marks the active tab. The app is a local simulation with no backend, live authentication, external APIs, or tracking. Demo amounts are integers in fils. Give each screen a direct URL.
+Money: AmountText formats balances and transactions with two decimals, tabular figures and a screen-reader amount. Use NumberFlow for user-caused changes and render final values immediately with Reduce Motion.
 
-DESIGN SYSTEM (measured from traderepublic.com/fr-fr on 5 Dec 2026)
-Type: Inter from Google Fonts (variable, 400–800), standing in for "Trade Republic Sans Display". All sizes in rem.
-- Display: 740 weight, 0.2px tracking. 2.75rem/0.9 below 1024px, 4.25rem/1.0 from 1024px.
-- Title: 1.5rem/1.15, 700.
-- Body: 1rem/1.25 (1.125rem/1.33 from 1024px), 600 for lead text, 500 otherwise.
-- Caption: 0.875rem/1.3, 500. Nothing smaller.
-- Amounts: 740 weight, tabular-nums.
-Colours (use no others):
-- ink #000000 · surface #FFFFFF · panel #F5F5F5 · divider #E6E6E6
-- secondary text: #6B7079 on white, #9AA0A8 on black. Do not use Trade Republic's #BCC2CA or #676A70; they fail WCAG AA.
-- #B2B2B2 for decoration only, never readable text.
-- gain #00843D, loss #C5221F. Only for meaning, always with a sign and a word.
-Spacing: 4px grid, 16px page gutter, sections 72px apart below 1024px and 180px from 1024px, card padding 24px.
-Radius: buttons 16px, cards 20px, sheets 28px (top corners), pills full.
-Buttons: min height 48px, padding 16px. Primary: black fill, white text. Secondary: #F5F5F5 fill, black text. Desktop primary shadow: 0 3px 6px rgb(0 0 0/14%), 0 11px 11px rgb(0 0 0/11%), 0 24px 15px rgb(0 0 0/5%), 0 43px 17px rgb(0 0 0/2%).
-Motion: buttons 120ms ease-in-out, state changes 300ms ease-in-out. No parallax, no scroll-jacking, no autoplay video. Exactly one signature animation (spec in the prompt). Under prefers-reduced-motion or the in-app "Reduce motion" setting, show final states with no movement.
-Glass: only on floating layers (app tab bar, bottom sheets, landing header once scrolled). Light: rgb(255 255 255/0.72), backdrop-filter blur(24px) saturate(180%), 1px inset border rgb(255 255 255/0.6), shadow 0 8px 32px rgb(0 0 0/0.12). On black: rgb(20 20 20/0.72). Text on glass must pass 4.5:1 against the worst background behind it; if unsure, raise opacity. Under prefers-reduced-transparency or the in-app "Reduce transparency" setting: opacity 0.96, no blur (Safari has no media query yet, hence the setting).
-Layout: mobile-first. /app sits in a 390x844 phone frame on screens 768px and wider, full screen below. No horizontal scroll at 320px wide or at 200% zoom.
+DESIGN SYSTEM
+- Self-hosted Inter. Balance 40/44 and title 28/32 at 740. Row title 16/20 at 500. Section heading and subtitle 13/16. Use tnum and cv11 for numbers.
+- Black, white, #F5F5F5 panels, #E6E6E6 dividers, #6B7079 secondary text. Green #00843D and red #C5221F are reserved for market movement. Incoming payments keep the default text colour and add a plus sign. Merchant monograms use muted, legible tints.
+- 20px margins, 8px spacing scale, 56px list rows, 12px list radius, 16px buttons and sheets. At least 44px per target.
+- Use iOS-style push transitions (350ms, spring 380/38), spring-up sheets, and 0.97 button press scale. Glass is reserved for the scrolled navbar, tab bar, sheets, and Face ID. The iPhone 15 Pro frame disappears below 500px.
+- The persona switch and simulation controls stay outside the phone or behind the separate mobile Demo button. Tabs are Home, Invest, Payday, Payments, Profile.
 
 WRITING (every string)
 - Trade Republic's voice: short, plain, second person, sentence case, one idea per sentence.
-- Supporting copy pattern: lead phrase in bold black, the rest in secondary grey. "**Your plan runs on payday** before rent and shopping take the money."
+- Keep in-app copy to short labels. Open a sheet for context. Use a statement of fact on confirmations and a next action on errors.
 - Buttons say what happens ("Approve plan", "Try with AED 0"). Avoid "Submit", "Learn more", "Get started".
 - Numbers beat adjectives: "AED 0 plan fee", never "low fees".
 - Banned: em dashes, exclamation marks, emojis, unlock, seamless, empower, elevate, effortless, journey, revolutionise, game-changer, Oops, "Welcome to", "We're excited", "Let's", lorem ipsum, testimonials, star ratings, user counts, confetti, stock photos of people, AI-generated images.
@@ -50,9 +38,9 @@ WRITING (every string)
 
 PRODUCT RULES
 - Nothing moves without explicit approval. Viewing a plan or the Grow pot never creates an investment.
-- "Try with AED 0" sits beside "Approve plan" on every decision screen, same size.
+- The payday preview remains read-only. Use deliberate Hold to confirm or Swipe to confirm and simulated Face ID for money movement.
 - Losses before gains: bad year first, with a minus sign and the words "Bad year".
-- No pre-selected investing, countdowns, "only today", or guilt copy on cancel or skip.
+- No pre-selected investing, sales countdowns, or guilt copy. A transfer quote expires after 30 seconds and refreshes without blocking review.
 - Every landing page and the app's first screen show: "Prototype with demo data. Not an offer of financial services."
 
 ACCESSIBILITY: WCAG 2.2 AA, every item is a release blocker
@@ -67,14 +55,14 @@ ACCESSIBILITY: WCAG 2.2 AA, every item is a release blocker
 - Animated numbers are aria-hidden while moving; final values live in accessible text.
 - Announce changes with aria-live="polite" ("Plan approved", "Grow changed to AED 1,000").
 - Forms: visible labels, error text beside the field, aria-describedby, aria-invalid. Errors say how to fix it: "Add AED 300 to match your salary."
-- Simulated Face ID always offers "Use passcode instead". No time limits anywhere.
+- Simulated Face ID offers a six-digit passcode alternative. Approval itself has no time limit.
 - Text in rem; layout reflows at 320px; works at 200% zoom.
 - <html lang="en">. Any Arabic text sits in an element with lang="ar" dir="rtl". Use logical CSS (ps/pe, ms/me, start/end) everywhere so Arabic can be added later without layout work.
-- Help sits in the same place on every app screen: a "Help" button top-right opening a help sheet.
-Targets on mobile Lighthouse: Accessibility 100, Best Practices 95+, Performance 90+.
+- Support sits in Profile. Home and Invest link to the notification inbox.
+Targets on mobile Lighthouse: Accessibility 100, Best Practices 95+, Performance 85+.
 
 UAE CONVENTIONS
-- AED with comma thousands. Dates as "28 Dec 2026". Gulf Standard Time. Weekend Saturday–Sunday. Phone numbers +971.
+- AED with comma thousands. Dates as Today, Yesterday, then weekday and date. Times are 12-hour. Gulf Standard Time. Weekend Saturday–Sunday. Phone numbers +971.
 - Capital markets regulator: Capital Market Authority (CMA), successor to the SCA since 1 Jan 2026.
 - UAE open finance is called AlTareq. Salary detection reads "via AlTareq Open Finance, with your consent".
 - Halal is a first-class choice: asked once, editable anywhere, respected by every plan.

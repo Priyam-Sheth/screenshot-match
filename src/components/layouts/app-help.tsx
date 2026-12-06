@@ -1,4 +1,4 @@
-import { HelpCircle } from "lucide-react";
+import { Question as HelpCircle } from "@phosphor-icons/react";
 import { Button, Money, Sheet } from "@/components/foundation/primitives";
 import { TrustRows } from "@/components/foundation/trust-rows";
 

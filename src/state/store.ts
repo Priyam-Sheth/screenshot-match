@@ -1,0 +1,267 @@
+import { create } from "zustand";
+import { createJSONStorage, persist } from "zustand/middleware";
+import {
+  aedPrice, assetByTicker, currencyRates, demoHistory, demoRecipients, demoStart, offsetDate,
+  potIds, salaryTransaction, type Asset, type Recipient, type Transaction,
+} from "@/data/app-demo";
+import { defaultLimits, scenarios, type HalalChoice, type Limits, type PotId, type Story } from "@/data/scenarios";
+
+export type Holding = { ticker: string; units: number; cost: number };
+export type SavingsPlan = { ticker: string; amount: number; paused: boolean };
+export type Managed = { risk: "Cautious" | "Balanced" | "Growth" | "Adventurous"; halal: boolean };
+export type Transfer = {
+  id: string; recipient: Recipient; amount: number; received: number; fee: number;
+  rate: number; arrived: boolean; scheduled: boolean; monthly: boolean;
+};
+export type Notification = { id: string; title: string; body: string; path: string; read: boolean };
+export type Wallet = {
+  cash: number;
+  holdings: Holding[];
+  pots: Record<PotId, number>;
+  targets: Record<PotId, number>;
+  draft: Record<PotId, number>;
+  history: Transaction[];
+  savings: SavingsPlan[];
+  watchlist: string[];
+  recentSearches: string[];
+  recipients: Recipient[];
+  transfers: Transfer[];
+  notifications: Notification[];
+  card: { frozen: boolean; online: boolean; contactless: boolean; limit: number; ordered: boolean; wallet: boolean };
+  bank: string | null;
+  approved: boolean;
+  skipped: boolean;
+  connected: boolean;
+  salaryPosted: boolean;
+  sendingHome: boolean;
+  managed: Managed | null;
+  limits: Limits;
+  halal: HalalChoice;
+  paused: boolean;
+};
+
+const moneyIsValid = (amount: number) => Number.isSafeInteger(amount) && amount >= 0;
+const stockValue = (entry: Holding) => {
+  const asset = assetByTicker(entry.ticker);
+  return asset ? Math.round(entry.units * aedPrice(asset)) : 0;
+};
+export const holdingsValue = (wallet: Wallet) => wallet.holdings.reduce((sum, entry) => sum + stockValue(entry), 0);
+export const potsValue = (pots: Wallet["pots"]) => potIds.reduce((sum, pot) => sum + pots[pot], 0);
+export const walletTotal = (wallet: Wallet) => wallet.cash + holdingsValue(wallet) + potsValue(wallet.pots);
+export const planRemainder = (story: Story, wallet: Wallet) => scenarios[story].salary - potsValue(wallet.draft);
+export const orderValue = stockValue;
+export const transferFee = 827;
+export const remittanceAmount = (story: Story, wallet: Wallet) => Math.min(scenarios[story].home[0]!.amount, wallet.draft.home);
+
+export function orderQuote(asset: Asset, side: "buy" | "sell", amount: number, entry: "AED" | "shares") {
+  const price = aedPrice(asset);
+  const units = entry === "shares" ? amount : Math.floor((amount / price) * 10_000) / 10_000;
+  const value = Math.round(units * price);
+  const execution = 100;
+  const conversion = asset.currency === "USD" ? Math.round(value * 0.0025) : 0;
+  const total = side === "buy" ? value + execution + conversion : value - execution - conversion;
+  return { units, value, execution, conversion, total, price: Math.round(price), yearly: Math.round(value * asset.annualCost / 100) };
+}
+
+function seedWallet(story: Story): Wallet {
+  const scenario = scenarios[story];
+  return {
+    cash: story === "arjun" ? 1_840_218 : 3_925_647,
+    holdings: story === "arjun"
+      ? [{ ticker: "ISAC", units: 7.6184, cost: 237521 }, { ticker: "AAPL", units: 0.6138, cost: 58325 }]
+      : [{ ticker: "ISWD", units: 17.3917, cost: 337428 }, { ticker: "XAU", units: 4.197, cost: 183906 }],
+    pots: story === "arjun" ? { bills: 89286, home: 24319, safety: 400862, grow: 36254 }
+      : { bills: 412822, home: 271623, safety: 2201531, grow: 284502 },
+    targets: { ...scenario.pots, safety: scenario.safetyTarget },
+    draft: { ...scenario.pots },
+    history: demoHistory(story),
+    savings: [{ ticker: story === "arjun" ? "ISAC" : "ISWD", amount: scenario.pots.grow, paused: false }],
+    watchlist: ["AAPL", "EMAAR", "XAU"], recentSearches: ["ISAC", "XAU"],
+    recipients: demoRecipients[story].map((recipient) => ({ ...recipient })),
+    transfers: [],
+    notifications: [
+      { id: "plan-ready", title: "Plan ready", body: "Review your December payday plan.", path: "/app/payday/proposal", read: false },
+      { id: "card-payment", title: "Card payment", body: "A card payment at Carrefour cleared.", path: "/app/payments/transactions", read: false },
+      { id: "statement", title: "Statement available", body: "Your November statement is ready.", path: "/app/profile/documents", read: true },
+    ],
+    card: { frozen: false, online: true, contactless: true, limit: 250000, ordered: false, wallet: false },
+    bank: null, connected: false, salaryPosted: false,
+    approved: false, skipped: false, sendingHome: false, managed: null,
+    limits: { ...defaultLimits }, halal: "not sure", paused: false,
+  };
+}
+const fresh = () => ({
+  story: "arjun" as Story, wallets: { arjun: seedWallet("arjun"), farah: seedWallet("farah") }, date: demoStart,
+  reduceMotion: false, reduceTransparency: false, hiddenAmounts: false, faceId: true, notificationsEnabled: true,
+  locked: true, banner: null as Notification | null, revision: 0,
+});
+type Snapshot = ReturnType<typeof fresh>;
+type AppStore = Snapshot & {
+  setPreferences: (patch: Partial<Pick<Snapshot, "reduceMotion" | "reduceTransparency" | "hiddenAmounts" | "faceId" | "notificationsEnabled">>) => void;
+  setStory: (story: Story) => void;
+  setLocked: (locked: boolean) => void;
+  reset: () => void;
+  dismissBanner: () => void;
+  jumpToPayday: () => void;
+  updateWallet: (patch: Partial<Wallet>) => void;
+  markRead: (id: string) => void;
+  updatePot: (pot: PotId, amount: number) => void;
+  move: (from: PotId | "cash", to: PotId | "cash", value: number) => boolean;
+  connect: (bank: string) => void;
+  addCash: (amount: number, bank: string) => boolean;
+  approvePlan: () => boolean;
+  placeOrder: (ticker: string, side: "buy" | "sell", amount: number, entry: "AED" | "shares") => Transaction | null;
+  send: (recipient: Recipient, amount: number, rate: number, monthly: boolean, scheduled: boolean) => Transfer | null;
+  arrive: () => boolean;
+};
+
+export const appSessionKey = "trade-republic-app-v2";
+
+export const useAppStore = create<AppStore>()(persist((set, get) => {
+  const replace = (wallet: Wallet, snapshot: Partial<Snapshot> = {}) => {
+    const state = get();
+    set({ wallets: { ...state.wallets, [state.story]: wallet }, ...snapshot });
+  };
+  const active = () => get().wallets[get().story];
+  const revision = () => ({ revision: get().revision + 1 });
+  const date = () => get().date;
+  const row = (name: string, amount: number, category: string, kind: Transaction["kind"]): Transaction => ({
+    id: crypto.randomUUID(), date: date(), time: "2:32 PM", title: name, category, descriptor: name.toUpperCase(),
+    monogram: name.slice(0, 2).toUpperCase(), hue: 151, kind, amount,
+  });
+  const note = (id: string, title: string, body: string, path: string): Notification => ({ id, title, body, path, read: false });
+  function prepareTransfer(recipient: Recipient, amount: number, rate: number, monthly: boolean, scheduled: boolean) {
+    const id = crypto.randomUUID();
+    const transfer: Transfer = { id, recipient, amount, fee: transferFee, rate, received: Math.round(amount * rate), arrived: false, monthly, scheduled };
+    const transaction = { ...row(recipient.name, -(amount + transferFee), "International transfer", "Transfers"),
+      id, pending: true, rate, fee: transferFee };
+    return { transfer, transaction };
+  }
+  return {
+    ...fresh(),
+    setPreferences: (patch) => set(patch),
+    setStory: (story) => set({ story, banner: null }),
+    setLocked: (locked) => set({ locked }),
+    reset: () => set(fresh()),
+    dismissBanner: () => set({ banner: null }),
+    jumpToPayday: () => {
+      const state = get();
+      const wallet = active();
+      if (wallet.salaryPosted) return;
+      const salary = salaryTransaction(state.story, "2026-12-28");
+      const banner = note("dec-salary", "Salary landed", "Your December plan is ready.", "/app/payday/proposal");
+      replace({ ...wallet, cash: wallet.cash + salary.amount, salaryPosted: true, history: [salary, ...wallet.history],
+        notifications: [banner, ...wallet.notifications] }, { date: salary.date, banner: state.notificationsEnabled ? banner : null, ...revision() });
+    },
+    updateWallet: (patch) => replace({ ...active(), ...patch }),
+    markRead: (id) => {
+      const wallet = active();
+      replace({ ...wallet, notifications: wallet.notifications.map((item) => item.id === id ? { ...item, read: true } : item) });
+      if (get().banner?.id === id) set({ banner: null });
+    },
+    updatePot: (pot, amount) => {
+      if (!moneyIsValid(amount)) return;
+      const wallet = active();
+      const story = get().story;
+      const cap = planRemainder(story, wallet) + wallet.draft[pot];
+      const floor = story === "farah" && (pot === "home" || pot === "bills")
+        ? scenarios.farah.pots[pot] : 0;
+      replace({ ...wallet, draft: { ...wallet.draft, [pot]: Math.max(floor, Math.min(cap, amount)) } }, revision());
+    },
+    move: (from, to, amount) => {
+      const wallet = active();
+      const balance = from === "cash" ? wallet.cash : wallet.pots[from];
+      if (from === to || !moneyIsValid(amount) || !amount || amount > balance) return false;
+      const pots = { ...wallet.pots };
+      let cash = wallet.cash;
+      if (from === "cash") cash -= amount;
+      else pots[from] -= amount;
+      if (to === "cash") cash += amount;
+      else pots[to] += amount;
+      const history = [...wallet.history];
+      if (from !== "cash") history.unshift({ ...row("Moved out", -amount, "Pot movement", "Pots"), pot: from });
+      if (to !== "cash") history.unshift({ ...row("Moved in", amount, "Pot movement", "Pots"), pot: to });
+      replace({ ...wallet, pots, cash, history }, revision());
+      return true;
+    },
+    connect: (bank) => replace({ ...active(), bank, connected: true }),
+    addCash: (amount, bank) => {
+      if (!moneyIsValid(amount) || amount === 0) return false;
+      const wallet = active();
+      replace({ ...wallet, cash: wallet.cash + amount, connected: true, bank,
+        history: [row("Cash added", amount, "AlTareq", "Transfers"), ...wallet.history] }, revision());
+      return true;
+    },
+    approvePlan: () => {
+      const wallet = active();
+      const story = get().story;
+      const total = potsValue(wallet.draft);
+      if (wallet.approved || wallet.draft.grow > wallet.limits.adviserAbove || wallet.cash < total) return false;
+      const sendAmount = wallet.sendingHome ? remittanceAmount(story, wallet) : 0;
+      const recipient = wallet.recipients[0];
+      if (sendAmount && (!recipient || wallet.cash < total + transferFee)) return false;
+      const pots = { ...wallet.pots };
+      const history = [...wallet.history];
+      const transfers = [...wallet.transfers];
+      for (const pot of potIds) {
+        const amount = wallet.draft[pot] - (pot === "home" ? sendAmount : 0);
+        pots[pot] += amount;
+        if (amount) history.unshift({ ...row("December payday", amount, "Payday plan", "Pots"), pot });
+      }
+      if (sendAmount && recipient) {
+        const { transfer, transaction } = prepareTransfer(recipient, sendAmount, currencyRates[recipient.currency], false, false);
+        transfers.unshift(transfer);
+        history.unshift(transaction);
+      }
+      replace({ ...wallet, history, pots, transfers, approved: true, skipped: false,
+        cash: wallet.cash - total - (sendAmount ? transferFee : 0) }, revision());
+      return true;
+    },
+    placeOrder: (ticker, side, amount, entry) => {
+      const asset = assetByTicker(ticker);
+      if (!asset || !Number.isFinite(amount) || amount <= 0) return null;
+      const wallet = active();
+      const quote = orderQuote(asset, side, amount, entry);
+      const existing = wallet.holdings.find((holding) => holding.ticker === ticker);
+      if (quote.value < 1000 || (side === "buy" && quote.total > wallet.cash) || (side === "sell" && quote.units > (existing?.units ?? 0))) return null;
+      const units = (existing?.units ?? 0) + quote.units * (side === "buy" ? 1 : -1);
+      const cost = side === "buy" ? (existing?.cost ?? 0) + quote.total
+        : existing ? Math.round(existing.cost * units / existing.units) : 0;
+      const holdings = wallet.holdings.filter((holding) => holding.ticker !== ticker);
+      if (units > 0.00001) holdings.push({ ticker, units: Math.round(units * 1e4) / 1e4, cost });
+      const transaction = { ...row(asset.name, side === "buy" ? -quote.total : quote.total, side === "buy" ? "Buy order" : "Sell order", "Orders"),
+        fee: quote.execution + quote.conversion, note: `${quote.units.toFixed(4)} shares` };
+      const notification = note(transaction.id, "Order executed", asset.name, `/app/payments/transaction/${transaction.id}`);
+      replace({ ...wallet, holdings, cash: wallet.cash + transaction.amount, history: [transaction, ...wallet.history],
+        notifications: [notification, ...wallet.notifications] }, revision());
+      return transaction;
+    },
+    send: (recipient, amount, rate, monthly, scheduled) => {
+      const wallet = active();
+      if (!moneyIsValid(amount) || amount < 1000 || amount + transferFee > wallet.cash || !Number.isFinite(rate) || rate <= 0) return null;
+      const { transfer, transaction } = prepareTransfer(recipient, amount, rate, monthly, scheduled);
+      if (scheduled) transaction.date = offsetDate(1, date());
+      replace({ ...wallet, cash: wallet.cash - amount - transfer.fee, transfers: [transfer, ...wallet.transfers],
+        history: [transaction, ...wallet.history] }, revision());
+      return transfer;
+    },
+    arrive: () => {
+      const wallet = active();
+      const pending = wallet.transfers.find((transfer) => !transfer.arrived);
+      if (!pending) return false;
+      const banner = note(pending.id, "Transfer arrived", `Paid out to ${pending.recipient.name}.`, `/app/payments/tracking/${pending.id}`);
+      replace({ ...wallet, transfers: wallet.transfers.map((transfer) => transfer.id === pending.id ? { ...transfer, arrived: true } : transfer),
+        history: wallet.history.map((item) => item.id === pending.id ? { ...item, pending: false } : item),
+        notifications: [banner, ...wallet.notifications] }, { banner: get().notificationsEnabled ? banner : null });
+      return true;
+    },
+  };
+}, {
+  name: appSessionKey,
+  storage: createJSONStorage(() => sessionStorage),
+  skipHydration: true,
+  partialize: ({ story, wallets, date, reduceMotion, reduceTransparency, hiddenAmounts, faceId, notificationsEnabled }) =>
+    ({ story, wallets, date, reduceMotion, reduceTransparency, hiddenAmounts, faceId, notificationsEnabled }),
+}));
+
+export const useWallet = () => useAppStore((state) => state.wallets[state.story]);

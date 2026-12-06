@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Landmark, PhoneOff, Receipt, ShieldCheck } from "lucide-react";
+import { Bank as Landmark, PhoneDisconnect as PhoneOff, Receipt, ShieldCheck } from "@phosphor-icons/react";
 
 const trustLines = [
   {
