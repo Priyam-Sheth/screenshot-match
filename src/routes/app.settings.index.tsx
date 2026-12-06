@@ -1,11 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { AppPlaceholder } from "@/components/foundation/placeholder";
+import { SettingsScreen } from "@/components/plan/settings-screens";
 import { pageHead } from "@/lib/page-head";
 export const Route = createFileRoute("/app/settings/")({
   head: () =>
-    pageHead("Settings", "Settings placeholder for the Trade Republic UAE payday plan prototype."),
-  component: Page,
+    pageHead("Settings", "Settings for the Trade Republic UAE payday plan prototype."),
+  component: SettingsScreen,
 });
-function Page() {
-  return <AppPlaceholder title="Settings" reset />;
-}

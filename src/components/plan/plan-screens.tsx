@@ -1,17 +1,17 @@
-import { useEffect, useId, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { motion, useReducedMotion } from "framer-motion";
-import { Check, ChevronDown, ChevronUp, CircleAlert, ScanFace } from "lucide-react";
+import { Check, ChevronDown, ChevronUp, CircleAlert } from "lucide-react";
 import { AppShell } from "@/components/layouts/app-shell";
 import { PaydaySplit } from "@/components/foundation/payday-split";
-import { Button, ExampleTag, Money, Sheet, Stepper, VisuallyHidden } from "@/components/foundation/primitives";
+import { Button, ExampleTag, Money, Sheet, Stepper } from "@/components/foundation/primitives";
 import { useDemo } from "@/context/demo-context";
 import type { PlanAmounts } from "@/context/demo-state";
-import { defaultLimits, fundFor, potNames, scenarios, type PotId, type Story } from "@/data/scenarios";
+import { fundFor, potNames, scenarios, type PotId, type Story } from "@/data/scenarios";
 import { formatMoney } from "@/lib/money";
 import { aboveAdviserLimit, balanceMessage, potOrder } from "@/lib/plan";
 import { track } from "@/lib/track";
 import { FeeBlock, Lead, PotSummary, Row } from "./parts";
+import { Confirmation } from "./confirmation";
 import { usePlan } from "./use-plan";
 
 type EditKey = PotId | "leftToSpend";
@@ -223,49 +223,24 @@ export function ShadowScreen({ story }: { story: Story }) {
   );
 }
 
-function FaceIdScan({ onDone }: { onDone: () => void }) {
-  const { settings } = useDemo();
-  const still = Boolean(useReducedMotion()) || settings.reduceMotion;
-  useEffect(() => {
-    if (still) { onDone(); return; }
-    const t = setTimeout(onDone, 900);
-    return () => clearTimeout(t);
-  }, []);
-  return (
-    <div className="tr-faceid" role="status">
-      <VisuallyHidden>Scanning with Face ID</VisuallyHidden>
-      {[0, 1, 2].map((i) => (
-        <motion.span key={i} className="tr-faceid-ring" aria-hidden="true"
-          initial={still ? false : { scale: 1.6 - i * 0.15, opacity: 0.2 }}
-          animate={{ scale: 1 - i * 0.18, opacity: 1 }}
-          transition={{ duration: 0.9, ease: [0.2, 0.8, 0.2, 1] }} />
-      ))}
-      <ScanFace className="tr-icon tr-faceid-icon" aria-hidden="true" />
-    </div>
-  );
-}
-
 export function ApproveScreen({ story }: { story: Story }) {
   useStoryFocus(story);
   const { plan } = usePlan(story);
-  const { updateSettings, announce } = useDemo();
+  const { settings, updateSettings, announce } = useDemo();
   const navigate = useNavigate();
-  const [step, setStep] = useState<"choose" | "scan" | "passcode" | "done">("choose");
-  const [code, setCode] = useState("");
-  const [codeError, setCodeError] = useState("");
-  const codeId = useId();
+  const [approved, setApproved] = useState(false);
   const message = balanceMessage(story, plan);
-  const adviser = aboveAdviserLimit(plan, defaultLimits);
+  const adviser = aboveAdviserLimit(plan, settings.limits);
 
   const approve = (method: string) => {
-    setStep("done");
+    setApproved(true);
     updateSettings({ approvedPlan: { story, ...plan }, skippedMonth: false });
     announce("Plan approved");
     track("plan_approved", { story, method });
     setTimeout(() => navigate({ to: "/app/home" }), 700);
   };
   const cancel = () => {
-    if (step === "done") return;
+    if (approved) return;
     announce("Nothing has changed");
     track("plan_cancelled", { story });
     navigate({ to: "/app/$story/review", params: { story } });
@@ -281,33 +256,14 @@ export function ApproveScreen({ story }: { story: Story }) {
           <p className="tr-status">
             {adviser ? <><CircleAlert className="tr-icon" aria-hidden="true" /> Above your limits: this goes to your adviser</> : <><Check className="tr-icon" aria-hidden="true" /> Within your limits</>}
           </p>
-          {message ? (
-            <p className="tr-error">{message}</p>
-          ) : adviser ? null : step === "done" ? (
-            <p className="tr-status tr-approved"><Check className="tr-icon" aria-hidden="true" /> Plan approved</p>
-          ) : step === "scan" ? (
-            <FaceIdScan onDone={() => approve("face_id")} />
-          ) : step === "passcode" ? (
-            <form className="tr-stack" onSubmit={(e) => {
-              e.preventDefault();
-              if (/^\d{6}$/.test(code)) approve("passcode"); else setCodeError("Enter all 6 digits of your passcode.");
-            }}>
-              <div className="tr-field">
-                <label htmlFor={codeId}>Passcode</label>
-                <input id={codeId} className="tr-number tr-passcode" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} autoFocus
-                  aria-invalid={codeError ? true : undefined} aria-describedby={codeError ? `${codeId}-error` : undefined}
-                  onChange={(e) => { setCode(e.target.value.replace(/\D/g, "").slice(0, 6)); setCodeError(""); }} />
-                {codeError && <p id={`${codeId}-error`} className="tr-error">{codeError}</p>}
-              </div>
-              <Button type="submit">Confirm with passcode</Button>
-            </form>
+          {message || adviser ? (
+            <>
+              {message && <p className="tr-error">{message}</p>}
+              <Button variant="text" onClick={cancel}>Cancel</Button>
+            </>
           ) : (
-            <div className="tr-stack">
-              <Button onClick={() => setStep("scan")}><ScanFace aria-hidden="true" /> Confirm with Face ID</Button>
-              <Button variant="secondary" onClick={() => setStep("passcode")}>Use passcode instead</Button>
-            </div>
+            <Confirmation onConfirm={approve} onCancel={cancel} success="Plan approved" />
           )}
-          {step !== "done" && <Button variant="text" onClick={cancel}>Cancel</Button>}
         </div>
       </Sheet>
     </AppShell>

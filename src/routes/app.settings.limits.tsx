@@ -1,11 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { AppPlaceholder } from "@/components/foundation/placeholder";
+import { LimitsScreen } from "@/components/plan/settings-screens";
 import { pageHead } from "@/lib/page-head";
 export const Route = createFileRoute("/app/settings/limits")({
   head: () =>
-    pageHead("Limits", "Limits placeholder for the Trade Republic UAE payday plan prototype."),
-  component: Page,
+    pageHead("Limits", "Limits for the Trade Republic UAE payday plan prototype."),
+  component: LimitsScreen,
 });
-function Page() {
-  return <AppPlaceholder title="Limits" />;
-}

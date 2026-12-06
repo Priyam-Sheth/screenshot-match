@@ -787,6 +787,11 @@ html { scroll-padding-block-start: calc(var(--header-height) + 1rem); }
 .tr-radio-card input, .tr-grow-slider { accent-color: var(--ink); }
 .tr-grow-slider { min-block-size: 2.75rem; inline-size: 100%; }
 .tr-question-progress { accent-color: var(--ink); inline-size: 100%; }
+.tr-segments, .tr-inline-options { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.tr-segments .tr-button { flex: 1 1 auto; box-shadow: none; }
+.tr-button.tr-activity-item { inline-size: 100%; }
+.tr-help-topic { min-block-size: var(--button-height); padding-block: 0.75rem; cursor: pointer; font-weight: var(--weight-lead); }
+.tr-help-topic ~ p, .tr-help-topic ~ .tr-bullets { padding-block-end: 0.75rem; }
 .tr-self-start { justify-self: start; padding-inline: 0; }
 .tr-lead { margin: 0; color: var(--secondary-text); font-weight: var(--weight-lead); }
 .tr-lead strong { color: var(--ink); }

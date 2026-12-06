@@ -205,6 +205,7 @@ export function Stepper({
           min={min}
           max={max}
           step={step}
+          required
           disabled={disabled}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? `${id}-error` : undefined}

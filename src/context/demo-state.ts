@@ -1,4 +1,4 @@
-import { scenarios, type Fils, type HalalChoice, type PotId, type Story } from "@/data/scenarios";
+import { defaultLimits, scenarios, type Fils, type HalalChoice, type Limits, type PotId, type Story } from "@/data/scenarios";
 import { restoreArjunAnswers, type ArjunAnswers } from "@/data/arjun-questions";
 export function defaultProtectedItems(): ProtectedItem[] {
   return scenarios.farah.protected.map((item, index) => ({
@@ -37,6 +37,8 @@ export interface DemoSettings {
   protectedItems: ProtectedItem[];
   connection: Connection;
   arjunAnswers: ArjunAnswers;
+  limits: Limits;
+  copilotPaused: boolean;
 }
 export const demoSessionKey = "trade-republic-uae-demo";
 export function freshDemoSettings(): DemoSettings {
@@ -52,6 +54,8 @@ export function freshDemoSettings(): DemoSettings {
     protectedItems: defaultProtectedItems(),
     connection: null,
     arjunAnswers: {},
+    limits: { ...defaultLimits },
+    copilotPaused: false,
   };
 }
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -61,6 +65,14 @@ function isStory(value: unknown): value is Story {
   return value === "arjun" || value === "farah";
 }
 const isFils = (v: unknown): v is Fils => typeof v === "number" && Number.isSafeInteger(v) && v >= 0;
+function restoreLimits(value: unknown): Limits {
+  if (!isRecord(value)) return { ...defaultLimits };
+  return {
+    aloneUpTo: isFils(value["aloneUpTo"]) ? value["aloneUpTo"] : defaultLimits.aloneUpTo,
+    growAlwaysAsks: typeof value["growAlwaysAsks"] === "boolean" ? value["growAlwaysAsks"] : defaultLimits.growAlwaysAsks,
+    adviserAbove: isFils(value["adviserAbove"]) ? value["adviserAbove"] : defaultLimits.adviserAbove,
+  };
+}
 function isPlanAmounts(value: unknown): value is PlanAmounts {
   if (!isRecord(value) || !isRecord(value["pots"]) || !isFils(value["leftToSpend"])) return false;
   const pots = value["pots"];
@@ -113,6 +125,8 @@ export function restoreDemoSettings(raw: string | null): DemoSettings {
       connection:
         value["connection"] === "altareq" || value["connection"] === "manual" ? value["connection"] : null,
       arjunAnswers: restoreArjunAnswers(value["arjunAnswers"]),
+      limits: restoreLimits(value["limits"]),
+      copilotPaused: value["copilotPaused"] === true,
     };
   } catch {
     return freshDemoSettings();

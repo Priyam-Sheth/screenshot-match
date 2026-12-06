@@ -102,7 +102,7 @@ export interface Limits {
 }
 export interface ActivityEntry {
   readonly date: string;
-  readonly actor: "Copilot" | "You";
+  readonly actor: "Copilot" | "You" | "Adviser";
   readonly action: string;
   readonly amount?: Fils;
   readonly pot?: PotId;
