@@ -36,6 +36,7 @@ import {
   useWallet,
 } from "@/state/store";
 import { Action, DetailLine, Screen } from "./shared";
+import { AmountSlider } from "./amount-slider";
 
 const potTones = ["#151515", "#535b62", "#7d776d", "#8d9a8b", "#d0d0d0"];
 const paidDates = ["28 Nov 2026", "28 Oct 2026", "28 Sep 2026"] as const;
@@ -341,20 +342,31 @@ export function Proposal({
       >
         {edit && (
           <>
-            <Stepper
-              label={`${potNames[edit]} in AED`}
-              value={wallet.draft[edit] / 100}
-              min={
-                story === "farah" && (edit === "home" || edit === "bills")
-                  ? scenario.pots[edit] / 100
-                  : 0
-              }
-              max={(wallet.draft[edit] + remainder) / 100}
-              step={0.01}
-              onChange={(amount) =>
-                useAppStore.getState().updatePot(edit, Math.round(amount * 100))
-              }
-            />
+            {edit === "grow" ? (
+              <AmountSlider
+                label="Grow in AED"
+                value={wallet.draft.grow / 100}
+                max={(wallet.draft.grow + remainder) / 100}
+                onChange={(amount) =>
+                  useAppStore.getState().updatePot("grow", Math.round(amount * 100))
+                }
+              />
+            ) : (
+              <Stepper
+                label={`${potNames[edit]} in AED`}
+                value={wallet.draft[edit] / 100}
+                min={
+                  story === "farah" && (edit === "home" || edit === "bills")
+                    ? scenario.pots[edit] / 100
+                    : 0
+                }
+                max={(wallet.draft[edit] + remainder) / 100}
+                step={0.01}
+                onChange={(amount) =>
+                  useAppStore.getState().updatePot(edit, Math.round(amount * 100))
+                }
+              />
+            )}
             <p>
               Left to spend <AmountText value={remainder} roll />
             </p>

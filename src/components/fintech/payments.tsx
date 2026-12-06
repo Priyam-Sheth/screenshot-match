@@ -17,6 +17,7 @@ import {
   Monogram,
   Sheet,
   Skeleton,
+  SuccessCheck,
   SwipeToConfirm,
   Switch,
 } from "@/components/ui/app-kit";
@@ -28,6 +29,7 @@ import {
   CopyValue,
   DetailLine,
   Empty,
+  Keypad,
   NumberField,
   Screen,
   TransactionRow,
@@ -35,6 +37,7 @@ import {
 import { DocumentPreview } from "./document-preview";
 import { BrandLogo, TransactionLogo } from "./brand-logo";
 import { PaymentCard } from "./payment-card";
+import { AmountSlider } from "./amount-slider";
 
 const categories = [
   "Groceries",
@@ -231,7 +234,12 @@ function CardPanel({ compact = false }: { compact?: boolean }) {
       >
         {dialog === "limit" ? (
           <>
-            <NumberField label="Daily limit in AED" value={raw} setValue={setRaw} />
+            <AmountSlider
+              label="Daily limit in AED"
+              value={Math.round(Number(raw)) || 0}
+              max={Math.max(10000, Math.round(card.limit / 100))}
+              onChange={(amount) => setRaw(String(amount))}
+            />
             <Button
               disabled={!raw || Number(raw) < 0}
               onClick={() => {
@@ -399,7 +407,12 @@ export function TransactionDetail({ id }: { id: string }) {
   const story = useAppStore((state) => state.story);
   const date = useAppStore((state) => state.date);
   const transaction = wallet.history.find((item) => item.id === id);
-  const [sheet, setSheet] = useState<"category" | "split" | "report" | "receipt" | null>(null);
+  const intent = useLocation({
+    select: (location) => new URLSearchParams(location.searchStr).get("action"),
+  });
+  const [sheet, setSheet] = useState<"category" | "split" | "report" | "receipt" | null>(
+    intent === "split" || intent === "category" ? intent : null,
+  );
   const [category, setCategory] = useState<string>(transaction?.category ?? "Other");
   const [split, setSplit] = useState("2");
   const [note, setNote] = useState("");
@@ -691,8 +704,9 @@ export function SendMoney() {
   if (stage === "done" && result)
     return (
       <Screen title={result.scheduled ? "Transfer scheduled" : "Sent"} back="/app/payments">
+        <SuccessCheck />
         <p className="fs-price-title">
-          <AmountText value={result.amount} />
+          <AmountText value={result.amount} roll />
         </p>
         <p>{result.scheduled ? "Sends tomorrow" : "Arrives today, by 6:00 PM"}</p>
         <Action to={`/app/payments/tracking/${result.id}`}>Done</Action>
@@ -837,6 +851,14 @@ export function SendMoney() {
         label={`They receive (${recipient.currency})`}
         value={received}
         setValue={setReceiverRaw}
+      />
+      <Keypad
+        value={send}
+        onValue={(next) => {
+          setRaw(next);
+          setReceiverRaw(null);
+        }}
+        over={amount + transferFee > wallet.cash}
       />
       <p className="fs-muted">Rate guaranteed for 0:{String(quote.seconds).padStart(2, "0")}</p>
       {breakdown}

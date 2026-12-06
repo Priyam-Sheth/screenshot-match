@@ -1,13 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import {
-  AmountText,
-  Button,
-  Group,
-  ListRow,
-  SegmentedControl,
-  Stepper,
-} from "@/components/ui/app-kit";
+import { AmountText, Button, Group, ListRow, SegmentedControl } from "@/components/ui/app-kit";
 import { useAppStore } from "@/state/store";
 import {
   fiveYearOutcomes,
@@ -18,6 +11,7 @@ import {
   type RiskAnswers,
 } from "@/lib/managed";
 import { DetailLine, Screen } from "./shared";
+import { AmountSlider } from "./amount-slider";
 
 const questions = [
   {
@@ -76,11 +70,9 @@ export function RiskCheck() {
           </p>
         )}
         {step === 2 ? (
-          <Stepper
+          <AmountSlider
             label="Monthly amount in AED"
-            min={0}
             max={5000}
-            step={25}
             value={answers.budget / 100}
             onChange={(budget) => setAnswers({ ...answers, budget: budget * 100 })}
           />

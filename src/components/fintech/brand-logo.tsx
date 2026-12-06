@@ -1,6 +1,8 @@
 import { Monogram } from "@/components/ui/app-kit";
 import { logoFiles } from "@/data/logo-files";
 import type { Transaction } from "@/data/app-demo";
+import { motion } from "framer-motion";
+import { useAppStore } from "@/state/store";
 
 const instruments: Record<string, string> = {
   ISAC: "ishares",
@@ -45,20 +47,28 @@ export function BrandLogo({
   fallback = brand,
   hue,
   stock = false,
+  shared = false,
 }: {
   brand: string;
   fallback?: string;
   hue?: number;
   stock?: boolean;
+  shared?: boolean;
 }) {
+  const reduced = useAppStore((state) => state.reduceMotion);
   const name = stock
     ? (instruments[brand] ?? brand.toLowerCase())
     : (merchantNames[brand] ?? brand.toLowerCase());
   const file = logoFiles[name];
   return file ? (
-    <span className="fs-brand-logo" data-stock={stock} aria-hidden="true">
+    <motion.span
+      className="fs-brand-logo"
+      data-stock={stock}
+      aria-hidden="true"
+      {...(shared && !reduced ? { layoutId: `asset-${brand}-logo` } : {})}
+    >
       <img src={`/logos/${file}`} alt="" loading="lazy" decoding="async" width={40} height={40} />
-    </span>
+    </motion.span>
   ) : (
     <Monogram text={fallback} {...(hue === undefined ? {} : { hue })} />
   );

@@ -6,6 +6,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { Button, FaceGlyph, SegmentedControl, Sheet, Switch } from "@/components/ui/app-kit";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { useAppStore } from "@/state/store";
+import { haptic } from "@/lib/haptics";
 
 type Authorization = "face" | "checked" | "code";
 
@@ -49,8 +50,10 @@ function useAuthentication(onConfirm: () => void, enabled: boolean) {
     if (!enabled || step === "code") return;
     const timer = setTimeout(
       () => {
-        if (step === "face") setStep("checked");
-        else callback.current();
+        if (step === "face") {
+          haptic("confirm");
+          setStep("checked");
+        } else callback.current();
       },
       step === "face" ? 700 : 225,
     );
@@ -88,7 +91,14 @@ function Passcode({
       />
       <div className="fs-keypad" aria-label="Passcode keypad">
         {["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"].map((digit) => (
-          <button key={digit} type="button" onClick={() => submit(code + digit)}>
+          <button
+            key={digit}
+            type="button"
+            onClick={() => {
+              haptic("tick");
+              submit(code + digit);
+            }}
+          >
             {digit}
           </button>
         ))}
@@ -255,10 +265,16 @@ export function DeviceFrame({
   children,
   navigation,
   notice,
+  path,
+  onBack,
+  onRefresh,
 }: {
   children: ReactNode;
   navigation?: ReactNode;
   notice?: ReactNode;
+  path?: string;
+  onBack?: () => void;
+  onRefresh?: () => Promise<unknown>;
 }) {
   const locked = useAppStore((state) => state.locked);
   const reduceMotion = useAppStore((state) => state.reduceMotion);
@@ -266,6 +282,15 @@ export function DeviceFrame({
   const scale = useDeviceScale();
   const [ready, setReady] = useState(false);
   const [controls, setControls] = useState(false);
+  const [pull, setPull] = useState(0);
+  const [refreshing, setRefreshing] = useState(false);
+  const touch = useRef<{
+    x: number;
+    y: number;
+    edge: boolean;
+    refresh: boolean;
+    passed: boolean;
+  } | null>(null);
   useEffect(() => {
     if (useAppStore.persist)
       void Promise.resolve(useAppStore.persist.rehydrate()).finally(() => setReady(true));
@@ -291,8 +316,67 @@ export function DeviceFrame({
               <BatteryHigh size={19} />
             </span>
           </div>
-          <div className="fs-scroll" id="app-content" tabIndex={-1} inert={locked}>
-            {children}
+          <div
+            className="fs-scroll"
+            id="app-content"
+            tabIndex={-1}
+            inert={locked}
+            onTouchStart={(event) => {
+              const point = event.touches[0];
+              if (!point || event.touches.length !== 1 || refreshing) return;
+              const box = event.currentTarget.getBoundingClientRect();
+              const edge =
+                point.clientX - box.left <= 24 &&
+                Boolean(event.currentTarget.querySelector('.fs-nav a[aria-label="Back"]'));
+              const refresh =
+                (path === "/app/home" || path === "/app/invest") && !event.currentTarget.scrollTop;
+              touch.current = { x: point.clientX, y: point.clientY, edge, refresh, passed: false };
+            }}
+            onTouchMove={(event) => {
+              const point = event.touches[0];
+              const origin = touch.current;
+              if (!origin || !point || origin.edge || !origin.refresh) return;
+              const dy = point.clientY - origin.y;
+              if (dy < 0 || dy < Math.abs(point.clientX - origin.x)) return;
+              if (dy >= 92 && !origin.passed) haptic("tick");
+              origin.passed = dy >= 92;
+              setPull(Math.min(60, dy * 0.46));
+            }}
+            onTouchEnd={(event) => {
+              const origin = touch.current;
+              const point = event.changedTouches[0];
+              touch.current = null;
+              setPull(0);
+              if (!origin || !point) return;
+              if (
+                origin.edge &&
+                point.clientX - origin.x > 76 &&
+                Math.abs(point.clientY - origin.y) < 70
+              ) {
+                onBack?.();
+              } else if (origin.refresh && origin.passed && onRefresh) {
+                setRefreshing(true);
+                void onRefresh().finally(() => setRefreshing(false));
+              }
+            }}
+            onTouchCancel={() => {
+              touch.current = null;
+              setPull(0);
+            }}
+          >
+            {(pull > 0 || refreshing) && (
+              <div className="fs-pull-status" role="status">
+                {refreshing ? "Refreshing" : pull >= 42 ? "Release to refresh" : "Pull to refresh"}
+              </div>
+            )}
+            <div
+              className="fs-route-stack"
+              style={
+                { "--fs-pull": `${reduceMotion ? 0 : refreshing ? 44 : pull}px` } as CSSProperties
+              }
+            >
+              {children}
+            </div>
           </div>
           {navigation && (
             <div className="fs-nav-slot" inert={locked}>

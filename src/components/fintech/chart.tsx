@@ -14,6 +14,7 @@ import {
   type PricePoint,
 } from "@/lib/chart-series";
 import { useAppStore } from "@/state/store";
+import { haptic } from "@/lib/haptics";
 
 const changePeriods = ["Today", "Since buy", "1Y"] as const;
 const width = 320;
@@ -96,6 +97,7 @@ export function AccountChart({
   action,
   seed = label,
   volatility,
+  headlineLayout,
 }: {
   value: number;
   movement: number;
@@ -105,6 +107,7 @@ export function AccountChart({
   action?: React.ReactNode;
   seed?: string;
   volatility?: number;
+  headlineLayout?: string;
 }) {
   const date = useAppStore((state) => state.date);
   const masked = useAppStore((state) => state.hiddenAmounts);
@@ -161,7 +164,7 @@ export function AccountChart({
   const changeCursor = (index: number, tactile = false) => {
     const bucket = Math.floor(points[index]!.time / (intraday ? 3_600_000 : 86_400_000));
     if (tactile && previousBoundary.current !== null && previousBoundary.current !== bucket)
-      navigator.vibrate?.(5);
+      haptic("tick");
     previousBoundary.current = bucket;
     setCursor(index);
   };
@@ -180,7 +183,10 @@ export function AccountChart({
   return (
     <section className="fs-chart-block" aria-label={label}>
       <div className="fs-balance-line">
-        <p className="fs-price-title">
+        <motion.p
+          className="fs-price-title"
+          {...(headlineLayout && !still ? { layoutId: headlineLayout } : {})}
+        >
           <button
             type="button"
             aria-label={`Change period. ${changePeriods[period]}`}
@@ -192,7 +198,7 @@ export function AccountChart({
               roll={Boolean(roll || point || prices?.length)}
             />
           </button>
-        </p>
+        </motion.p>
         {action}
       </div>
       {point && <p className="fs-muted fs-chart-date">{formattedDate}</p>}

@@ -43,3 +43,14 @@ Phone review exposed a cramped Visa badge and excessive space above headings wit
 | Asset detail | 4 | 5 | 4 | 4 | 4 | 4 | 4 | Trade Republic has richer market detail below the price without crowding the chart. |
 
 Verified the dashed previous close, keyboard scrub and reset, a new price tick, and a range change in Chromium. The phone capture exposed the floating Demo button over the Sell action, so the button now clears sticky actions. Native haptics still depend on the target device.
+
+## Part 5 · Motion and controls
+
+| Screen or surface | iPhone realism | Hierarchy | Spacing | Motion | Data and logos | Copy and visual audit | Accessibility | Biggest reference gap |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| Home and Invest navigation | 4 | 4 | 4 | 4 | 4 | 4 | 4 | Native apps can dedicate the iOS edge gesture to navigation. The browser may reserve it. |
+| Asset detail and buy | 4 | 4 | 4 | 4 | 4 | 4 | 4 | The app has an instant simulated authentication result instead of an operating-system prompt. |
+| Payday proposal and managed risk | 4 | 4 | 4 | 4 | 4 | 4 | 4 | The prototype exposes a number field and step buttons alongside the slider for precision and keyboard use. |
+| Card limit drawer and transfer review | 4 | 4 | 4 | 5 | 4 | 4 | 4 | The native device's haptic confirmation still needs hands-on verification. |
+
+The drawer opens with two detents. The Playwright recording verifies dragging to the large detent, adjusting the slider with the keyboard, closing with Escape and recovering trigger focus. A second recording verifies swipe confirmation through to the transfer receipt. A third shows pointer scrubbing. The eight chart, haptic and detent tests cover deterministic prices and safe handling on unsupported platforms.

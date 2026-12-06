@@ -1,18 +1,12 @@
-import { useId, useRef, useState, type HTMLAttributes, type ReactNode } from "react";
+import { useId, useState, type HTMLAttributes, type ReactNode } from "react";
 import { Minus } from "@phosphor-icons/react/dist/csr/Minus";
 import { Plus } from "@phosphor-icons/react/dist/csr/Plus";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogTitle,
-  DialogDescription,
-  DialogTrigger,
-} from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 import { formatMoney } from "@/lib/money";
 import type { Fils } from "@/data/scenarios";
 export { Button } from "@/components/ui/button";
+export { AppDrawer as Sheet } from "@/components/ui/app-drawer";
 export { Card } from "@/components/ui/card";
 export { Switch } from "@/components/ui/switch";
 export function VisuallyHidden({ children, ...props }: HTMLAttributes<HTMLSpanElement>) {
@@ -67,68 +61,6 @@ export function LiveRegion({ children }: { children?: ReactNode }) {
     <span className="sr-only" role="status" aria-live="polite" aria-atomic="true">
       {children}
     </span>
-  );
-}
-export function Sheet({
-  title,
-  description,
-  trigger,
-  children,
-  defaultOpen = false,
-  open,
-  onOpenChange,
-  headingLevel = "h2",
-}: {
-  title: string;
-  description?: string;
-  trigger?: ReactNode;
-  children?: ReactNode;
-  defaultOpen?: boolean;
-  open?: boolean;
-  onOpenChange?: (open: boolean) => void;
-  headingLevel?: "h1" | "h2";
-}) {
-  const controlled = open === undefined ? {} : { open };
-  const heading = useRef<HTMLHeadingElement>(null);
-  const previousFocus = useRef<HTMLElement | null>(null);
-  return (
-    <Dialog defaultOpen={defaultOpen} {...controlled} {...(onOpenChange ? { onOpenChange } : {})}>
-      {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
-      <DialogContent
-        variant="bottom"
-        {...(description ? {} : { "aria-describedby": undefined })}
-        onOpenAutoFocus={(event) => {
-          previousFocus.current =
-            document.activeElement instanceof HTMLElement ? document.activeElement : null;
-          event.preventDefault();
-          heading.current?.focus();
-        }}
-        onCloseAutoFocus={(event) => {
-          if (
-            !trigger &&
-            previousFocus.current?.isConnected &&
-            previousFocus.current !== document.body
-          ) {
-            event.preventDefault();
-            previousFocus.current.focus();
-          }
-        }}
-      >
-        <DialogTitle asChild>
-          {headingLevel === "h1" ? (
-            <h1 ref={heading} tabIndex={-1}>
-              {title}
-            </h1>
-          ) : (
-            <h2 ref={heading} tabIndex={-1}>
-              {title}
-            </h2>
-          )}
-        </DialogTitle>
-        {description && <DialogDescription>{description}</DialogDescription>}
-        {children}
-      </DialogContent>
-    </Dialog>
   );
 }
 export function Ring({

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Link, type HistoryState } from "@tanstack/react-router";
 import NumberFlow from "@number-flow/react";
+import { motion } from "framer-motion";
 import { ArrowLeft } from "@phosphor-icons/react/dist/csr/ArrowLeft";
 import { ArrowRight } from "@phosphor-icons/react/dist/csr/ArrowRight";
 import { Bell } from "@phosphor-icons/react/dist/csr/Bell";
@@ -8,10 +9,11 @@ import { CaretRight } from "@phosphor-icons/react/dist/csr/CaretRight";
 import { Check } from "@phosphor-icons/react/dist/csr/Check";
 import { UserFocus } from "@phosphor-icons/react/dist/csr/UserFocus";
 import { X } from "@phosphor-icons/react/dist/csr/X";
-import { Dialog, DialogClose, DialogContent, DialogTitle, DialogTrigger } from "./dialog";
+export { AppDrawer as Sheet } from "./app-drawer";
 import { useAppStore } from "@/state/store";
 import { appMoney, precision, type Currency } from "@/lib/app-money";
 import appIcon from "@/assets/generated/app-icon.webp";
+import { haptic } from "@/lib/haptics";
 export { Stepper } from "@/components/foundation/primitives";
 export { Button } from "./button";
 export { Switch } from "./switch";
@@ -104,6 +106,7 @@ export function ListRow({
   onClick,
   arrow = !!to,
   swipe,
+  after,
 }: {
   title: ReactNode;
   subtitle?: ReactNode;
@@ -113,6 +116,7 @@ export function ListRow({
   onClick?: (() => void) | undefined;
   arrow?: boolean;
   swipe?: () => void;
+  after?: ReactNode;
 }) {
   const start = useRef<number | null>(null);
   const swiped = useRef(false);
@@ -129,6 +133,7 @@ export function ListRow({
   );
   return (
     <li
+      data-swipe-row={Boolean(swipe)}
       onPointerDown={(event) => {
         swiped.current = false;
         if (swipe) start.current = event.clientX;
@@ -136,6 +141,7 @@ export function ListRow({
       onPointerUp={(event) => {
         if (swipe && start.current !== null && start.current - event.clientX > 56) {
           swiped.current = true;
+          haptic("tick");
           swipe();
         }
         start.current = null;
@@ -161,6 +167,7 @@ export function ListRow({
       ) : (
         <div className="fs-row">{contents}</div>
       )}
+      {after}
     </li>
   );
 }
@@ -193,7 +200,14 @@ export function SegmentedControl<T extends string>({
   return (
     <div className="fs-segmented" role="group" aria-label={label}>
       {options.map((option) => (
-        <Chip key={option} selected={option === value} onClick={() => onChange(option)}>
+        <Chip
+          key={option}
+          selected={option === value}
+          onClick={() => {
+            if (option !== value) haptic("select");
+            onChange(option);
+          }}
+        >
           {option}
         </Chip>
       ))}
@@ -237,12 +251,14 @@ export function IconButton({
 }
 export function NavBar({
   title,
+  titleLayout,
   children,
   back,
   inbox,
   leading,
 }: {
   title?: string;
+  titleLayout?: string;
   children?: ReactNode;
   back?: string;
   inbox?: boolean;
@@ -284,9 +300,13 @@ export function NavBar({
         )}
       </header>
       {title && (
-        <h1 className="fs-title" tabIndex={-1}>
+        <motion.h1
+          className="fs-title"
+          tabIndex={-1}
+          {...(titleLayout ? { layoutId: titleLayout } : {})}
+        >
           {title}
-        </h1>
+        </motion.h1>
       )}
     </>
   );
@@ -330,81 +350,6 @@ export function Skeleton({ label }: { label: string }) {
   );
 }
 
-export function Sheet({
-  title,
-  trigger,
-  open,
-  onOpenChange,
-  children,
-  full,
-  initialFocus,
-  restoreFocus = true,
-}: {
-  title: string;
-  trigger?: ReactNode;
-  open?: boolean | undefined;
-  onOpenChange?: ((open: boolean) => void) | undefined;
-  children: ReactNode;
-  full?: boolean;
-  initialFocus?: string;
-  restoreFocus?: boolean;
-}) {
-  const start = useRef(0);
-  const close = useRef<HTMLButtonElement>(null);
-  const heading = useRef<HTMLHeadingElement>(null);
-  const focusReturn = useRef<HTMLElement | null>(null);
-  return (
-    <Dialog {...(open === undefined ? {} : { open })} {...(onOpenChange ? { onOpenChange } : {})}>
-      {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
-      <DialogContent
-        variant="bottom"
-        className={`fs-sheet${full ? " fs-sheet-full" : ""}`}
-        aria-describedby={undefined}
-        onOpenAutoFocus={(event) => {
-          event.preventDefault();
-          focusReturn.current =
-            document.activeElement instanceof HTMLElement ? document.activeElement : null;
-          const field =
-            initialFocus &&
-            heading.current?.parentElement?.querySelector<HTMLElement>(initialFocus);
-          (field || heading.current)?.focus();
-        }}
-        onCloseAutoFocus={(event) => {
-          if (!restoreFocus) {
-            event.preventDefault();
-          } else if (!trigger && focusReturn.current?.isConnected) {
-            event.preventDefault();
-            focusReturn.current.focus();
-          }
-        }}
-      >
-        <div
-          className="fs-grabber"
-          aria-hidden="true"
-          onPointerDown={(event) => {
-            start.current = event.clientY;
-            event.currentTarget.setPointerCapture(event.pointerId);
-          }}
-          onPointerUp={(event) => {
-            if (event.clientY - start.current > 65) close.current?.click();
-          }}
-        >
-          <span />
-        </div>
-        <DialogTitle asChild>
-          <h2 ref={heading} tabIndex={-1}>
-            {title}
-          </h2>
-        </DialogTitle>
-        <DialogClose ref={close} className="sr-only" tabIndex={-1}>
-          Dismiss
-        </DialogClose>
-        {children}
-      </DialogContent>
-    </Dialog>
-  );
-}
-
 function ConfirmGesture({
   kind,
   label,
@@ -417,19 +362,37 @@ function ConfirmGesture({
   disabled?: boolean | undefined;
 }) {
   const [progress, setProgress] = useState(0);
+  const [complete, setComplete] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const checkTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const start = useRef<number | null>(null);
   const progressRef = useRef(0);
+  const reduced = useAppStore((state) => state.reduceMotion);
+  const finish = () => {
+    if (complete) return;
+    haptic("confirm");
+    setComplete(true);
+    setProgress(1);
+    checkTimer.current = setTimeout(
+      () => {
+        setComplete(false);
+        setProgress(0);
+      },
+      reduced ? 0 : 350,
+    );
+    onConfirm();
+  };
   const reset = () => {
     if (timer.current) clearTimeout(timer.current);
     timer.current = null;
     start.current = null;
     progressRef.current = 0;
-    setProgress(0);
+    if (!complete) setProgress(0);
   };
   useEffect(
     () => () => {
       if (timer.current) clearTimeout(timer.current);
+      if (checkTimer.current) clearTimeout(checkTimer.current);
     },
     [],
   );
@@ -438,20 +401,23 @@ function ConfirmGesture({
       type="button"
       className="fs-confirm-gesture"
       data-kind={kind}
+      data-confirmed={complete}
       aria-label={label}
       style={{ "--progress": progress } as CSSProperties}
-      disabled={disabled}
+      disabled={disabled || complete}
       onClick={(event) => {
-        if (event.detail === 0) onConfirm();
+        if (event.detail === 0 || reduced || matchMedia("(prefers-reduced-motion: reduce)").matches)
+          finish();
       }}
       onPointerDown={(event) => {
-        event.currentTarget.setPointerCapture(event.pointerId);
+        if (reduced || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        event.currentTarget.setPointerCapture?.(event.pointerId);
         start.current = event.clientX;
         if (kind === "hold") {
           setProgress(1);
           timer.current = setTimeout(() => {
             reset();
-            onConfirm();
+            finish();
           }, 600);
         }
       }}
@@ -459,21 +425,34 @@ function ConfirmGesture({
         if (kind !== "swipe" || start.current === null) return;
         progressRef.current = Math.max(
           0,
-          Math.min(1, (event.clientX - start.current) / (event.currentTarget.clientWidth - 52)),
+          Math.min(
+            1,
+            (event.clientX - start.current) / Math.max(1, event.currentTarget.clientWidth - 52),
+          ),
         );
         setProgress(progressRef.current);
       }}
       onPointerCancel={reset}
       onPointerUp={() => {
-        const complete = kind === "swipe" && progressRef.current >= 0.8;
+        const passed = kind === "swipe" && progressRef.current >= 0.8;
         reset();
-        if (complete) onConfirm();
+        if (passed) finish();
       }}
     >
       {kind === "swipe" && (
         <span className="fs-confirm-thumb">
-          <ArrowRight aria-hidden="true" />
+          {complete ? <Check aria-hidden="true" /> : <ArrowRight aria-hidden="true" />}
         </span>
+      )}
+      {kind === "hold" && (
+        <svg
+          className="fs-hold-outline"
+          viewBox="0 0 100 48"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <rect pathLength="1" x="1" y="1" width="98" height="46" rx="14" />
+        </svg>
       )}
       <span>{label}</span>
     </button>
@@ -494,5 +473,21 @@ export function SwipeToConfirm(props: {
   return <ConfirmGesture kind="swipe" {...props} />;
 }
 export function FaceGlyph({ done }: { done: boolean }) {
-  return done ? <Check size={30} aria-hidden="true" /> : <UserFocus size={32} aria-hidden="true" />;
+  return done ? <SuccessCheck /> : <UserFocus size={32} aria-hidden="true" />;
+}
+
+export function SuccessCheck() {
+  return (
+    <svg className="fs-success-check" width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+      <path
+        d="m6 16 7 7L27 8"
+        pathLength="1"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
 }

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useLocation, useNavigate, useRouter } from "@tanstack/react-router";
 import { MagnifyingGlass } from "@phosphor-icons/react/dist/csr/MagnifyingGlass";
 import { Star } from "@phosphor-icons/react/dist/csr/Star";
+import { motion, useReducedMotion } from "framer-motion";
 import { FaceDialog } from "@/components/layouts/app-device";
 import {
   AmountText,
@@ -13,6 +14,7 @@ import {
   SegmentedControl,
   Sheet,
   Skeleton,
+  SuccessCheck,
   SwipeToConfirm,
 } from "@/components/ui/app-kit";
 import { aedPrice, assetByTicker, assets, type Asset, type Transaction } from "@/data/app-demo";
@@ -112,6 +114,9 @@ function Allocation() {
 }
 export function Invest() {
   const wallet = useWallet();
+  const reduce = useAppStore((state) => state.reduceMotion);
+  const systemReduced = useReducedMotion();
+  const animateShared = !reduce && !systemReduced;
   const [tab, setTab] = useState<(typeof holdingsTabs)[number]>("Holdings");
   const [sort, setSort] = useState("value");
   const positions = wallet.holdings
@@ -164,9 +169,15 @@ export function Invest() {
             {positions.map(({ asset, units, value, change }) => (
               <ListRow
                 key={asset.ticker}
-                title={asset.name}
+                title={
+                  <motion.span
+                    {...(animateShared ? { layoutId: `asset-${asset.ticker}-name` } : {})}
+                  >
+                    {asset.name}
+                  </motion.span>
+                }
                 subtitle={`${units.toFixed(4)} shares`}
-                leading={<BrandLogo brand={asset.ticker} stock />}
+                leading={<BrandLogo brand={asset.ticker} stock shared={animateShared} />}
                 trailing={
                   <div className="fs-market-row">
                     <Sparkline
@@ -175,7 +186,11 @@ export function Invest() {
                       movement={Math.round((value * asset.change) / 100)}
                     />
                     <div className="fs-market-amounts">
-                      <AmountText value={value} />
+                      <motion.span
+                        {...(animateShared ? { layoutId: `asset-${asset.ticker}-price` } : {})}
+                      >
+                        <AmountText value={value} roll />
+                      </motion.span>
                       <MarketChange value={change} />
                     </div>
                   </div>
@@ -326,6 +341,9 @@ export function Search() {
 export function AssetDetail({ ticker }: { ticker: string }) {
   const asset = assetByTicker(ticker);
   const wallet = useWallet();
+  const reduced = useAppStore((state) => state.reduceMotion);
+  const systemReduced = useReducedMotion();
+  const animateShared = !reduced && !systemReduced;
   const [sellNote, setSellNote] = useState(false);
   if (!asset)
     return (
@@ -340,6 +358,7 @@ export function AssetDetail({ ticker }: { ticker: string }) {
   return (
     <Screen
       title={asset.name}
+      {...(animateShared ? { titleLayout: `asset-${ticker}-name` } : {})}
       back="/app/invest"
       actions={
         <IconButton
@@ -357,7 +376,7 @@ export function AssetDetail({ ticker }: { ticker: string }) {
       }
     >
       <div className="fs-asset-identity">
-        <BrandLogo brand={asset.ticker} stock />
+        <BrandLogo brand={asset.ticker} stock shared={animateShared} />
         <p className="fs-muted">
           {asset.ticker} · {asset.exchange} · Example
         </p>
@@ -369,6 +388,7 @@ export function AssetDetail({ ticker }: { ticker: string }) {
         label="Asset price"
         seed={asset.ticker}
         volatility={assetVolatility(asset)}
+        headlineLayout={`asset-${ticker}-price`}
       />
       {holding && (
         <Group title="Your position">
@@ -522,8 +542,9 @@ export function Order({ ticker, side }: { ticker: string; side: "buy" | "sell" }
   if (stage === "done" && result)
     return (
       <Screen title="Order placed" back={back}>
+        <SuccessCheck />
         <p className="fs-price-title">
-          <AmountText value={Math.abs(result.amount)} />
+          <AmountText value={Math.abs(result.amount)} roll />
         </p>
         <p>Executed at 14:32 · {result.note}</p>
         <Action to="/app/invest">Done</Action>
@@ -627,7 +648,7 @@ export function Order({ ticker, side }: { ticker: string; side: "buy" | "sell" }
         <p className="fs-muted">
           Available cash <AmountText value={cash} />
         </p>
-        <Keypad value={raw} onValue={setRaw} />
+        <Keypad value={raw} onValue={setRaw} over={insufficient || oversell} />
         {errors}
         <Button disabled={!ready} onClick={() => setStage("review")}>
           Review

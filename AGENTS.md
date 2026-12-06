@@ -75,3 +75,5 @@ UAE CONVENTIONS
 - Record each original logo source with its local asset. Keep the card number and controls in accessible HTML above the card texture.
 - Keep the visual curve and the scrub values on the same deterministic price series. Pause simulated ticks when the tab is hidden or motion is reduced.
 - Keep mobile demo controls clear of sticky trade actions.
+- Keep keyboard, pointer and touch paths to each money action. Use one haptic helper and treat missing device feedback as a normal browser state.
+- Keep drawer headings, detents and close actions within an accessible modal. Return focus to the trigger after dismissal.

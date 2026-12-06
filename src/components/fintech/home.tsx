@@ -5,7 +5,7 @@ import { ArrowUpRight } from "@phosphor-icons/react/dist/csr/ArrowUpRight";
 import { Eye } from "@phosphor-icons/react/dist/csr/Eye";
 import { EyeSlash } from "@phosphor-icons/react/dist/csr/EyeSlash";
 import { MagnifyingGlass } from "@phosphor-icons/react/dist/csr/MagnifyingGlass";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import {
   AmountText,
   Button,
@@ -28,6 +28,7 @@ export function Home() {
   const story = useAppStore((state) => state.story);
   const hidden = useAppStore((state) => state.hiddenAmounts);
   const reduced = useAppStore((state) => state.reduceMotion);
+  const systemReduced = useReducedMotion();
   const hide = useAppStore((state) => state.setPreferences);
   const wallet = useWallet();
   return (
@@ -80,9 +81,12 @@ export function Home() {
       </div>
       <section className="fs-group">
         <SectionHeader>Pots</SectionHeader>
-        <motion.ul className="fs-pots-grid" {...(!reduced ? { layoutId: "allocation" } : {})}>
+        <motion.ul
+          className="fs-pots-grid"
+          {...(!reduced && !systemReduced ? { layoutId: "allocation" } : {})}
+        >
           {potIds.map((id) => (
-            <li key={id}>
+            <motion.li key={id} {...(!reduced && !systemReduced ? { layoutId: `pot-${id}` } : {})}>
               <Link to="/app/home/pot/$pot" params={{ pot: id }}>
                 <strong>{potNames[id]}</strong>
                 <AmountText value={wallet.pots[id]} roll />
@@ -92,7 +96,7 @@ export function Home() {
                   max={wallet.targets[id] || 1}
                 />
               </Link>
-            </li>
+            </motion.li>
           ))}
         </motion.ul>
       </section>
@@ -151,6 +155,8 @@ export function Home() {
 }
 export function PotDetail({ pot }: { pot: PotId }) {
   const wallet = useWallet();
+  const reduced = useAppStore((state) => state.reduceMotion);
+  const systemReduced = useReducedMotion();
   const [destination, setDestination] = useState<PotId | "cash">("cash");
   const [amount, setAmount] = useState(0);
   const [target, setTarget] = useState(wallet.targets[pot] / 100);
@@ -159,9 +165,12 @@ export function PotDetail({ pot }: { pot: PotId }) {
   const history = wallet.history.filter((item) => item.pot === pot);
   return (
     <Screen title={potNames[pot]} back="/app/home">
-      <p className="fs-price-title">
+      <motion.p
+        className="fs-price-title"
+        {...(!reduced && !systemReduced ? { layoutId: `pot-${pot}` } : {})}
+      >
         <AmountText value={wallet.pots[pot]} roll />
-      </p>
+      </motion.p>
       <dl>
         <DetailLine label="Target">
           <AmountText value={wallet.targets[pot]} />
