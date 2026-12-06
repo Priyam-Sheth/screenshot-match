@@ -6,7 +6,9 @@ import { Button, Money, Ring, VisuallyHidden } from "@/components/foundation/pri
 import { PaydaySplit } from "@/components/foundation/payday-split";
 import { Outcomes } from "@/components/foundation/outcomes";
 import { TrustRows, trustCopy } from "@/components/foundation/trust-rows";
-import { potNames, scenarios, type PotId } from "@/data/scenarios";
+import { initialPlan, planPartIds, planPartNames, type PlanPartId } from "@/data/app-demo";
+import { scenarios } from "@/data/scenarios";
+import { planTransferFee } from "@/state/store";
 import { cn } from "@/lib/utils";
 
 function CopyWithMoney({ text }: { text: string }) {
@@ -110,37 +112,42 @@ export function Hero() {
 }
 
 const arjun = scenarios.arjun;
-const covers: Record<PotId, string> = {
+const parts = initialPlan("arjun");
+const fee = planTransferFee(parts);
+const covers: Record<PlanPartId, string> = {
   bills: arjun.bills.map((b) => b.name).join(", "),
-  home: arjun.home.map((b) => b.name).join(", "),
+  family: "Transfer to your saved recipient",
   safety: "3 months of essentials",
   grow: "Starter plan",
 };
 const pct = (amount: number) => Math.round((amount / arjun.salary) * 100);
 
-function PotsCard() {
-  const order: PotId[] = ["bills", "home", "safety", "grow"];
+function PlanCard() {
   return (
     <div className="tr-visual-panel">
       <ul className="tr-pot-rows">
-        {order.map((pot) => (
+        {planPartIds.map((pot) => (
           <li key={pot} className="tr-pot-row">
-            <Ring percentage={pct(arjun.pots[pot])} label={`${potNames[pot]} share of salary`} />
+            <Ring percentage={pct(parts[pot])} label={`${planPartNames[pot]} share of salary`} />
             <span className="tr-pot-text">
-              <strong>{potNames[pot]}</strong>
+              <strong>{planPartNames[pot]}</strong>
               <span className="tr-caption-secondary">{covers[pot]}</span>
             </span>
             <span className="tr-pot-figures">
-              <Money amount={arjun.pots[pot]} />
-              <span className="tr-caption-secondary">{pct(arjun.pots[pot])}%</span>
+              <Money amount={parts[pot]} />
+              <span className="tr-caption-secondary">{pct(parts[pot])}%</span>
             </span>
           </li>
         ))}
         <li className="tr-pot-row tr-pot-row-plain">
+          <span className="tr-caption-secondary">Family transfer fee</span>
+          <Money amount={fee} />
+        </li>
+        <li className="tr-pot-row tr-pot-row-plain">
           <span className="tr-pot-text">
             <strong>Left to spend</strong>
           </span>
-          <Money amount={arjun.leftToSpend} />
+          <Money amount={arjun.leftToSpend - fee} />
         </li>
       </ul>
     </div>
@@ -219,10 +226,10 @@ export function Payday() {
     <Section
       id="payday"
       title="Payday, planned"
-      visual={<PotsCard />}
+      visual={<PlanCard />}
       lines={[
         "**Your salary lands at any UAE bank.** We see it through AlTareq Open Finance, only with your consent.",
-        "**A plan appears before the spending starts.** Bills, Home, Safety and Grow, each with its reason.",
+        "**Your payday plan appears before the spending starts.** Bills, Family, Safety and Grow, each with its reason.",
         "**Rent, school fees and trips home stay protected.** The plan works around them.",
         "**Change any number.** Or set Grow to AED 0.",
       ]}
@@ -251,7 +258,7 @@ export function TryZero() {
       visual={<TimelineCard />}
       lines={[
         "**Run your plan for 30 days without moving a dirham.**",
-        "**See what each pot would have done.** Then approve it, change it, or walk away.",
+        "**See what each part would have done.** Then approve it, change it, or walk away.",
         "**Skip any month.** No penalty, no questions.",
       ]}
     />

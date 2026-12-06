@@ -7,8 +7,8 @@ import {
   appSessionKey,
   holdingsValue,
   orderQuote,
+  planCost,
   planRemainder,
-  potsValue,
   transferFee,
   useAppStore,
   walletTotal,
@@ -30,15 +30,18 @@ describe("Full app journeys", () => {
     expect(app().locked).toBe(false);
     const before = balance();
     const previousCash = wallet().cash;
-    const previousGrow = wallet().pots.grow;
-    app().updatePot("grow", 25000);
-    expect(planRemainder("arjun", wallet())).toBe(325000);
+    const previousGrow = wallet().managedBalance;
+    app().updatePart("grow", 25000);
+    expect(planRemainder("arjun", wallet())).toBe(325000 - transferFee);
     expect(wallet().approved).toBe(false);
-    expect(wallet().pots.grow).toBe(previousGrow);
+    expect(wallet().managedBalance).toBe(previousGrow);
+    expect(wallet().planTransferId).toBeNull();
     expect(app().approvePlan()).toBe(true);
-    expect(wallet().pots.grow).toBe(previousGrow + 25000);
-    expect(wallet().cash).toBe(previousCash - potsValue(wallet().draft));
-    expect(balance()).toBe(before);
+    expect(wallet().managedBalance).toBe(previousGrow + 25000);
+    expect(wallet().cash).toBe(previousCash - planCost(wallet().draft));
+    expect(balance()).toBe(before - wallet().draft.family - transferFee);
+    expect(wallet().transfers[0]!.id).toBe(wallet().planTransferId);
+    expect(Object.keys(wallet().pots)).toEqual(["bills", "safety"]);
     expect(app().approvePlan()).toBe(false);
   });
 
@@ -51,12 +54,12 @@ describe("Full app journeys", () => {
     expect(wallet().history.filter((item) => item.id === "salary-2026-12-28")).toHaveLength(1);
     expect(balance()).toBe(priorTotal + scenarios.farah.salary);
     expect(wallet().connected && wallet().bank).toBe("Emirates NBD");
-    app().updatePot("bills", 0);
+    app().updatePart("bills", 0);
     expect(wallet().draft.bills).toBe(scenarios.farah.pots.bills);
-    app().updateWallet({ sendingHome: true });
     expect(app().approvePlan()).toBe(true);
     const transfer = wallet().transfers[0]!;
     expect(transfer.recipient.city).toBe("Lahore, Pakistan");
+    expect(transfer.amount).toBe(wallet().draft.family);
     expect(transfer.received).toBe(Math.round(transfer.amount * currencyRates.PKR));
     expect(wallet().history.find((item) => item.id === transfer.id)?.pending).toBe(true);
     expect(balance()).toBe(priorTotal + scenarios.farah.salary - transfer.amount - transferFee);
@@ -150,7 +153,7 @@ describe("Accounting and amount presentation", () => {
     const initial = balance();
     expect(app().move("cash", "safety", 12650)).toBe(true);
     expect(app().move("safety", "cash", 3906)).toBe(true);
-    expect(app().move("cash", "grow", wallet().cash + 1)).toBe(false);
+    expect(app().move("cash", "bills", wallet().cash + 1)).toBe(false);
     expect(balance()).toBe(initial);
     expect(walletTotal(wallet())).toBe(
       wallet().cash +
@@ -159,13 +162,57 @@ describe("Accounting and amount presentation", () => {
     );
   });
 
-  it("keeps the adviser threshold out of an approved Bills, Home or Safety allocation", () => {
+  it("keeps the adviser threshold for Grow out of other user-approved parts", () => {
     app().setStory("farah");
     expect(wallet().draft.bills).toBeGreaterThan(wallet().limits.adviserAbove);
     expect(app().approvePlan()).toBe(true);
     app().reset();
     app().updateWallet({ limits: { ...wallet().limits, adviserAbove: 10000 } });
     expect(app().approvePlan()).toBe(false);
+  });
+
+  it("does not reserve a fee or create a transfer for a zero Family part", () => {
+    const before = balance();
+    const transfers = wallet().transfers.length;
+    app().updatePart("family", 0);
+    expect(app().approvePlan()).toBe(true);
+    expect(wallet().planTransferId).toBeNull();
+    expect(wallet().transfers).toHaveLength(transfers);
+    expect(balance()).toBe(before);
+  });
+
+  it("leaves cash and investments untouched when there is no saved recipient", () => {
+    app().updateWallet({ recipients: [] });
+    const before = structuredClone(wallet());
+    expect(app().approvePlan()).toBe(false);
+    expect(wallet()).toEqual(before);
+  });
+
+  it("migrates Home to cash and Grow to investments without changing the existing wallet total", async () => {
+    const source = structuredClone(wallet());
+    const before = walletTotal(source);
+    const { family, grow, bills, safety } = source.draft;
+    const old = {
+      ...source,
+      managedBalance: undefined,
+      planTransferId: undefined,
+      cash: source.cash - 24319,
+      pots: { ...source.pots, home: 24319, grow: source.managedBalance },
+      draft: { bills, home: family, safety, grow },
+      sendingHome: false,
+    };
+    sessionStorage.setItem(
+      appSessionKey,
+      JSON.stringify({
+        version: 0,
+        state: { wallets: { arjun: old, farah: old } },
+      }),
+    );
+    await useAppStore.persist.rehydrate();
+    expect(wallet().cash).toBe(source.cash);
+    expect(wallet().managedBalance).toBe(source.managedBalance);
+    expect(wallet().draft.family).toBe(family);
+    expect(walletTotal(wallet())).toBe(before);
   });
 
   it.each([

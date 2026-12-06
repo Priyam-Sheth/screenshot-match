@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { Check } from "@phosphor-icons/react/dist/csr/Check";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { FaceDialog } from "@/components/layouts/app-device";
 import { Outcomes } from "@/components/foundation/outcomes";
 import { TrustRows } from "@/components/foundation/trust-rows";
@@ -15,22 +15,23 @@ import {
   Sheet,
   Skeleton,
   Stepper,
+  SuccessCheck,
   Switch,
 } from "@/components/ui/app-kit";
-import { banks, currencyRates, potIds, potWhy } from "@/data/app-demo";
 import {
-  calculateFees,
-  fundFor,
-  potNames,
-  scenarios,
-  type HalalChoice,
-  type PotId,
-  type Story,
-} from "@/data/scenarios";
+  banks,
+  currencyRates,
+  initialPlan,
+  planPartIds,
+  planPartNames,
+  planPartWhy,
+  type PlanPartId,
+} from "@/data/app-demo";
+import { calculateFees, fundFor, scenarios, type HalalChoice, type Story } from "@/data/scenarios";
 import {
+  planCost,
   planRemainder,
-  potsValue,
-  remittanceAmount,
+  planTransferFee,
   transferFee,
   useAppStore,
   useWallet,
@@ -38,7 +39,12 @@ import {
 import { Action, DetailLine, Screen } from "./shared";
 import { AmountSlider } from "./amount-slider";
 
-const potTones = ["#151515", "#535b62", "#7d776d", "#8d9a8b", "#d0d0d0"];
+const partTones = ["#151515", "#535b62", "#7d776d", "#8d9a8b", "#b2b2b2", "#d0d0d0"];
+const ringLabels = [
+  ...planPartIds.map((part) => planPartNames[part]),
+  "Transfer fee",
+  "Left to spend",
+];
 const paidDates = ["28 Nov 2026", "28 Oct 2026", "28 Sep 2026"] as const;
 function PaydayRing({
   title,
@@ -50,18 +56,21 @@ function PaydayRing({
   values: number[];
 }) {
   const reduced = useAppStore((state) => state.reduceMotion);
+  const systemReduced = useReducedMotion();
   const hidden = useAppStore((state) => state.hiddenAmounts);
   const description = hidden
-    ? "Salary split. Amounts hidden."
-    : [...potIds, "leftToSpend"]
-        .map((item, index) => {
-          const name = item === "leftToSpend" ? "Left to spend" : potNames[item as PotId];
+    ? "Payday plan. Amounts hidden."
+    : ringLabels
+        .map((name, index) => {
           return `${name} ${Math.round((values[index]! * 100) / salary)}%`;
         })
         .join(", ");
   let offset = 0;
   return (
-    <motion.div className="fs-payday-ring" {...(!reduced ? { layoutId: "allocation" } : {})}>
+    <motion.div
+      className="fs-payday-ring"
+      {...(!reduced && !systemReduced ? { layoutId: "allocation" } : {})}
+    >
       <svg viewBox="0 0 180 180" role="img" aria-label={description}>
         {values.map((amount, index) => {
           const ratio = (amount * 100) / salary;
@@ -75,7 +84,7 @@ function PaydayRing({
                 cy="90"
                 r="77"
                 fill="none"
-                stroke={potTones[index]}
+                stroke={partTones[index]}
                 strokeWidth="12"
                 pathLength="100"
                 strokeDasharray={`${Math.max(0, ratio - 0.6)} ${Math.min(100, 100 - ratio + 0.6)}`}
@@ -103,6 +112,15 @@ export function Payday() {
   const story = useAppStore((state) => state.story);
   return (
     <Screen title="Payday">
+      <PaydayRing
+        title="Salary"
+        salary={scenarios[story].salary}
+        values={[
+          ...planPartIds.map((part) => wallet.draft[part]),
+          planTransferFee(wallet.draft),
+          planRemainder(story, wallet),
+        ]}
+      />
       <Group title="December">
         <ListRow
           title={wallet.approved ? "December plan approved" : "Plan ready"}
@@ -121,7 +139,7 @@ export function Payday() {
           <ListRow
             key={date}
             title={date}
-            subtitle="Salary split"
+            subtitle="Payday plan"
             trailing={<AmountText value={scenarios[story].salary} />}
             to={`/app/payday/history/${index}`}
           />
@@ -140,10 +158,7 @@ function PlanFees({ grow, send }: { grow: number; send: boolean }) {
       <DetailLine label="Plan fee">
         <AmountText value={fees.plan} />
       </DetailLine>
-      <DetailLine label="Currency conversion">
-        <AmountText value={fees.conversion} />
-      </DetailLine>
-      <DetailLine label="Fund cost this month">
+      <DetailLine label="Fund cost this month · Example">
         <AmountText value={fees.fund} />
       </DetailLine>
       {send && (
@@ -151,9 +166,9 @@ function PlanFees({ grow, send }: { grow: number; send: boolean }) {
           <AmountText value={transferFee} />
         </DetailLine>
       )}
-      <DetailLine label="Total fees · Example">
+      <DetailLine label="Total paid at approval">
         <strong>
-          <AmountText value={fees.total + (send ? transferFee : 0)} />
+          <AmountText value={send ? transferFee : 0} />
         </strong>
       </DetailLine>
     </dl>
@@ -168,16 +183,20 @@ export function Proposal({
   const wallet = useWallet();
   const scenario = scenarios[story];
   const remainder = planRemainder(story, wallet);
-  const send = remittanceAmount(story, wallet);
-  const recipient = wallet.recipients[0];
-  const [edit, setEdit] = useState<PotId | null>(null);
+  const send = wallet.draft.family;
+  const planTransfer = wallet.transfers.find((transfer) => transfer.id === wallet.planTransferId);
+  const recipient = planTransfer?.recipient ?? wallet.recipients[0];
+  const [edit, setEdit] = useState<PlanPartId | null>(null);
   const [face, setFace] = useState(false);
   const [error, setError] = useState("");
   const navigate = useNavigate();
-  const values = [...potIds.map((id) => wallet.draft[id]), remainder];
+  const values = [
+    ...planPartIds.map((id) => wallet.draft[id]),
+    planTransferFee(wallet.draft),
+    remainder,
+  ];
   const limit = wallet.draft.grow > wallet.limits.adviserAbove;
-  const insufficient =
-    wallet.cash < potsValue(wallet.draft) + (wallet.sendingHome ? transferFee : 0);
+  const insufficient = wallet.cash < planCost(wallet.draft);
   const open = view === "proposal";
   const review = view === "review";
   const trial = view === "trial";
@@ -188,7 +207,7 @@ export function Proposal({
       ? "Review plan"
       : trial
         ? "30 days with AED 0"
-        : "December plan";
+        : "Your payday plan";
   const target = () => {
     if (useAppStore.getState().approvePlan()) {
       setFace(false);
@@ -200,24 +219,29 @@ export function Proposal({
   };
   return (
     <Screen title={heading} back={open ? "/app/payday" : "/app/payday/proposal"}>
-      <PaydayRing title={approved ? "Split" : "Salary"} salary={scenario.salary} values={values} />
+      {approved && <SuccessCheck />}
+      <PaydayRing
+        title={approved ? "Approved" : "Salary"}
+        salary={scenario.salary}
+        values={values}
+      />
       <Group>
-        {potIds.map((pot) => (
+        {planPartIds.map((pot) => (
           <ListRow
             key={pot}
-            title={potNames[pot]}
+            title={planPartNames[pot]}
             subtitle={
               pot === "grow" && wallet.managed
                 ? `Grow → ${wallet.managed.risk} portfolio`
                 : pot === "grow" && !wallet.draft.grow
                   ? "Keep as cash"
-                  : potWhy[pot]
+                  : planPartWhy[pot]
             }
-            trailing={<AmountText value={wallet.draft[pot]} />}
+            trailing={<AmountText value={wallet.draft[pot]} roll />}
             leading={
               <span
                 className="fs-pot-dot"
-                style={{ background: potTones[potIds.indexOf(pot)] }}
+                style={{ background: partTones[planPartIds.indexOf(pot)] }}
                 aria-hidden="true"
               />
             }
@@ -239,38 +263,26 @@ export function Proposal({
           ))}
         </Group>
       )}
-      {recipient && !trial && (
+      {recipient && send > 0 && !trial && (
         <section className="fs-block">
-          {open && !approved ? (
-            <label className="fs-control-switch">
-              <strong>Send home</strong>
-              <Switch
-                checked={wallet.sendingHome}
-                onCheckedChange={(sendingHome) =>
-                  useAppStore.getState().updateWallet({ sendingHome })
+          <h2 className="fs-section-title">Family transfer</h2>
+          <dl className="fs-block">
+            <DetailLine label="Recipient">{recipient.name}</DetailLine>
+            <DetailLine label="You send">
+              <AmountText value={send} />
+            </DetailLine>
+            <DetailLine label={`${recipient.relationship} receives · Example rate`}>
+              <AmountText
+                value={
+                  planTransfer?.received ?? Math.round(send * currencyRates[recipient.currency])
                 }
+                currency={recipient.currency}
               />
-            </label>
-          ) : (
-            wallet.sendingHome && <strong>Send home</strong>
-          )}
-          {wallet.sendingHome && (
-            <dl className="fs-block">
-              <DetailLine label="Recipient">{recipient.name}</DetailLine>
-              <DetailLine label="You send">
-                <AmountText value={send} />
-              </DetailLine>
-              <DetailLine label={`${recipient.relationship} receives · Example rate`}>
-                <AmountText
-                  value={Math.round(send * currencyRates[recipient.currency])}
-                  currency={recipient.currency}
-                />
-              </DetailLine>
-              <DetailLine label="Transfer fee">
-                <AmountText value={transferFee} />
-              </DetailLine>
-            </dl>
-          )}
+            </DetailLine>
+            <DetailLine label="Transfer fee">
+              <AmountText value={planTransfer?.fee ?? transferFee} />
+            </DetailLine>
+          </dl>
         </section>
       )}
       {trial && (
@@ -287,7 +299,7 @@ export function Proposal({
       )}
       {review && !approved && (
         <>
-          <PlanFees grow={wallet.draft.grow} send={wallet.sendingHome} />
+          <PlanFees grow={wallet.draft.grow} send={send > 0} />
           <p className={limit ? "fs-error" : "fs-muted"}>
             {limit ? "Above your limits: this goes to your adviser" : "Within your limits"}
           </p>
@@ -309,7 +321,7 @@ export function Proposal({
           <HoldToConfirm
             label="Approve plan"
             onConfirm={() => setFace(true)}
-            disabled={limit || insufficient}
+            disabled={limit || insufficient || remainder < 0 || (send > 0 && !recipient)}
           />
           {face && <FaceDialog onCancel={() => setFace(false)} onConfirm={target} />}
         </>
@@ -317,8 +329,8 @@ export function Proposal({
       {approved ? (
         <div className="fs-actions">
           <Action to="/app/home">Done</Action>
-          {wallet.transfers[0] && (
-            <Action to={`/app/payments/tracking/${wallet.transfers[0].id}`} secondary>
+          {planTransfer && (
+            <Action to={`/app/payments/tracking/${planTransfer.id}`} secondary>
               Track transfer
             </Action>
           )}
@@ -334,7 +346,7 @@ export function Proposal({
         <Action to="/app/payday/review">Review plan</Action>
       ) : null}
       <Sheet
-        title={edit ? `Edit ${potNames[edit]}` : "Edit pot"}
+        title={edit ? `Edit ${planPartNames[edit]}` : "Edit part"}
         open={edit !== null}
         onOpenChange={(show) => {
           if (!show) setEdit(null);
@@ -348,22 +360,22 @@ export function Proposal({
                 value={wallet.draft.grow / 100}
                 max={(wallet.draft.grow + remainder) / 100}
                 onChange={(amount) =>
-                  useAppStore.getState().updatePot("grow", Math.round(amount * 100))
+                  useAppStore.getState().updatePart("grow", Math.round(amount * 100))
                 }
               />
             ) : (
               <Stepper
-                label={`${potNames[edit]} in AED`}
+                label={`${planPartNames[edit]} in AED`}
                 value={wallet.draft[edit] / 100}
                 min={
-                  story === "farah" && (edit === "home" || edit === "bills")
-                    ? scenario.pots[edit] / 100
+                  story === "farah" && (edit === "family" || edit === "bills")
+                    ? initialPlan(story)[edit] / 100
                     : 0
                 }
                 max={(wallet.draft[edit] + remainder) / 100}
                 step={0.01}
                 onChange={(amount) =>
-                  useAppStore.getState().updatePot(edit, Math.round(amount * 100))
+                  useAppStore.getState().updatePart(edit, Math.round(amount * 100))
                 }
               />
             )}
@@ -398,23 +410,28 @@ export function StoryProposal({
 export function PaydayHistory({ index }: { index: string }) {
   const story = useAppStore((state) => state.story);
   const scenario = scenarios[story];
+  const parts = initialPlan(story);
+  const fee = planTransferFee(parts);
   const date = paidDates[Number(index)] ?? paidDates[0];
   return (
     <Screen title={date} back="/app/payday">
       <PaydayRing
         title="Salary"
         salary={scenario.salary}
-        values={[...potIds.map((pot) => scenario.pots[pot]), scenario.leftToSpend]}
+        values={[...planPartIds.map((part) => parts[part]), fee, scenario.leftToSpend - fee]}
       />
       <Group>
-        {potIds.map((item) => (
+        {planPartIds.map((item) => (
           <ListRow
             key={item}
-            title={potNames[item]}
-            trailing={<AmountText value={scenario.pots[item]} />}
+            title={planPartNames[item]}
+            trailing={<AmountText value={parts[item]} />}
           />
         ))}
-        <ListRow title="Left to spend" trailing={<AmountText value={scenario.leftToSpend} />} />
+        <ListRow
+          title="Left to spend"
+          trailing={<AmountText value={scenario.leftToSpend - fee} />}
+        />
       </Group>
     </Screen>
   );
@@ -598,7 +615,7 @@ export function ArjunStart({ stage }: { stage: "trust" | "questions" | "starter"
               max={500}
               step={50}
               value={wallet.draft.grow / 100}
-              onChange={(amount) => useAppStore.getState().updatePot("grow", amount * 100)}
+              onChange={(amount) => useAppStore.getState().updatePart("grow", amount * 100)}
             />
             <label className="fs-field">
               Monthly Grow amount
@@ -609,7 +626,7 @@ export function ArjunStart({ stage }: { stage: "trust" | "questions" | "starter"
                 step={50}
                 value={wallet.draft.grow / 100}
                 onChange={(event) =>
-                  useAppStore.getState().updatePot("grow", event.target.valueAsNumber * 100)
+                  useAppStore.getState().updatePart("grow", event.target.valueAsNumber * 100)
                 }
               />
             </label>
@@ -631,7 +648,7 @@ export function ArjunStart({ stage }: { stage: "trust" | "questions" | "starter"
           <Button
             variant="secondary"
             onClick={() => {
-              useAppStore.getState().updatePot("grow", 0);
+              useAppStore.getState().updatePart("grow", 0);
               setOptions(false);
             }}
           >
@@ -639,7 +656,7 @@ export function ArjunStart({ stage }: { stage: "trust" | "questions" | "starter"
           </Button>
           <Button
             onClick={() => {
-              useAppStore.getState().updatePot("grow", 10000);
+              useAppStore.getState().updatePart("grow", 10000);
               setOptions(false);
             }}
           >
@@ -706,7 +723,7 @@ export function ArjunStart({ stage }: { stage: "trust" | "questions" | "starter"
             ) as HalalChoice;
             const store = useAppStore.getState();
             store.updateWallet({ halal: choice });
-            store.updatePot("grow", horizon === "Within a year" ? 0 : 20000);
+            store.updatePart("grow", horizon === "Within a year" ? 0 : 20000);
             void navigate({ to: "/app/arjun/starter" });
           }}
         >

@@ -7,11 +7,16 @@ import {
   demoHistory,
   demoRecipients,
   demoStart,
+  initialPlan,
   offsetDate,
   potIds,
+  planPartIds,
   salaryTransaction,
   type Asset,
   type Recipient,
+  type PlanPartId,
+  type PlanParts,
+  type SetAsideId,
   type Transaction,
 } from "@/data/app-demo";
 import {
@@ -19,7 +24,6 @@ import {
   scenarios,
   type HalalChoice,
   type Limits,
-  type PotId,
   type Story,
 } from "@/data/scenarios";
 
@@ -41,9 +45,10 @@ export type Notification = { id: string; title: string; body: string; path: stri
 export type Wallet = {
   cash: number;
   holdings: Holding[];
-  pots: Record<PotId, number>;
-  targets: Record<PotId, number>;
-  draft: Record<PotId, number>;
+  managedBalance: number;
+  pots: Record<SetAsideId, number>;
+  targets: Record<SetAsideId, number>;
+  draft: PlanParts;
   history: Transaction[];
   savings: SavingsPlan[];
   watchlist: string[];
@@ -64,7 +69,7 @@ export type Wallet = {
   skipped: boolean;
   connected: boolean;
   salaryPosted: boolean;
-  sendingHome: boolean;
+  planTransferId: string | null;
   managed: Managed | null;
   limits: Limits;
   halal: HalalChoice;
@@ -77,16 +82,17 @@ const stockValue = (entry: Holding) => {
   return asset ? Math.round(entry.units * aedPrice(asset)) : 0;
 };
 export const holdingsValue = (wallet: Wallet) =>
-  wallet.holdings.reduce((sum, entry) => sum + stockValue(entry), 0);
+  wallet.managedBalance + wallet.holdings.reduce((sum, entry) => sum + stockValue(entry), 0);
 export const potsValue = (pots: Wallet["pots"]) => potIds.reduce((sum, pot) => sum + pots[pot], 0);
 export const walletTotal = (wallet: Wallet) =>
   wallet.cash + holdingsValue(wallet) + potsValue(wallet.pots);
-export const planRemainder = (story: Story, wallet: Wallet) =>
-  scenarios[story].salary - potsValue(wallet.draft);
-export const orderValue = stockValue;
 export const transferFee = 827;
-export const remittanceAmount = (story: Story, wallet: Wallet) =>
-  Math.min(scenarios[story].home[0]!.amount, wallet.draft.home);
+export const planTransferFee = (draft: PlanParts) => (draft.family > 0 ? transferFee : 0);
+export const planCost = (draft: PlanParts) =>
+  planPartIds.reduce((sum, part) => sum + draft[part], 0) + planTransferFee(draft);
+export const planRemainder = (story: Story, wallet: Wallet) =>
+  scenarios[story].salary - planCost(wallet.draft);
+export const orderValue = stockValue;
 
 export function orderQuote(
   asset: Asset,
@@ -161,7 +167,7 @@ function seedWallet(story: Story): Wallet {
     ] satisfies Transaction[]
   ).sort((a, b) => b.date.localeCompare(a.date));
   return {
-    cash: story === "arjun" ? 1_470_869 : 3_925_647,
+    cash: story === "arjun" ? 1_495_188 : 4_197_270,
     holdings:
       story === "arjun"
         ? [
@@ -172,12 +178,10 @@ function seedWallet(story: Story): Wallet {
             { ticker: "ISWD", units: 17.3917, cost: 337428 },
             { ticker: "XAU", units: 4.197, cost: 183906 },
           ],
-    pots:
-      story === "arjun"
-        ? { bills: 89286, home: 24319, safety: 400862, grow: 36254 }
-        : { bills: 412822, home: 271623, safety: 2201531, grow: 284502 },
-    targets: { ...scenario.pots, safety: scenario.safetyTarget },
-    draft: { ...scenario.pots },
+    managedBalance: story === "arjun" ? 36254 : 284502,
+    pots: story === "arjun" ? { bills: 89286, safety: 400862 } : { bills: 412822, safety: 2201531 },
+    targets: { bills: scenario.pots.bills, safety: scenario.safetyTarget },
+    draft: initialPlan(story),
     history,
     savings: [
       { ticker: story === "arjun" ? "ISAC" : "ISWD", amount: scenario.pots.grow, paused: false },
@@ -243,7 +247,7 @@ function seedWallet(story: Story): Wallet {
     salaryPosted: false,
     approved: false,
     skipped: false,
-    sendingHome: false,
+    planTransferId: null,
     managed: null,
     limits: { ...defaultLimits },
     halal: "not sure",
@@ -288,8 +292,8 @@ type AppStore = Snapshot & {
   jumpToPayday: () => void;
   updateWallet: (patch: Partial<Wallet>) => void;
   markRead: (id: string) => void;
-  updatePot: (pot: PotId, amount: number) => void;
-  move: (from: PotId | "cash", to: PotId | "cash", value: number) => boolean;
+  updatePart: (part: PlanPartId, amount: number) => void;
+  move: (from: SetAsideId | "cash", to: SetAsideId | "cash", value: number) => boolean;
   connect: (bank: string) => void;
   addCash: (amount: number, bank: string) => boolean;
   approvePlan: () => boolean;
@@ -310,6 +314,31 @@ type AppStore = Snapshot & {
 };
 
 export const appSessionKey = "trade-republic-app-v2";
+
+type LegacyWallet = Omit<
+  Wallet,
+  "pots" | "targets" | "draft" | "managedBalance" | "planTransferId"
+> & {
+  pots: Record<SetAsideId | "home" | "grow", number>;
+  targets: Record<SetAsideId, number>;
+  draft: Record<SetAsideId | "home" | "grow", number>;
+  sendingHome?: boolean;
+};
+
+function migrateWallet(wallet: LegacyWallet): Wallet {
+  const { pots, targets, draft, sendingHome, ...rest } = wallet;
+  const planTransfer = wallet.approved && sendingHome ? wallet.transfers[0] : undefined;
+  const family = wallet.approved ? (planTransfer?.amount ?? 0) : draft.home;
+  return {
+    ...rest,
+    cash: wallet.cash + pots.home,
+    managedBalance: pots.grow,
+    pots: { bills: pots.bills, safety: pots.safety },
+    targets: { bills: targets.bills, safety: targets.safety },
+    draft: { bills: draft.bills, safety: draft.safety, grow: draft.grow, family },
+    planTransferId: planTransfer?.id ?? null,
+  };
+}
 
 export const useAppStore = create<AppStore>()(
   persist(
@@ -422,19 +451,21 @@ export const useAppStore = create<AppStore>()(
           });
           if (get().banner?.id === id) set({ banner: null });
         },
-        updatePot: (pot, amount) => {
+        updatePart: (part, amount) => {
           if (!moneyIsValid(amount)) return;
           const wallet = active();
+          if (wallet.approved) return;
           const story = get().story;
-          const cap = planRemainder(story, wallet) + wallet.draft[pot];
+          const extraFee = part === "family" && !wallet.draft.family && amount ? transferFee : 0;
+          const cap = planRemainder(story, wallet) + wallet.draft[part] - extraFee;
           const floor =
-            story === "farah" && (pot === "home" || pot === "bills")
-              ? scenarios.farah.pots[pot]
+            story === "farah" && (part === "family" || part === "bills")
+              ? initialPlan("farah")[part]
               : 0;
           replace(
             {
               ...wallet,
-              draft: { ...wallet.draft, [pot]: Math.max(floor, Math.min(cap, amount)) },
+              draft: { ...wallet.draft, [part]: Math.max(floor, Math.min(cap, amount)) },
             },
             revision(),
           );
@@ -477,25 +508,29 @@ export const useAppStore = create<AppStore>()(
         approvePlan: () => {
           const wallet = active();
           const story = get().story;
-          const total = potsValue(wallet.draft);
+          const total = planCost(wallet.draft);
           if (
             wallet.approved ||
             wallet.draft.grow > wallet.limits.adviserAbove ||
+            total > scenarios[story].salary ||
             wallet.cash < total
           )
             return false;
-          const sendAmount = wallet.sendingHome ? remittanceAmount(story, wallet) : 0;
+          const sendAmount = wallet.draft.family;
           const recipient = wallet.recipients[0];
-          if (sendAmount && (!recipient || wallet.cash < total + transferFee)) return false;
+          if (sendAmount && !recipient) return false;
           const pots = { ...wallet.pots };
           const history = [...wallet.history];
           const transfers = [...wallet.transfers];
           for (const pot of potIds) {
-            const amount = wallet.draft[pot] - (pot === "home" ? sendAmount : 0);
+            const amount = wallet.draft[pot];
             pots[pot] += amount;
             if (amount)
-              history.unshift({ ...row("December payday", amount, "Payday plan", "Pots"), pot });
+              history.unshift({ ...row("December payday", amount, "Set aside", "Pots"), pot });
           }
+          const grow = wallet.draft.grow;
+          if (grow) history.unshift(row("Grow contribution", -grow, "Managed portfolio", "Orders"));
+          let planTransferId: string | null = null;
           if (sendAmount && recipient) {
             const { transfer, transaction } = prepareTransfer(
               recipient,
@@ -506,6 +541,7 @@ export const useAppStore = create<AppStore>()(
             );
             transfers.unshift(transfer);
             history.unshift(transaction);
+            planTransferId = transfer.id;
           }
           replace(
             {
@@ -513,6 +549,11 @@ export const useAppStore = create<AppStore>()(
               history,
               pots,
               transfers,
+              managed:
+                wallet.managed ??
+                (grow ? { risk: "Balanced", halal: wallet.halal === "yes" } : null),
+              managedBalance: wallet.managedBalance + grow,
+              planTransferId,
               approved: true,
               skipped: false,
               recipients:
@@ -521,7 +562,7 @@ export const useAppStore = create<AppStore>()(
                       item.id === recipient.id ? { ...item, last: sendAmount } : item,
                     )
                   : wallet.recipients,
-              cash: wallet.cash - total - (sendAmount ? transferFee : 0),
+              cash: wallet.cash - total,
             },
             revision(),
           );
@@ -638,6 +679,18 @@ export const useAppStore = create<AppStore>()(
     },
     {
       name: appSessionKey,
+      version: 1,
+      migrate: (persisted) => {
+        const { wallets, ...rest } = persisted as Partial<Snapshot> & {
+          wallets?: Record<Story, LegacyWallet>;
+        };
+        return wallets
+          ? {
+              ...rest,
+              wallets: { arjun: migrateWallet(wallets.arjun), farah: migrateWallet(wallets.farah) },
+            }
+          : rest;
+      },
       storage: createJSONStorage(() => sessionStorage),
       skipHydration: true,
       partialize: ({

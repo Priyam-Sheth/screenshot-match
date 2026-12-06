@@ -62,3 +62,14 @@ The drawer opens with two detents. The Playwright recording verifies dragging to
 | Landing to springboard, splash and Home | 4 | 4 | 4 | 4 | 5 | 4 | 4 | The App Store references begin in-app. The prototype pairs a simulated iOS launch with a visible demo disclosure. |
 
 The measured first launch took 2.44 seconds from click to unlocked Home. The replay check skipped the overlay within the same tab, and system Reduce Motion skipped the overlay in a fresh launch path.
+
+## Part 7 · Payday plan and balances
+
+| Screen or surface | iPhone realism | Hierarchy | Spacing | Motion | Data and logos | Copy and visual audit | Accessibility | Biggest reference gap |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| Home balance summary | 4 | 5 | 4 | 4 | 5 | 4 | 4 | Wise exposes multiple currency accounts. This app shows the three UAE balance categories. |
+| Payday overview and plan | 4 | 5 | 4 | 4 | 5 | 4 | 4 | Wio handles more savings goals. Here Bills and Safety have deliberately different roles from Family and Grow. |
+| Family receipt and tracking | 4 | 4 | 4 | 4 | 5 | 4 | 4 | Wise's arrival times come from real payment rails. The prototype simulates settlement. |
+| Grow holding | 4 | 4 | 4 | 4 | 4 | 4 | 4 | Live allocation and fees would come from a real managed portfolio. |
+
+Both personas approved the new model in Playwright. The Family transfer used the chosen recipient and recorded the quoted fee. Grow increased managed investments. The three Home amounts reconciled to the displayed total. Review led to two accessibility fixes. The Demo pill moved clear of mobile money rows, and route transitions use a snapshot so headings, actions and dialogs occur only once in the live document.

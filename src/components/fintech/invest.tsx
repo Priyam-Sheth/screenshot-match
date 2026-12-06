@@ -82,9 +82,7 @@ function Allocation() {
   const colors = ["#191919", "#4d555e", "#8a7047", "#839082"];
   const values = kinds.map((kind) =>
     kind === "Managed"
-      ? wallet.managed
-        ? wallet.pots.grow
-        : 0
+      ? wallet.managedBalance
       : wallet.holdings
           .filter((item) => assetByTicker(item.ticker)?.kind === kind)
           .reduce((sum, item) => sum + orderValue(item), 0),
@@ -166,6 +164,14 @@ export function Invest() {
             </select>
           </label>
           <Group>
+            {wallet.managedBalance > 0 && (
+              <ListRow
+                title="Managed portfolio"
+                subtitle={wallet.managed ? `${wallet.managed.risk} · Grow` : "Grow"}
+                trailing={<AmountText value={wallet.managedBalance} roll />}
+                to="/app/invest/risk"
+              />
+            )}
             {positions.map(({ asset, units, value, change }) => (
               <ListRow
                 key={asset.ticker}

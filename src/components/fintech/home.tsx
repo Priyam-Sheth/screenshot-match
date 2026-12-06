@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowDownLeft } from "@phosphor-icons/react/dist/csr/ArrowDownLeft";
 import { ArrowUpRight } from "@phosphor-icons/react/dist/csr/ArrowUpRight";
@@ -18,9 +18,9 @@ import {
   Sheet,
   Stepper,
 } from "@/components/ui/app-kit";
-import { potIds, potWhy, profiles } from "@/data/app-demo";
-import { potNames, scenarios, type PotId } from "@/data/scenarios";
-import { useAppStore, useWallet, walletTotal } from "@/state/store";
+import { potIds, potWhy, profiles, type SetAsideId } from "@/data/app-demo";
+import { potNames, scenarios } from "@/data/scenarios";
+import { holdingsValue, potsValue, useAppStore, useWallet, walletTotal } from "@/state/store";
 import { AccountChart } from "./chart";
 import { Action, DetailLine, Empty, Screen, TransactionRow } from "./shared";
 
@@ -31,6 +31,10 @@ export function Home() {
   const systemReduced = useReducedMotion();
   const hide = useAppStore((state) => state.setPreferences);
   const wallet = useWallet();
+  const total = walletTotal(wallet);
+  const [live, setLive] = useState<{ source: number; value: number }>();
+  const updateLive = useCallback((source: number, value: number) => setLive({ source, value }), []);
+  const investmentValue = holdingsValue(wallet) + (live?.source === total ? live.value - total : 0);
   return (
     <main className="fs-page">
       <NavBar
@@ -51,9 +55,10 @@ export function Home() {
       </NavBar>
       <h1 className="sr-only">Home</h1>
       <AccountChart
-        value={walletTotal(wallet)}
+        value={total}
         movement={story === "arjun" ? 18240 : 28863}
         label="Total value"
+        onLiveValue={updateLive}
         roll
         action={
           <IconButton
@@ -64,11 +69,17 @@ export function Home() {
           </IconButton>
         }
       />
-      <Group title="Cash">
+      <Group>
+        <ListRow title="Available to spend" trailing={<AmountText value={wallet.cash} roll />} />
         <ListRow
-          title="Available cash"
-          subtitle="3.50% a year (Example)"
-          trailing={<AmountText value={wallet.cash} roll />}
+          title="Set aside"
+          subtitle="Bills and Safety"
+          trailing={<AmountText value={potsValue(wallet.pots)} roll />}
+        />
+        <ListRow
+          title="Investments"
+          trailing={<AmountText value={investmentValue} roll />}
+          to="/app/invest"
         />
       </Group>
       <div className="fs-actions">
@@ -80,7 +91,7 @@ export function Home() {
         </Action>
       </div>
       <section className="fs-group">
-        <SectionHeader>Pots</SectionHeader>
+        <SectionHeader>Set aside pots</SectionHeader>
         <motion.ul
           className="fs-pots-grid"
           {...(!reduced && !systemReduced ? { layoutId: "allocation" } : {})}
@@ -121,26 +132,6 @@ export function Home() {
           to="/app/payday/proposal"
         />
       </Group>
-      {wallet.approved && (
-        <div
-          className="fs-allocation"
-          role="img"
-          aria-label="December salary split across Bills, Home, Safety, Grow and Left to spend"
-        >
-          {[
-            ...potIds.map((id) => wallet.draft[id]),
-            scenarios[story].salary - potIds.reduce((sum, id) => sum + wallet.draft[id], 0),
-          ].map((amount, index) => (
-            <span
-              key={index}
-              style={{
-                flex: amount,
-                background: ["#151515", "#535b62", "#7d776d", "#8d9a8b", "#d0d0d0"][index],
-              }}
-            />
-          ))}
-        </div>
-      )}
       <Group title="Recent">
         {wallet.history
           .filter((item) => item.kind !== "Pots")
@@ -153,11 +144,11 @@ export function Home() {
     </main>
   );
 }
-export function PotDetail({ pot }: { pot: PotId }) {
+export function PotDetail({ pot }: { pot: SetAsideId }) {
   const wallet = useWallet();
   const reduced = useAppStore((state) => state.reduceMotion);
   const systemReduced = useReducedMotion();
-  const [destination, setDestination] = useState<PotId | "cash">("cash");
+  const [destination, setDestination] = useState<SetAsideId | "cash">("cash");
   const [amount, setAmount] = useState(0);
   const [target, setTarget] = useState(wallet.targets[pot] / 100);
   const [sheet, setSheet] = useState<"move" | "target" | null>(null);
@@ -240,7 +231,7 @@ export function PotDetail({ pot }: { pot: PotId }) {
               Destination
               <select
                 value={destination}
-                onChange={(event) => setDestination(event.target.value as PotId | "cash")}
+                onChange={(event) => setDestination(event.target.value as SetAsideId | "cash")}
               >
                 <option value="cash">Cash</option>
                 {potIds

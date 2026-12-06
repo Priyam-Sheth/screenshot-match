@@ -98,6 +98,7 @@ export function AccountChart({
   seed = label,
   volatility,
   headlineLayout,
+  onLiveValue,
 }: {
   value: number;
   movement: number;
@@ -108,6 +109,7 @@ export function AccountChart({
   seed?: string;
   volatility?: number;
   headlineLayout?: string;
+  onLiveValue?: (source: number, current: number) => void;
 }) {
   const date = useAppStore((state) => state.date);
   const masked = useAppStore((state) => state.hiddenAmounts);
@@ -136,6 +138,7 @@ export function AccountChart({
   const prices = useLivePrice(base.at(-1)!, intraday && !still);
   const points = intraday && prices ? [...base, ...prices] : base;
   const last = points.at(-1)!;
+  useEffect(() => onLiveValue?.(value, last.value), [onLiveValue, value, last.value]);
   const maxIndex = points.length - 1;
   const point = cursor === null ? null : points[Math.min(maxIndex, cursor)]!;
   const previousClose = Math.max(0, value - movement);

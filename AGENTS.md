@@ -10,7 +10,7 @@ WORKING AGREEMENT
 - After each change, report: what you built, what you skipped, and any rule below you could not meet.
 
 THE PRODUCT IN ONE SENTENCE
-Your salary lands, the app proposes a plan in AED across four pots (Bills, Home, Safety, Grow), shows every fee and the bad year first, and nothing moves until you approve.
+Your salary lands, the app proposes a payday plan in AED across four parts (Bills, Family, Safety, Grow), shows every fee and the bad year first, and nothing moves until you approve. Bills and Safety are set aside in pots, Family goes to a saved recipient, and Grow funds the linked portfolio.
 
 USERS
 - Arjun, 29, QA engineer in Dubai, rents alone, net AED 12,000/month. Wants to start investing, fears losses and scams, freezes at the first product choice.
@@ -37,7 +37,7 @@ WRITING (every string)
 - Never invent facts: no licence numbers, awards, customer counts, partner banks or returns. Example values show a visible "Example" label.
 
 PRODUCT RULES
-- Nothing moves without explicit approval. Viewing a plan or the Grow pot never creates an investment.
+- Nothing moves without explicit approval. Viewing a plan or the Invest tab never creates an investment. Approval applies the Family transfer and Grow contribution once.
 - The payday preview remains read-only. Use deliberate Hold to confirm or Swipe to confirm and simulated Face ID for money movement.
 - Losses before gains: bad year first, with a minus sign and the words "Bad year".
 - No pre-selected investing, sales countdowns, or guilt copy. A transfer quote expires after 30 seconds and refreshes without blocking review.
@@ -59,7 +59,7 @@ ACCESSIBILITY: WCAG 2.2 AA, every item is a release blocker
 - Text in rem; layout reflows at 320px; works at 200% zoom.
 - <html lang="en">. Any Arabic text sits in an element with lang="ar" dir="rtl". Use logical CSS (ps/pe, ms/me, start/end) everywhere so Arabic can be added later without layout work.
 - Support sits in Profile. Home and Invest link to the notification inbox.
-Targets on mobile Lighthouse: Accessibility 100, Best Practices 95+, Performance 85+.
+Targets on mobile Lighthouse: Accessibility 100, Best Practices 95+, Performance 90+ on all five tabs.
 
 UAE CONVENTIONS
 - AED with comma thousands. Dates as Today, Yesterday, then weekday and date. Times are 12-hour. Gulf Standard Time. Weekend Saturday–Sunday. Phone numbers +971.
@@ -78,3 +78,5 @@ UAE CONVENTIONS
 - Keep keyboard, pointer and touch paths to each money action. Use one haptic helper and treat missing device feedback as a normal browser state.
 - Keep drawer headings, detents and close actions within an accessible modal. Return focus to the trigger after dismissal.
 - Keep launch choreography under 2.5 seconds, play it once per session, and bypass it for reduced motion and direct app visits.
+- Keep account balances separate from plan parts. Home must reconcile cash, Bills and Safety, and investments. Family and its fee leave the account on approval.
+- Animate a snapshot of the old route so the app has only one live set of controls and headings during a transition.

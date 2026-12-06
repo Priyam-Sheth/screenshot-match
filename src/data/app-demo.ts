@@ -78,13 +78,28 @@ export type Asset = (typeof assets)[number];
 export const assetByTicker = (ticker: string) => assets.find((asset) => asset.ticker === ticker);
 export const usdToAed = 3.6725;
 export const aedPrice = (asset: Asset) => asset.price * (asset.currency === "USD" ? usdToAed : 1);
-export const potIds: readonly PotId[] = ["bills", "home", "safety", "grow"];
-export const potWhy: Record<PotId, string> = {
-  bills: "Upcoming bills",
-  home: "Family transfers and trips home",
-  safety: "3 months of essentials",
-  grow: "Long-term investing",
+export const potIds = ["bills", "safety"] as const;
+export type SetAsideId = (typeof potIds)[number];
+export const planPartIds = ["bills", "family", "safety", "grow"] as const;
+export type PlanPartId = (typeof planPartIds)[number];
+export type PlanParts = Record<PlanPartId, number>;
+export const planPartNames: Record<PlanPartId, string> = {
+  bills: "Bills",
+  family: "Family",
+  safety: "Safety",
+  grow: "Grow",
 };
+export const planPartWhy: Record<PlanPartId, string> = {
+  bills: "Upcoming bills",
+  family: "Transfer to your saved recipient",
+  safety: "3 months of essentials",
+  grow: "Investment into your linked portfolio",
+};
+export const potWhy = { bills: planPartWhy.bills, safety: planPartWhy.safety };
+export function initialPlan(story: Story): PlanParts {
+  const { bills, home, safety, grow } = scenarios[story].pots;
+  return { bills, family: home, safety, grow };
+}
 
 const merchants = [
   ["Carrefour", "Groceries", "CF", 130, "CARREFOUR MOE DUBAI AE", 18742],

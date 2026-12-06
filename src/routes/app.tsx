@@ -7,7 +7,7 @@ import {
   useRouterState,
 } from "@tanstack/react-router";
 import { IconContext } from "@phosphor-icons/react/dist/lib/context";
-import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from "framer-motion";
+import { LayoutGroup, motion, useReducedMotion } from "framer-motion";
 import { DeviceFrame } from "@/components/layouts/app-device";
 import { TabBar } from "@/components/layouts/app-tabs";
 import { Banner } from "@/components/ui/app-kit";
@@ -15,17 +15,6 @@ import { useAppStore } from "@/state/store";
 export const Route = createFileRoute("/app")({ component: AppLayout });
 const roots = ["/app/home", "/app/invest", "/app/payday", "/app/payments", "/app/profile"];
 const spring = { type: "spring", stiffness: 380, damping: 38, duration: 0.35 } as const;
-const routeMotion = {
-  enter: (direction: number) => ({ x: direction > 0 ? "100%" : direction < 0 ? "-30%" : 0 }),
-  active: { x: 0 },
-  exit: (direction: number) => ({
-    x: direction > 0 ? "-30%" : direction < 0 ? "100%" : 0,
-    opacity: direction === 0 ? 0 : 1,
-    position: "absolute" as const,
-    inset: 0,
-    pointerEvents: "none" as const,
-  }),
-};
 
 function AppLayout() {
   const router = useRouter();
@@ -44,13 +33,19 @@ function AppLayout() {
   useEffect(
     () =>
       router.subscribe("onBeforeNavigate", ({ fromLocation, toLocation }) => {
-        if (!fromLocation || roots.includes(toLocation.pathname)) {
-          setDirection(0);
-        } else {
-          setDirection(toLocation.state.__TSR_index < fromLocation.state.__TSR_index ? -1 : 1);
-        }
+        const fromApp = fromLocation?.pathname.startsWith("/app/");
+        const toApp = toLocation.pathname.startsWith("/app/");
+        const next =
+          still || !fromLocation || !fromApp || !toApp || roots.includes(toLocation.pathname)
+            ? 0
+            : toLocation.state.__TSR_index < fromLocation.state.__TSR_index
+              ? -1
+              : 1;
+        document.documentElement.dataset["appNavigation"] =
+          next > 0 ? "push" : next < 0 ? "pop" : "tab";
+        setDirection(next);
       }),
-    [router],
+    [router, still],
   );
   useEffect(() => {
     if (locked || path !== resolvedPath) return;
@@ -98,21 +93,22 @@ function AppLayout() {
             ) : null
           }
         >
-          <AnimatePresence initial={false} custom={still || locked ? 0 : direction}>
-            <motion.div
-              key={path}
-              className="fs-route-layer"
-              data-push={!still && direction > 0}
-              custom={still || locked ? 0 : direction}
-              variants={routeMotion}
-              initial={still || locked || !direction ? false : "enter"}
-              animate="active"
-              exit="exit"
-              transition={still || locked || !direction ? { duration: 0 } : spring}
-            >
-              <Outlet />
-            </motion.div>
-          </AnimatePresence>
+          <motion.div
+            key={path}
+            className="fs-route-layer"
+            initial={
+              still ||
+              locked ||
+              !direction ||
+              typeof globalThis.document?.startViewTransition === "function"
+                ? false
+                : { x: direction > 0 ? "100%" : "-30%" }
+            }
+            animate={{ x: 0 }}
+            transition={still ? { duration: 0 } : spring}
+          >
+            <Outlet />
+          </motion.div>
         </DeviceFrame>
       </LayoutGroup>
     </IconContext.Provider>
