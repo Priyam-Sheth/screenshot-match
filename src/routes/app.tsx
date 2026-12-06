@@ -1,24 +1,42 @@
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import { createFileRoute, Outlet, useLocation } from "@tanstack/react-router";
+import { IconContext } from "@phosphor-icons/react";
+import { motion, useReducedMotion } from "framer-motion";
+import { DeviceFrame } from "@/components/layouts/app-device";
+import { TabBar } from "@/components/layouts/app-tabs";
+import { Banner } from "@/components/ui/app-kit";
+import { useAppStore } from "@/state/store";
 export const Route = createFileRoute("/app")({ component: AppLayout });
 function AppLayout() {
   const path = useLocation({ select: (location) => location.pathname });
-  const previous = useRef(path);
+  const banner = useAppStore((state) => state.banner);
+  const dismiss = useAppStore((state) => state.dismissBanner);
+  const locked = useAppStore((state) => state.locked);
+  const inAppReduced = useAppStore((state) => state.reduceMotion);
+  const systemReduced = useReducedMotion();
+  const still = inAppReduced || systemReduced;
   useEffect(() => {
-    const from = previous.current;
-    previous.current = path;
-    if (from === path || path.endsWith("/approve")) return;
+    if (locked) return;
     const frame = requestAnimationFrame(() => {
       if (document.querySelector('[role="dialog"]')) return;
-      const approval = from.endsWith("/approve") && path.endsWith("/review");
-      const selector = approval ? "#approve-plan" : "#main-content h1:not(.sr-only)";
-      const target = document.querySelector<HTMLElement>(selector) ?? document.getElementById("main-content");
+      document.getElementById("app-content")?.scrollTo(0, 0);
+      const target = document.querySelector<HTMLElement>("#app-content h1") ?? document.getElementById("app-content");
       if (target) {
         if (target.matches("h1")) target.tabIndex = -1;
-        target.focus({ preventScroll: !approval });
+        target.focus({ preventScroll: true });
       }
     });
     return () => cancelAnimationFrame(frame);
-  }, [path]);
-  return <Outlet />;
+  }, [path, locked]);
+  return (
+    <IconContext.Provider value={{ size: 24, weight: "regular" }}>
+      <DeviceFrame navigation={<TabBar path={path} />}
+        notice={!locked && banner ? <Banner title={banner.title} body={banner.body} to={banner.path} onDismiss={dismiss} /> : null}>
+        <motion.div key={path} initial={still ? false : { x: 16 }} animate={{ x: 0 }}
+          transition={still ? { duration: 0 } : { type: "spring", stiffness: 380, damping: 38, duration: 0.35 }}>
+          <Outlet />
+        </motion.div>
+      </DeviceFrame>
+    </IconContext.Provider>
+  );
 }

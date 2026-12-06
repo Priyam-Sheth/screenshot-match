@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { HomeScreen } from "@/components/plan/plan-screens";
+import { TabEntry } from "@/components/fintech/tab-entry";
 import { pageHead } from "@/lib/page-head";
 export const Route = createFileRoute("/app/home")({
   head: () => pageHead("Home", "Your active payday plan."),
-  component: HomeScreen,
+  component: () => <TabEntry tab="Home" />,
 });

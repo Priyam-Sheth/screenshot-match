@@ -96,7 +96,7 @@ function DemoOptions({ onAction }: { onAction?: () => void }) {
         })} />
       <Button variant="secondary" onClick={() => action(() => {
         useAppStore.getState().jumpToPayday();
-        home();
+        void navigate({ to: "/app/payday" });
       })}>Jump to payday</Button>
       <Button variant="secondary" onClick={() => {
         const arrived = useAppStore.getState().arrive();
@@ -113,7 +113,7 @@ function DemoOptions({ onAction }: { onAction?: () => void }) {
   );
 }
 
-export function DeviceFrame({ children, navigation }: { children: ReactNode; navigation?: ReactNode }) {
+export function DeviceFrame({ children, navigation, notice }: { children: ReactNode; navigation?: ReactNode; notice?: ReactNode }) {
   const locked = useAppStore((state) => state.locked);
   const reduceMotion = useAppStore((state) => state.reduceMotion);
   const reduceTransparency = useAppStore((state) => state.reduceTransparency);
@@ -140,6 +140,7 @@ export function DeviceFrame({ children, navigation }: { children: ReactNode; nav
         </div>
         {navigation && <div className="fs-nav-slot" inert={locked}>{navigation}</div>}
         <div className="fs-home-indicator" aria-hidden="true" />
+        {notice}
         {ready && locked && <LockScreen />}
       </div>
       <aside className="fs-controls" aria-label="Prototype controls">

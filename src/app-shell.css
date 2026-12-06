@@ -67,6 +67,8 @@
 .fs-icon-button { display: inline-grid; place-items: center; min-inline-size: 2.75rem; min-block-size: 2.75rem; border-radius: 50%; position: relative; flex: 0 0 auto; text-decoration: none; }
 .fs-icon-button:hover { background: var(--fs-panel); }
 .fs-count { position: absolute; inset-block-start: 0.125rem; inset-inline-end: 0.15rem; border-radius: 1rem; padding-inline: 0.23rem; min-inline-size: 0.875rem; text-align: center; background: #000; color: #fff; font-size: 0.65rem; }
+.fs-inbox-mark { display: grid; place-items: center; position: relative; inline-size: 2.5rem; block-size: 2.5rem; background: var(--fs-panel); border-radius: 50%; }
+.fs-unread { position: absolute; inset-inline-end: 0.15rem; inset-block-start: 0.12rem; background: #000; border: 2px solid #fff; border-radius: 50%; inline-size: 0.7rem; block-size: 0.7rem; }
 .fs-nav { display: flex; align-items: center; gap: 0.25rem; position: sticky; inset-block-start: 0; z-index: 5; margin-inline: calc(-1 * var(--fs-gutter)); padding: 0.35rem var(--fs-gutter); min-block-size: 3.5rem; background: var(--fs-surface); }
 .fs-nav[data-scrolled="true"] { background: var(--fs-glass); backdrop-filter: blur(20px); border-block-end: 1px solid var(--fs-divider); }
 .fs-nav-compact { flex: 1; min-inline-size: 0; text-align: center; text-overflow: ellipsis; overflow: hidden; white-space: nowrap; font-size: 0.9rem; font-weight: 650; }

@@ -14,6 +14,7 @@ import { Route as AppRouteImport } from './routes/app'
 import { Route as AppIndexRouteImport } from './routes/app.index'
 import { Route as AppActivityRouteImport } from './routes/app.activity'
 import { Route as AppHomeRouteImport } from './routes/app.home'
+import { Route as AppNotificationsRouteImport } from './routes/app.notifications'
 import { Route as AppSettingsRouteImport } from './routes/app.settings'
 import { Route as AppStoryApproveRouteImport } from './routes/app.$story.approve'
 import { Route as AppStoryProposalRouteImport } from './routes/app.$story.proposal'
@@ -25,6 +26,10 @@ import { Route as AppArjunTrustRouteImport } from './routes/app.arjun.trust'
 import { Route as AppFarahConnectRouteImport } from './routes/app.farah.connect'
 import { Route as AppFarahPaydayRouteImport } from './routes/app.farah.payday'
 import { Route as AppFarahProtectRouteImport } from './routes/app.farah.protect'
+import { Route as AppInvestIndexRouteImport } from './routes/app.invest.index'
+import { Route as AppPaydayIndexRouteImport } from './routes/app.payday.index'
+import { Route as AppPaymentsIndexRouteImport } from './routes/app.payments.index'
+import { Route as AppProfileIndexRouteImport } from './routes/app.profile.index'
 import { Route as AppSettingsIndexRouteImport } from './routes/app.settings.index'
 import { Route as AppSettingsLimitsRouteImport } from './routes/app.settings.limits'
 
@@ -51,6 +56,11 @@ const AppActivityRoute = AppActivityRouteImport.update({
 const AppHomeRoute = AppHomeRouteImport.update({
   id: '/home',
   path: '/home',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppNotificationsRoute = AppNotificationsRouteImport.update({
+  id: '/notifications',
+  path: '/notifications',
   getParentRoute: () => AppRoute,
 } as any)
 const AppSettingsRoute = AppSettingsRouteImport.update({
@@ -108,6 +118,26 @@ const AppFarahProtectRoute = AppFarahProtectRouteImport.update({
   path: '/farah/protect',
   getParentRoute: () => AppRoute,
 } as any)
+const AppInvestIndexRoute = AppInvestIndexRouteImport.update({
+  id: '/invest/',
+  path: '/invest/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPaydayIndexRoute = AppPaydayIndexRouteImport.update({
+  id: '/payday/',
+  path: '/payday/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPaymentsIndexRoute = AppPaymentsIndexRouteImport.update({
+  id: '/payments/',
+  path: '/payments/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppProfileIndexRoute = AppProfileIndexRouteImport.update({
+  id: '/profile/',
+  path: '/profile/',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppSettingsIndexRoute = AppSettingsIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -124,6 +154,7 @@ export interface FileRoutesByFullPath {
   '/app': typeof AppRouteWithChildren
   '/app/activity': typeof AppActivityRoute
   '/app/home': typeof AppHomeRoute
+  '/app/notifications': typeof AppNotificationsRoute
   '/app/settings': typeof AppSettingsRouteWithChildren
   '/app/': typeof AppIndexRoute
   '/app/$story/approve': typeof AppStoryApproveRoute
@@ -137,12 +168,17 @@ export interface FileRoutesByFullPath {
   '/app/farah/payday': typeof AppFarahPaydayRoute
   '/app/farah/protect': typeof AppFarahProtectRoute
   '/app/settings/limits': typeof AppSettingsLimitsRoute
+  '/app/invest/': typeof AppInvestIndexRoute
+  '/app/payday/': typeof AppPaydayIndexRoute
+  '/app/payments/': typeof AppPaymentsIndexRoute
+  '/app/profile/': typeof AppProfileIndexRoute
   '/app/settings/': typeof AppSettingsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/app/activity': typeof AppActivityRoute
   '/app/home': typeof AppHomeRoute
+  '/app/notifications': typeof AppNotificationsRoute
   '/app': typeof AppIndexRoute
   '/app/$story/approve': typeof AppStoryApproveRoute
   '/app/$story/proposal': typeof AppStoryProposalRoute
@@ -155,6 +191,10 @@ export interface FileRoutesByTo {
   '/app/farah/payday': typeof AppFarahPaydayRoute
   '/app/farah/protect': typeof AppFarahProtectRoute
   '/app/settings/limits': typeof AppSettingsLimitsRoute
+  '/app/invest': typeof AppInvestIndexRoute
+  '/app/payday': typeof AppPaydayIndexRoute
+  '/app/payments': typeof AppPaymentsIndexRoute
+  '/app/profile': typeof AppProfileIndexRoute
   '/app/settings': typeof AppSettingsIndexRoute
 }
 export interface FileRoutesById {
@@ -163,6 +203,7 @@ export interface FileRoutesById {
   '/app': typeof AppRouteWithChildren
   '/app/activity': typeof AppActivityRoute
   '/app/home': typeof AppHomeRoute
+  '/app/notifications': typeof AppNotificationsRoute
   '/app/settings': typeof AppSettingsRouteWithChildren
   '/app/': typeof AppIndexRoute
   '/app/$story/approve': typeof AppStoryApproveRoute
@@ -176,6 +217,10 @@ export interface FileRoutesById {
   '/app/farah/payday': typeof AppFarahPaydayRoute
   '/app/farah/protect': typeof AppFarahProtectRoute
   '/app/settings/limits': typeof AppSettingsLimitsRoute
+  '/app/invest/': typeof AppInvestIndexRoute
+  '/app/payday/': typeof AppPaydayIndexRoute
+  '/app/payments/': typeof AppPaymentsIndexRoute
+  '/app/profile/': typeof AppProfileIndexRoute
   '/app/settings/': typeof AppSettingsIndexRoute
 }
 export interface FileRouteTypes {
@@ -185,6 +230,7 @@ export interface FileRouteTypes {
     | '/app'
     | '/app/activity'
     | '/app/home'
+    | '/app/notifications'
     | '/app/settings'
     | '/app/'
     | '/app/$story/approve'
@@ -198,12 +244,17 @@ export interface FileRouteTypes {
     | '/app/farah/payday'
     | '/app/farah/protect'
     | '/app/settings/limits'
+    | '/app/invest/'
+    | '/app/payday/'
+    | '/app/payments/'
+    | '/app/profile/'
     | '/app/settings/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/app/activity'
     | '/app/home'
+    | '/app/notifications'
     | '/app'
     | '/app/$story/approve'
     | '/app/$story/proposal'
@@ -216,6 +267,10 @@ export interface FileRouteTypes {
     | '/app/farah/payday'
     | '/app/farah/protect'
     | '/app/settings/limits'
+    | '/app/invest'
+    | '/app/payday'
+    | '/app/payments'
+    | '/app/profile'
     | '/app/settings'
   id:
     | '__root__'
@@ -223,6 +278,7 @@ export interface FileRouteTypes {
     | '/app'
     | '/app/activity'
     | '/app/home'
+    | '/app/notifications'
     | '/app/settings'
     | '/app/'
     | '/app/$story/approve'
@@ -236,6 +292,10 @@ export interface FileRouteTypes {
     | '/app/farah/payday'
     | '/app/farah/protect'
     | '/app/settings/limits'
+    | '/app/invest/'
+    | '/app/payday/'
+    | '/app/payments/'
+    | '/app/profile/'
     | '/app/settings/'
   fileRoutesById: FileRoutesById
 }
@@ -279,6 +339,13 @@ declare module '@tanstack/react-router' {
       path: '/home'
       fullPath: '/app/home'
       preLoaderRoute: typeof AppHomeRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/notifications': {
+      id: '/app/notifications'
+      path: '/notifications'
+      fullPath: '/app/notifications'
+      preLoaderRoute: typeof AppNotificationsRouteImport
       parentRoute: typeof AppRoute
     }
     '/app/settings': {
@@ -358,6 +425,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppFarahProtectRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/invest/': {
+      id: '/app/invest/'
+      path: '/invest'
+      fullPath: '/app/invest/'
+      preLoaderRoute: typeof AppInvestIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/payday/': {
+      id: '/app/payday/'
+      path: '/payday'
+      fullPath: '/app/payday/'
+      preLoaderRoute: typeof AppPaydayIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/payments/': {
+      id: '/app/payments/'
+      path: '/payments'
+      fullPath: '/app/payments/'
+      preLoaderRoute: typeof AppPaymentsIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/profile/': {
+      id: '/app/profile/'
+      path: '/profile'
+      fullPath: '/app/profile/'
+      preLoaderRoute: typeof AppProfileIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/settings/': {
       id: '/app/settings/'
       path: '/'
@@ -392,6 +487,7 @@ const AppSettingsRouteWithChildren = AppSettingsRoute._addFileChildren(
 interface AppRouteChildren {
   AppActivityRoute: typeof AppActivityRoute
   AppHomeRoute: typeof AppHomeRoute
+  AppNotificationsRoute: typeof AppNotificationsRoute
   AppSettingsRoute: typeof AppSettingsRouteWithChildren
   AppIndexRoute: typeof AppIndexRoute
   AppStoryApproveRoute: typeof AppStoryApproveRoute
@@ -404,11 +500,16 @@ interface AppRouteChildren {
   AppFarahConnectRoute: typeof AppFarahConnectRoute
   AppFarahPaydayRoute: typeof AppFarahPaydayRoute
   AppFarahProtectRoute: typeof AppFarahProtectRoute
+  AppInvestIndexRoute: typeof AppInvestIndexRoute
+  AppPaydayIndexRoute: typeof AppPaydayIndexRoute
+  AppPaymentsIndexRoute: typeof AppPaymentsIndexRoute
+  AppProfileIndexRoute: typeof AppProfileIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
   AppActivityRoute: AppActivityRoute,
   AppHomeRoute: AppHomeRoute,
+  AppNotificationsRoute: AppNotificationsRoute,
   AppSettingsRoute: AppSettingsRouteWithChildren,
   AppIndexRoute: AppIndexRoute,
   AppStoryApproveRoute: AppStoryApproveRoute,
@@ -421,6 +522,10 @@ const AppRouteChildren: AppRouteChildren = {
   AppFarahConnectRoute: AppFarahConnectRoute,
   AppFarahPaydayRoute: AppFarahPaydayRoute,
   AppFarahProtectRoute: AppFarahProtectRoute,
+  AppInvestIndexRoute: AppInvestIndexRoute,
+  AppPaydayIndexRoute: AppPaydayIndexRoute,
+  AppPaymentsIndexRoute: AppPaymentsIndexRoute,
+  AppProfileIndexRoute: AppProfileIndexRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
