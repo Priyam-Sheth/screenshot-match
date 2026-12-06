@@ -1,11 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { TrustScreen } from "@/components/plan/arjun-screens";
-import { pageHead } from "@/lib/page-head";
-export const Route = createFileRoute("/app/arjun/trust")({
-  head: () =>
-    pageHead(
-      "Trust · Arjun",
-      "Trust for Arjun's Trade Republic UAE payday plan.",
-    ),
-  component: TrustScreen,
-});
+import { ArjunStart } from "@/components/fintech/payday";
+
+export const Route = createFileRoute("/app/arjun/trust")({ component: Page });
+function Page() { return <ArjunStart stage="trust" />; }

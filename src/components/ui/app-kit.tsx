@@ -49,12 +49,19 @@ export function ListRow({ title, subtitle, leading, trailing, to, onClick, arrow
   onClick?: (() => void) | undefined; arrow?: boolean; swipe?: () => void;
 }) {
   const start = useRef<number | null>(null);
+  const swiped = useRef(false);
   const contents = <>{leading}<span className="fs-row-copy"><span>{title}</span>{subtitle && <span className="fs-muted">{subtitle}</span>}</span>
     {trailing && <span className="fs-row-trailing">{trailing}</span>}{arrow && <CaretRight size={16} aria-hidden="true" />}</>;
   return (
-    <li onPointerDown={(event) => { if (swipe) start.current = event.clientX; }}
-      onPointerUp={(event) => { if (swipe && start.current !== null && start.current - event.clientX > 56) swipe(); start.current = null; }}>
-      {to ? <Link to={to} className="fs-row" onClick={onClick}>{contents}</Link> : onClick
+    <li onPointerDown={(event) => { swiped.current = false; if (swipe) start.current = event.clientX; }}
+      onPointerUp={(event) => {
+        if (swipe && start.current !== null && start.current - event.clientX > 56) { swiped.current = true; swipe(); }
+        start.current = null;
+      }}>
+      {to ? <Link to={to} className="fs-row" onClick={(event) => {
+        if (swiped.current && event.detail > 0) { event.preventDefault(); swiped.current = false; }
+        else onClick?.();
+      }}>{contents}</Link> : onClick
         ? <button type="button" className="fs-row" onClick={onClick}>{contents}</button>
         : <div className="fs-row">{contents}</div>}
     </li>
@@ -79,7 +86,7 @@ export function IconButton({ label, children, onClick, to, count }: {
     ? <Link to={to} aria-label={label} className="fs-icon-button">{contents}</Link>
     : <button type="button" aria-label={label} className="fs-icon-button" onClick={onClick}>{contents}</button>;
 }
-export function NavBar({ title, children, back, inbox }: { title?: string; children?: ReactNode; back?: string; inbox?: boolean }) {
+export function NavBar({ title, children, back, inbox, leading }: { title?: string; children?: ReactNode; back?: string; inbox?: boolean; leading?: ReactNode }) {
   const unread = useAppStore((state) => state.wallets[state.story].notifications.filter((item) => !item.read).length);
   const header = useRef<HTMLElement>(null);
   const [scrolled, setScrolled] = useState(false);
@@ -94,6 +101,7 @@ export function NavBar({ title, children, back, inbox }: { title?: string; child
     <>
       <header ref={header} className="fs-nav" data-scrolled={scrolled}>
         {back && <IconButton label="Back" to={back}><ArrowLeft aria-hidden="true" /></IconButton>}
+        {leading}
         <span className="fs-nav-compact" aria-hidden="true">{scrolled ? title : null}</span>
         {children}
         {inbox && <IconButton label={unread ? `Notifications, ${unread} unread` : "Notifications"} to="/app/notifications" count={unread}><Bell aria-hidden="true" /></IconButton>}
@@ -105,7 +113,7 @@ export function NavBar({ title, children, back, inbox }: { title?: string; child
 export function Banner({ title, body, to, onDismiss }: { title: string; body: string; to: string; onDismiss?: () => void }) {
   return (
     <aside className="fs-banner" aria-live="polite">
-      <Link to={to} className="fs-banner-link">
+      <Link to={to} className="fs-banner-link" onClick={onDismiss}>
         <span className="fs-banner-meta"><Monogram text="TR" /> Trade Republic <small>now</small></span>
         <strong>{title}</strong><span>{body}</span>
       </Link>

@@ -20,7 +20,7 @@ function AppLayout() {
     const frame = requestAnimationFrame(() => {
       if (document.querySelector('[role="dialog"]')) return;
       document.getElementById("app-content")?.scrollTo(0, 0);
-      const target = document.querySelector<HTMLElement>("#app-content h1") ?? document.getElementById("app-content");
+      const target = document.querySelector<HTMLElement>("#app-content h1:not(.sr-only)") ?? document.getElementById("app-content");
       if (target) {
         if (target.matches("h1")) target.tabIndex = -1;
         target.focus({ preventScroll: true });

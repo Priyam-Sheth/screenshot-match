@@ -1,0 +1,245 @@
+import { useState } from "react";
+import { useNavigate } from "@tanstack/react-router";
+import { MagnifyingGlass, Star } from "@phosphor-icons/react";
+import { FaceDialog } from "@/components/layouts/app-device";
+import { AmountText, Button, Chip, Group, IconButton, ListRow, Monogram, SegmentedControl, Sheet, Skeleton, SwipeToConfirm } from "@/components/ui/app-kit";
+import { aedPrice, assetByTicker, assets, type Asset, type Transaction } from "@/data/app-demo";
+import { percentage } from "@/lib/app-money";
+import { holdingsValue, orderQuote, orderValue, useAppStore, useWallet } from "@/state/store";
+import { AccountChart } from "./chart";
+import { Action, DetailLine, Empty, Info, Keypad, NumberField, Screen } from "./shared";
+
+const holdingsTabs = ["Holdings", "Savings plans", "Watchlist"] as const;
+const searchFilters = ["All", "Stocks", "ETFs", "Halal", "Gold"] as const;
+
+function AssetRow({ asset, onOpen }: { asset: Asset; onOpen?: () => void }) {
+  return <ListRow title={asset.name} subtitle={`${asset.ticker} · ${asset.exchange}`}
+    leading={<Monogram text={asset.ticker} hue={asset.kind === "Gold" ? 77 : 183} />}
+    trailing={<><AmountText value={asset.price} currency={asset.currency} /><MarketChange value={asset.change} /></>}
+    to={`/app/invest/asset/${asset.ticker}`} onClick={onOpen} arrow={false} />;
+}
+function MarketChange({ value }: { value: number }) {
+  const hidden = useAppStore((state) => state.hiddenAmounts);
+  return <span className={value < 0 ? "fs-market-loss" : "fs-market-gain"}>{hidden ? "••••" : percentage(value)}</span>;
+}
+function Allocation() {
+  const wallet = useWallet();
+  const kinds = ["Stocks", "ETFs", "Gold", "Managed"] as const;
+  const colors = ["#191919", "#4d555e", "#8a7047", "#839082"];
+  const values = kinds.map((kind) => kind === "Managed" ? (wallet.managed ? wallet.pots.grow : 0)
+    : wallet.holdings.filter((item) => assetByTicker(item.ticker)?.kind === kind).reduce((sum, item) => sum + orderValue(item), 0));
+  const total = values.reduce((sum, value) => sum + value, 0);
+  if (!total) return null;
+  const description = kinds.map((kind, index) => `${kind} ${Math.round(values[index]! * 100 / total)}%`);
+  return <div className="fs-block">
+    <div className="fs-allocation" role="img" aria-label={description.join(", ")}>{values.map((value, index) =>
+      <span key={kinds[index]} style={{ flex: value, background: colors[index] }} />)}</div>
+    <ul className="fs-legend">{description.map((item, index) => <li key={item}><span aria-hidden="true" style={{ background: colors[index] }} />{item}</li>)}</ul>
+  </div>;
+}
+export function Invest() {
+  const wallet = useWallet();
+  const [tab, setTab] = useState<(typeof holdingsTabs)[number]>("Holdings");
+  const [sort, setSort] = useState("value");
+  const positions = wallet.holdings.map((item) => ({
+    ...item, asset: assetByTicker(item.ticker)!, value: orderValue(item),
+    change: item.cost ? (orderValue(item) / item.cost - 1) * 100 : 0,
+  })).sort((a, b) => sort === "name" ? a.asset.name.localeCompare(b.asset.name) : sort === "return" ? b.change - a.change : b.value - a.value);
+  return <Screen title="Invest" inbox actions={<IconButton label="Search investments" to="/app/invest/search"><MagnifyingGlass /></IconButton>}>
+    <AccountChart value={holdingsValue(wallet)} movement={6291} label="Portfolio value" roll />
+    <SegmentedControl label="Investment views" options={holdingsTabs} value={tab} onChange={setTab} />
+    {tab === "Holdings" && <>
+      <Allocation />
+      <label className="fs-field fs-inline-field">Sort by<select value={sort} onChange={(event) => setSort(event.target.value)}>
+        <option value="value">Value</option><option value="return">Return</option><option value="name">Name</option>
+      </select></label>
+      <Group>{positions.map(({ asset, units, value, change }) => <ListRow key={asset.ticker} title={asset.name}
+        subtitle={`${units.toFixed(4)} shares`} leading={<Monogram text={asset.ticker} hue={176} />}
+        trailing={<><AmountText value={value} /><MarketChange value={change} /></>} to={`/app/invest/asset/${asset.ticker}`} arrow={false} />)}</Group>
+      {!positions.length && <Empty text="No holdings yet." action="Find an investment" to="/app/invest/search" />}
+    </>}
+    {tab === "Savings plans" && <>
+      <Group>{wallet.savings.map((item) => <ListRow key={item.ticker} title={assetByTicker(item.ticker)?.name ?? item.ticker}
+        leading={<Monogram text={item.ticker} />} subtitle={<><AmountText value={item.amount} /> · every 28th</>}
+        trailing={<span className="fs-muted">{item.paused ? "Paused" : "Next: 28 Jan"}</span>} to={`/app/invest/savings/${item.ticker}`} />)}</Group>
+      {!wallet.savings.length && <Empty text="No savings plans." action="Find an investment" to="/app/invest/search" />}
+    </>}
+    {tab === "Watchlist" && <Group>{wallet.watchlist.map(assetByTicker).map((asset) =>
+      asset ? <AssetRow key={asset.ticker} asset={asset} /> : null)}</Group>}
+    <Group title="Managed for you"><ListRow title="Get a portfolio matched to you" subtitle="Not sure what to pick?"
+      to="/app/invest/risk" /></Group>
+  </Screen>;
+}
+export function Search() {
+  const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState<(typeof searchFilters)[number]>("All");
+  const wallet = useWallet();
+  const locked = useAppStore((state) => state.locked);
+  const navigate = useNavigate();
+  const results = assets.filter((asset) => (filter === "All" || (filter === "Halal" ? asset.halal : asset.kind === filter)) &&
+    `${asset.name} ${asset.ticker}`.toLowerCase().includes(query.trim().toLowerCase()));
+  const remember = (ticker: string) => {
+    useAppStore.getState().updateWallet({ recentSearches: [ticker, ...wallet.recentSearches.filter((item) => item !== ticker)].slice(0, 5) });
+  };
+  return <Screen title="Invest" back="/app/invest">
+    <Sheet title="Search investments" full initialFocus="input[type=search]" open={!locked} onOpenChange={(open) => {
+      if (!open) void navigate({ to: "/app/invest" });
+    }}>
+    <form className="fs-search" role="search" onSubmit={(event) => event.preventDefault()}>
+      <label className="fs-field">Search investments<input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Name or ticker" /></label>
+    </form>
+    <div className="fs-chips" role="group" aria-label="Asset filters">
+      {searchFilters.map((item) => <Chip key={item} selected={filter === item} onClick={() => setFilter(item)}>{item}</Chip>)}
+    </div>
+    {!query && filter === "All" && <>
+      <Group title="Recent searches">{wallet.recentSearches.map(assetByTicker).map((asset) =>
+        asset ? <AssetRow key={asset.ticker} asset={asset} onOpen={() => remember(asset.ticker)} /> : null)}</Group>
+      <Group title="Trending">{assets.slice(0, 4).map((asset) => <AssetRow key={asset.ticker} asset={asset} onOpen={() => remember(asset.ticker)} />)}</Group>
+    </>}
+    <p className="fs-muted" role="status">{results.length} example assets</p>
+    <Group title="Results">{results.map((asset) => <AssetRow key={asset.ticker} asset={asset} onOpen={() => remember(asset.ticker)} />)}</Group>
+    {!results.length && <Empty text="No assets match your search." />}
+    </Sheet>
+  </Screen>;
+}
+export function AssetDetail({ ticker }: { ticker: string }) {
+  const asset = assetByTicker(ticker);
+  const wallet = useWallet();
+  const [sellNote, setSellNote] = useState(false);
+  if (!asset) return <Screen title="Asset unavailable" back="/app/invest"><Empty text="Search for another asset." to="/app/invest/search" action="Search" /></Screen>;
+  const holding = wallet.holdings.find((item) => item.ticker === asset.ticker);
+  const starred = wallet.watchlist.includes(asset.ticker);
+  return <Screen title={asset.name} back="/app/invest" actions={<IconButton label={starred ? "Remove from watchlist" : "Add to watchlist"}
+    onClick={() => useAppStore.getState().updateWallet({ watchlist: starred ? wallet.watchlist.filter((item) => item !== ticker) : [...wallet.watchlist, ticker] })}>
+    <Star weight={starred ? "fill" : "regular"} /></IconButton>}>
+    <p className="fs-muted">{asset.ticker} · {asset.exchange} · Example</p>
+    <AccountChart value={asset.price} currency={asset.currency} movement={Math.round(asset.price * asset.change / 100)} label="Asset price" />
+    {holding && <Group title="Your position"><ListRow title={<AmountText value={orderValue(holding)} />} subtitle={`${holding.units.toFixed(4)} shares`}
+      trailing={<MarketChange value={(orderValue(holding) / holding.cost - 1) * 100} />} /></Group>}
+    <details className="fs-disclosure"><summary>About</summary><p>{asset.kind === "ETFs" ? "A fund that holds a basket of securities. The price can rise or fall." :
+      asset.kind === "Gold" ? "Exposure to the price of gold. The value changes as the gold price moves." : "A listed share. Its value depends on the company and the market."}</p></details>
+    <dl className="fs-block"><DetailLine label="Key facts"><span className="fs-muted">Example</span></DetailLine>
+      {asset.kind === "ETFs" ? <>
+        <DetailLine label="TER">{asset.annualCost.toFixed(2)}%</DetailLine><DetailLine label="Holdings">{asset.halal ? "448" : "1,412"}</DetailLine>
+        <DetailLine label="Halal status">{asset.halal ? "Sharia-screened example" : "Screening unconfirmed"}</DetailLine>
+        <DetailLine label="Issuer">Example index provider</DetailLine><DetailLine label="Domicile">Ireland (Example)</DetailLine>
+      </> : asset.kind === "Stocks" ? <>
+        <DetailLine label="Market cap">{asset.ticker === "AAPL" ? "USD 4.06T" : "USD 28.63B"}</DetailLine>
+        <DetailLine label="P/E">{asset.ticker === "AAPL" ? "36.48" : "18.37"}</DetailLine><DetailLine label="Dividend yield">0.81%</DetailLine>
+      </> : <DetailLine label="Unit">{asset.ticker === "XAU" ? "Gram" : "Share"}</DetailLine>}
+    </dl>
+    <div className="fs-detail-line fs-cost"><span>Costs in AED<br /><small>Buying <AmountText value={100000} /> costs about <AmountText value={267} /> in total (Example)</small></span>
+      <Info title="Costs in AED"><p>Review the order fee, currency conversion and yearly fund cost before placing an order.</p></Info></div>
+    {sellNote && <p className="fs-error" role="status">You have no position to sell.</p>}
+    <div className="fs-actions fs-sticky-actions">
+      <Action to={`/app/invest/order/${ticker}/buy`}>Buy</Action>
+      {holding ? <Action to={`/app/invest/order/${ticker}/sell`} secondary>Sell</Action> : <Button variant="secondary" onClick={() => setSellNote(true)}>Sell</Button>}
+    </div>
+  </Screen>;
+}
+
+export function Order({ ticker, side }: { ticker: string; side: "buy" | "sell" }) {
+  const asset = assetByTicker(ticker);
+  const wallet = useWallet();
+  const locked = useAppStore((state) => state.locked);
+  const navigate = useNavigate();
+  const [mode, setMode] = useState<"AED" | "Shares">("AED");
+  const [raw, setRaw] = useState("");
+  const [stage, setStage] = useState<"amount" | "review" | "processing" | "done">("amount");
+  const [face, setFace] = useState(false);
+  const [result, setResult] = useState<Transaction | null>(null);
+  const [failure, setFailure] = useState("");
+  if (!asset) return <Screen title="Asset unavailable" back="/app/invest" />;
+  const cash = wallet.cash;
+  const unitsHeld = wallet.holdings.find((holding) => holding.ticker === ticker)?.units ?? 0;
+  const value = mode === "AED" ? Math.round(Number(raw || 0) * 100) : Number(raw || 0);
+  const entry = mode === "AED" ? "AED" : "shares";
+  const quote = orderQuote(asset, side, value, entry);
+  const insufficient = side === "buy" && quote.total > cash;
+  const oversell = side === "sell" && quote.units > unitsHeld;
+  const minimum = value > 0 && quote.value < 1000;
+  const ready = value > 0 && !insufficient && !minimum && !oversell;
+  const back = `/app/invest/asset/${ticker}`;
+  const execute = () => {
+    setFace(false);
+    setStage("processing");
+    const persona = useAppStore.getState().story;
+    setTimeout(() => {
+      if (useAppStore.getState().story !== persona) {
+        setFailure("Account changed. Review the order again."); setStage("amount"); return;
+      }
+      const transaction = useAppStore.getState().placeOrder(ticker, side, value, entry);
+      if (transaction) { setResult(transaction); setStage("done"); }
+      else { setFailure("The order was not placed. Check the amount and review it again."); setStage("amount"); }
+    }, 1200);
+  };
+  const errors = <div role="status" className="fs-block">
+    {insufficient && <><p className="fs-error">Not enough cash. You have <AmountText value={cash} /> available.</p>
+      <Action to={`/app/payments/add?returnTo=/app/invest/order/${ticker}/${side}`} secondary>Add money</Action></>}
+    {minimum && <p className="fs-error">The minimum order is <AmountText value={1000} />.</p>}
+    {oversell && <p className="fs-error">You hold {unitsHeld.toFixed(4)} shares. Enter a smaller amount.</p>}
+    {failure && <p className="fs-error">{failure}</p>}
+  </div>;
+  if (stage === "done" && result) return <Screen title="Order placed" back={back}>
+    <p className="fs-price-title"><AmountText value={Math.abs(result.amount)} /></p>
+    <p>Executed at 14:32 · {result.note}</p>
+    <Action to="/app/invest">Done</Action>
+  </Screen>;
+  if (stage === "processing") return <Screen title="Order placed"><Skeleton label="Executing your order" /></Screen>;
+  if (stage === "review") return <Screen title="Review order" back={back}>
+    <Group><ListRow title={asset.name} subtitle={side === "buy" ? "Buy" : "Sell"} leading={<Monogram text={ticker} />} /></Group>
+    <dl className="fs-block">
+      <DetailLine label="Order type">Market</DetailLine><DetailLine label="Estimated shares">{quote.units.toFixed(4)}</DetailLine>
+      <DetailLine label="Price"><AmountText currency={asset.currency} value={asset.price} /></DetailLine>
+      <DetailLine label="Order fee"><AmountText value={quote.execution} /></DetailLine>
+      <DetailLine label="FX conversion"><AmountText value={quote.conversion} /></DetailLine>
+      <DetailLine label="Fund running cost per year"><AmountText value={quote.yearly} /></DetailLine>
+      <DetailLine label="Total"><strong><AmountText value={quote.total} /></strong></DetailLine></dl>
+    {errors}<SwipeToConfirm label="Swipe to confirm" disabled={!ready} onConfirm={() => setFace(true)} />
+    <Button variant="text" onClick={() => setStage("amount")}>Edit amount</Button>
+    {face && <FaceDialog onCancel={() => setFace(false)} onConfirm={execute} />}
+  </Screen>;
+  return <Screen title={asset.name} back={back}>
+    <Sheet title={side === "buy" ? "Buy" : "Sell"} open={!locked} onOpenChange={(open) => {
+      if (!open) void navigate({ to: "/app/invest/asset/$ticker", params: { ticker } });
+    }}>
+    <p>{asset.name}</p>
+    <SegmentedControl label="Order unit" options={["AED", "Shares"] as const} value={mode} onChange={(next) => {
+      if (next === mode) return;
+      setRaw(raw ? (next === "Shares" ? (Number(raw) * 100 / aedPrice(asset)).toFixed(4) : (Number(raw) * aedPrice(asset) / 100).toFixed(2)) : "");
+      setMode(next);
+    }} />
+    <NumberField label={mode === "AED" ? "Amount in AED" : "Shares"} value={raw} setValue={setRaw} step={mode === "AED" ? "0.01" : "0.0001"} />
+    <div className="fs-chips">{[100, 500, 1000].map((item) => <Chip key={item} selected={mode === "AED" && Number(raw) === item}
+      onClick={() => { setMode("AED"); setRaw(String(item)); }}><AmountText value={item * 100} /></Chip>)}</div>
+    <p className="fs-muted">Available cash <AmountText value={cash} /></p>
+    <Keypad value={raw} onValue={setRaw} />{errors}
+    <Button disabled={!ready} onClick={() => setStage("review")}>Review</Button>
+    </Sheet>
+  </Screen>;
+}
+export function SavingsDetail({ ticker }: { ticker: string }) {
+  const wallet = useWallet();
+  const plan = wallet.savings.find((item) => item.ticker === ticker);
+  const [amount, setAmount] = useState(String((plan?.amount ?? 0) / 100));
+  const [edit, setEdit] = useState<"amount" | "delete" | null>(null);
+  if (!plan) return <Screen title="Savings plan" back="/app/invest"><Empty text="This savings plan was removed." action="Done" to="/app/invest" /></Screen>;
+  const update = (patch: Partial<typeof plan>) => useAppStore.getState().updateWallet({
+    savings: wallet.savings.map((item) => item.ticker === ticker ? { ...item, ...patch } : item),
+  });
+  return <Screen title="Savings plan" back="/app/invest">
+    <p>{assetByTicker(ticker)?.name}</p><p className="fs-price-title"><AmountText value={plan.amount} /></p>
+    <p>{plan.paused ? "Paused" : "Every 28th · Next: 28 Jan"}</p>
+    <div className="fs-actions"><Button onClick={() => update({ paused: !plan.paused })}>{plan.paused ? "Resume" : "Pause"}</Button>
+      <Button variant="secondary" onClick={() => setEdit("amount")}>Edit amount</Button></div>
+    <Button className="fs-destructive" variant="text" onClick={() => setEdit("delete")}>Delete plan</Button>
+    <Sheet title={edit === "delete" ? "Delete savings plan" : "Edit amount"} open={edit !== null} onOpenChange={(open) => { if (!open) setEdit(null); }}>
+      {edit === "delete" ? <><p>Future orders for this plan will stop.</p><Button variant="secondary" onClick={() => {
+        useAppStore.getState().updateWallet({ savings: wallet.savings.filter((item) => item.ticker !== ticker) }); setEdit(null);
+      }}>Delete plan</Button></> : <>
+        <NumberField label="Monthly amount in AED" value={amount} setValue={setAmount} min={10} />
+        <Button disabled={Number(amount) < 10} onClick={() => { update({ amount: Math.round(Number(amount) * 100) }); setEdit(null); }}>Save amount</Button>
+      </>}
+    </Sheet>
+  </Screen>;
+}

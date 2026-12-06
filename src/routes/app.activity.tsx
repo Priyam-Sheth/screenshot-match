@@ -1,8 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ActivityScreen } from "@/components/plan/settings-screens";
-import { pageHead } from "@/lib/page-head";
-export const Route = createFileRoute("/app/activity")({
-  head: () =>
-    pageHead("Activity", "Activity for the Trade Republic UAE payday plan prototype."),
-  component: ActivityScreen,
-});
+import { Transactions } from "@/components/fintech/payments";
+
+export const Route = createFileRoute("/app/activity")({ component: Page });
+function Page() { return <Transactions />; }

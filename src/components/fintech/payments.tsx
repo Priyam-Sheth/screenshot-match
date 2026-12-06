@@ -1,0 +1,298 @@
+import { useEffect, useState } from "react";
+import { useLocation } from "@tanstack/react-router";
+import { Cardholder, Check, ContactlessPayment, CreditCard, Eye, Snowflake } from "@phosphor-icons/react";
+import { FaceDialog } from "@/components/layouts/app-device";
+import { AmountText, Button, Chip, Group, IconButton, ListRow, Monogram, Sheet, Skeleton, SwipeToConfirm, Switch } from "@/components/ui/app-kit";
+import { banks, currencyRates, profiles, type Recipient, type Transaction } from "@/data/app-demo";
+import { dateLabel } from "@/lib/app-money";
+import { transferFee, useAppStore, useWallet, type Transfer } from "@/state/store";
+import { Action, CopyValue, DetailLine, Empty, NumberField, Screen, TransactionRow } from "./shared";
+
+const categories = ["Groceries", "Dining", "Transport", "Shopping", "Utilities", "Entertainment", "Housing", "Other"] as const;
+const filters = ["All", "In", "Out", "Card", "Transfers"] as const;
+export function Payments() {
+  const wallet = useWallet();
+  return <Screen title="Payments">
+    <Group title="Card"><ListRow title="Your card" subtitle={wallet.card.frozen ? "Frozen" : "Active"}
+      leading={<CreditCard />} to="/app/payments/card" /></Group>
+    <div className="fs-actions"><Action to="/app/payments/send">Send</Action><Action to="/app/payments/add" secondary>Add money</Action></div>
+    <Group title="Activity">
+      {wallet.transfers.length > 0 && <ListRow title="Transfers" subtitle="Track a transfer" to="/app/payments/tracking" />}
+      <ListRow title="Transactions" to="/app/payments/transactions" />
+      {wallet.history.filter((item) => item.kind !== "Pots").slice(0, 4).map((transaction) => <TransactionRow key={transaction.id} transaction={transaction} />)}
+    </Group>
+  </Screen>;
+}
+export function CardScreen() {
+  const { card } = useWallet();
+  const story = useAppStore((state) => state.story);
+  const profile = profiles[story];
+  const [dialog, setDialog] = useState<"limit" | "wallet" | "order" | null>(null);
+  const [auth, setAuth] = useState(false);
+  const [flipped, setFlipped] = useState(false);
+  const [raw, setRaw] = useState(String(card.limit / 100));
+  const [notice, setNotice] = useState("");
+  const write = (value: Partial<typeof card>) => useAppStore.getState().updateWallet({ card: { ...card, ...value } });
+  const fullNumber = `9099 4161 2656 ${profile.card}`;
+  return <Screen title="Card" back="/app/payments">
+    <button type="button" className="fs-bank-card" data-frozen={card.frozen}
+      aria-label={flipped ? "Hide card details" : "Show card details"} onClick={() => flipped ? setFlipped(false) : setAuth(true)}>
+      <span className="fs-bank-brand">TRADE REPUBLIC <ContactlessPayment size={25} aria-hidden="true" /></span>
+      <span aria-hidden="true" className="fs-card-chip" />
+      <span className="fs-card-number">{flipped ? fullNumber : `•••• ${profile.card}`}</span>
+      <span className="fs-bank-brand"><span>{flipped ? "09/29 · CVC 648" : profile.name}</span><Eye size={21} aria-hidden="true" /></span>
+    </button>
+    {auth && <FaceDialog onCancel={() => setAuth(false)} onConfirm={() => { setFlipped(true); setAuth(false); }} />}
+    {flipped && <div className="fs-actions"><CopyValue value={fullNumber.replaceAll(" ", "")} label="Copy card number" />
+      <CopyValue value="648" label="Copy CVC" /></div>}
+    {card.frozen && <p className="fs-inline-status" role="status"><Snowflake size={20} /> Card frozen. Card payments are paused.</p>}
+    <Group title="Card controls">
+      <ListRow title="Freeze card" trailing={<Switch aria-label="Freeze card" checked={card.frozen} onCheckedChange={(frozen) => write({ frozen })} />} />
+      <ListRow title="Online payments" trailing={<Switch aria-label="Online payments" checked={card.online} onCheckedChange={(online) => write({ online })} />} />
+      <ListRow title="Contactless" trailing={<Switch aria-label="Contactless" checked={card.contactless} onCheckedChange={(contactless) => write({ contactless })} />} />
+      <ListRow title="Spending limit" trailing={<AmountText value={card.limit} />} onClick={() => { setRaw(String(card.limit / 100)); setDialog("limit"); }} arrow />
+      <ListRow title="Add to Apple Wallet" subtitle={card.wallet ? "Added" : undefined} onClick={() => setDialog("wallet")} arrow />
+      <ListRow title="Order physical card" subtitle={card.ordered ? "Ordered" : undefined} onClick={() => setDialog("order")} arrow />
+    </Group>
+    <p className="fs-muted" role="status">{notice}</p>
+    <Sheet title={dialog === "limit" ? "Spending limit" : dialog === "wallet" ? "Apple Wallet" : "Order physical card"}
+      open={dialog !== null} onOpenChange={(open) => { if (!open) setDialog(null); }}>
+      {dialog === "limit" ? <><NumberField label="Daily limit in AED" value={raw} setValue={setRaw} />
+        <Button disabled={!raw || Number(raw) < 0} onClick={() => {
+          write({ limit: Math.round(Number(raw) * 100) }); setNotice("Spending limit updated"); setDialog(null);
+        }}>Save limit</Button></> : dialog === "wallet" ? <><p className="fs-muted">Demo wallet · •••• {profile.card}</p>
+        <Button onClick={() => { write({ wallet: true }); setNotice("Card added to demo wallet"); setDialog(null); }}>Add card</Button></> :
+        <><p>{profile.address}</p><Button onClick={() => { write({ ordered: true }); setNotice("Physical card ordered"); setDialog(null); }}>Confirm address</Button></>}
+    </Sheet>
+  </Screen>;
+}
+export function Transactions({ breakdown = false }: { breakdown?: boolean }) {
+  const wallet = useWallet();
+  const date = useAppStore((state) => state.date);
+  const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState<(typeof filters)[number]>("All");
+  const categoryTotals = categories.map((category) => ({
+    category, total: wallet.history.filter((item) => item.date.startsWith(date.slice(0, 7)) &&
+      item.category === category && item.amount < 0 && item.kind === "Card").reduce((sum, item) => sum - item.amount, 0),
+  })).sort((a, b) => b.total - a.total);
+  const spent = categoryTotals.reduce((sum, item) => sum + item.total, 0);
+  const matches = wallet.history.filter((item) => item.kind !== "Pots" &&
+    (filter === "All" || (filter === "In" ? item.amount > 0 : filter === "Out" ? item.amount < 0 : item.kind === filter)) &&
+    (item.title + item.category).toLowerCase().includes(query.trim().toLowerCase()));
+  const groups = new Map<string, Transaction[]>();
+  [...matches].sort((a, b) => b.date.localeCompare(a.date)).forEach((item) => {
+    const group = groups.get(item.date);
+    if (group) group.push(item); else groups.set(item.date, [item]);
+  });
+  const colors = ["#191919", "#525962", "#77745e", "#8c978d", "#9b8b83", "#adb0aa", "#cfcfcf", "#e0e0e0"];
+  const summary = categoryTotals.filter((item) => item.total).map((item) => `${item.category} ${Math.round(item.total * 100 / spent)}%`);
+  return <Screen title={breakdown ? "Spending breakdown" : "Transactions"} back={breakdown ? "/app/payments/transactions" : "/app/payments"}>
+    <Group title="December spending"><ListRow title={<AmountText value={spent} />} subtitle="Card spending" /></Group>
+    {summary.length > 0 && <div className="fs-allocation" role="img" aria-label={summary.join(", ")}>
+      {categoryTotals.map((item, index) => <span key={item.category} style={{ flex: item.total, background: colors[index] }} />)}
+    </div>}
+    {breakdown ? <Group>{categoryTotals.filter((item) => item.total).map((item) => <ListRow key={item.category} title={item.category}
+      leading={<Monogram text={item.category} />} trailing={<AmountText value={item.total} />} />)}</Group> : <>
+      <Group><ListRow title="See breakdown" to="/app/payments/breakdown" /></Group>
+      <label className="fs-field">Search transactions<input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Merchant or category" /></label>
+      <div className="fs-chips" role="group" aria-label="Transaction filters">
+        {filters.map((item) => <Chip key={item} selected={filter === item} onClick={() => setFilter(item)}>{item}</Chip>)}
+      </div>
+      {[...groups].map(([day, items]) => <section key={day} className="fs-transaction-group">
+        <h2 className="fs-day-head"><span>{dateLabel(day, date)}</span><AmountText value={items.reduce((sum, item) => sum + item.amount, 0)} signed /></h2>
+        <ul className="fs-list">{items.map((item) => <TransactionRow key={item.id} transaction={item} dated={false} />)}</ul>
+      </section>)}
+      {!groups.size && <Empty text="No matching transactions." />}
+    </>}
+  </Screen>;
+}
+export function TransactionDetail({ id }: { id: string }) {
+  const wallet = useWallet();
+  const story = useAppStore((state) => state.story);
+  const date = useAppStore((state) => state.date);
+  const transaction = wallet.history.find((item) => item.id === id);
+  const [sheet, setSheet] = useState<"category" | "split" | "report" | "receipt" | null>(null);
+  const [category, setCategory] = useState<string>(transaction?.category ?? "Other");
+  const [split, setSplit] = useState("2");
+  const [note, setNote] = useState("");
+  const [notice, setNotice] = useState("");
+  const change = (patch: Partial<Transaction>) => useAppStore.getState().updateWallet({
+    history: wallet.history.map((item) => item.id === id ? { ...item, ...patch } : item),
+  });
+  if (!transaction) return <Screen title="Transaction unavailable" back="/app/payments/transactions"><Empty text="Open another transaction." /></Screen>;
+  return <Screen title={transaction.title} back="/app/payments/transactions">
+    <Monogram text={transaction.monogram} hue={transaction.hue} />
+    <p className="fs-price-title"><AmountText value={transaction.amount} signed /></p>
+    <p className="fs-muted">{dateLabel(transaction.date, date)} · {transaction.time}</p>
+    <Group>
+      <ListRow title="Status" trailing={transaction.pending ? "Pending" : "Completed"} />
+      <ListRow title="Category" trailing={transaction.category} onClick={() => { setCategory(transaction.category); setSheet("category"); }} arrow />
+      <ListRow title="Bank descriptor" subtitle={transaction.descriptor} />
+      {transaction.kind === "Card" && <ListRow title="Card used" trailing={`•••• ${profiles[story].card}`} />}
+      {transaction.rate && <ListRow title="Exchange rate · Example" trailing={transaction.rate.toFixed(4)} />}
+      {transaction.fee !== undefined && <ListRow title="Fee" trailing={<AmountText value={transaction.fee} />} />}
+      {transaction.note && <ListRow title="Note" subtitle={transaction.note} />}
+    </Group>
+    <Group title="Actions">
+      <ListRow title="Split" onClick={() => setSheet("split")} arrow />
+      <ListRow title="Report a problem" onClick={() => setSheet("report")} arrow />
+      <ListRow title="Download receipt" onClick={() => setSheet("receipt")} arrow />
+    </Group>
+    <p className="fs-muted" role="status">{notice}</p>
+    <Sheet title={sheet === "category" ? "Category" : sheet === "split" ? "Split" : sheet === "report" ? "Report a problem" : "Receipt preview"}
+      open={sheet !== null} onOpenChange={(open) => { if (!open) setSheet(null); }}>
+      {sheet === "category" ? <>
+        <label className="fs-field">Category<select value={category} onChange={(event) => setCategory(event.target.value)}>
+          {[...new Set([transaction.category, ...categories])].map((item) => <option key={item}>{item}</option>)}</select></label>
+        <Button onClick={() => { change({ category }); setNotice("Category saved"); setSheet(null); }}>Save category</Button>
+      </> : sheet === "split" ? <>
+        <NumberField label="Number of people" value={split} setValue={setSplit} step="1" min={2} />
+        <p>Per person <AmountText value={Math.round(Math.abs(transaction.amount) / Math.max(2, Number(split) || 2))} /></p>
+        <Button disabled={Number(split) < 2} onClick={() => { change({ note: `Split between ${split} people` }); setNotice("Split saved"); setSheet(null); }}>Save split</Button>
+      </> : sheet === "report" ? <>
+        <label className="fs-field">What happened?<textarea value={note} onChange={(event) => setNote(event.target.value)} /></label>
+        <Button disabled={!note.trim()} onClick={() => { change({ note: `Reported: ${note.trim()}` }); setNotice("Report saved in the demo"); setSheet(null); }}>Save report</Button>
+      </> : <dl className="fs-block"><DetailLine label={transaction.title}><AmountText value={transaction.amount} signed /></DetailLine>
+        <DetailLine label="Date">{transaction.date}</DetailLine><DetailLine label="Bank descriptor">{transaction.descriptor}</DetailLine></dl>}
+    </Sheet>
+  </Screen>;
+}
+export function AddMoney() {
+  const location = useLocation({ select: (value) => value.searchStr });
+  const proposed = new URLSearchParams(location).get("returnTo");
+  const returnTo = proposed?.startsWith("/app/invest/order/") ? proposed : "/app/home";
+  const [bank, setBank] = useState("");
+  const [raw, setRaw] = useState("");
+  const [stage, setStage] = useState<"bank" | "consent" | "working" | "done">("bank");
+  const [face, setFace] = useState(false);
+  const amount = Math.round(Number(raw) * 100);
+  const story = useAppStore((state) => state.story);
+  return <Screen title={stage === "done" ? "Money added" : stage === "consent" ? "Confirm account access" : "Add money"} back="/app/payments">
+    {stage === "bank" && <Group title="Choose a bank">{banks.map((name) =>
+      <ListRow key={name} title={name} leading={<Monogram text={name === "Emirates NBD" ? "EN" : name} />}
+        onClick={() => { setBank(name); setStage("consent"); }} arrow />)}</Group>}
+    {stage === "consent" && <>
+      <Group><ListRow title={bank} subtitle={profiles[story].name} leading={<Cardholder />} /></Group>
+      <NumberField label="Amount in AED" value={raw} setValue={setRaw} min={0.01} />
+      <dl className="fs-block"><DetailLine label="Connection">AlTareq Open Finance</DetailLine>
+        <DetailLine label="Shared">Account name, balance and transfer amount</DetailLine></dl>
+      <Button disabled={!Number.isSafeInteger(amount) || amount <= 0} onClick={() => setFace(true)}>Approve deposit</Button>
+    </>}
+    {stage === "working" && <Skeleton label="Adding money" />}
+    {stage === "done" && <><p className="fs-price-title"><AmountText value={amount} /></p>
+      <p className="fs-muted">From {bank}</p><Action to={returnTo}>{returnTo === "/app/home" ? "Done" : "Back to order"}</Action></>}
+    {face && <FaceDialog onCancel={() => setFace(false)} onConfirm={() => {
+      setFace(false); setStage("working");
+      setTimeout(() => { if (useAppStore.getState().addCash(amount, bank)) setStage("done"); else setStage("consent"); }, 450);
+    }} />}
+  </Screen>;
+}
+
+function Flag({ currency }: { currency: Recipient["currency"] }) {
+  return <span aria-hidden="true" className={`fs-country fs-country-${currency.toLowerCase()}`}><i /><i /><i /></span>;
+}
+export function SendMoney() {
+  const wallet = useWallet();
+  const [recipient, setRecipient] = useState<Recipient | null>(null);
+  const [newRecipient, setNewRecipient] = useState(false);
+  const [name, setName] = useState("");
+  const [country, setCountry] = useState<Recipient["currency"]>("INR");
+  const [raw, setRaw] = useState("");
+  const [receiverRaw, setReceiverRaw] = useState<string | null>(null);
+  const [quote, setQuote] = useState({ seconds: 30, revision: 0 });
+  const [stage, setStage] = useState<"recipients" | "amount" | "review" | "done">("recipients");
+  const [result, setResult] = useState<Transfer | null>(null);
+  const [monthly, setMonthly] = useState(false);
+  const [scheduled, setScheduled] = useState(false);
+  const [face, setFace] = useState(false);
+  const [failure, setFailure] = useState("");
+  useEffect(() => {
+    if (stage !== "amount") return;
+    const timer = setInterval(() => setQuote((previous) => previous.seconds > 1
+      ? { ...previous, seconds: previous.seconds - 1 } : { seconds: 30, revision: previous.revision + 1 }), 1000);
+    return () => clearInterval(timer);
+  }, [stage]);
+  const rate = (recipient ? currencyRates[recipient.currency] : 1) + (quote.revision % 3) * 0.0087;
+  const amount = receiverRaw === null ? Math.round(Number(raw) * 100) : Math.round(Number(receiverRaw) * 100 / rate);
+  const received = receiverRaw ?? (raw ? (amount * rate / 100).toFixed(2) : "");
+  const send = receiverRaw === null ? raw : (amount / 100).toFixed(2);
+  const canSend = Number.isSafeInteger(amount) && amount >= 1000 && amount + transferFee <= wallet.cash;
+  function choose(value: Recipient) {
+    setRecipient(value); setQuote({ seconds: 30, revision: 0 }); setStage("amount"); setReceiverRaw(null);
+    setRaw(""); setNewRecipient(false);
+  }
+  if (stage === "done" && result) return <Screen title={result.scheduled ? "Transfer scheduled" : "Sent"} back="/app/payments">
+    <p className="fs-price-title"><AmountText value={result.amount} /></p>
+    <p>{result.scheduled ? "Sends tomorrow" : "Arrives today, by 6:00 PM"}</p>
+    <Action to={`/app/payments/tracking/${result.id}`}>Done</Action>
+  </Screen>;
+  if (stage === "recipients") return <Screen title="Send money" back="/app/payments">
+    <Group title="Recipients">{wallet.recipients.map((item) => <ListRow key={item.id} title={item.name} subtitle={item.city}
+      leading={<Flag currency={item.currency} />} trailing={item.last ? <AmountText value={item.last} /> : null}
+      onClick={() => choose(item)} arrow />)}</Group>
+    <Button onClick={() => setNewRecipient(true)}>New recipient</Button>
+    <Sheet title="New recipient" open={newRecipient} onOpenChange={setNewRecipient}>
+      <label className="fs-field">Full name<input value={name} onChange={(event) => setName(event.target.value)} /></label>
+      <label className="fs-field">Country<select value={country} onChange={(event) => setCountry(event.target.value as Recipient["currency"])}>
+        <option value="INR">India</option><option value="PKR">Pakistan</option>
+      </select></label>
+      <Button disabled={!name.trim()} onClick={() => {
+        const item: Recipient = { id: crypto.randomUUID(), name: name.trim(), relationship: "Recipient", city: country === "INR" ? "India" : "Pakistan", currency: country, last: 0 };
+        useAppStore.getState().updateWallet({ recipients: [...wallet.recipients, item] });
+        choose(item); setName("");
+      }}>Save recipient</Button>
+    </Sheet>
+  </Screen>;
+  if (!recipient) return <Screen title="Choose a recipient" back="/app/payments" />;
+  const breakdown = <dl className="fs-block">
+    <DetailLine label="Exchange rate · Example">1 AED = {rate.toFixed(4)} {recipient.currency}</DetailLine>
+    <DetailLine label="Fee"><AmountText value={transferFee} /></DetailLine>
+    <DetailLine label="Arrives">{scheduled ? "Tomorrow, by 6:00 PM" : "Today, by 6:00 PM"}</DetailLine></dl>;
+  if (stage === "review") return <Screen title="Review transfer" back="/app/payments">
+    <Group><ListRow title={recipient.name} subtitle={recipient.city} leading={<Flag currency={recipient.currency} />} /></Group>
+    <dl><DetailLine label="You send"><AmountText value={amount} /></DetailLine><DetailLine label="They receive">
+      <AmountText currency={recipient.currency} value={Math.round(amount * rate)} /></DetailLine></dl>
+    {breakdown}{failure && <p className="fs-error" role="alert">{failure}</p>}
+    <SwipeToConfirm label="Swipe to confirm" disabled={!canSend} onConfirm={() => setFace(true)} />
+    <Button variant="text" onClick={() => setStage("amount")}>Edit amount</Button>
+    {face && <FaceDialog onCancel={() => setFace(false)} onConfirm={() => {
+      const transfer = useAppStore.getState().send(recipient, amount, rate, monthly, scheduled);
+      setFace(false);
+      if (transfer) { setResult(transfer); setStage("done"); }
+      else setFailure("Transfer not sent. Check available cash and the amount.");
+    }} />}
+  </Screen>;
+  return <Screen title="Send money" back="/app/payments">
+    <Group><ListRow title={recipient.name} subtitle={recipient.city} leading={<Flag currency={recipient.currency} />}
+      onClick={() => setStage("recipients")} arrow /></Group>
+    <NumberField label="You send (AED)" value={send} setValue={(next) => { setRaw(next); setReceiverRaw(null); }} />
+    <NumberField label={`They receive (${recipient.currency})`} value={received} setValue={setReceiverRaw} />
+    <p className="fs-muted">Rate guaranteed for 0:{String(quote.seconds).padStart(2, "0")}</p>{breakdown}
+    <label className="fs-control-switch">Repeat monthly<Switch checked={monthly} onCheckedChange={setMonthly} /></label>
+    <label className="fs-control-switch">Schedule for tomorrow<Switch checked={scheduled} onCheckedChange={setScheduled} /></label>
+    {amount > 0 && amount < 1000 && <p className="fs-error">The minimum transfer is <AmountText value={1000} />.</p>}
+    {amount + transferFee > wallet.cash && <><p className="fs-error">Not enough cash. You have <AmountText value={wallet.cash} /> available.</p>
+      <Action to="/app/payments/add" secondary>Add money</Action></>}
+    <Button disabled={!canSend} onClick={() => setStage("review")}>Review</Button>
+  </Screen>;
+}
+export function Tracking({ id }: { id?: string }) {
+  const wallet = useWallet();
+  const transfer = id ? wallet.transfers.find((item) => item.id === id) : undefined;
+  if (!transfer) return <Screen title="Transfers" back="/app/payments">
+    <Group>{wallet.transfers.map((item) => <ListRow key={item.id} title={item.recipient.name} subtitle={item.arrived ? "Paid out" : item.scheduled ? "Scheduled" : "In transit"}
+      trailing={<AmountText value={item.amount} />} to={`/app/payments/tracking/${item.id}`} />)}</Group>
+    {!wallet.transfers.length && <Empty text="No transfers yet." action="Send" to="/app/payments/send" />}
+  </Screen>;
+  return <Screen title="Transfer tracking" back="/app/payments/tracking">
+    <Group><ListRow title={transfer.recipient.name} subtitle={transfer.recipient.city} leading={<Flag currency={transfer.recipient.currency} />} /></Group>
+    <p className="fs-price-title"><AmountText value={transfer.received} currency={transfer.recipient.currency} /></p>
+    <ol className="fs-timeline"><li>{transfer.scheduled && !transfer.arrived ? "Scheduled" : "Sent"} <Check size={18} /></li>
+      <li>Converted {(!transfer.scheduled || transfer.arrived) && <Check size={18} />}</li>
+      <li>{transfer.arrived ? <>Paid out <Check size={18} /></> : "Paid out · Pending"}</li></ol>
+    <dl className="fs-block"><DetailLine label="Exchange rate · Example">{transfer.rate.toFixed(4)}</DetailLine>
+      <DetailLine label="Fee"><AmountText value={transfer.fee} /></DetailLine>
+      {transfer.monthly && <DetailLine label="Repeats">Monthly</DetailLine>}</dl>
+    <Action to="/app/payments" secondary>Done</Action>
+  </Screen>;
+}

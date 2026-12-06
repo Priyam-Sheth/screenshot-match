@@ -1,7 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ProtectScreen } from "@/components/plan/farah-screens";
-import { pageHead } from "@/lib/page-head";
-export const Route = createFileRoute("/app/farah/protect")({
-  head: () => pageHead("What must stay untouched? · Farah", "Choose what your plan never cuts."),
-  component: ProtectScreen,
-});
+import { FarahConnect } from "@/components/fintech/payday";
+
+export const Route = createFileRoute("/app/farah/protect")({ component: Page });
+function Page() { return <FarahConnect stage="protect" />; }

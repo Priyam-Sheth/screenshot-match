@@ -6,5 +6,5 @@ export const Route = createFileRoute("/app/")({
 });
 function Page() {
   const { help } = Route.useSearch();
-  return <Navigate to={help ? "/app/profile" : "/app/home"} replace />;
+  return <Navigate to={help ? "/app/profile/help" : "/app/home"} replace />;
 }

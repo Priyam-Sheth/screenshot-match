@@ -27,11 +27,40 @@ import { Route as AppFarahConnectRouteImport } from './routes/app.farah.connect'
 import { Route as AppFarahPaydayRouteImport } from './routes/app.farah.payday'
 import { Route as AppFarahProtectRouteImport } from './routes/app.farah.protect'
 import { Route as AppInvestIndexRouteImport } from './routes/app.invest.index'
+import { Route as AppInvestRiskRouteImport } from './routes/app.invest.risk'
+import { Route as AppInvestSearchRouteImport } from './routes/app.invest.search'
 import { Route as AppPaydayIndexRouteImport } from './routes/app.payday.index'
+import { Route as AppPaydayDoneRouteImport } from './routes/app.payday.done'
+import { Route as AppPaydayLimitsRouteImport } from './routes/app.payday.limits'
+import { Route as AppPaydayProposalRouteImport } from './routes/app.payday.proposal'
+import { Route as AppPaydayReviewRouteImport } from './routes/app.payday.review'
+import { Route as AppPaydayTrialRouteImport } from './routes/app.payday.trial'
 import { Route as AppPaymentsIndexRouteImport } from './routes/app.payments.index'
+import { Route as AppPaymentsAddRouteImport } from './routes/app.payments.add'
+import { Route as AppPaymentsBreakdownRouteImport } from './routes/app.payments.breakdown'
+import { Route as AppPaymentsCardRouteImport } from './routes/app.payments.card'
+import { Route as AppPaymentsSendRouteImport } from './routes/app.payments.send'
+import { Route as AppPaymentsTransactionsRouteImport } from './routes/app.payments.transactions'
 import { Route as AppProfileIndexRouteImport } from './routes/app.profile.index'
+import { Route as AppProfileAppearanceRouteImport } from './routes/app.profile.appearance'
+import { Route as AppProfileDetailsRouteImport } from './routes/app.profile.details'
+import { Route as AppProfileDevicesRouteImport } from './routes/app.profile.devices'
+import { Route as AppProfileDocumentsRouteImport } from './routes/app.profile.documents'
+import { Route as AppProfileHelpRouteImport } from './routes/app.profile.help'
+import { Route as AppProfileLanguageRouteImport } from './routes/app.profile.language'
+import { Route as AppProfileLegalRouteImport } from './routes/app.profile.legal'
+import { Route as AppProfilePlanRouteImport } from './routes/app.profile.plan'
+import { Route as AppProfileTaxRouteImport } from './routes/app.profile.tax'
 import { Route as AppSettingsIndexRouteImport } from './routes/app.settings.index'
 import { Route as AppSettingsLimitsRouteImport } from './routes/app.settings.limits'
+import { Route as AppHomePotPotRouteImport } from './routes/app.home.pot.$pot'
+import { Route as AppInvestAssetTickerRouteImport } from './routes/app.invest.asset.$ticker'
+import { Route as AppInvestSavingsTickerRouteImport } from './routes/app.invest.savings.$ticker'
+import { Route as AppPaydayHistoryIndexRouteImport } from './routes/app.payday.history.$index'
+import { Route as AppPaymentsTrackingIndexRouteImport } from './routes/app.payments.tracking.index'
+import { Route as AppPaymentsTrackingIdRouteImport } from './routes/app.payments.tracking.$id'
+import { Route as AppPaymentsTransactionIdRouteImport } from './routes/app.payments.transaction.$id'
+import { Route as AppInvestOrderTickerSideRouteImport } from './routes/app.invest.order.$ticker.$side'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -123,9 +152,44 @@ const AppInvestIndexRoute = AppInvestIndexRouteImport.update({
   path: '/invest/',
   getParentRoute: () => AppRoute,
 } as any)
+const AppInvestRiskRoute = AppInvestRiskRouteImport.update({
+  id: '/invest/risk',
+  path: '/invest/risk',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppInvestSearchRoute = AppInvestSearchRouteImport.update({
+  id: '/invest/search',
+  path: '/invest/search',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppPaydayIndexRoute = AppPaydayIndexRouteImport.update({
   id: '/payday/',
   path: '/payday/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPaydayDoneRoute = AppPaydayDoneRouteImport.update({
+  id: '/payday/done',
+  path: '/payday/done',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPaydayLimitsRoute = AppPaydayLimitsRouteImport.update({
+  id: '/payday/limits',
+  path: '/payday/limits',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPaydayProposalRoute = AppPaydayProposalRouteImport.update({
+  id: '/payday/proposal',
+  path: '/payday/proposal',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPaydayReviewRoute = AppPaydayReviewRouteImport.update({
+  id: '/payday/review',
+  path: '/payday/review',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPaydayTrialRoute = AppPaydayTrialRouteImport.update({
+  id: '/payday/trial',
+  path: '/payday/trial',
   getParentRoute: () => AppRoute,
 } as any)
 const AppPaymentsIndexRoute = AppPaymentsIndexRouteImport.update({
@@ -133,9 +197,79 @@ const AppPaymentsIndexRoute = AppPaymentsIndexRouteImport.update({
   path: '/payments/',
   getParentRoute: () => AppRoute,
 } as any)
+const AppPaymentsAddRoute = AppPaymentsAddRouteImport.update({
+  id: '/payments/add',
+  path: '/payments/add',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPaymentsBreakdownRoute = AppPaymentsBreakdownRouteImport.update({
+  id: '/payments/breakdown',
+  path: '/payments/breakdown',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPaymentsCardRoute = AppPaymentsCardRouteImport.update({
+  id: '/payments/card',
+  path: '/payments/card',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPaymentsSendRoute = AppPaymentsSendRouteImport.update({
+  id: '/payments/send',
+  path: '/payments/send',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPaymentsTransactionsRoute = AppPaymentsTransactionsRouteImport.update({
+  id: '/payments/transactions',
+  path: '/payments/transactions',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppProfileIndexRoute = AppProfileIndexRouteImport.update({
   id: '/profile/',
   path: '/profile/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppProfileAppearanceRoute = AppProfileAppearanceRouteImport.update({
+  id: '/profile/appearance',
+  path: '/profile/appearance',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppProfileDetailsRoute = AppProfileDetailsRouteImport.update({
+  id: '/profile/details',
+  path: '/profile/details',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppProfileDevicesRoute = AppProfileDevicesRouteImport.update({
+  id: '/profile/devices',
+  path: '/profile/devices',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppProfileDocumentsRoute = AppProfileDocumentsRouteImport.update({
+  id: '/profile/documents',
+  path: '/profile/documents',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppProfileHelpRoute = AppProfileHelpRouteImport.update({
+  id: '/profile/help',
+  path: '/profile/help',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppProfileLanguageRoute = AppProfileLanguageRouteImport.update({
+  id: '/profile/language',
+  path: '/profile/language',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppProfileLegalRoute = AppProfileLegalRouteImport.update({
+  id: '/profile/legal',
+  path: '/profile/legal',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppProfilePlanRoute = AppProfilePlanRouteImport.update({
+  id: '/profile/plan',
+  path: '/profile/plan',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppProfileTaxRoute = AppProfileTaxRouteImport.update({
+  id: '/profile/tax',
+  path: '/profile/tax',
   getParentRoute: () => AppRoute,
 } as any)
 const AppSettingsIndexRoute = AppSettingsIndexRouteImport.update({
@@ -148,12 +282,55 @@ const AppSettingsLimitsRoute = AppSettingsLimitsRouteImport.update({
   path: '/limits',
   getParentRoute: () => AppSettingsRoute,
 } as any)
+const AppHomePotPotRoute = AppHomePotPotRouteImport.update({
+  id: '/pot/$pot',
+  path: '/pot/$pot',
+  getParentRoute: () => AppHomeRoute,
+} as any)
+const AppInvestAssetTickerRoute = AppInvestAssetTickerRouteImport.update({
+  id: '/invest/asset/$ticker',
+  path: '/invest/asset/$ticker',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppInvestSavingsTickerRoute = AppInvestSavingsTickerRouteImport.update({
+  id: '/invest/savings/$ticker',
+  path: '/invest/savings/$ticker',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPaydayHistoryIndexRoute = AppPaydayHistoryIndexRouteImport.update({
+  id: '/payday/history/$index',
+  path: '/payday/history/$index',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPaymentsTrackingIndexRoute =
+  AppPaymentsTrackingIndexRouteImport.update({
+    id: '/payments/tracking/',
+    path: '/payments/tracking/',
+    getParentRoute: () => AppRoute,
+  } as any)
+const AppPaymentsTrackingIdRoute = AppPaymentsTrackingIdRouteImport.update({
+  id: '/payments/tracking/$id',
+  path: '/payments/tracking/$id',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPaymentsTransactionIdRoute =
+  AppPaymentsTransactionIdRouteImport.update({
+    id: '/payments/transaction/$id',
+    path: '/payments/transaction/$id',
+    getParentRoute: () => AppRoute,
+  } as any)
+const AppInvestOrderTickerSideRoute =
+  AppInvestOrderTickerSideRouteImport.update({
+    id: '/invest/order/$ticker/$side',
+    path: '/invest/order/$ticker/$side',
+    getParentRoute: () => AppRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/app': typeof AppRouteWithChildren
   '/app/activity': typeof AppActivityRoute
-  '/app/home': typeof AppHomeRoute
+  '/app/home': typeof AppHomeRouteWithChildren
   '/app/notifications': typeof AppNotificationsRoute
   '/app/settings': typeof AppSettingsRouteWithChildren
   '/app/': typeof AppIndexRoute
@@ -167,17 +344,46 @@ export interface FileRoutesByFullPath {
   '/app/farah/connect': typeof AppFarahConnectRoute
   '/app/farah/payday': typeof AppFarahPaydayRoute
   '/app/farah/protect': typeof AppFarahProtectRoute
+  '/app/invest/risk': typeof AppInvestRiskRoute
+  '/app/invest/search': typeof AppInvestSearchRoute
+  '/app/payday/done': typeof AppPaydayDoneRoute
+  '/app/payday/limits': typeof AppPaydayLimitsRoute
+  '/app/payday/proposal': typeof AppPaydayProposalRoute
+  '/app/payday/review': typeof AppPaydayReviewRoute
+  '/app/payday/trial': typeof AppPaydayTrialRoute
+  '/app/payments/add': typeof AppPaymentsAddRoute
+  '/app/payments/breakdown': typeof AppPaymentsBreakdownRoute
+  '/app/payments/card': typeof AppPaymentsCardRoute
+  '/app/payments/send': typeof AppPaymentsSendRoute
+  '/app/payments/transactions': typeof AppPaymentsTransactionsRoute
+  '/app/profile/appearance': typeof AppProfileAppearanceRoute
+  '/app/profile/details': typeof AppProfileDetailsRoute
+  '/app/profile/devices': typeof AppProfileDevicesRoute
+  '/app/profile/documents': typeof AppProfileDocumentsRoute
+  '/app/profile/help': typeof AppProfileHelpRoute
+  '/app/profile/language': typeof AppProfileLanguageRoute
+  '/app/profile/legal': typeof AppProfileLegalRoute
+  '/app/profile/plan': typeof AppProfilePlanRoute
+  '/app/profile/tax': typeof AppProfileTaxRoute
   '/app/settings/limits': typeof AppSettingsLimitsRoute
   '/app/invest/': typeof AppInvestIndexRoute
   '/app/payday/': typeof AppPaydayIndexRoute
   '/app/payments/': typeof AppPaymentsIndexRoute
   '/app/profile/': typeof AppProfileIndexRoute
   '/app/settings/': typeof AppSettingsIndexRoute
+  '/app/home/pot/$pot': typeof AppHomePotPotRoute
+  '/app/invest/asset/$ticker': typeof AppInvestAssetTickerRoute
+  '/app/invest/savings/$ticker': typeof AppInvestSavingsTickerRoute
+  '/app/payday/history/$index': typeof AppPaydayHistoryIndexRoute
+  '/app/payments/tracking/$id': typeof AppPaymentsTrackingIdRoute
+  '/app/payments/transaction/$id': typeof AppPaymentsTransactionIdRoute
+  '/app/payments/tracking/': typeof AppPaymentsTrackingIndexRoute
+  '/app/invest/order/$ticker/$side': typeof AppInvestOrderTickerSideRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/app/activity': typeof AppActivityRoute
-  '/app/home': typeof AppHomeRoute
+  '/app/home': typeof AppHomeRouteWithChildren
   '/app/notifications': typeof AppNotificationsRoute
   '/app': typeof AppIndexRoute
   '/app/$story/approve': typeof AppStoryApproveRoute
@@ -190,19 +396,48 @@ export interface FileRoutesByTo {
   '/app/farah/connect': typeof AppFarahConnectRoute
   '/app/farah/payday': typeof AppFarahPaydayRoute
   '/app/farah/protect': typeof AppFarahProtectRoute
+  '/app/invest/risk': typeof AppInvestRiskRoute
+  '/app/invest/search': typeof AppInvestSearchRoute
+  '/app/payday/done': typeof AppPaydayDoneRoute
+  '/app/payday/limits': typeof AppPaydayLimitsRoute
+  '/app/payday/proposal': typeof AppPaydayProposalRoute
+  '/app/payday/review': typeof AppPaydayReviewRoute
+  '/app/payday/trial': typeof AppPaydayTrialRoute
+  '/app/payments/add': typeof AppPaymentsAddRoute
+  '/app/payments/breakdown': typeof AppPaymentsBreakdownRoute
+  '/app/payments/card': typeof AppPaymentsCardRoute
+  '/app/payments/send': typeof AppPaymentsSendRoute
+  '/app/payments/transactions': typeof AppPaymentsTransactionsRoute
+  '/app/profile/appearance': typeof AppProfileAppearanceRoute
+  '/app/profile/details': typeof AppProfileDetailsRoute
+  '/app/profile/devices': typeof AppProfileDevicesRoute
+  '/app/profile/documents': typeof AppProfileDocumentsRoute
+  '/app/profile/help': typeof AppProfileHelpRoute
+  '/app/profile/language': typeof AppProfileLanguageRoute
+  '/app/profile/legal': typeof AppProfileLegalRoute
+  '/app/profile/plan': typeof AppProfilePlanRoute
+  '/app/profile/tax': typeof AppProfileTaxRoute
   '/app/settings/limits': typeof AppSettingsLimitsRoute
   '/app/invest': typeof AppInvestIndexRoute
   '/app/payday': typeof AppPaydayIndexRoute
   '/app/payments': typeof AppPaymentsIndexRoute
   '/app/profile': typeof AppProfileIndexRoute
   '/app/settings': typeof AppSettingsIndexRoute
+  '/app/home/pot/$pot': typeof AppHomePotPotRoute
+  '/app/invest/asset/$ticker': typeof AppInvestAssetTickerRoute
+  '/app/invest/savings/$ticker': typeof AppInvestSavingsTickerRoute
+  '/app/payday/history/$index': typeof AppPaydayHistoryIndexRoute
+  '/app/payments/tracking/$id': typeof AppPaymentsTrackingIdRoute
+  '/app/payments/transaction/$id': typeof AppPaymentsTransactionIdRoute
+  '/app/payments/tracking': typeof AppPaymentsTrackingIndexRoute
+  '/app/invest/order/$ticker/$side': typeof AppInvestOrderTickerSideRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/app': typeof AppRouteWithChildren
   '/app/activity': typeof AppActivityRoute
-  '/app/home': typeof AppHomeRoute
+  '/app/home': typeof AppHomeRouteWithChildren
   '/app/notifications': typeof AppNotificationsRoute
   '/app/settings': typeof AppSettingsRouteWithChildren
   '/app/': typeof AppIndexRoute
@@ -216,12 +451,41 @@ export interface FileRoutesById {
   '/app/farah/connect': typeof AppFarahConnectRoute
   '/app/farah/payday': typeof AppFarahPaydayRoute
   '/app/farah/protect': typeof AppFarahProtectRoute
+  '/app/invest/risk': typeof AppInvestRiskRoute
+  '/app/invest/search': typeof AppInvestSearchRoute
+  '/app/payday/done': typeof AppPaydayDoneRoute
+  '/app/payday/limits': typeof AppPaydayLimitsRoute
+  '/app/payday/proposal': typeof AppPaydayProposalRoute
+  '/app/payday/review': typeof AppPaydayReviewRoute
+  '/app/payday/trial': typeof AppPaydayTrialRoute
+  '/app/payments/add': typeof AppPaymentsAddRoute
+  '/app/payments/breakdown': typeof AppPaymentsBreakdownRoute
+  '/app/payments/card': typeof AppPaymentsCardRoute
+  '/app/payments/send': typeof AppPaymentsSendRoute
+  '/app/payments/transactions': typeof AppPaymentsTransactionsRoute
+  '/app/profile/appearance': typeof AppProfileAppearanceRoute
+  '/app/profile/details': typeof AppProfileDetailsRoute
+  '/app/profile/devices': typeof AppProfileDevicesRoute
+  '/app/profile/documents': typeof AppProfileDocumentsRoute
+  '/app/profile/help': typeof AppProfileHelpRoute
+  '/app/profile/language': typeof AppProfileLanguageRoute
+  '/app/profile/legal': typeof AppProfileLegalRoute
+  '/app/profile/plan': typeof AppProfilePlanRoute
+  '/app/profile/tax': typeof AppProfileTaxRoute
   '/app/settings/limits': typeof AppSettingsLimitsRoute
   '/app/invest/': typeof AppInvestIndexRoute
   '/app/payday/': typeof AppPaydayIndexRoute
   '/app/payments/': typeof AppPaymentsIndexRoute
   '/app/profile/': typeof AppProfileIndexRoute
   '/app/settings/': typeof AppSettingsIndexRoute
+  '/app/home/pot/$pot': typeof AppHomePotPotRoute
+  '/app/invest/asset/$ticker': typeof AppInvestAssetTickerRoute
+  '/app/invest/savings/$ticker': typeof AppInvestSavingsTickerRoute
+  '/app/payday/history/$index': typeof AppPaydayHistoryIndexRoute
+  '/app/payments/tracking/$id': typeof AppPaymentsTrackingIdRoute
+  '/app/payments/transaction/$id': typeof AppPaymentsTransactionIdRoute
+  '/app/payments/tracking/': typeof AppPaymentsTrackingIndexRoute
+  '/app/invest/order/$ticker/$side': typeof AppInvestOrderTickerSideRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -243,12 +507,41 @@ export interface FileRouteTypes {
     | '/app/farah/connect'
     | '/app/farah/payday'
     | '/app/farah/protect'
+    | '/app/invest/risk'
+    | '/app/invest/search'
+    | '/app/payday/done'
+    | '/app/payday/limits'
+    | '/app/payday/proposal'
+    | '/app/payday/review'
+    | '/app/payday/trial'
+    | '/app/payments/add'
+    | '/app/payments/breakdown'
+    | '/app/payments/card'
+    | '/app/payments/send'
+    | '/app/payments/transactions'
+    | '/app/profile/appearance'
+    | '/app/profile/details'
+    | '/app/profile/devices'
+    | '/app/profile/documents'
+    | '/app/profile/help'
+    | '/app/profile/language'
+    | '/app/profile/legal'
+    | '/app/profile/plan'
+    | '/app/profile/tax'
     | '/app/settings/limits'
     | '/app/invest/'
     | '/app/payday/'
     | '/app/payments/'
     | '/app/profile/'
     | '/app/settings/'
+    | '/app/home/pot/$pot'
+    | '/app/invest/asset/$ticker'
+    | '/app/invest/savings/$ticker'
+    | '/app/payday/history/$index'
+    | '/app/payments/tracking/$id'
+    | '/app/payments/transaction/$id'
+    | '/app/payments/tracking/'
+    | '/app/invest/order/$ticker/$side'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -266,12 +559,41 @@ export interface FileRouteTypes {
     | '/app/farah/connect'
     | '/app/farah/payday'
     | '/app/farah/protect'
+    | '/app/invest/risk'
+    | '/app/invest/search'
+    | '/app/payday/done'
+    | '/app/payday/limits'
+    | '/app/payday/proposal'
+    | '/app/payday/review'
+    | '/app/payday/trial'
+    | '/app/payments/add'
+    | '/app/payments/breakdown'
+    | '/app/payments/card'
+    | '/app/payments/send'
+    | '/app/payments/transactions'
+    | '/app/profile/appearance'
+    | '/app/profile/details'
+    | '/app/profile/devices'
+    | '/app/profile/documents'
+    | '/app/profile/help'
+    | '/app/profile/language'
+    | '/app/profile/legal'
+    | '/app/profile/plan'
+    | '/app/profile/tax'
     | '/app/settings/limits'
     | '/app/invest'
     | '/app/payday'
     | '/app/payments'
     | '/app/profile'
     | '/app/settings'
+    | '/app/home/pot/$pot'
+    | '/app/invest/asset/$ticker'
+    | '/app/invest/savings/$ticker'
+    | '/app/payday/history/$index'
+    | '/app/payments/tracking/$id'
+    | '/app/payments/transaction/$id'
+    | '/app/payments/tracking'
+    | '/app/invest/order/$ticker/$side'
   id:
     | '__root__'
     | '/'
@@ -291,12 +613,41 @@ export interface FileRouteTypes {
     | '/app/farah/connect'
     | '/app/farah/payday'
     | '/app/farah/protect'
+    | '/app/invest/risk'
+    | '/app/invest/search'
+    | '/app/payday/done'
+    | '/app/payday/limits'
+    | '/app/payday/proposal'
+    | '/app/payday/review'
+    | '/app/payday/trial'
+    | '/app/payments/add'
+    | '/app/payments/breakdown'
+    | '/app/payments/card'
+    | '/app/payments/send'
+    | '/app/payments/transactions'
+    | '/app/profile/appearance'
+    | '/app/profile/details'
+    | '/app/profile/devices'
+    | '/app/profile/documents'
+    | '/app/profile/help'
+    | '/app/profile/language'
+    | '/app/profile/legal'
+    | '/app/profile/plan'
+    | '/app/profile/tax'
     | '/app/settings/limits'
     | '/app/invest/'
     | '/app/payday/'
     | '/app/payments/'
     | '/app/profile/'
     | '/app/settings/'
+    | '/app/home/pot/$pot'
+    | '/app/invest/asset/$ticker'
+    | '/app/invest/savings/$ticker'
+    | '/app/payday/history/$index'
+    | '/app/payments/tracking/$id'
+    | '/app/payments/transaction/$id'
+    | '/app/payments/tracking/'
+    | '/app/invest/order/$ticker/$side'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -432,11 +783,60 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppInvestIndexRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/invest/risk': {
+      id: '/app/invest/risk'
+      path: '/invest/risk'
+      fullPath: '/app/invest/risk'
+      preLoaderRoute: typeof AppInvestRiskRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/invest/search': {
+      id: '/app/invest/search'
+      path: '/invest/search'
+      fullPath: '/app/invest/search'
+      preLoaderRoute: typeof AppInvestSearchRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/payday/': {
       id: '/app/payday/'
       path: '/payday'
       fullPath: '/app/payday/'
       preLoaderRoute: typeof AppPaydayIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/payday/done': {
+      id: '/app/payday/done'
+      path: '/payday/done'
+      fullPath: '/app/payday/done'
+      preLoaderRoute: typeof AppPaydayDoneRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/payday/limits': {
+      id: '/app/payday/limits'
+      path: '/payday/limits'
+      fullPath: '/app/payday/limits'
+      preLoaderRoute: typeof AppPaydayLimitsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/payday/proposal': {
+      id: '/app/payday/proposal'
+      path: '/payday/proposal'
+      fullPath: '/app/payday/proposal'
+      preLoaderRoute: typeof AppPaydayProposalRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/payday/review': {
+      id: '/app/payday/review'
+      path: '/payday/review'
+      fullPath: '/app/payday/review'
+      preLoaderRoute: typeof AppPaydayReviewRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/payday/trial': {
+      id: '/app/payday/trial'
+      path: '/payday/trial'
+      fullPath: '/app/payday/trial'
+      preLoaderRoute: typeof AppPaydayTrialRouteImport
       parentRoute: typeof AppRoute
     }
     '/app/payments/': {
@@ -446,11 +846,109 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppPaymentsIndexRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/payments/add': {
+      id: '/app/payments/add'
+      path: '/payments/add'
+      fullPath: '/app/payments/add'
+      preLoaderRoute: typeof AppPaymentsAddRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/payments/breakdown': {
+      id: '/app/payments/breakdown'
+      path: '/payments/breakdown'
+      fullPath: '/app/payments/breakdown'
+      preLoaderRoute: typeof AppPaymentsBreakdownRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/payments/card': {
+      id: '/app/payments/card'
+      path: '/payments/card'
+      fullPath: '/app/payments/card'
+      preLoaderRoute: typeof AppPaymentsCardRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/payments/send': {
+      id: '/app/payments/send'
+      path: '/payments/send'
+      fullPath: '/app/payments/send'
+      preLoaderRoute: typeof AppPaymentsSendRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/payments/transactions': {
+      id: '/app/payments/transactions'
+      path: '/payments/transactions'
+      fullPath: '/app/payments/transactions'
+      preLoaderRoute: typeof AppPaymentsTransactionsRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/profile/': {
       id: '/app/profile/'
       path: '/profile'
       fullPath: '/app/profile/'
       preLoaderRoute: typeof AppProfileIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/profile/appearance': {
+      id: '/app/profile/appearance'
+      path: '/profile/appearance'
+      fullPath: '/app/profile/appearance'
+      preLoaderRoute: typeof AppProfileAppearanceRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/profile/details': {
+      id: '/app/profile/details'
+      path: '/profile/details'
+      fullPath: '/app/profile/details'
+      preLoaderRoute: typeof AppProfileDetailsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/profile/devices': {
+      id: '/app/profile/devices'
+      path: '/profile/devices'
+      fullPath: '/app/profile/devices'
+      preLoaderRoute: typeof AppProfileDevicesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/profile/documents': {
+      id: '/app/profile/documents'
+      path: '/profile/documents'
+      fullPath: '/app/profile/documents'
+      preLoaderRoute: typeof AppProfileDocumentsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/profile/help': {
+      id: '/app/profile/help'
+      path: '/profile/help'
+      fullPath: '/app/profile/help'
+      preLoaderRoute: typeof AppProfileHelpRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/profile/language': {
+      id: '/app/profile/language'
+      path: '/profile/language'
+      fullPath: '/app/profile/language'
+      preLoaderRoute: typeof AppProfileLanguageRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/profile/legal': {
+      id: '/app/profile/legal'
+      path: '/profile/legal'
+      fullPath: '/app/profile/legal'
+      preLoaderRoute: typeof AppProfileLegalRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/profile/plan': {
+      id: '/app/profile/plan'
+      path: '/profile/plan'
+      fullPath: '/app/profile/plan'
+      preLoaderRoute: typeof AppProfilePlanRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/profile/tax': {
+      id: '/app/profile/tax'
+      path: '/profile/tax'
+      fullPath: '/app/profile/tax'
+      preLoaderRoute: typeof AppProfileTaxRouteImport
       parentRoute: typeof AppRoute
     }
     '/app/settings/': {
@@ -467,8 +965,75 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsLimitsRouteImport
       parentRoute: typeof AppSettingsRoute
     }
+    '/app/home/pot/$pot': {
+      id: '/app/home/pot/$pot'
+      path: '/pot/$pot'
+      fullPath: '/app/home/pot/$pot'
+      preLoaderRoute: typeof AppHomePotPotRouteImport
+      parentRoute: typeof AppHomeRoute
+    }
+    '/app/invest/asset/$ticker': {
+      id: '/app/invest/asset/$ticker'
+      path: '/invest/asset/$ticker'
+      fullPath: '/app/invest/asset/$ticker'
+      preLoaderRoute: typeof AppInvestAssetTickerRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/invest/savings/$ticker': {
+      id: '/app/invest/savings/$ticker'
+      path: '/invest/savings/$ticker'
+      fullPath: '/app/invest/savings/$ticker'
+      preLoaderRoute: typeof AppInvestSavingsTickerRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/payday/history/$index': {
+      id: '/app/payday/history/$index'
+      path: '/payday/history/$index'
+      fullPath: '/app/payday/history/$index'
+      preLoaderRoute: typeof AppPaydayHistoryIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/payments/tracking/': {
+      id: '/app/payments/tracking/'
+      path: '/payments/tracking'
+      fullPath: '/app/payments/tracking/'
+      preLoaderRoute: typeof AppPaymentsTrackingIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/payments/tracking/$id': {
+      id: '/app/payments/tracking/$id'
+      path: '/payments/tracking/$id'
+      fullPath: '/app/payments/tracking/$id'
+      preLoaderRoute: typeof AppPaymentsTrackingIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/payments/transaction/$id': {
+      id: '/app/payments/transaction/$id'
+      path: '/payments/transaction/$id'
+      fullPath: '/app/payments/transaction/$id'
+      preLoaderRoute: typeof AppPaymentsTransactionIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/invest/order/$ticker/$side': {
+      id: '/app/invest/order/$ticker/$side'
+      path: '/invest/order/$ticker/$side'
+      fullPath: '/app/invest/order/$ticker/$side'
+      preLoaderRoute: typeof AppInvestOrderTickerSideRouteImport
+      parentRoute: typeof AppRoute
+    }
   }
 }
+
+interface AppHomeRouteChildren {
+  AppHomePotPotRoute: typeof AppHomePotPotRoute
+}
+
+const AppHomeRouteChildren: AppHomeRouteChildren = {
+  AppHomePotPotRoute: AppHomePotPotRoute,
+}
+
+const AppHomeRouteWithChildren =
+  AppHomeRoute._addFileChildren(AppHomeRouteChildren)
 
 interface AppSettingsRouteChildren {
   AppSettingsLimitsRoute: typeof AppSettingsLimitsRoute
@@ -486,7 +1051,7 @@ const AppSettingsRouteWithChildren = AppSettingsRoute._addFileChildren(
 
 interface AppRouteChildren {
   AppActivityRoute: typeof AppActivityRoute
-  AppHomeRoute: typeof AppHomeRoute
+  AppHomeRoute: typeof AppHomeRouteWithChildren
   AppNotificationsRoute: typeof AppNotificationsRoute
   AppSettingsRoute: typeof AppSettingsRouteWithChildren
   AppIndexRoute: typeof AppIndexRoute
@@ -500,15 +1065,43 @@ interface AppRouteChildren {
   AppFarahConnectRoute: typeof AppFarahConnectRoute
   AppFarahPaydayRoute: typeof AppFarahPaydayRoute
   AppFarahProtectRoute: typeof AppFarahProtectRoute
+  AppInvestRiskRoute: typeof AppInvestRiskRoute
+  AppInvestSearchRoute: typeof AppInvestSearchRoute
+  AppPaydayDoneRoute: typeof AppPaydayDoneRoute
+  AppPaydayLimitsRoute: typeof AppPaydayLimitsRoute
+  AppPaydayProposalRoute: typeof AppPaydayProposalRoute
+  AppPaydayReviewRoute: typeof AppPaydayReviewRoute
+  AppPaydayTrialRoute: typeof AppPaydayTrialRoute
+  AppPaymentsAddRoute: typeof AppPaymentsAddRoute
+  AppPaymentsBreakdownRoute: typeof AppPaymentsBreakdownRoute
+  AppPaymentsCardRoute: typeof AppPaymentsCardRoute
+  AppPaymentsSendRoute: typeof AppPaymentsSendRoute
+  AppPaymentsTransactionsRoute: typeof AppPaymentsTransactionsRoute
+  AppProfileAppearanceRoute: typeof AppProfileAppearanceRoute
+  AppProfileDetailsRoute: typeof AppProfileDetailsRoute
+  AppProfileDevicesRoute: typeof AppProfileDevicesRoute
+  AppProfileDocumentsRoute: typeof AppProfileDocumentsRoute
+  AppProfileHelpRoute: typeof AppProfileHelpRoute
+  AppProfileLanguageRoute: typeof AppProfileLanguageRoute
+  AppProfileLegalRoute: typeof AppProfileLegalRoute
+  AppProfilePlanRoute: typeof AppProfilePlanRoute
+  AppProfileTaxRoute: typeof AppProfileTaxRoute
   AppInvestIndexRoute: typeof AppInvestIndexRoute
   AppPaydayIndexRoute: typeof AppPaydayIndexRoute
   AppPaymentsIndexRoute: typeof AppPaymentsIndexRoute
   AppProfileIndexRoute: typeof AppProfileIndexRoute
+  AppInvestAssetTickerRoute: typeof AppInvestAssetTickerRoute
+  AppInvestSavingsTickerRoute: typeof AppInvestSavingsTickerRoute
+  AppPaydayHistoryIndexRoute: typeof AppPaydayHistoryIndexRoute
+  AppPaymentsTrackingIdRoute: typeof AppPaymentsTrackingIdRoute
+  AppPaymentsTransactionIdRoute: typeof AppPaymentsTransactionIdRoute
+  AppPaymentsTrackingIndexRoute: typeof AppPaymentsTrackingIndexRoute
+  AppInvestOrderTickerSideRoute: typeof AppInvestOrderTickerSideRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
   AppActivityRoute: AppActivityRoute,
-  AppHomeRoute: AppHomeRoute,
+  AppHomeRoute: AppHomeRouteWithChildren,
   AppNotificationsRoute: AppNotificationsRoute,
   AppSettingsRoute: AppSettingsRouteWithChildren,
   AppIndexRoute: AppIndexRoute,
@@ -522,10 +1115,38 @@ const AppRouteChildren: AppRouteChildren = {
   AppFarahConnectRoute: AppFarahConnectRoute,
   AppFarahPaydayRoute: AppFarahPaydayRoute,
   AppFarahProtectRoute: AppFarahProtectRoute,
+  AppInvestRiskRoute: AppInvestRiskRoute,
+  AppInvestSearchRoute: AppInvestSearchRoute,
+  AppPaydayDoneRoute: AppPaydayDoneRoute,
+  AppPaydayLimitsRoute: AppPaydayLimitsRoute,
+  AppPaydayProposalRoute: AppPaydayProposalRoute,
+  AppPaydayReviewRoute: AppPaydayReviewRoute,
+  AppPaydayTrialRoute: AppPaydayTrialRoute,
+  AppPaymentsAddRoute: AppPaymentsAddRoute,
+  AppPaymentsBreakdownRoute: AppPaymentsBreakdownRoute,
+  AppPaymentsCardRoute: AppPaymentsCardRoute,
+  AppPaymentsSendRoute: AppPaymentsSendRoute,
+  AppPaymentsTransactionsRoute: AppPaymentsTransactionsRoute,
+  AppProfileAppearanceRoute: AppProfileAppearanceRoute,
+  AppProfileDetailsRoute: AppProfileDetailsRoute,
+  AppProfileDevicesRoute: AppProfileDevicesRoute,
+  AppProfileDocumentsRoute: AppProfileDocumentsRoute,
+  AppProfileHelpRoute: AppProfileHelpRoute,
+  AppProfileLanguageRoute: AppProfileLanguageRoute,
+  AppProfileLegalRoute: AppProfileLegalRoute,
+  AppProfilePlanRoute: AppProfilePlanRoute,
+  AppProfileTaxRoute: AppProfileTaxRoute,
   AppInvestIndexRoute: AppInvestIndexRoute,
   AppPaydayIndexRoute: AppPaydayIndexRoute,
   AppPaymentsIndexRoute: AppPaymentsIndexRoute,
   AppProfileIndexRoute: AppProfileIndexRoute,
+  AppInvestAssetTickerRoute: AppInvestAssetTickerRoute,
+  AppInvestSavingsTickerRoute: AppInvestSavingsTickerRoute,
+  AppPaydayHistoryIndexRoute: AppPaydayHistoryIndexRoute,
+  AppPaymentsTrackingIdRoute: AppPaymentsTrackingIdRoute,
+  AppPaymentsTransactionIdRoute: AppPaymentsTransactionIdRoute,
+  AppPaymentsTrackingIndexRoute: AppPaymentsTrackingIndexRoute,
+  AppInvestOrderTickerSideRoute: AppInvestOrderTickerSideRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)

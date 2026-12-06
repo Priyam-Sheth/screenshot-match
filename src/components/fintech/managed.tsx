@@ -1,0 +1,85 @@
+import { useState } from "react";
+import { useNavigate } from "@tanstack/react-router";
+import { AmountText, Button, Group, ListRow, SegmentedControl, Stepper } from "@/components/ui/app-kit";
+import { useAppStore } from "@/state/store";
+import { fiveYearOutcomes, initialRisk, managedMix, riskIndex, riskNames, type RiskAnswers } from "@/lib/managed";
+import { DetailLine, Screen } from "./shared";
+
+const questions = [
+  { title: "When will you need this money?", answers: ["Under 2 years", "2–5 years", "5–10 years", "10+ years"] },
+  { title: "What do you do in a bad year?", answers: ["Sell everything", "Wait", "Invest more"] },
+  { title: "How much of each salary could you invest without stress?", answers: [] },
+  { title: "Halal only?", answers: ["Yes", "No"] },
+  { title: "Have you invested before?", answers: ["Never", "A little", "Regularly"] },
+] as const;
+
+export function RiskCheck() {
+  const [step, setStep] = useState(0);
+  const [answers, setAnswers] = useState<RiskAnswers>(initialRisk);
+  const [done, setDone] = useState(false);
+  const [picked, setPicked] = useState<readonly number[]>([]);
+  const [choice, setChoice] = useState<(typeof riskNames)[number]>();
+  const [acknowledged, setAcknowledged] = useState(false);
+  const navigate = useNavigate();
+  const question = questions[step]!;
+  const recommend = riskIndex(answers);
+  const risk = choice ?? riskNames[recommend]!;
+  const riskier = riskNames.indexOf(risk) > recommend;
+  const active = step === 0 ? answers.horizon : step === 1 ? answers.loss : step === 3 ? (answers.halal ? 0 : 1) : answers.experience;
+  const choose = (index: number) => {
+    if (!picked.includes(step)) setPicked([...picked, step]);
+    if (step === 0) setAnswers({ ...answers, horizon: index });
+    else if (step === 1) setAnswers({ ...answers, loss: index });
+    else if (step === 3) setAnswers({ ...answers, halal: index === 0 });
+    else setAnswers({ ...answers, experience: index });
+  };
+  if (!done) return <Screen title={question.title} back="/app/invest">
+    <p className="fs-muted">Question {step + 1} of 5</p>
+    <progress className="fs-risk-progress" value={step + 1} max={5} aria-label="Risk check progress" />
+    {step === 1 && <p>Your <AmountText value={1000000} /> drops to <AmountText value={750000} />. What do you do?</p>}
+    {step === 2 ? <Stepper label="Monthly amount in AED" min={0} max={5000} step={25}
+      value={answers.budget / 100} onChange={(budget) => setAnswers({ ...answers, budget: budget * 100 })} /> :
+      <div className="fs-fields" role="radiogroup" aria-label={question.title}>
+        {question.answers.map((item, index) => <label key={item} className="fs-answer">
+          <input type="radio" name="risk-answer" checked={picked.includes(step) && active === index} onChange={() => choose(index)} />{item}</label>)}
+      </div>}
+    <div className="fs-actions">{step > 0 && <Button variant="secondary" onClick={() => setStep(step - 1)}>Back</Button>}
+      <Button disabled={step !== 2 && !picked.includes(step)}
+        onClick={() => { if (step === 4) setDone(true); else setStep(step + 1); }}>{step === 4 ? "See portfolio" : "Next"}</Button></div>
+  </Screen>;
+  const mix = managedMix(risk, answers.halal);
+  const horizon = questions[0].answers[answers.horizon]!.toLowerCase();
+  const loss = ["would sell in a bad year", "would wait in a bad year", "would invest more in a bad year"][answers.loss];
+  let offset = 0;
+  return <Screen title={`${risk}${answers.halal ? " · Halal" : ""} portfolio`} back="/app/invest">
+    <p className="fs-muted">You have {horizon} and {loss}. Recommended: {riskNames[recommend]}.</p>
+    <svg className="fs-risk-donut" viewBox="0 0 120 120" role="img"
+      aria-label={mix.map((item) => `${item.name} ${item.value}%`).join(", ")}>
+      {mix.map((item) => {
+        const start = offset;
+        offset += item.value;
+        return <circle key={item.name} cx="60" cy="60" r="48" stroke={item.color} strokeWidth="16" fill="none"
+          pathLength="100" strokeDasharray={`${item.value} ${100 - item.value}`} strokeDashoffset={-start} transform="rotate(-90 60 60)" />;
+      })}
+    </svg>
+    <ul className="fs-legend">{mix.map((item) => <li key={item.name}><span style={{ background: item.color }} aria-hidden="true" />{item.name} {item.value}%</li>)}</ul>
+    {risk === "Adventurous" && <p className="fs-muted">Crypto is capped at 5%. High risk. You can lose all of this part.</p>}
+    <SegmentedControl label="Choose portfolio risk" options={riskNames} value={risk} onChange={(next) => {
+      setChoice(next); setAcknowledged(false);
+    }} />
+    {riskier && <label className="fs-answer"><input type="checkbox" checked={acknowledged} onChange={(event) => setAcknowledged(event.target.checked)} />
+      I understand. Higher risk means bigger swings, both ways.</label>}
+    <Group title="Five-year outcomes · Example">
+      <ListRow title="Monthly contribution" trailing={<AmountText value={100000} />} />
+      {fiveYearOutcomes(risk).map((value) => <ListRow key={value.label} title={value.label}
+        trailing={<><AmountText value={value.outcome} /><AmountText value={value.change} signed tone="market" /></>} />)}
+    </Group>
+    <dl><DetailLine label="Yearly cost · Example"><AmountText value={9542} /></DetailLine></dl>
+    <p className="fs-muted">Managed by Trade Republic UAE Investment Team (demo)<br />Lina Rahman and Omar Nasser</p>
+    <div className="fs-actions"><Button variant="text" onClick={() => setDone(false)}>Edit answers</Button>
+      <Button disabled={riskier && !acknowledged} onClick={() => {
+        useAppStore.getState().updateWallet({ managed: { risk, halal: answers.halal }, halal: answers.halal ? "yes" : "no" });
+        void navigate({ to: "/app/payday/proposal" });
+      }}>Use for my Grow pot</Button></div>
+  </Screen>;
+}

@@ -1,8 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { TabEntry } from "@/components/fintech/tab-entry";
-import { pageHead } from "@/lib/page-head";
+import { Invest } from "@/components/fintech/invest";
 
-export const Route = createFileRoute("/app/invest/")({
-  head: () => pageHead("Invest", "Invest in the Trade Republic UAE prototype."),
-  component: () => <TabEntry tab="Invest" />,
-});
+export const Route = createFileRoute("/app/invest/")({ component: Page });
+function Page() { return <Invest />; }

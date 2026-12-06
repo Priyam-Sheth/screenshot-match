@@ -65,6 +65,20 @@ export function orderQuote(asset: Asset, side: "buy" | "sell", amount: number, e
 
 function seedWallet(story: Story): Wallet {
   const scenario = scenarios[story];
+  const recipient = demoRecipients[story][0]!;
+  const rate = currencyRates[recipient.currency];
+  const sampleTrade = story === "arjun" ? "ISAC" : "ISWD";
+  const orderName = assetByTicker(sampleTrade)!.name;
+  const pastTransfer: Transfer = { id: "dec-transfer", recipient, amount: recipient.last, fee: transferFee, rate,
+    received: Math.round(recipient.last * rate), arrived: true, scheduled: false, monthly: false };
+  const history = ([
+    { id: "dec-order", date: "2026-12-17", time: "2:32 PM", title: orderName, category: "Buy order",
+      descriptor: "DECEMBER INVESTMENT ORDER", monogram: sampleTrade.slice(0, 2), hue: 183, amount: -31742, kind: "Orders", fee: 176 },
+    { id: pastTransfer.id, date: "2026-12-12", time: "10:18 AM", title: recipient.name, category: "International transfer",
+      descriptor: "UAE INTERNATIONAL TRANSFER", monogram: recipient.name.slice(0, 2), hue: 115,
+      amount: -(recipient.last + transferFee), kind: "Transfers", fee: transferFee, rate },
+    ...demoHistory(story),
+  ] satisfies Transaction[]).sort((a, b) => b.date.localeCompare(a.date));
   return {
     cash: story === "arjun" ? 1_840_218 : 3_925_647,
     holdings: story === "arjun"
@@ -74,15 +88,18 @@ function seedWallet(story: Story): Wallet {
       : { bills: 412822, home: 271623, safety: 2201531, grow: 284502 },
     targets: { ...scenario.pots, safety: scenario.safetyTarget },
     draft: { ...scenario.pots },
-    history: demoHistory(story),
+    history,
     savings: [{ ticker: story === "arjun" ? "ISAC" : "ISWD", amount: scenario.pots.grow, paused: false }],
     watchlist: ["AAPL", "EMAAR", "XAU"], recentSearches: ["ISAC", "XAU"],
     recipients: demoRecipients[story].map((recipient) => ({ ...recipient })),
-    transfers: [],
+    transfers: [pastTransfer],
     notifications: [
       { id: "plan-ready", title: "Plan ready", body: "Review your December payday plan.", path: "/app/payday/proposal", read: false },
       { id: "card-payment", title: "Card payment", body: "A card payment at Carrefour cleared.", path: "/app/payments/transactions", read: false },
       { id: "statement", title: "Statement available", body: "Your November statement is ready.", path: "/app/profile/documents", read: true },
+      { id: "dec-order", title: "Order executed", body: orderName, path: "/app/payments/transaction/dec-order", read: true },
+      { id: pastTransfer.id, title: "Transfer arrived", body: `Paid out to ${recipient.name}.`, path: "/app/payments/tracking/dec-transfer", read: true },
+      { id: "nov-salary", title: "Salary landed", body: "Your November salary arrived by WPS transfer.", path: "/app/payments/transaction/salary-2026-11-28", read: true },
     ],
     card: { frozen: false, online: true, contactless: true, limit: 250000, ordered: false, wallet: false },
     bank: null, connected: false, salaryPosted: false,
@@ -93,11 +110,11 @@ function seedWallet(story: Story): Wallet {
 const fresh = () => ({
   story: "arjun" as Story, wallets: { arjun: seedWallet("arjun"), farah: seedWallet("farah") }, date: demoStart,
   reduceMotion: false, reduceTransparency: false, hiddenAmounts: false, faceId: true, notificationsEnabled: true,
-  locked: true, banner: null as Notification | null, revision: 0,
+  locked: true, banner: null as Notification | null, revision: 0, passcodeConfigured: false,
 });
 type Snapshot = ReturnType<typeof fresh>;
 type AppStore = Snapshot & {
-  setPreferences: (patch: Partial<Pick<Snapshot, "reduceMotion" | "reduceTransparency" | "hiddenAmounts" | "faceId" | "notificationsEnabled">>) => void;
+  setPreferences: (patch: Partial<Pick<Snapshot, "reduceMotion" | "reduceTransparency" | "hiddenAmounts" | "faceId" | "notificationsEnabled" | "passcodeConfigured">>) => void;
   setStory: (story: Story) => void;
   setLocked: (locked: boolean) => void;
   reset: () => void;
@@ -140,7 +157,7 @@ export const useAppStore = create<AppStore>()(persist((set, get) => {
   return {
     ...fresh(),
     setPreferences: (patch) => set(patch),
-    setStory: (story) => set({ story, banner: null }),
+    setStory: (story) => set({ story, banner: null, date: get().wallets[story].salaryPosted ? "2026-12-28" : demoStart }),
     setLocked: (locked) => set({ locked }),
     reset: () => set(fresh()),
     dismissBanner: () => set({ banner: null }),
@@ -186,8 +203,8 @@ export const useAppStore = create<AppStore>()(persist((set, get) => {
     },
     connect: (bank) => replace({ ...active(), bank, connected: true }),
     addCash: (amount, bank) => {
-      if (!moneyIsValid(amount) || amount === 0) return false;
       const wallet = active();
+      if (!moneyIsValid(amount) || amount === 0 || !moneyIsValid(wallet.cash + amount)) return false;
       replace({ ...wallet, cash: wallet.cash + amount, connected: true, bank,
         history: [row("Cash added", amount, "AlTareq", "Transfers"), ...wallet.history] }, revision());
       return true;
@@ -214,6 +231,7 @@ export const useAppStore = create<AppStore>()(persist((set, get) => {
         history.unshift(transaction);
       }
       replace({ ...wallet, history, pots, transfers, approved: true, skipped: false,
+        recipients: recipient && sendAmount ? wallet.recipients.map((item) => item.id === recipient.id ? { ...item, last: sendAmount } : item) : wallet.recipients,
         cash: wallet.cash - total - (sendAmount ? transferFee : 0) }, revision());
       return true;
     },
@@ -242,6 +260,7 @@ export const useAppStore = create<AppStore>()(persist((set, get) => {
       const { transfer, transaction } = prepareTransfer(recipient, amount, rate, monthly, scheduled);
       if (scheduled) transaction.date = offsetDate(1, date());
       replace({ ...wallet, cash: wallet.cash - amount - transfer.fee, transfers: [transfer, ...wallet.transfers],
+        recipients: wallet.recipients.map((item) => item.id === recipient.id ? { ...item, last: amount } : item),
         history: [transaction, ...wallet.history] }, revision());
       return transfer;
     },
@@ -260,8 +279,8 @@ export const useAppStore = create<AppStore>()(persist((set, get) => {
   name: appSessionKey,
   storage: createJSONStorage(() => sessionStorage),
   skipHydration: true,
-  partialize: ({ story, wallets, date, reduceMotion, reduceTransparency, hiddenAmounts, faceId, notificationsEnabled }) =>
-    ({ story, wallets, date, reduceMotion, reduceTransparency, hiddenAmounts, faceId, notificationsEnabled }),
+  partialize: ({ story, wallets, date, reduceMotion, reduceTransparency, hiddenAmounts, faceId, notificationsEnabled, passcodeConfigured }) =>
+    ({ story, wallets, date, reduceMotion, reduceTransparency, hiddenAmounts, faceId, notificationsEnabled, passcodeConfigured }),
 }));
 
 export const useWallet = () => useAppStore((state) => state.wallets[state.story]);
