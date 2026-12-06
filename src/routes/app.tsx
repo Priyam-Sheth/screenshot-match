@@ -7,7 +7,14 @@ import {
   useRouterState,
 } from "@tanstack/react-router";
 import { IconContext } from "@phosphor-icons/react/dist/lib/context";
-import { LayoutGroup, motion, useReducedMotion } from "framer-motion";
+import {
+  LayoutGroup,
+  LazyMotion,
+  MotionConfig,
+  useReducedMotion,
+  type FeatureBundle,
+} from "framer-motion";
+import { div as MotionDiv } from "framer-motion/m";
 import { DeviceFrame } from "@/components/layouts/app-device";
 import { TabBar } from "@/components/layouts/app-tabs";
 import { Banner } from "@/components/ui/app-kit";
@@ -15,6 +22,22 @@ import { useAppStore } from "@/state/store";
 export const Route = createFileRoute("/app")({ component: AppLayout });
 const roots = ["/app/home", "/app/invest", "/app/payday", "/app/payments", "/app/profile"];
 const spring = { type: "spring", stiffness: 380, damping: 38, duration: 0.35 } as const;
+let motionFeatures: Promise<FeatureBundle> | undefined;
+const loadMotion = () =>
+  (motionFeatures ??= new Promise<FeatureBundle>((resolve, reject) => {
+    const load = () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("pointerdown", load);
+      window.removeEventListener("keydown", load);
+      void import("@/components/layouts/app-motion-features").then(
+        (module) => resolve(module.default),
+        reject,
+      );
+    };
+    const timer = window.setTimeout(load, 8000);
+    window.addEventListener("pointerdown", load, { once: true, passive: true });
+    window.addEventListener("keydown", load, { once: true });
+  }));
 
 function AppLayout() {
   const router = useRouter();
@@ -68,49 +91,53 @@ function AppLayout() {
   }, [path, resolvedPath, locked, restoreSearchFocus]);
   return (
     <IconContext.Provider value={{ size: 24, weight: "regular" }}>
-      <LayoutGroup id="payday-pots">
-        <DeviceFrame
-          path={path}
-          onBack={() => {
-            if (router.history.canGoBack()) router.history.back();
-            else {
-              const target = document.querySelector<HTMLAnchorElement>(
-                '.fs-nav a[aria-label="Back"]',
-              );
-              if (target) void router.navigate({ to: target.pathname });
-            }
-          }}
-          onRefresh={() => router.invalidate()}
-          navigation={<TabBar path={path} />}
-          notice={
-            !locked && banner ? (
-              <Banner
-                title={banner.title}
-                body={banner.body}
-                to={banner.path}
-                onDismiss={dismiss}
-              />
-            ) : null
-          }
-        >
-          <motion.div
-            key={path}
-            className="fs-route-layer"
-            initial={
-              still ||
-              locked ||
-              !direction ||
-              typeof globalThis.document?.startViewTransition === "function"
-                ? false
-                : { x: direction > 0 ? "100%" : "-30%" }
-            }
-            animate={{ x: 0 }}
-            transition={still ? { duration: 0 } : spring}
-          >
-            <Outlet />
-          </motion.div>
-        </DeviceFrame>
-      </LayoutGroup>
+      <LazyMotion features={loadMotion}>
+        <MotionConfig reducedMotion={still ? "always" : "never"}>
+          <LayoutGroup id="payday-pots">
+            <DeviceFrame
+              path={path}
+              onBack={() => {
+                if (router.history.canGoBack()) router.history.back();
+                else {
+                  const target = document.querySelector<HTMLAnchorElement>(
+                    '.fs-nav a[aria-label="Back"]',
+                  );
+                  if (target) void router.navigate({ to: target.pathname });
+                }
+              }}
+              onRefresh={() => router.invalidate()}
+              navigation={<TabBar path={path} />}
+              notice={
+                !locked && banner ? (
+                  <Banner
+                    title={banner.title}
+                    body={banner.body}
+                    to={banner.path}
+                    onDismiss={dismiss}
+                  />
+                ) : null
+              }
+            >
+              <MotionDiv
+                key={path}
+                className="fs-route-layer"
+                initial={
+                  still ||
+                  locked ||
+                  !direction ||
+                  typeof globalThis.document?.startViewTransition === "function"
+                    ? false
+                    : { x: direction > 0 ? "100%" : "-30%" }
+                }
+                animate={{ x: 0 }}
+                transition={still ? { duration: 0 } : spring}
+              >
+                <Outlet />
+              </MotionDiv>
+            </DeviceFrame>
+          </LayoutGroup>
+        </MotionConfig>
+      </LazyMotion>
     </IconContext.Provider>
   );
 }

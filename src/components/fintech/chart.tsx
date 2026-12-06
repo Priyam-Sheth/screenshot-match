@@ -1,7 +1,8 @@
 import { useEffect, useId, useMemo, useRef, useState, type PointerEvent } from "react";
 import { scaleLinear } from "d3-scale";
 import { area, curveMonotoneX, line } from "d3-shape";
-import { motion, useReducedMotion } from "framer-motion";
+import { useReducedMotion } from "framer-motion";
+import * as motion from "framer-motion/m";
 import { AmountText, Chip } from "@/components/ui/app-kit";
 import { appMoney, percentage, type Currency } from "@/lib/app-money";
 import {
@@ -292,12 +293,14 @@ export function AccountChart({
             </path>
           )}
           <motion.path
+            d={geometry.fill}
             initial={false}
             animate={{ d: geometry.fill }}
             transition={{ duration: still ? 0 : 0.35 }}
             fill={`url(#${gradient})`}
           />
           <motion.path
+            d={geometry.stroke}
             initial={false}
             animate={{ d: geometry.stroke }}
             transition={{ duration: still ? 0 : 0.35 }}

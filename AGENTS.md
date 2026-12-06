@@ -80,3 +80,5 @@ UAE CONVENTIONS
 - Keep launch choreography under 2.5 seconds, play it once per session, and bypass it for reduced motion and direct app visits.
 - Keep account balances separate from plan parts. Home must reconcile cash, Bills and Safety, and investments. Family and its fee leave the account on approval.
 - Animate a snapshot of the old route so the app has only one live set of controls and headings during a transition.
+- Deliver meaningful first-paint values as text. Load number animation and drawer code when the value changes or the drawer opens.
+- Report the Lighthouse settings and results for each tab so the performance gate remains measurable.

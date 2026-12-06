@@ -4,6 +4,7 @@ export type HapticType = keyof typeof durations;
 export function haptic(type: HapticType) {
   if (typeof navigator === "undefined" || typeof document === "undefined") return;
   const agent = navigator.userAgent;
+  if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
   try {
     if (/Android/i.test(agent)) {
       navigator.vibrate?.(durations[type]);

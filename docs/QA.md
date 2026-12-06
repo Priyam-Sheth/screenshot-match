@@ -1,4 +1,63 @@
-# Full app shell QA
+# Craft and motion QA
+
+The [Craft and Motion brief](prompts/prompt-4-craft-motion.md) supersedes the earlier app shell. [Design review scores and fixes](design-review.md) and [logo sources](logo-sources.md) are recorded separately.
+
+## Before and after
+
+Each cell links to the baseline and final screen at the same viewport.
+
+| Tab | Laptop · 1280 × 800 | Projector · 1920 × 1080 | Phone · 390 × 844 |
+|---|---|---|---|
+| Home | [Before](qa/craft/before/home-laptop.webp) · [After](qa/craft/after/home-laptop.webp) | [Before](qa/craft/before/home-projector.webp) · [After](qa/craft/after/home-projector.webp) | [Before](qa/craft/before/home-phone.webp) · [After](qa/craft/after/home-phone.webp) |
+| Invest | [Before](qa/craft/before/invest-laptop.webp) · [After](qa/craft/after/invest-laptop.webp) | [Before](qa/craft/before/invest-projector.webp) · [After](qa/craft/after/invest-projector.webp) | [Before](qa/craft/before/invest-phone.webp) · [After](qa/craft/after/invest-phone.webp) |
+| Payday | [Before](qa/craft/before/payday-laptop.webp) · [After](qa/craft/after/payday-laptop.webp) | [Before](qa/craft/before/payday-projector.webp) · [After](qa/craft/after/payday-projector.webp) | [Before](qa/craft/before/payday-phone.webp) · [After](qa/craft/after/payday-phone.webp) |
+| Payments | [Before](qa/craft/before/payments-laptop.webp) · [After](qa/craft/after/payments-laptop.webp) | [Before](qa/craft/before/payments-projector.webp) · [After](qa/craft/after/payments-projector.webp) | [Before](qa/craft/before/payments-phone.webp) · [After](qa/craft/after/payments-phone.webp) |
+| Profile | [Before](qa/craft/before/profile-laptop.webp) · [After](qa/craft/after/profile-laptop.webp) | [Before](qa/craft/before/profile-projector.webp) · [After](qa/craft/after/profile-projector.webp) | [Before](qa/craft/before/profile-phone.webp) · [After](qa/craft/after/profile-phone.webp) |
+
+The [complete capture index](qa/craft/screens.md) contains 126 production screenshots across 42 routes. The checks found no horizontal overflow inside the app scroller or the browser document. The framed display kept its 393 × 852 CSS-pixel interior and measured 352.5 × 752 for the outer frame on the laptop and 483.75 × 1,032 on the projector. The 390 × 844 phone used its full viewport.
+
+### Interaction evidence
+
+| Interaction | Screenshot | Recording |
+|---|---|---|
+| Card and controls | [Card](qa/craft/after/payments-phone.webp) | |
+| Medium and large drawer | [Spending limit](qa/craft/interactions/sheet.webp) | [Sheet drag](qa/craft/interactions/sheet.webm) |
+| Price chart with scrubbed date and amount | [Chart](qa/craft/interactions/chart-scrub.webp) | [Chart scrub](qa/craft/interactions/chart-scrub.webm) |
+| Confirmed transfer | | [Swipe to confirm](qa/craft/interactions/swipe.webm) |
+| One-time launch and Face ID | | [Launch](qa/craft/interactions/launch.webm) |
+
+## Functional checks
+
+- **Vitest.** 94 tests across 10 files, including AED formatting, chart timestamps and scrub values, slider detents, haptics, and the payday ledger and migration. TypeScript, ESLint and the Vite production build also passed.
+- **Playwright.** Verified card spending-limit detents, slider keyboard access, Escape and focus return, chart scrubbing, and swipe-to-confirm through the transfer receipt. Arjun and Farah approved their plans, and the Family transfer and Grow contribution appeared in the correct views. A separate browser check verified the heading outline rule and interactive keyboard outlines.
+- **Viewport and launch.** Desktop drawers remained inside the phone. All five tabs reflowed at 320 CSS pixels and at native Chromium 200% zoom. The production preview measured 2.43 seconds from the first landing click to Home.
+- **Reduced motion.** Verified the launch bypass and once-per-session behavior. Simulated chart ticking stops when reduced motion is enabled or the tab is hidden. Native VoiceOver and device-level vibration remain unverified.
+
+## Anti-slop check
+
+The copy scan checks JSX text and UI string literals. It excludes syntax such as CSS utility modifiers and the copyright symbol in the footer.
+
+```text
+Scanned 163 TypeScript source files. UI-pattern matches: 0.
+$ rg -n -i 'lucide|tr-faceid-ring|tr-progress-fill|tr-toast|0,000\.00' src AGENTS.md package.json components.json
+rg exit: 1
+```
+
+## Mobile Lighthouse
+
+Lighthouse 13.7.0 used its default simulated mobile settings on the local production build with gzip asset delivery. Script transfer is the sum of JavaScript resources observed during each run.
+
+| Tab | Performance | Accessibility | Best practices | Script transfer |
+|---|---:|---:|---:|---:|
+| Home | 82 | 100 | 100 | 219 KB |
+| Invest | 73 | 100 | 100 | 219 KB |
+| Payday | 62 | 100 | 100 | 215 KB |
+| Payments | 70 | 100 | 100 | 218 KB |
+| Profile | 79 | 100 | 100 | 208 KB |
+
+All five tabs met the accessibility target. The 90 performance gate remains unmet. Deferring the drawer and animation code reduced script transfer in the local audits. Main-thread work, including initial app startup, still contributed substantial total blocking time.
+
+## Earlier full app shell QA
 
 The Prompt 3 v2 prototype uses simulated banking, market prices, approvals and transfer settlement. References and their application are documented in [App Store reference patterns](reference-patterns.md).
 

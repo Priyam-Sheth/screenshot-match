@@ -74,8 +74,9 @@ describe("Foundation control behavior", () => {
   it("opens a bottom sheet and closes on Escape", async () => {
     render(<Sheet title="Help" description="Prototype" trigger={<Button>Help</Button>} />);
     fireEvent.click(screen.getByRole("button", { name: "Help" }));
-    expect(screen.getByRole("dialog")).toBeInTheDocument();
-    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+    const dialog = await screen.findByRole("dialog");
+    expect(dialog).toBeInTheDocument();
+    fireEvent.keyDown(dialog, { key: "Escape" });
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   });
   it("persists all changed preferences in sessionStorage and resets them", async () => {

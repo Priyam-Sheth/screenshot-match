@@ -19,6 +19,7 @@ function useDeviceScale() {
   useEffect(() => {
     const update = () => {
       const { clientWidth, clientHeight } = document.documentElement;
+      if (clientWidth < 500) return;
       const reservedWidth = clientWidth >= 800 ? panelWidth : 0;
       setScale(
         Math.max(
@@ -388,6 +389,7 @@ export function DeviceFrame({
           {locked &&
             (ready ? <LockScreen /> : <div className="fs-phone-lock" aria-hidden="true" />)}
         </div>
+        <div id="app-drawer-layer" className="fs-drawer-host" />
       </div>
       <aside className="fs-controls" aria-label="Prototype controls">
         <h2 className="fs-controls-title">Prototype controls</h2>

@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { Check } from "@phosphor-icons/react/dist/csr/Check";
-import { motion, useReducedMotion } from "framer-motion";
+import { useReducedMotion } from "framer-motion";
+import * as motion from "framer-motion/m";
 import { FaceDialog } from "@/components/layouts/app-device";
 import { Outcomes } from "@/components/foundation/outcomes";
 import { TrustRows } from "@/components/foundation/trust-rows";

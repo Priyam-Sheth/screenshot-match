@@ -2,7 +2,8 @@ import { useState } from "react";
 import { useLocation, useNavigate, useRouter } from "@tanstack/react-router";
 import { MagnifyingGlass } from "@phosphor-icons/react/dist/csr/MagnifyingGlass";
 import { Star } from "@phosphor-icons/react/dist/csr/Star";
-import { motion, useReducedMotion } from "framer-motion";
+import { useReducedMotion } from "framer-motion";
+import * as motion from "framer-motion/m";
 import { FaceDialog } from "@/components/layouts/app-device";
 import {
   AmountText,

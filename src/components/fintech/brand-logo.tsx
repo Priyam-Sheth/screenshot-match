@@ -1,7 +1,7 @@
 import { Monogram } from "@/components/ui/app-kit";
 import { logoFiles } from "@/data/logo-files";
 import type { Transaction } from "@/data/app-demo";
-import { motion } from "framer-motion";
+import * as motion from "framer-motion/m";
 import { useAppStore } from "@/state/store";
 
 const instruments: Record<string, string> = {

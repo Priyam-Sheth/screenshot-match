@@ -89,7 +89,7 @@ export function LandingLayout({ children }: { children: ReactNode }) {
     void router.preloadRoute({ to: "/app/home" });
     pending.current = setTimeout(() => {
       void router.navigate({ to: "/app/home" });
-    }, 1270);
+    }, 1100);
   };
   return (
     <>

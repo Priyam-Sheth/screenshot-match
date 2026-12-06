@@ -1,23 +1,14 @@
-import { useRef, useState, type ReactNode } from "react";
-import { X } from "@phosphor-icons/react/dist/csr/X";
-import { Drawer } from "vaul";
-import { Button } from "./button";
+import {
+  cloneElement,
+  isValidElement,
+  lazy,
+  Suspense,
+  useState,
+  type MouseEvent,
+  type ReactNode,
+} from "react";
 
-const detents = [0.55, 0.92];
-
-export function AppDrawer({
-  title,
-  description,
-  trigger,
-  children,
-  defaultOpen = false,
-  open,
-  onOpenChange,
-  headingLevel: Heading = "h2",
-  full = false,
-  initialFocus,
-  restoreFocus = true,
-}: {
+export type AppDrawerProps = {
   title: string;
   description?: string;
   trigger?: ReactNode;
@@ -29,71 +20,53 @@ export function AppDrawer({
   full?: boolean | undefined;
   initialFocus?: string | undefined;
   restoreFocus?: boolean;
-}) {
-  const [snap, setSnap] = useState<number | string | null>(full ? detents[1]! : detents[0]!);
-  const heading = useRef<HTMLHeadingElement>(null);
-  const content = useRef<HTMLDivElement>(null);
-  const previous = useRef<HTMLElement | null>(null);
+};
+
+const load = () => import("./app-drawer-content");
+const DrawerContent = lazy(async () => ({ default: (await load()).AppDrawerContent }));
+
+export function AppDrawer({
+  trigger,
+  defaultOpen = false,
+  open,
+  onOpenChange,
+  ...props
+}: AppDrawerProps) {
+  const [uncontrolled, setUncontrolled] = useState(defaultOpen);
+  const expanded = open ?? uncontrolled;
+  const [visited, setVisited] = useState(expanded);
+  if (expanded && !visited) setVisited(true);
+  function change(next: boolean) {
+    if (open === undefined) setUncontrolled(next);
+    onOpenChange?.(next);
+  }
+  const button = isValidElement<{
+    onClick?: (event: MouseEvent<HTMLElement>) => void;
+    onPointerEnter?: () => void;
+    "aria-haspopup"?: "dialog";
+    "aria-expanded"?: boolean;
+  }>(trigger)
+    ? cloneElement(trigger, {
+        "aria-haspopup": "dialog",
+        "aria-expanded": expanded,
+        onPointerEnter: () => {
+          trigger.props.onPointerEnter?.();
+          void load();
+        },
+        onClick: (event) => {
+          trigger.props.onClick?.(event);
+          if (!event.defaultPrevented) change(true);
+        },
+      })
+    : trigger;
   return (
-    <Drawer.Root
-      {...(open === undefined ? {} : { open })}
-      defaultOpen={defaultOpen}
-      onOpenChange={(next) => {
-        if (next) setSnap(full ? detents[1]! : detents[0]!);
-        onOpenChange?.(next);
-      }}
-      snapPoints={detents}
-      activeSnapPoint={snap}
-      setActiveSnapPoint={setSnap}
-      fadeFromIndex={0}
-      handleOnly
-      autoFocus
-      repositionInputs={false}
-    >
-      {trigger && <Drawer.Trigger asChild>{trigger}</Drawer.Trigger>}
-      <Drawer.Portal>
-        <Drawer.Overlay className="tr-dialog-overlay fs-drawer-overlay" />
-        <Drawer.Content
-          ref={content}
-          className="fs-sheet fs-drawer"
-          data-detent={snap === detents[0] ? "medium" : "large"}
-          {...(description ? {} : { "aria-describedby": undefined })}
-          onOpenAutoFocus={(event) => {
-            event.preventDefault();
-            previous.current =
-              document.activeElement instanceof HTMLElement ? document.activeElement : null;
-            const field = initialFocus && content.current?.querySelector<HTMLElement>(initialFocus);
-            (field || heading.current)?.focus();
-          }}
-          onCloseAutoFocus={(event) => {
-            if (!restoreFocus) event.preventDefault();
-            else if (
-              !trigger &&
-              previous.current?.isConnected &&
-              previous.current !== document.body
-            ) {
-              event.preventDefault();
-              previous.current.focus();
-            }
-          }}
-        >
-          <Drawer.Handle className="fs-grabber" />
-          <Drawer.Title asChild>
-            <Heading ref={heading} tabIndex={-1}>
-              {title}
-            </Heading>
-          </Drawer.Title>
-          <Drawer.Close asChild>
-            <Button variant="text" size="icon" className="tr-dialog-close" aria-label="Close">
-              <X aria-hidden="true" />
-            </Button>
-          </Drawer.Close>
-          <div className="fs-drawer-body">
-            {description && <Drawer.Description>{description}</Drawer.Description>}
-            {children}
-          </div>
-        </Drawer.Content>
-      </Drawer.Portal>
-    </Drawer.Root>
+    <>
+      {button}
+      {(visited || expanded) && (
+        <Suspense fallback={null}>
+          <DrawerContent {...props} open={expanded} onOpenChange={change} />
+        </Suspense>
+      )}
+    </>
   );
 }

@@ -5,7 +5,8 @@ import { ArrowUpRight } from "@phosphor-icons/react/dist/csr/ArrowUpRight";
 import { Eye } from "@phosphor-icons/react/dist/csr/Eye";
 import { EyeSlash } from "@phosphor-icons/react/dist/csr/EyeSlash";
 import { MagnifyingGlass } from "@phosphor-icons/react/dist/csr/MagnifyingGlass";
-import { motion, useReducedMotion } from "framer-motion";
+import { useReducedMotion } from "framer-motion";
+import * as motion from "framer-motion/m";
 import {
   AmountText,
   Button,
@@ -33,7 +34,17 @@ export function Home() {
   const wallet = useWallet();
   const total = walletTotal(wallet);
   const [live, setLive] = useState<{ source: number; value: number }>();
-  const updateLive = useCallback((source: number, value: number) => setLive({ source, value }), []);
+  const updateLive = useCallback(
+    (source: number, value: number) =>
+      setLive((current) =>
+        current?.source === source && current.value === value
+          ? current
+          : source === value
+            ? undefined
+            : { source, value },
+      ),
+    [],
+  );
   const investmentValue = holdingsValue(wallet) + (live?.source === total ? live.value - total : 0);
   return (
     <main className="fs-page">

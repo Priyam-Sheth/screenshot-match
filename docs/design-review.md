@@ -73,3 +73,54 @@ The measured first launch took 2.44 seconds from click to unlocked Home. The rep
 | Grow holding | 4 | 4 | 4 | 4 | 4 | 4 | 4 | Live allocation and fees would come from a real managed portfolio. |
 
 Both personas approved the new model in Playwright. The Family transfer used the chosen recipient and recorded the quoted fee. Grow increased managed investments. The three Home amounts reconciled to the displayed total. Review led to two accessibility fixes. The Demo pill moved clear of mobile money rows, and route transitions use a snapshot so headings, actions and dialogs occur only once in the live document.
+
+## Final review
+
+Scores are in the order **iPhone realism / hierarchy / spacing / motion / data and logos / copy and visual audit / accessibility**. The visual review uses the three requested sizes. The lowest scores reflect a specific limit of the simulated product, as described in the comparison. [Screen-by-screen screenshots](qa/craft/screens.md).
+
+| Screen | Scores | Biggest reference gap |
+|---|---|---|
+| Landing and launch | 4 / 4 / 4 / 4 / 5 / 4 / 4 | The App Store references begin inside their products. This landing introduces the prototype before the launch. |
+| Home | 4 / 5 / 4 / 4 / 5 / 4 / 4 | Wise gives individual currency accounts permanent real-time balances. |
+| Bills detail | 4 / 4 / 4 / 4 / 4 / 4 / 4 | Wio's spaces include a longer activity history. |
+| Safety detail | 4 / 4 / 4 / 4 / 4 / 4 / 4 | Monzo's savings view has a longer goal history below the progress bar. |
+| Invest | 4 / 5 / 4 / 4 / 4 / 4 / 4 | Trade Republic's real portfolio has more instruments and account-level history. |
+| Search | 4 / 4 / 4 / 4 / 4 / 4 / 4 | Wise's Explore view has editorial categories beyond the prototype's market filters. |
+| Asset detail | 4 / 5 / 4 / 4 / 4 / 4 / 4 | Trade Republic shows live market context below its chart. |
+| Order | 4 / 4 / 4 / 4 / 4 / 4 / 4 | Trade Republic's order controls connect to a real live quote. |
+| Savings plan | 4 / 4 / 4 / 4 / 4 / 4 / 4 | Revolut's savings view includes an account-level balance history. |
+| Managed risk | 4 / 4 / 4 / 4 / 4 / 4 / 4 | Trade Republic's forecast has a denser projection surface than the five-question prototype. |
+| Payday overview | 4 / 5 / 4 / 4 / 5 / 4 / 4 | Wio's salary screen includes more features around income. |
+| Payday proposal | 4 / 5 / 4 / 4 / 5 / 4 / 4 | Wio's salary and transfer surfaces each focus on one action. The prototype presents all plan parts together. |
+| Payday approval | 4 / 5 / 4 / 4 / 5 / 4 / 4 | Wio's review verifies details against live account data. |
+| Zero-money trial | 4 / 4 / 4 / 4 / 5 / 4 / 4 | Wio's salary screens focus on live activity. The prototype previews a month of simulated events. |
+| Payday history | 4 / 4 / 4 / 4 / 4 / 4 / 4 | Trade Republic's interest history contains real posted rows. |
+| Limits | 4 / 4 / 4 / 4 / 4 / 4 / 4 | Revolut's security lists use operational controls. The prototype stores demo limits. |
+| Arjun trust | 4 / 4 / 4 / 4 / 4 / 5 / 4 | Trade Republic's reference support screen can point to published account terms. |
+| Arjun questions | 4 / 4 / 4 / 4 / 4 / 4 / 4 | Trade Republic's App Store forecast can use a customer's existing portfolio. |
+| Arjun starter | 4 / 4 / 4 / 4 / 5 / 4 / 4 | The Trade Republic forecast visualizes longer timescales in more detail. |
+| Farah bank connection | 4 / 4 / 4 / 4 / 5 / 4 / 4 | Wio's salary view connects to live bank activity. |
+| Farah payday | 4 / 4 / 4 / 4 / 5 / 4 / 4 | Wio gives income history more space alongside the latest salary. |
+| Farah protected expenses | 4 / 5 / 4 / 4 / 5 / 4 / 4 | Wio's spaces represent actual scheduled outgoing payments. |
+| Payments overview | 4 / 5 / 4 / 4 / 5 / 4 / 4 | Revolut includes more card details and recent card-specific activity. |
+| Card and controls | 4 / 5 / 4 / 4 / 5 / 4 / 4 | Revolut can add the card to native Wallet. |
+| Transactions | 4 / 4 / 4 / 4 / 5 / 4 / 4 | Monzo shows actual balances and contextual merchant data across more activity. |
+| Spending breakdown | 4 / 4 / 4 / 4 / 5 / 4 / 4 | Wio's distribution bar is linked to real accounts. |
+| Transaction detail | 4 / 4 / 4 / 4 / 4 / 4 / 4 | Monzo can surface live merchant attributes. |
+| Send money | 4 / 4 / 4 / 4 / 5 / 4 / 4 | Wise can quote real destination funding methods. |
+| Add money | 4 / 4 / 4 / 4 / 5 / 4 / 4 | Wise can list live funding providers with status and limits. |
+| Transfers | 4 / 4 / 4 / 4 / 5 / 4 / 4 | Wio can show real routing and pending transfers. |
+| Transfer tracking | 4 / 4 / 4 / 4 / 5 / 4 / 4 | Wise can update the arrival state from actual settlement data. |
+| Profile | 4 / 4 / 4 / 4 / 4 / 4 / 4 | Monzo gives settings and support separate status signals. |
+| Personal details | 4 / 4 / 4 / 4 / 4 / 4 / 4 | Revolut can keep live identity details verified. |
+| Documents | 4 / 4 / 4 / 4 / 4 / 4 / 4 | Trade Republic issues actual account statements. |
+| Tax and residency | 4 / 4 / 4 / 4 / 4 / 4 / 4 | Real account settings show verified and editable residency details. |
+| Trusted devices | 4 / 4 / 4 / 4 / 4 / 4 / 4 | Revolut's security controls can identify active devices. |
+| Appearance | 4 / 4 / 4 / 4 / 4 / 4 / 4 | Device preferences can also follow native operating-system settings. |
+| Language | 4 / 4 / 4 / 4 / 4 / 4 / 4 | Wise can offer its shipped locale options. Arabic remains labelled as coming soon. |
+| Plan settings | 4 / 4 / 4 / 4 / 4 / 4 / 4 | Wio can pause live account automations. |
+| Help | 4 / 4 / 4 / 4 / 4 / 4 / 4 | Monzo's support screen reports real support status. |
+| Legal | 4 / 4 / 4 / 4 / 4 / 4 / 4 | A live account can link published legal and licence details. |
+| Notifications | 4 / 4 / 4 / 4 / 5 / 4 / 4 | Revolut's sent status and activity can update from real events. |
+
+Part 8 moved desktop drawers into the phone footprint, preserved keyboard focus when loading them on demand, and deferred amount and layout animation code. The approved visual review covers the screenshots and recorded interactions. The separate [performance gate](QA.md) tracks load and responsiveness.

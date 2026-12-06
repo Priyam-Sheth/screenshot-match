@@ -1,7 +1,14 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import {
+  lazy,
+  Suspense,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 import { Link, type HistoryState } from "@tanstack/react-router";
-import NumberFlow from "@number-flow/react";
-import { motion } from "framer-motion";
+import * as motion from "framer-motion/m";
 import { ArrowLeft } from "@phosphor-icons/react/dist/csr/ArrowLeft";
 import { ArrowRight } from "@phosphor-icons/react/dist/csr/ArrowRight";
 import { Bell } from "@phosphor-icons/react/dist/csr/Bell";
@@ -11,12 +18,14 @@ import { UserFocus } from "@phosphor-icons/react/dist/csr/UserFocus";
 import { X } from "@phosphor-icons/react/dist/csr/X";
 export { AppDrawer as Sheet } from "./app-drawer";
 import { useAppStore } from "@/state/store";
-import { appMoney, precision, type Currency } from "@/lib/app-money";
+import { appMoney, type Currency } from "@/lib/app-money";
 import appIcon from "@/assets/generated/app-icon.webp";
 import { haptic } from "@/lib/haptics";
 export { Stepper } from "@/components/foundation/primitives";
 export { Button } from "./button";
 export { Switch } from "./switch";
+
+const AmountAnimation = lazy(() => import("./amount-animation"));
 
 export function AmountText({
   value,
@@ -36,6 +45,12 @@ export function AmountText({
   const money = appMoney(value, currency, signed);
   const canRoll =
     roll && !reduced && !globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  const [previous, setPrevious] = useState(value);
+  const [from, setFrom] = useState<number | null>(null);
+  if (previous !== value) {
+    setPrevious(value);
+    if (canRoll && from === null) setFrom(previous);
+  }
   return (
     <span
       className="fs-amount"
@@ -45,19 +60,10 @@ export function AmountText({
       <span aria-hidden="true">
         {hidden ? (
           "••••"
-        ) : roll ? (
-          <NumberFlow
-            value={value / 100}
-            animated={canRoll}
-            locales="en-AE"
-            format={{
-              ...precision,
-              style: "currency",
-              currency,
-              currencyDisplay: "code",
-              signDisplay: signed ? "exceptZero" : "auto",
-            }}
-          />
+        ) : canRoll && from !== null ? (
+          <Suspense fallback={money.visible}>
+            <AmountAnimation from={from} value={value} currency={currency} signed={signed} />
+          </Suspense>
         ) : (
           money.visible
         )}
