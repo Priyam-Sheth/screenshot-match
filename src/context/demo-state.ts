@@ -1,4 +1,5 @@
 import { scenarios, type Fils, type HalalChoice, type PotId, type Story } from "@/data/scenarios";
+import { restoreArjunAnswers, type ArjunAnswers } from "@/data/arjun-questions";
 export function defaultProtectedItems(): ProtectedItem[] {
   return scenarios.farah.protected.map((item, index) => ({
     id: `seed-${index}`,
@@ -35,6 +36,7 @@ export interface DemoSettings {
   drafts: Partial<Record<Story, PlanAmounts>>;
   protectedItems: ProtectedItem[];
   connection: Connection;
+  arjunAnswers: ArjunAnswers;
 }
 export const demoSessionKey = "trade-republic-uae-demo";
 export function freshDemoSettings(): DemoSettings {
@@ -49,6 +51,7 @@ export function freshDemoSettings(): DemoSettings {
     drafts: {},
     protectedItems: defaultProtectedItems(),
     connection: null,
+    arjunAnswers: {},
   };
 }
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -109,6 +112,7 @@ export function restoreDemoSettings(raw: string | null): DemoSettings {
       protectedItems: restoreProtected(value["protectedItems"]),
       connection:
         value["connection"] === "altareq" || value["connection"] === "manual" ? value["connection"] : null,
+      arjunAnswers: restoreArjunAnswers(value["arjunAnswers"]),
     };
   } catch {
     return freshDemoSettings();

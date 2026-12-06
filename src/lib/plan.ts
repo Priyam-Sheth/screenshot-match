@@ -9,6 +9,13 @@ export function scenarioPlan(story: Story): PlanAmounts {
   return { pots: { ...s.pots }, leftToSpend: s.leftToSpend };
 }
 
+export function withStarterGrow(plan: PlanAmounts, grow: Fils): PlanAmounts {
+  return {
+    pots: { ...plan.pots, grow },
+    leftToSpend: plan.leftToSpend + plan.pots.grow - grow,
+  };
+}
+
 export function planTotal(plan: PlanAmounts): Fils {
   return potOrder.reduce((sum, pot) => sum + plan.pots[pot], plan.leftToSpend);
 }

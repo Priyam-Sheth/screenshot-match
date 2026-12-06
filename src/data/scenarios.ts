@@ -23,6 +23,7 @@ export interface Scenario {
   readonly leftToSpend: Fils;
   readonly growRange?: { readonly min: Fils; readonly max: Fils; readonly step: Fils };
 }
+export const arjunStarterRange = { min: 10_000, max: 50_000, step: 5_000 } as const;
 export const scenarios: Readonly<Record<Story, Scenario>> = {
   arjun: {
     id: "arjun",
@@ -42,7 +43,7 @@ export const scenarios: Readonly<Record<Story, Scenario>> = {
     safetyTarget: 1_740_000,
     safetyMonths: 3,
     leftToSpend: 330_000,
-    growRange: { min: 10_000, max: 50_000, step: 5_000 },
+    growRange: arjunStarterRange,
   },
   farah: {
     id: "farah",
@@ -87,7 +88,7 @@ export const funds = {
   example: true,
 } as const;
 export function fundFor(choice: HalalChoice): string {
-  return choice === "yes" ? funds.halal : funds.standard;
+  return choice === "no" ? funds.standard : funds.halal;
 }
 export const defaultLimits = {
   aloneUpTo: 50_000,

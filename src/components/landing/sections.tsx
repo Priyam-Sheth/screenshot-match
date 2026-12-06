@@ -1,10 +1,11 @@
 import { useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { Minus, Plus } from "lucide-react";
-import { Button, ExampleTag, Money, Ring, VisuallyHidden } from "@/components/foundation/primitives";
+import { Button, Money, Ring, VisuallyHidden } from "@/components/foundation/primitives";
 import { PaydaySplit } from "@/components/foundation/payday-split";
+import { Outcomes } from "@/components/foundation/outcomes";
 import { TrustRows, trustCopy } from "@/components/foundation/trust-rows";
-import { calculateOutcomes, potNames, scenarios, type PotId } from "@/data/scenarios";
+import { potNames, scenarios, type PotId } from "@/data/scenarios";
 import { cn } from "@/lib/utils";
 
 /** "**Lead.** rest" renders the lead in ink and the rest in secondary text. */
@@ -84,30 +85,9 @@ function PotsCard() {
 }
 
 function OutcomeCard() {
-  const o = calculateOutcomes(20_000);
-  const rows = [
-    { name: "Bad year", v: o.bad, cls: "text-loss", symbol: "▼" },
-    { name: "Typical year", v: o.typical, cls: "", symbol: "" },
-    { name: "Good year", v: o.good, cls: "text-gain", symbol: "▲" },
-  ];
   return (
     <div className="tr-visual-panel">
-      <div className="tr-white-card">
-        <p className="tr-outcome-paid">You pay in <Money amount={o.paidIn} /></p>
-        <ul className="tr-outcome-rows">
-          {rows.map((r) => (
-            <li key={r.name} className="tr-outcome-row">
-              <strong>{r.name}</strong>
-              <Money amount={r.v.value} />
-              <span className={cn("tr-outcome-change", r.cls)}>
-                {r.symbol && <span aria-hidden="true">{r.symbol} </span>}
-                <Money amount={r.v.change} signed />
-              </span>
-            </li>
-          ))}
-        </ul>
-        <p className="tr-footnote"><span>Illustrative. Past ranges, not a forecast.</span> <ExampleTag /></p>
-      </div>
+      <Outcomes monthlyGrow={arjun.pots.grow} />
     </div>
   );
 }

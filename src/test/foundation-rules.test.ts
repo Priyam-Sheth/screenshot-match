@@ -141,7 +141,7 @@ describe("Approval boundaries and demo settings", () => {
   });
   it("respects the halal fund choice", () => {
     expect(fundFor("yes")).not.toBe(fundFor("no"));
-    expect(fundFor("not sure")).toBe(fundFor("no"));
+    expect(fundFor("not sure")).toBe(fundFor("yes"));
   });
   it("never starts with an approved investment or a skipped month", () => {
     expect(freshDemoSettings().approvedPlan).toBeNull();

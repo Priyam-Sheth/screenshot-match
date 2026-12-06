@@ -83,8 +83,8 @@ export function ProposalScreen({ story }: { story: Story }) {
                 <div id={panelId} hidden={!expanded} className="tr-pot-details">
                   <ul className="tr-rows">
                     {breakdown(story, pot).map((b) => (
-                      <Row key={b.name} label={pot === "grow" ? fundFor(settings.halal) : b.name}
-                        caption={pot === "grow" ? <ExampleTag /> : "note" in b && b.note ? b.note : undefined}
+                      <Row key={b.name} label={pot === "grow" ? (plan.pots.grow ? fundFor(settings.halal) : "Keep Grow as cash (no investing)") : b.name}
+                        caption={pot === "grow" && plan.pots.grow ? <ExampleTag /> : "note" in b && b.note ? b.note : undefined}
                         value={<Money amount={pot === "grow" ? plan.pots.grow : b.amount} />} />
                     ))}
                   </ul>
@@ -150,8 +150,9 @@ export function ReviewContent({ story }: { story: Story }) {
         <section aria-labelledby="halal-heading" className="tr-block">
           <h2 id="halal-heading" className="tr-h3">Halal</h2>
           <ul className="tr-rows">
-            <Row label={`Halal: ${settings.halal === "yes" ? "Yes" : settings.halal === "no" ? "No" : "Not sure"}`} caption={<><span>{fundFor(settings.halal)}</span> <ExampleTag /></>} value="" />
+            <Row label={`Halal: ${settings.halal === "yes" ? "Yes" : settings.halal === "no" ? "No" : "Not sure yet"}`} caption={plan.pots.grow ? <><span>{fundFor(settings.halal)}</span> <ExampleTag /></> : "Keep Grow as cash (no investing)"} value="" />
           </ul>
+          <Button asChild variant="text" className="tr-self-start"><Link to="/app/arjun/questions">Edit answers</Link></Button>
         </section>
       )}
       {message && <p className="tr-error" id="review-gap">{message}</p>}

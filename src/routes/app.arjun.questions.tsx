@@ -1,14 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { AppPlaceholder } from "@/components/foundation/placeholder";
+import { QuestionsScreen } from "@/components/plan/arjun-screens";
 import { pageHead } from "@/lib/page-head";
 export const Route = createFileRoute("/app/arjun/questions")({
   head: () =>
     pageHead(
       "Questions · Arjun",
-      "Questions · Arjun placeholder for the Trade Republic UAE payday plan prototype.",
+      "Questions for Arjun's Trade Republic UAE payday plan.",
     ),
-  component: Page,
+  component: QuestionsScreen,
 });
-function Page() {
-  return <AppPlaceholder title="Questions" story="arjun" />;
-}

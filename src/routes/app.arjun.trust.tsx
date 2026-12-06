@@ -1,14 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { AppPlaceholder } from "@/components/foundation/placeholder";
+import { TrustScreen } from "@/components/plan/arjun-screens";
 import { pageHead } from "@/lib/page-head";
 export const Route = createFileRoute("/app/arjun/trust")({
   head: () =>
     pageHead(
       "Trust · Arjun",
-      "Trust · Arjun placeholder for the Trade Republic UAE payday plan prototype.",
+      "Trust for Arjun's Trade Republic UAE payday plan.",
     ),
-  component: Page,
+  component: TrustScreen,
 });
-function Page() {
-  return <AppPlaceholder title="Trust" story="arjun" />;
-}

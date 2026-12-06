@@ -773,6 +773,20 @@ html { scroll-padding-block-start: calc(var(--header-height) + 1rem); }
 
 /* App plan screens */
 .tr-stack { display: grid; gap: 1rem; }
+.tr-scenario-topbar { grid-template-columns: 1fr auto; }
+.tr-scenario-topbar .tr-app-help { grid-column: 2; }
+.tr-scenario-main { align-content: start; }
+.tr-button.tr-scenario-card { justify-items: start; text-align: start; white-space: normal; }
+.tr-radio-card {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  min-block-size: var(--button-height);
+  cursor: pointer;
+}
+.tr-radio-card:focus-within { outline: 2px solid var(--ink); outline-offset: 2px; }
+.tr-radio-card input, .tr-grow-slider { accent-color: var(--ink); }
+.tr-grow-slider { min-block-size: 2.75rem; inline-size: 100%; }
+.tr-question-progress { accent-color: var(--ink); inline-size: 100%; }
 .tr-self-start { justify-self: start; padding-inline: 0; }
 .tr-lead { margin: 0; color: var(--secondary-text); font-weight: var(--weight-lead); }
 .tr-lead strong { color: var(--ink); }
