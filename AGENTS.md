@@ -45,7 +45,7 @@ PRODUCT RULES
 
 ACCESSIBILITY: WCAG 2.2 AA, every item is a release blocker
 - Contrast: text 4.5:1 (3:1 from 24px, or 18.66px bold); UI parts and focus indicators 3:1.
-- Focus: 2px solid outline with 2px offset in the opposite colour of the surface. Never removed. Sticky header and tab bar never hide the focused element (use scroll-padding).
+- Focus: use a 2px solid :focus-visible outline with 2px offset on interactive elements. Move route focus to the heading without an outline. Sticky header and tab bar never hide focused controls.
 - Keyboard: everything operable, logical order. Sheets and dialogs trap focus, close on Esc, return focus to their trigger.
 - Targets at least 44x44px.
 - No drag-only controls: every slider also has − and + buttons and a number field.
@@ -71,3 +71,4 @@ UAE CONVENTIONS
 
 - Give the desktop iPhone a fixed 393 × 852 logical screen. Scale the bezel and screen together with a transform, and give the browser layout a footprint to match.
 - Style the Prototype controls separately so their type and spacing do not compete with the phone.
+- Use a programmatically focusable heading for route announcements. Keep the visible focus outline on interactive controls.

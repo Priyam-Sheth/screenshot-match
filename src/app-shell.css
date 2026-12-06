@@ -21,6 +21,8 @@
 .fs-page { display: grid; align-content: start; gap: 1rem; padding: 0 var(--fs-gutter) 1.5rem; min-block-size: 100%; }
 .fs-page > * { min-inline-size: 0; }
 .fs-page h1, .fs-page h2, .fs-page p, .fs-sheet p, .fs-sheet h2 { margin: 0; }
+.fs-stage :is(h1,[role="dialog"],.fs-scroll)[tabindex="-1"],
+.fs-sheet h2[tabindex="-1"] { outline: none; }
 .fs-page h3 { margin: 0; }
 .fs-status-bar { display: none; }
 .fs-home-indicator { display: none; }

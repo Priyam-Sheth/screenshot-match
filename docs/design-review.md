@@ -13,3 +13,12 @@ Scores use a 1–5 scale. The columns track the brief's seven criteria. Intermed
 | Profile | 4 | 4 | 4 | 4 | 4 | 4 | 3 | Monzo gives settings groups stronger separation from the account header. |
 
 The revised frame preserves its measurements under scaling. The wider, quieter Demo controls improve the action labels and reduce competition with the phone. The title now starts directly below navigation. Remaining scores below 4 correspond to the focus, objects, chart and motion work in the next numbered parts.
+
+## Part 2 · Route focus
+
+| Screen | iPhone realism | Hierarchy | Spacing | Motion | Data and logos | Copy and visual audit | Accessibility | Biggest reference gap |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| Payday | 4 | 4 | 4 | 3 | 4 | 4 | 4 | Wio's salary view makes the next scheduled decision more prominent. |
+| Payments | 4 | 3 | 4 | 3 | 3 | 4 | 4 | The card still needs the visual weight it has in Revolut. |
+
+Focus now waits for the destination route to finish rendering. Clicking either tab focuses the heading without drawing an outline. Tab still draws the outline on the next interactive control. The shared rule applies across the app.

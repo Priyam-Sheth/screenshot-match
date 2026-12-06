@@ -273,7 +273,11 @@ export function NavBar({
           </IconButton>
         )}
       </header>
-      {title && <h1 className="fs-title">{title}</h1>}
+      {title && (
+        <h1 className="fs-title" tabIndex={-1}>
+          {title}
+        </h1>
+      )}
     </>
   );
 }

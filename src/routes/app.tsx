@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { createFileRoute, Outlet, useLocation } from "@tanstack/react-router";
+import { createFileRoute, Outlet, useLocation, useRouterState } from "@tanstack/react-router";
 import { IconContext } from "@phosphor-icons/react/dist/lib/context";
 import { LayoutGroup, motion, useReducedMotion } from "framer-motion";
 import { DeviceFrame } from "@/components/layouts/app-device";
@@ -9,6 +9,7 @@ import { useAppStore } from "@/state/store";
 export const Route = createFileRoute("/app")({ component: AppLayout });
 function AppLayout() {
   const path = useLocation({ select: (location) => location.pathname });
+  const resolvedPath = useRouterState({ select: (state) => state.resolvedLocation?.pathname });
   const restoreSearchFocus = useLocation({
     select: (location) => location.state.restoreSearchFocus,
   });
@@ -19,7 +20,7 @@ function AppLayout() {
   const systemReduced = useReducedMotion();
   const still = inAppReduced || systemReduced;
   useEffect(() => {
-    if (locked) return;
+    if (locked || path !== resolvedPath) return;
     const frame = requestAnimationFrame(() => {
       if (document.querySelector('[role="dialog"]')) return;
       document.getElementById("app-content")?.scrollTo(0, 0);
@@ -28,7 +29,7 @@ function AppLayout() {
         : null;
       const target =
         searchTrigger ??
-        document.querySelector<HTMLElement>("#app-content h1:not(.sr-only)") ??
+        document.querySelector<HTMLElement>("#app-content h1") ??
         document.getElementById("app-content");
       if (target) {
         if (target.matches("h1")) target.tabIndex = -1;
@@ -36,7 +37,7 @@ function AppLayout() {
       }
     });
     return () => cancelAnimationFrame(frame);
-  }, [path, locked, restoreSearchFocus]);
+  }, [path, resolvedPath, locked, restoreSearchFocus]);
   return (
     <IconContext.Provider value={{ size: 24, weight: "regular" }}>
       <LayoutGroup id="payday-pots">
