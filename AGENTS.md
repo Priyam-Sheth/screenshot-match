@@ -75,6 +75,7 @@ UAE CONVENTIONS
 - Keep UAE PASS consent and verified details in the local prototype. Reuse the salary fixture’s employer and keep all identity numbers masked. Avoid a view transition from the empty app entry route so the first onboarding action is available immediately.
 - Use Gulf Standard Time and a shared Friday cut-off for transfer quotes and tracking. Keep Gregorian dates primary, add Umm al-Qura dates through Intl, and enable the Islamic cash example only through the Halal investing setting.
 - Drive the demo with one date. Replay dated ledger events in order, keep salary posting idempotent, and keep preferences when restoring earlier balances.
+- Put rent and school-fee contributions inside Bills. Keep fees visible outside the five plan parts. A scheduled payment draws only from its designated pot, and the ledger retains the source and clearance date.
 
 - Give the desktop iPhone a fixed 393 × 852 logical screen. Scale the bezel and screen together with a transform, and give the browser layout a footprint to match.
 - Style the Prototype controls separately so their type and spacing do not compete with the phone.

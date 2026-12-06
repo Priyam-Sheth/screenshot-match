@@ -1,6 +1,7 @@
 import { scenarios, type PotId, type Story } from "./scenarios";
 import { demoIdentities } from "./uae-identity";
 import { shiftDay } from "@/lib/uae-dates";
+import { seedBigPayments } from "@/lib/big-payments";
 
 export type AssetKind = "Stocks" | "ETFs" | "Gold";
 type Instrument = readonly [
@@ -133,6 +134,7 @@ export type Transaction = {
   kind: "Card" | "Transfers" | "Orders" | "Pots";
   pending?: boolean;
   pot?: PotId;
+  paymentPot?: string;
   rate?: number;
   fee?: number;
   note?: string;
@@ -181,19 +183,22 @@ export function demoHistory(story: Story): Transaction[] {
     card(story === "arjun" ? 8 : 9, (12 - Number(month)) * 30 + 7, Number(month));
     if (month !== "12") rows.push(salaryTransaction(story, `2026-${month}-28`));
   }
-  for (const date of ["2026-10-01", "2026-07-01"])
-    rows.push({
-      id: `rent-${date}`,
-      date,
-      time: "10:18 AM",
-      title: "Rent cheque",
-      category: "Housing",
-      monogram: "R",
-      hue: 42,
-      descriptor: "RENT CHEQUE CLEARING DUBAI AE",
-      amount: -(scenarios[story].bills[0]!.amount * 3),
-      kind: "Transfers",
-    });
+  for (const payment of seedBigPayments(story)) {
+    for (const cleared of payment.cleared)
+      rows.push({
+        id: `cleared-${payment.id}-${cleared.day}`,
+        date: cleared.day,
+        time: "10:18 AM",
+        title: payment.name,
+        category: payment.kind === "rent" ? "Housing" : "Education",
+        monogram: payment.name.slice(0, 2).toUpperCase(),
+        hue: 42,
+        descriptor: payment.payee,
+        amount: -cleared.amount,
+        kind: "Transfers",
+        paymentPot: payment.id,
+      });
+  }
   return rows.sort((a, b) => b.date.localeCompare(a.date));
 }
 export function salaryTransaction(story: Story, date: string): Transaction {
@@ -242,7 +247,7 @@ export const demoRecipients: Record<Story, Recipient[]> = {
     },
   ],
 };
-export const currencyRates = { INR: 22.5416, PKR: 75.3189 } as const;
+export const currencyRates = { INR: 25.3, PKR: 75.3189 } as const;
 export const banks = [
   "Emirates NBD",
   "ADCB",

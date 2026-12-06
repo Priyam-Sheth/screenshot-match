@@ -22,7 +22,7 @@ import {
 } from "@/components/ui/app-kit";
 import { potIds, potWhy, profiles, type SetAsideId } from "@/data/app-demo";
 import { potNames, scenarios } from "@/data/scenarios";
-import { holdingsValue, potsValue, useAppStore, useWallet, walletTotal } from "@/state/store";
+import { holdingsValue, setAsideValue, useAppStore, useWallet, walletTotal } from "@/state/store";
 import { demoDates } from "@/data/demo-month";
 import { AccountChart } from "./chart";
 import { Action, DetailLine, Empty, Screen, TransactionRow } from "./shared";
@@ -100,7 +100,7 @@ export function Home() {
         <ListRow
           title="Set aside"
           subtitle="Bills and Safety"
-          trailing={<AmountText value={potsValue(wallet.pots)} roll />}
+          trailing={<AmountText value={setAsideValue(wallet)} roll />}
         />
         <ListRow
           title="Investments"
@@ -135,7 +135,26 @@ export function Home() {
               </Link>
             </motion.li>
           ))}
+          {wallet.bigPayments.map((payment) => (
+            <motion.li
+              key={payment.id}
+              {...(!reduced && !systemReduced ? { layoutId: `pot-${payment.id}` } : {})}
+            >
+              <Link to="/app/payday/big-payments/$payment" params={{ payment: payment.id }}>
+                <strong>{t(payment.name)}</strong>
+                <AmountText value={payment.balance} roll />
+                <progress
+                  aria-label={t("{name} target", { name: t(payment.name) })}
+                  value={Math.min(payment.balance, payment.amount)}
+                  max={payment.amount}
+                />
+              </Link>
+            </motion.li>
+          ))}
         </motion.ul>
+        <Action to="/app/payday/big-payments/add" secondary>
+          {t("Add a big payment")}
+        </Action>
       </section>
       <Group title="Payday">
         <ListRow

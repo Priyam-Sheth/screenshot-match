@@ -58,6 +58,9 @@ import { Route as AppSettingsLimitsRouteImport } from './routes/app.settings.lim
 import { Route as AppHomePotPotRouteImport } from './routes/app.home.pot.$pot'
 import { Route as AppInvestAssetTickerRouteImport } from './routes/app.invest.asset.$ticker'
 import { Route as AppInvestSavingsTickerRouteImport } from './routes/app.invest.savings.$ticker'
+import { Route as AppPaydayBigPaymentsIndexRouteImport } from './routes/app.payday.big-payments.index'
+import { Route as AppPaydayBigPaymentsPaymentRouteImport } from './routes/app.payday.big-payments.$payment'
+import { Route as AppPaydayBigPaymentsAddRouteImport } from './routes/app.payday.big-payments.add'
 import { Route as AppPaydayHistoryIndexRouteImport } from './routes/app.payday.history.$index'
 import { Route as AppPaymentsTrackingIndexRouteImport } from './routes/app.payments.tracking.index'
 import { Route as AppPaymentsTrackingIdRouteImport } from './routes/app.payments.tracking.$id'
@@ -309,6 +312,23 @@ const AppInvestSavingsTickerRoute = AppInvestSavingsTickerRouteImport.update({
   path: '/invest/savings/$ticker',
   getParentRoute: () => AppRoute,
 } as any)
+const AppPaydayBigPaymentsIndexRoute =
+  AppPaydayBigPaymentsIndexRouteImport.update({
+    id: '/payday/big-payments/',
+    path: '/payday/big-payments/',
+    getParentRoute: () => AppRoute,
+  } as any)
+const AppPaydayBigPaymentsPaymentRoute =
+  AppPaydayBigPaymentsPaymentRouteImport.update({
+    id: '/payday/big-payments/$payment',
+    path: '/payday/big-payments/$payment',
+    getParentRoute: () => AppRoute,
+  } as any)
+const AppPaydayBigPaymentsAddRoute = AppPaydayBigPaymentsAddRouteImport.update({
+  id: '/payday/big-payments/add',
+  path: '/payday/big-payments/add',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppPaydayHistoryIndexRoute = AppPaydayHistoryIndexRouteImport.update({
   id: '/payday/history/$index',
   path: '/payday/history/$index',
@@ -388,9 +408,12 @@ export interface FileRoutesByFullPath {
   '/app/home/pot/$pot': typeof AppHomePotPotRoute
   '/app/invest/asset/$ticker': typeof AppInvestAssetTickerRoute
   '/app/invest/savings/$ticker': typeof AppInvestSavingsTickerRoute
+  '/app/payday/big-payments/$payment': typeof AppPaydayBigPaymentsPaymentRoute
+  '/app/payday/big-payments/add': typeof AppPaydayBigPaymentsAddRoute
   '/app/payday/history/$index': typeof AppPaydayHistoryIndexRoute
   '/app/payments/tracking/$id': typeof AppPaymentsTrackingIdRoute
   '/app/payments/transaction/$id': typeof AppPaymentsTransactionIdRoute
+  '/app/payday/big-payments/': typeof AppPaydayBigPaymentsIndexRoute
   '/app/payments/tracking/': typeof AppPaymentsTrackingIndexRoute
   '/app/invest/order/$ticker/$side': typeof AppInvestOrderTickerSideRoute
 }
@@ -442,9 +465,12 @@ export interface FileRoutesByTo {
   '/app/home/pot/$pot': typeof AppHomePotPotRoute
   '/app/invest/asset/$ticker': typeof AppInvestAssetTickerRoute
   '/app/invest/savings/$ticker': typeof AppInvestSavingsTickerRoute
+  '/app/payday/big-payments/$payment': typeof AppPaydayBigPaymentsPaymentRoute
+  '/app/payday/big-payments/add': typeof AppPaydayBigPaymentsAddRoute
   '/app/payday/history/$index': typeof AppPaydayHistoryIndexRoute
   '/app/payments/tracking/$id': typeof AppPaymentsTrackingIdRoute
   '/app/payments/transaction/$id': typeof AppPaymentsTransactionIdRoute
+  '/app/payday/big-payments': typeof AppPaydayBigPaymentsIndexRoute
   '/app/payments/tracking': typeof AppPaymentsTrackingIndexRoute
   '/app/invest/order/$ticker/$side': typeof AppInvestOrderTickerSideRoute
 }
@@ -499,9 +525,12 @@ export interface FileRoutesById {
   '/app/home/pot/$pot': typeof AppHomePotPotRoute
   '/app/invest/asset/$ticker': typeof AppInvestAssetTickerRoute
   '/app/invest/savings/$ticker': typeof AppInvestSavingsTickerRoute
+  '/app/payday/big-payments/$payment': typeof AppPaydayBigPaymentsPaymentRoute
+  '/app/payday/big-payments/add': typeof AppPaydayBigPaymentsAddRoute
   '/app/payday/history/$index': typeof AppPaydayHistoryIndexRoute
   '/app/payments/tracking/$id': typeof AppPaymentsTrackingIdRoute
   '/app/payments/transaction/$id': typeof AppPaymentsTransactionIdRoute
+  '/app/payday/big-payments/': typeof AppPaydayBigPaymentsIndexRoute
   '/app/payments/tracking/': typeof AppPaymentsTrackingIndexRoute
   '/app/invest/order/$ticker/$side': typeof AppInvestOrderTickerSideRoute
 }
@@ -557,9 +586,12 @@ export interface FileRouteTypes {
     | '/app/home/pot/$pot'
     | '/app/invest/asset/$ticker'
     | '/app/invest/savings/$ticker'
+    | '/app/payday/big-payments/$payment'
+    | '/app/payday/big-payments/add'
     | '/app/payday/history/$index'
     | '/app/payments/tracking/$id'
     | '/app/payments/transaction/$id'
+    | '/app/payday/big-payments/'
     | '/app/payments/tracking/'
     | '/app/invest/order/$ticker/$side'
   fileRoutesByTo: FileRoutesByTo
@@ -611,9 +643,12 @@ export interface FileRouteTypes {
     | '/app/home/pot/$pot'
     | '/app/invest/asset/$ticker'
     | '/app/invest/savings/$ticker'
+    | '/app/payday/big-payments/$payment'
+    | '/app/payday/big-payments/add'
     | '/app/payday/history/$index'
     | '/app/payments/tracking/$id'
     | '/app/payments/transaction/$id'
+    | '/app/payday/big-payments'
     | '/app/payments/tracking'
     | '/app/invest/order/$ticker/$side'
   id:
@@ -667,9 +702,12 @@ export interface FileRouteTypes {
     | '/app/home/pot/$pot'
     | '/app/invest/asset/$ticker'
     | '/app/invest/savings/$ticker'
+    | '/app/payday/big-payments/$payment'
+    | '/app/payday/big-payments/add'
     | '/app/payday/history/$index'
     | '/app/payments/tracking/$id'
     | '/app/payments/transaction/$id'
+    | '/app/payday/big-payments/'
     | '/app/payments/tracking/'
     | '/app/invest/order/$ticker/$side'
   fileRoutesById: FileRoutesById
@@ -1024,6 +1062,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppInvestSavingsTickerRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/payday/big-payments/': {
+      id: '/app/payday/big-payments/'
+      path: '/payday/big-payments'
+      fullPath: '/app/payday/big-payments/'
+      preLoaderRoute: typeof AppPaydayBigPaymentsIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/payday/big-payments/$payment': {
+      id: '/app/payday/big-payments/$payment'
+      path: '/payday/big-payments/$payment'
+      fullPath: '/app/payday/big-payments/$payment'
+      preLoaderRoute: typeof AppPaydayBigPaymentsPaymentRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/payday/big-payments/add': {
+      id: '/app/payday/big-payments/add'
+      path: '/payday/big-payments/add'
+      fullPath: '/app/payday/big-payments/add'
+      preLoaderRoute: typeof AppPaydayBigPaymentsAddRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/payday/history/$index': {
       id: '/app/payday/history/$index'
       path: '/payday/history/$index'
@@ -1133,9 +1192,12 @@ interface AppRouteChildren {
   AppProfileIndexRoute: typeof AppProfileIndexRoute
   AppInvestAssetTickerRoute: typeof AppInvestAssetTickerRoute
   AppInvestSavingsTickerRoute: typeof AppInvestSavingsTickerRoute
+  AppPaydayBigPaymentsPaymentRoute: typeof AppPaydayBigPaymentsPaymentRoute
+  AppPaydayBigPaymentsAddRoute: typeof AppPaydayBigPaymentsAddRoute
   AppPaydayHistoryIndexRoute: typeof AppPaydayHistoryIndexRoute
   AppPaymentsTrackingIdRoute: typeof AppPaymentsTrackingIdRoute
   AppPaymentsTransactionIdRoute: typeof AppPaymentsTransactionIdRoute
+  AppPaydayBigPaymentsIndexRoute: typeof AppPaydayBigPaymentsIndexRoute
   AppPaymentsTrackingIndexRoute: typeof AppPaymentsTrackingIndexRoute
   AppInvestOrderTickerSideRoute: typeof AppInvestOrderTickerSideRoute
 }
@@ -1184,9 +1246,12 @@ const AppRouteChildren: AppRouteChildren = {
   AppProfileIndexRoute: AppProfileIndexRoute,
   AppInvestAssetTickerRoute: AppInvestAssetTickerRoute,
   AppInvestSavingsTickerRoute: AppInvestSavingsTickerRoute,
+  AppPaydayBigPaymentsPaymentRoute: AppPaydayBigPaymentsPaymentRoute,
+  AppPaydayBigPaymentsAddRoute: AppPaydayBigPaymentsAddRoute,
   AppPaydayHistoryIndexRoute: AppPaydayHistoryIndexRoute,
   AppPaymentsTrackingIdRoute: AppPaymentsTrackingIdRoute,
   AppPaymentsTransactionIdRoute: AppPaymentsTransactionIdRoute,
+  AppPaydayBigPaymentsIndexRoute: AppPaydayBigPaymentsIndexRoute,
   AppPaymentsTrackingIndexRoute: AppPaymentsTrackingIndexRoute,
   AppInvestOrderTickerSideRoute: AppInvestOrderTickerSideRoute,
 }

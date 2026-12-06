@@ -9,6 +9,7 @@ import {
   orderQuote,
   planCost,
   planRemainder,
+  setAsideValue,
   transferFee,
   useAppStore,
   walletTotal,
@@ -32,7 +33,7 @@ describe("Full app journeys", () => {
     const previousCash = wallet().cash;
     const previousGrow = wallet().managedBalance;
     app().updatePart("grow", 25000);
-    expect(planRemainder("arjun", wallet())).toBe(325000 - transferFee);
+    expect(planRemainder("arjun", wallet())).toBe(325000);
     expect(wallet().approved).toBe(false);
     expect(wallet().managedBalance).toBe(previousGrow);
     expect(wallet().planTransferId).toBeNull();
@@ -156,9 +157,7 @@ describe("Accounting and amount presentation", () => {
     expect(app().move("cash", "bills", wallet().cash + 1)).toBe(false);
     expect(balance()).toBe(initial);
     expect(walletTotal(wallet())).toBe(
-      wallet().cash +
-        holdingsValue(wallet()) +
-        Object.values(wallet().pots).reduce((a, b) => a + b, 0),
+      wallet().cash + holdingsValue(wallet()) + setAsideValue(wallet()),
     );
   });
 

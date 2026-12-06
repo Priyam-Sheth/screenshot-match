@@ -2,6 +2,7 @@ import { salaryTransaction } from "@/data/app-demo";
 import { demoDates, monthSpending, type DemoDate } from "@/data/demo-month";
 import type { Story } from "@/data/scenarios";
 import { shiftDay } from "@/lib/uae-dates";
+import { nextBigPaymentDate } from "@/lib/big-payments";
 import type { Notification, Wallet } from "./store";
 
 export type CalendarHistory = {
@@ -14,6 +15,73 @@ export function initialCalendar(): Record<Story, CalendarHistory> {
     arjun: { current: demoDates.preview, snapshots: {} },
     farah: { current: demoDates.preview, snapshots: {} },
   };
+}
+
+function clearDuePayments(wallet: Wallet, day: string) {
+  let next = wallet;
+  for (const payment of wallet.bigPayments) {
+    if (payment.paused || payment.due > day || payment.balance < payment.amount) continue;
+    const id = `cleared-${payment.id}-${day}`;
+    const title =
+      payment.kind === "rent"
+        ? "Rent cheque cleared"
+        : payment.kind === "school"
+          ? "Term 2 school fees paid"
+          : "Big payment cleared";
+    const body = "Paid to {payee} from your {pot} pot.";
+    const note: Notification = {
+      id,
+      title,
+      body,
+      data: { payee: payment.payee || payment.name, pot: payment.name },
+      path: `/app/payday/big-payments/${payment.id}`,
+      amount: payment.amount,
+      time: [10, 18],
+      read: false,
+    };
+    const cheque = /^\d+$/.test(payment.cheque)
+      ? String(Number(payment.cheque) + 1)
+      : payment.cheque;
+    next = {
+      ...next,
+      bigPayments: next.bigPayments.map((item) =>
+        item.id === payment.id
+          ? {
+              ...item,
+              balance: payment.balance - payment.amount,
+              cleared: [
+                ...payment.cleared,
+                {
+                  day,
+                  amount: payment.amount,
+                  ...(payment.cheque ? { cheque: payment.cheque } : {}),
+                },
+              ],
+              cheque,
+              due: nextBigPaymentDate(payment.due, payment.perYear),
+            }
+          : item,
+      ),
+      history: [
+        {
+          id,
+          date: day,
+          time: "10:18 AM",
+          title,
+          category: payment.kind === "rent" ? "Housing" : "Education",
+          monogram: payment.name.slice(0, 2).toUpperCase(),
+          hue: 42,
+          descriptor: payment.payee,
+          amount: -payment.amount,
+          kind: "Transfers",
+          paymentPot: payment.id,
+        },
+        ...next.history,
+      ],
+      notifications: [note, ...next.notifications],
+    };
+  }
+  return next;
 }
 
 export function replayMonth(story: Story, wallet: Wallet, from: DemoDate, to: DemoDate): Wallet {
@@ -62,6 +130,7 @@ export function replayMonth(story: Story, wallet: Wallet, from: DemoDate, to: De
         ],
       };
     }
+    next = clearDuePayments(next, day);
     for (const transaction of spending) {
       if (transaction.date !== day || next.cash + transaction.amount < 0) continue;
       next = {

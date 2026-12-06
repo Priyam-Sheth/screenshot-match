@@ -30,7 +30,13 @@ export function Inbox() {
               <>
                 {item.body.startsWith("Paid out to ") && item.body.endsWith(".")
                   ? t("Paid out to {name}.", { name: t(item.body.slice(12, -1)) })
-                  : t(item.body)}
+                  : t(
+                      item.body,
+                      item.data &&
+                        Object.fromEntries(
+                          Object.entries(item.data).map(([field, value]) => [field, t(value)]),
+                        ),
+                    )}
                 {" · "}
                 <bdi>{uaeTime(...(item.time ?? [14, 41]), language)}</bdi>
               </>

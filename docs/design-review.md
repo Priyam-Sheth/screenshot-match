@@ -220,3 +220,22 @@ The bilingual calendar review checked each persona’s date choices at 390 × 84
 | Home after date changes | 5 / 4 / 4 / 4 / 5 / 4 / 4 / 5 / 5 / 5 | 5 / 4 / 4 / 4 / 5 / 4 / 4 / 5 / 5 / 5 |
 
 The review kept the date and label on each control and placed the six choices in a two-column group. The ledger replay follows day order and restores captured checkpoints. [Arabic Demo controls](qa/uae/demo-date-ar-phone.webp)
+
+## Made for the UAE · Part 6
+
+The bilingual review exercised the scheduled payments from setup through clearing at 390 × 844, 1280 × 800 and 1920 × 1080. The Arabic pass retained left-to-right cheque numbers and amounts inside the mirrored timeline.
+
+| Screen or state | English | Arabic |
+|---|---:|---:|
+| Big payments list | 4 / 4 / 4 / 4 / 5 / 4 / 4 / 5 / 5 / 5 | 4 / 4 / 4 / 4 / 5 / 4 / 4 / 5 / 5 / 5 |
+| Before payment | 4 / 5 / 4 / 4 / 5 / 4 / 4 / 5 / 5 / 5 | 4 / 5 / 4 / 4 / 5 / 4 / 4 / 5 / 5 / 5 |
+| Payment detail sheet | 4 / 4 / 4 / 4 / 5 / 4 / 4 / 5 / 5 / 5 | 4 / 4 / 4 / 4 / 5 / 4 / 4 / 5 / 5 / 5 |
+| Choose payment type | 4 / 4 / 4 / 4 / 5 / 4 / 4 / 5 / 5 / 5 | 4 / 4 / 4 / 4 / 5 / 4 / 4 / 5 / 5 / 5 |
+| Eid details and amount | 4 / 4 / 4 / 4 / 5 / 4 / 4 / 5 / 5 / 5 | 4 / 4 / 4 / 4 / 5 / 4 / 4 / 5 / 5 / 5 |
+| Funding suggestion | 4 / 4 / 4 / 4 / 5 / 4 / 4 / 5 / 5 / 5 | 4 / 4 / 4 / 4 / 5 / 4 / 4 / 5 / 5 / 5 |
+| Review and approval | 4 / 4 / 4 / 4 / 5 / 4 / 4 / 5 / 5 / 5 | 4 / 4 / 4 / 4 / 5 / 4 / 4 / 5 / 5 / 5 |
+| Fully covered | 4 / 5 / 4 / 4 / 5 / 4 / 4 / 5 / 5 / 5 | 4 / 5 / 4 / 4 / 5 / 4 / 4 / 5 / 5 / 5 |
+| Clearance notification | 5 / 4 / 4 / 4 / 5 / 4 / 4 / 5 / 5 / 5 | 5 / 4 / 4 / 4 / 5 / 4 / 4 / 5 / 5 / 5 |
+| Pot after payment | 4 / 5 / 4 / 4 / 5 / 4 / 4 / 5 / 5 / 5 | 4 / 5 / 4 / 4 / 5 / 4 / 4 / 5 / 5 / 5 |
+
+After clearing, the pot shows the next payment without retaining the cleared amount in its balance. The record includes the original payee and date. [Rent clearing](qa/uae/cheque-en.webm) · [School fees clearing](qa/uae/cheque-ar.webm)

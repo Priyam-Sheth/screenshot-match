@@ -30,25 +30,16 @@ import {
   type PlanPartId,
 } from "@/data/app-demo";
 import { calculateFees, fundFor, scenarios, type HalalChoice, type Story } from "@/data/scenarios";
-import {
-  planCost,
-  planRemainder,
-  planTransferFee,
-  transferFee,
-  useAppStore,
-  useWallet,
-} from "@/state/store";
+import { planCost, planRemainder, transferFee, useAppStore, useWallet } from "@/state/store";
 import { Action, DetailLine, DualDate, RecipientFlag, Screen } from "./shared";
 import { AmountSlider } from "./amount-slider";
 import { gregorianDate, hijriDate } from "@/lib/uae-dates";
 import { BrandLogo } from "./brand-logo";
+import { PaymentStatus } from "./big-payment-status";
+import { allocateBigPayments } from "@/lib/big-payments";
 
 const partTones = ["#151515", "#535b62", "#7d776d", "#8d9a8b", "#b2b2b2", "#d0d0d0"];
-const ringLabels = [
-  ...planPartIds.map((part) => planPartNames[part]),
-  "Transfer fee",
-  "Left to spend",
-];
+const ringLabels = [...planPartIds.map((part) => planPartNames[part]), "Spend"];
 const paidDates = ["2026-11-28", "2026-10-28", "2026-09-28"] as const;
 function PaydayRing({
   title,
@@ -122,11 +113,7 @@ export function Payday() {
       <PaydayRing
         title="Salary"
         salary={scenarios[story].salary}
-        values={[
-          ...planPartIds.map((part) => wallet.draft[part]),
-          planTransferFee(wallet.draft),
-          planRemainder(story, wallet),
-        ]}
+        values={[...planPartIds.map((part) => wallet.draft[part]), planRemainder(story, wallet)]}
       />
       <Group title="December">
         <ListRow
@@ -141,6 +128,9 @@ export function Payday() {
         {story === "arjun" && <ListRow title="Set up your starter plan" to="/app/arjun/trust" />}
       </Group>
       {!wallet.approved && <Action to="/app/payday/proposal">{t("Review plan")}</Action>}
+      <Group>
+        <ListRow title="Big payments" to="/app/payday/big-payments" />
+      </Group>
       <Group title="History">
         {paidDates.map((date, index) => (
           <ListRow
@@ -188,6 +178,7 @@ export function Proposal({
   const t = useCopy();
   const story = useAppStore((state) => state.story);
   const wallet = useWallet();
+  const demoNow = useAppStore((state) => state.demoNow);
   const scenario = scenarios[story];
   const remainder = planRemainder(story, wallet);
   const send = wallet.draft.family;
@@ -197,11 +188,8 @@ export function Proposal({
   const [face, setFace] = useState(false);
   const [error, setError] = useState("");
   const navigate = useNavigate();
-  const values = [
-    ...planPartIds.map((id) => wallet.draft[id]),
-    planTransferFee(wallet.draft),
-    remainder,
-  ];
+  const values = [...planPartIds.map((id) => wallet.draft[id]), remainder];
+  const allocation = allocateBigPayments(wallet.bigPayments, wallet.draft.bills);
   const limit = wallet.draft.grow > wallet.limits.adviserAbove;
   const insufficient = wallet.cash < planCost(wallet.draft);
   const open = view === "proposal";
@@ -260,19 +248,27 @@ export function Proposal({
             arrow={open && !approved}
           />
         ))}
-        <ListRow title="Left to spend" trailing={<AmountText value={remainder} roll />} />
+        <ListRow title="Spend" trailing={<AmountText value={remainder} roll />} />
       </Group>
-      {story === "farah" && (
-        <Group title="Protected expenses">
-          {scenario.protected.map((item) => (
+      {wallet.bigPayments.length > 0 && (
+        <details className="fs-disclosure">
+          <summary>{t("See what Bills covers")}</summary>
+          <Group>
+            {wallet.bigPayments.map((item) => (
+              <ListRow
+                key={item.id}
+                title={item.name}
+                subtitle={<PaymentStatus payment={item} day={demoNow} />}
+                trailing={<AmountText value={allocation.funding[item.id] ?? 0} />}
+                to={`/app/payday/big-payments/${item.id}`}
+              />
+            ))}
             <ListRow
-              key={item.name}
-              title={item.name}
-              subtitle={item.note}
-              trailing={<AmountText value={item.amount} />}
+              title="Everyday bills"
+              trailing={<AmountText value={allocation.remaining} />}
             />
-          ))}
-        </Group>
+          </Group>
+        </details>
       )}
       {recipient && send > 0 && !trial && (
         <section className="fs-block">
@@ -428,7 +424,6 @@ export function PaydayHistory({ index }: { index: string }) {
   const story = useAppStore((state) => state.story);
   const scenario = scenarios[story];
   const parts = initialPlan(story);
-  const fee = planTransferFee(parts);
   const date = paidDates[Number(index)] ?? paidDates[0];
   return (
     <Screen title={gregorianDate(date, language)} back="/app/payday">
@@ -436,7 +431,7 @@ export function PaydayHistory({ index }: { index: string }) {
       <PaydayRing
         title="Salary"
         salary={scenario.salary}
-        values={[...planPartIds.map((part) => parts[part]), fee, scenario.leftToSpend - fee]}
+        values={[...planPartIds.map((part) => parts[part]), scenario.leftToSpend]}
       />
       <Group>
         {planPartIds.map((item) => (
@@ -446,10 +441,7 @@ export function PaydayHistory({ index }: { index: string }) {
             trailing={<AmountText value={parts[item]} />}
           />
         ))}
-        <ListRow
-          title="Left to spend"
-          trailing={<AmountText value={scenario.leftToSpend - fee} />}
-        />
+        <ListRow title="Spend" trailing={<AmountText value={scenario.leftToSpend} />} />
       </Group>
     </Screen>
   );

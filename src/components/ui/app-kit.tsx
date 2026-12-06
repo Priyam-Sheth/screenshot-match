@@ -373,6 +373,7 @@ export function Banner({
   to,
   amount,
   time,
+  data,
   onDismiss,
 }: {
   title: string;
@@ -380,6 +381,7 @@ export function Banner({
   to: string;
   amount?: number;
   time?: readonly [number, number];
+  data?: Readonly<Record<string, string>>;
   onDismiss?: () => void;
 }) {
   const t = useCopy();
@@ -400,7 +402,7 @@ export function Banner({
             </>
           )}
         </strong>
-        <span>{t(body)}</span>
+        <span>{t(body, data)}</span>
       </Link>
       {onDismiss && (
         <IconButton label="Dismiss notification" onClick={onDismiss}>

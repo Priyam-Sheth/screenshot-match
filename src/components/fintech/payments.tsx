@@ -455,6 +455,13 @@ export function TransactionDetail({ id }: { id: string }) {
           arrow
         />
         <ListRow title="Bank descriptor" subtitle={transaction.descriptor} />
+        {transaction.paymentPot && (
+          <ListRow
+            title="Payment pot"
+            subtitle={wallet.bigPayments.find(({ id }) => id === transaction.paymentPot)?.name}
+            to={`/app/payday/big-payments/${transaction.paymentPot}`}
+          />
+        )}
         {transaction.kind === "Card" && (
           <ListRow title="Card used" trailing={`•••• ${profiles[story].card}`} />
         )}

@@ -4,6 +4,7 @@ import type { UaePassVerification } from "@/data/uae-identity";
 import { transferDates } from "@/lib/uae-dates";
 import { demoDates, demoMoments, type DemoDate } from "@/data/demo-month";
 import { initialCalendar, materialiseDemoDate, rememberDemoDate } from "./demo-replay";
+import { allocateBigPayments, seedBigPayments, type BigPayment } from "@/lib/big-payments";
 import { createJSONStorage, persist } from "zustand/middleware";
 import {
   aedPrice,
@@ -48,6 +49,7 @@ export type Notification = {
   id: string;
   title: string;
   body: string;
+  data?: Readonly<Record<string, string>>;
   path: string;
   read: boolean;
   amount?: number;
@@ -59,6 +61,7 @@ export type Wallet = {
   holdings: Holding[];
   managedBalance: number;
   pots: Record<SetAsideId, number>;
+  bigPayments: BigPayment[];
   targets: Record<SetAsideId, number>;
   draft: PlanParts;
   history: Transaction[];
@@ -97,14 +100,17 @@ const stockValue = (entry: Holding) => {
 export const holdingsValue = (wallet: Wallet) =>
   wallet.managedBalance + wallet.holdings.reduce((sum, entry) => sum + stockValue(entry), 0);
 export const potsValue = (pots: Wallet["pots"]) => potIds.reduce((sum, pot) => sum + pots[pot], 0);
+export const setAsideValue = (wallet: Wallet) =>
+  potsValue(wallet.pots) + wallet.bigPayments.reduce((sum, payment) => sum + payment.balance, 0);
 export const walletTotal = (wallet: Wallet) =>
-  wallet.cash + holdingsValue(wallet) + potsValue(wallet.pots);
+  wallet.cash + holdingsValue(wallet) + setAsideValue(wallet);
 export const transferFee = 827;
 export const planTransferFee = (draft: PlanParts) => (draft.family > 0 ? transferFee : 0);
-export const planCost = (draft: PlanParts) =>
-  planPartIds.reduce((sum, part) => sum + draft[part], 0) + planTransferFee(draft);
+const planAllocations = (draft: PlanParts) =>
+  planPartIds.reduce((sum, part) => sum + draft[part], 0);
+export const planCost = (draft: PlanParts) => planAllocations(draft) + planTransferFee(draft);
 export const planRemainder = (story: Story, wallet: Wallet) =>
-  scenarios[story].salary - planCost(wallet.draft);
+  scenarios[story].salary - planAllocations(wallet.draft);
 export const orderValue = stockValue;
 
 export function orderQuote(
@@ -196,6 +202,7 @@ function seedWallet(story: Story): Wallet {
     targets: { bills: scenario.pots.bills, safety: scenario.safetyTarget },
     draft: initialPlan(story),
     history,
+    bigPayments: seedBigPayments(story),
     savings: [
       { ticker: story === "arjun" ? "ISAC" : "ISWD", amount: scenario.pots.grow, paused: false },
     ],
@@ -308,6 +315,8 @@ type AppStore = Snapshot & {
   dismissBanner: () => void;
   jumpToPayday: () => void;
   setDemoDate: (day: DemoDate) => void;
+  saveBigPayment: (payment: BigPayment) => boolean;
+  moveBigPayment: (id: string, amount: number, fromCash: boolean) => boolean;
   updateWallet: (patch: Partial<Wallet>) => void;
   markRead: (id: string) => void;
   updatePart: (part: PlanPartId, amount: number) => void;
@@ -357,6 +366,16 @@ function migrateWallet(wallet: LegacyWallet): Wallet {
     planTransferId: planTransfer?.id ?? null,
   };
 }
+function migrateBigPayments(wallet: Wallet, story: Story): Wallet {
+  if (wallet.bigPayments) return wallet;
+  let cash = wallet.cash;
+  const bigPayments = seedBigPayments(story).map((payment) => {
+    const balance = Math.min(payment.balance, cash);
+    cash -= balance;
+    return { ...payment, balance };
+  });
+  return { ...wallet, cash, bigPayments };
+}
 
 export const useAppStore = create<AppStore>()(
   persist(
@@ -369,6 +388,7 @@ export const useAppStore = create<AppStore>()(
           wallet.approved !== previous.approved ||
           wallet.history !== previous.history ||
           wallet.transfers !== previous.transfers ||
+          wallet.bigPayments !== previous.bigPayments ||
           wallet.pots !== previous.pots;
         const calendar = rememberDemoDate(state.calendar[state.story], wallet, ledgerChanged);
         set({
@@ -470,6 +490,71 @@ export const useAppStore = create<AppStore>()(
         dismissBanner: () => set({ banner: null }),
         jumpToPayday: () => showMoment(get().story, demoDates.payday),
         setDemoDate: (day) => showMoment(get().story, day),
+        saveBigPayment: (payment) => {
+          const wallet = active();
+          const previous = wallet.bigPayments.find(({ id }) => id === payment.id);
+          const share = (entry?: BigPayment) => (entry && !entry.paused ? entry.monthly : 0);
+          const added = share(payment) - share(previous);
+          if (
+            !moneyIsValid(payment.amount) ||
+            payment.amount === 0 ||
+            !moneyIsValid(payment.monthly) ||
+            !Number.isInteger(payment.perYear) ||
+            payment.perYear < 1 ||
+            payment.perYear > 12 ||
+            !Number.isFinite(Date.parse(payment.due)) ||
+            (!wallet.approved && added > planRemainder(get().story, wallet))
+          )
+            return false;
+          const next = {
+            ...payment,
+            balance: previous?.balance ?? 0,
+            cleared: previous?.cleared ?? [],
+          };
+          replace(
+            {
+              ...wallet,
+              draft: wallet.approved
+                ? wallet.draft
+                : { ...wallet.draft, bills: Math.max(0, wallet.draft.bills + added) },
+              bigPayments: previous
+                ? wallet.bigPayments.map((item) => (item.id === next.id ? next : item))
+                : [...wallet.bigPayments, next],
+            },
+            revision(),
+          );
+          return true;
+        },
+        moveBigPayment: (id, amount, fromCash) => {
+          const wallet = active();
+          const payment = wallet.bigPayments.find((entry) => entry.id === id);
+          if (
+            !payment ||
+            !moneyIsValid(amount) ||
+            !amount ||
+            amount > (fromCash ? wallet.cash : payment.balance)
+          )
+            return false;
+          const change = fromCash ? amount : -amount;
+          replace(
+            {
+              ...wallet,
+              cash: wallet.cash - change,
+              bigPayments: wallet.bigPayments.map((entry) =>
+                entry.id === id ? { ...entry, balance: entry.balance + change } : entry,
+              ),
+              history: [
+                {
+                  ...row(payment.name, change, fromCash ? "Set aside" : "Moved to cash", "Pots"),
+                  paymentPot: id,
+                },
+                ...wallet.history,
+              ],
+            },
+            revision(),
+          );
+          return true;
+        },
         updateWallet: (patch) => replace({ ...active(), ...patch }),
         markRead: (id) => {
           const wallet = active();
@@ -486,8 +571,7 @@ export const useAppStore = create<AppStore>()(
           const wallet = active();
           if (wallet.approved) return;
           const story = get().story;
-          const extraFee = part === "family" && !wallet.draft.family && amount ? transferFee : 0;
-          const cap = planRemainder(story, wallet) + wallet.draft[part] - extraFee;
+          const cap = planRemainder(story, wallet) + wallet.draft[part];
           const floor =
             story === "farah" && (part === "family" || part === "bills")
               ? initialPlan("farah")[part]
@@ -542,7 +626,7 @@ export const useAppStore = create<AppStore>()(
           if (
             wallet.approved ||
             wallet.draft.grow > wallet.limits.adviserAbove ||
-            total > scenarios[story].salary ||
+            planAllocations(wallet.draft) > scenarios[story].salary ||
             wallet.cash < total
           )
             return false;
@@ -552,8 +636,17 @@ export const useAppStore = create<AppStore>()(
           const pots = { ...wallet.pots };
           const history = [...wallet.history];
           const transfers = [...wallet.transfers];
+          const big = allocateBigPayments(wallet.bigPayments, wallet.draft.bills);
+          for (const payment of big.payments) {
+            const amount = big.funding[payment.id];
+            if (amount)
+              history.unshift({
+                ...row(payment.name, amount, "Set aside", "Pots"),
+                paymentPot: payment.id,
+              });
+          }
           for (const pot of potIds) {
-            const amount = wallet.draft[pot];
+            const amount = pot === "bills" ? big.remaining : wallet.draft[pot];
             pots[pot] += amount;
             if (amount)
               history.unshift({ ...row("December payday", amount, "Set aside", "Pots"), pot });
@@ -578,6 +671,7 @@ export const useAppStore = create<AppStore>()(
               ...wallet,
               history,
               pots,
+              bigPayments: big.payments,
               transfers,
               managed:
                 wallet.managed ??
@@ -708,14 +802,17 @@ export const useAppStore = create<AppStore>()(
     },
     {
       name: appSessionKey,
-      version: 2,
+      version: 3,
       migrate: (persisted, version) => {
         const { wallets, date, ...rest } = persisted as Omit<Partial<Snapshot>, "wallets"> & {
           date?: string;
           wallets?: Record<Story, Wallet | LegacyWallet>;
         };
-        const calendar = initialCalendar();
-        const demoNow = demoMoments.find((moment) => moment.day === date)?.day ?? demoDates.preview;
+        const calendar = rest.calendar ?? initialCalendar();
+        const demoNow =
+          rest.demoNow ??
+          demoMoments.find((moment) => moment.day === date)?.day ??
+          demoDates.preview;
         const migrated =
           wallets &&
           (version === 0
@@ -726,7 +823,14 @@ export const useAppStore = create<AppStore>()(
             : (wallets as Record<Story, Wallet>));
         if (migrated) {
           for (const story of ["arjun", "farah"] as const) {
-            if (migrated[story].salaryPosted) calendar[story].current = demoDates.payday;
+            if (!rest.calendar && migrated[story].salaryPosted)
+              calendar[story].current = demoDates.payday;
+            migrated[story] = migrateBigPayments(migrated[story], story);
+            const snapshots = calendar[story].snapshots;
+            for (const day of Object.keys(snapshots) as DemoDate[]) {
+              const entry = snapshots[day];
+              if (entry) snapshots[day] = migrateBigPayments(entry, story);
+            }
           }
         }
         return { ...rest, demoNow, calendar, ...(migrated ? { wallets: migrated } : {}) };

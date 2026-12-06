@@ -370,3 +370,13 @@ body:has(.fs-drawer[data-state="open"]) .fs-device > :is(.fs-scroll,.fs-nav-slot
 [data-shell-motion="reduced"] .fs-sheet { animation: none; }
 .fs-date-pair { display: grid; gap: 0.125rem; }
 .fs-recipient-name { display: inline-flex; align-items: center; gap: 0.4rem; }
+.fs-big-payment-amount { display: flex; align-items: center; gap: 0.6rem; }
+.fs-payment-status { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 0.25rem; inline-size: fit-content; padding: 0.25rem 0.65rem; background: var(--fs-panel); color: var(--fs-ink); border-radius: 1.5rem; font-size: 0.8125rem; line-height: 1.35; }
+.fs-payment-timeline { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: 0.4rem; padding: 0; margin: 0; list-style: none; }
+.fs-payment-node { display: grid; justify-items: center; gap: 0.3rem; padding: 0.55rem 0.25rem; inline-size: 100%; min-block-size: 4.5rem; background: var(--fs-panel); border-radius: 0.75rem; text-align: center; font-size: 0.875rem; }
+.fs-payment-node small { color: var(--fs-muted); font: inherit; }
+.fs-payment-node-dot { inline-size: 0.8rem; block-size: 0.8rem; border: 1px solid var(--fs-ink); border-radius: 50%; }
+.fs-payment-node:is([data-kind="cleared"], [data-kind="next"]) .fs-payment-node-dot { background: var(--fs-ink); }
+.fs-payment-node[data-kind="next"] { box-shadow: inset 0 0 0 1px var(--fs-ink); }
+.fs-eid-icon { color: #b8902f; }
+.fs-big-payment-actions { flex-wrap: wrap; }

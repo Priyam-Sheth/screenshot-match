@@ -205,6 +205,8 @@ Playwright checked the Friday scheduled transfer estimate in English and Arabic,
 - [x] Local time and dirham amounts in salary notifications. Open Home → Notifications after a demo payday.
 - [x] UAE scope and licence pending information. Open Profile → About.
 - [x] A replayable month with an explicit demo clock. Open Prototype controls or tap Demo on a phone.
+- [x] Rent cheques, term school fees and other scheduled commitments. Open Payday → Big payments, or open a pot from Home.
+- [x] Eid budgeting with a moon-sighting caveat and a neutral purpose. Open Big payments → Add a big payment → Eid and family celebrations.
 
 ## Demo dates
 
@@ -218,3 +220,9 @@ Playwright checked the Friday scheduled transfer estimate in English and Arabic,
 | Recap | Wed 27 Jan 2027 |
 
 Part 5 verified forward and backward jumps for both personas in both languages on three viewport sizes. Salary posted once, balances returned to their prior snapshots, and pots remained unfunded without approval. The Vitest matrix checked expected balances after external effects and the account-total equation on every date with and without approval. The six Playwright flows produced 39 screenshots, including the desktop controls and handset Demo sheet. [Arabic Demo controls](qa/uae/demo-date-ar-phone.webp)
+
+## Big payments
+
+`/app/payday/big-payments` lists the pots. `/app/payday/big-payments/$payment` opens the timeline, payment history and actions. `/app/payday/big-payments/add` opens the four-step setup and supports `kind=eid` and an edit query. The payday proposal expands its Bills allocation into the actual pot shares.
+
+Arjun starts with 9,000.00 dirhams in Rent, funds the remaining 4,500.00 on approval and clears the 13,500.00 cheque on 15 Jan. Farah starts with 21,000.00 in School fees, funds the remaining 7,000.00 and clears 28,000.00 on 4 Jan. The recordings show an approved split, each clearance, and the transaction's source pot. Unfunded pots retain their balance and show the shortfall. [Arjun cheque](qa/uae/cheque-en.webm) · [Farah school fees](qa/uae/cheque-ar.webm)

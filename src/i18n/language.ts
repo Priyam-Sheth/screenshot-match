@@ -5,7 +5,10 @@ export const LanguageContext = createContext<AppLanguage>("en");
 export const useLanguage = () => useContext(LanguageContext);
 export const localeFor = (language: AppLanguage) => (language === "ar" ? "ar-AE" : "en-AE");
 
-export type Translate = (message: string, values?: Record<string, string | number>) => string;
+export type Translate = (
+  message: string,
+  values?: Readonly<Record<string, string | number>>,
+) => string;
 
 export function makeTranslator(messages: Readonly<Record<string, string>> = {}): Translate {
   return (message, values) => {

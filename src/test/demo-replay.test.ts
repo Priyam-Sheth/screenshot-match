@@ -2,7 +2,13 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { demoDates, demoMoments, monthSpending } from "@/data/demo-month";
 import { scenarios } from "@/data/scenarios";
 import { appMoney } from "@/lib/app-money";
-import { holdingsValue, planTransferFee, potsValue, useAppStore, walletTotal } from "@/state/store";
+import {
+  holdingsValue,
+  planTransferFee,
+  setAsideValue,
+  useAppStore,
+  walletTotal,
+} from "@/state/store";
 
 const app = () => useAppStore.getState();
 const active = () => app().wallets[app().story];
@@ -28,11 +34,20 @@ describe("replaying the demo month", () => {
             const spending = monthSpending(story)
               .filter((entry) => entry.date <= day)
               .reduce((sum, entry) => sum + entry.amount, 0);
+            const bigPayment =
+              story === "arjun"
+                ? { day: demoDates.rent, amount: 1_350_000 }
+                : { day: demoDates.schoolFees, amount: 2_800_000 };
+            const paid = approved && day >= bigPayment.day ? bigPayment.amount : 0;
             const expected =
-              walletTotal(opening) + salary + spending - (day >= demoDates.payday ? withdraw : 0);
+              walletTotal(opening) +
+              salary +
+              spending -
+              (day >= demoDates.payday ? withdraw : 0) -
+              paid;
             expect(walletTotal(wallet)).toBe(expected);
             expect(walletTotal(wallet)).toBe(
-              wallet.cash + holdingsValue(wallet) + potsValue(wallet.pots),
+              wallet.cash + holdingsValue(wallet) + setAsideValue(wallet),
             );
             expect(appMoney(expected, "AED", false, language).amount).toMatch(/^[\d,.]+$/);
             expect(wallet.history.filter((item) => item.id === "salary-2026-12-28")).toHaveLength(
