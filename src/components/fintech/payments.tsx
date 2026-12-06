@@ -2,10 +2,10 @@ import { useEffect, useState } from "react";
 import { useLocation } from "@tanstack/react-router";
 import { Cardholder } from "@phosphor-icons/react/dist/csr/Cardholder";
 import { Check } from "@phosphor-icons/react/dist/csr/Check";
-import { ContactlessPayment } from "@phosphor-icons/react/dist/csr/ContactlessPayment";
-import { CreditCard } from "@phosphor-icons/react/dist/csr/CreditCard";
 import { Eye } from "@phosphor-icons/react/dist/csr/Eye";
 import { Snowflake } from "@phosphor-icons/react/dist/csr/Snowflake";
+import { Gauge } from "@phosphor-icons/react/dist/csr/Gauge";
+import { Wallet } from "@phosphor-icons/react/dist/csr/Wallet";
 import { FaceDialog } from "@/components/layouts/app-device";
 import {
   AmountText,
@@ -33,6 +33,8 @@ import {
   TransactionRow,
 } from "./shared";
 import { DocumentPreview } from "./document-preview";
+import { BrandLogo, TransactionLogo } from "./brand-logo";
+import { PaymentCard } from "./payment-card";
 
 const categories = [
   "Groceries",
@@ -49,14 +51,7 @@ export function Payments() {
   const wallet = useWallet();
   return (
     <Screen title="Payments">
-      <Group title="Card">
-        <ListRow
-          title="Your card"
-          subtitle={wallet.card.frozen ? "Frozen" : "Active"}
-          leading={<CreditCard />}
-          to="/app/payments/card"
-        />
-      </Group>
+      <CardPanel compact />
       <div className="fs-actions">
         <Action to="/app/payments/send">Send</Action>
         <Action to="/app/payments/add" secondary>
@@ -68,6 +63,7 @@ export function Payments() {
           <ListRow title="Transfers" subtitle="Track a transfer" to="/app/payments/tracking" />
         )}
         <ListRow title="Transactions" to="/app/payments/transactions" />
+        <ListRow title="Card settings" to="/app/payments/card" />
         {wallet.history
           .filter((item) => item.kind !== "Pots")
           .slice(0, 4)
@@ -79,6 +75,14 @@ export function Payments() {
   );
 }
 export function CardScreen() {
+  return (
+    <Screen title="Card" back="/app/payments">
+      <CardPanel />
+    </Screen>
+  );
+}
+
+function CardPanel({ compact = false }: { compact?: boolean }) {
   const { card } = useWallet();
   const story = useAppStore((state) => state.story);
   const profile = profiles[story];
@@ -90,25 +94,48 @@ export function CardScreen() {
   const write = (value: Partial<typeof card>) =>
     useAppStore.getState().updateWallet({ card: { ...card, ...value } });
   const fullNumber = `9099 4161 2656 ${profile.card}`;
+  const flip = () => (flipped ? setFlipped(false) : setAuth(true));
   return (
-    <Screen title="Card" back="/app/payments">
-      <button
-        type="button"
-        className="fs-bank-card"
-        data-frozen={card.frozen}
-        aria-label={flipped ? "Hide card details" : "Show card details"}
-        onClick={() => (flipped ? setFlipped(false) : setAuth(true))}
-      >
-        <span className="fs-bank-brand">
-          TRADE REPUBLIC <ContactlessPayment size={25} aria-hidden="true" />
-        </span>
-        <span aria-hidden="true" className="fs-card-chip" />
-        <span className="fs-card-number">{flipped ? fullNumber : `•••• ${profile.card}`}</span>
-        <span className="fs-bank-brand">
-          <span>{flipped ? "09/29 · CVC 648" : profile.name}</span>
-          <Eye size={21} aria-hidden="true" />
-        </span>
-      </button>
+    <>
+      <PaymentCard lastFour={profile.card} frozen={card.frozen} flipped={flipped} onFlip={flip} />
+      {compact && (
+        <div className="fs-card-shortcuts" role="group" aria-label="Card controls">
+          <button
+            type="button"
+            aria-pressed={card.frozen}
+            onClick={() => write({ frozen: !card.frozen })}
+          >
+            <span>
+              <Snowflake aria-hidden="true" />
+            </span>
+            {card.frozen ? "Unfreeze" : "Freeze"}
+          </button>
+          <button type="button" onClick={flip}>
+            <span>
+              <Eye aria-hidden="true" />
+            </span>
+            Details
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setRaw(String(card.limit / 100));
+              setDialog("limit");
+            }}
+          >
+            <span>
+              <Gauge aria-hidden="true" />
+            </span>
+            Limits
+          </button>
+          <button type="button" onClick={() => setDialog("wallet")}>
+            <span>
+              <Wallet aria-hidden="true" />
+            </span>
+            Wallet
+          </button>
+        </div>
+      )}
       {auth && (
         <FaceDialog
           onCancel={() => setAuth(false)}
@@ -129,62 +156,66 @@ export function CardScreen() {
           <Snowflake size={20} /> Card frozen. Card payments are paused.
         </p>
       )}
-      <Group title="Card controls">
-        <ListRow
-          title="Freeze card"
-          trailing={
-            <Switch
-              aria-label="Freeze card"
-              checked={card.frozen}
-              onCheckedChange={(frozen) => write({ frozen })}
-            />
-          }
-        />
-        <ListRow
-          title="Online payments"
-          trailing={
-            <Switch
-              aria-label="Online payments"
-              checked={card.online}
-              onCheckedChange={(online) => write({ online })}
-            />
-          }
-        />
-        <ListRow
-          title="Contactless"
-          trailing={
-            <Switch
-              aria-label="Contactless"
-              checked={card.contactless}
-              onCheckedChange={(contactless) => write({ contactless })}
-            />
-          }
-        />
-        <ListRow
-          title="Spending limit"
-          trailing={<AmountText value={card.limit} />}
-          onClick={() => {
-            setRaw(String(card.limit / 100));
-            setDialog("limit");
-          }}
-          arrow
-        />
-        <ListRow
-          title="Add to Apple Wallet"
-          subtitle={card.wallet ? "Added" : undefined}
-          onClick={() => setDialog("wallet")}
-          arrow
-        />
-        <ListRow
-          title="Order physical card"
-          subtitle={card.ordered ? "Ordered" : undefined}
-          onClick={() => setDialog("order")}
-          arrow
-        />
-      </Group>
-      <p className="fs-muted" role="status">
-        {notice}
-      </p>
+      {!compact && (
+        <Group title="Card controls">
+          <ListRow
+            title="Freeze card"
+            trailing={
+              <Switch
+                aria-label="Freeze card"
+                checked={card.frozen}
+                onCheckedChange={(frozen) => write({ frozen })}
+              />
+            }
+          />
+          <ListRow
+            title="Online payments"
+            trailing={
+              <Switch
+                aria-label="Online payments"
+                checked={card.online}
+                onCheckedChange={(online) => write({ online })}
+              />
+            }
+          />
+          <ListRow
+            title="Contactless"
+            trailing={
+              <Switch
+                aria-label="Contactless"
+                checked={card.contactless}
+                onCheckedChange={(contactless) => write({ contactless })}
+              />
+            }
+          />
+          <ListRow
+            title="Spending limit"
+            trailing={<AmountText value={card.limit} />}
+            onClick={() => {
+              setRaw(String(card.limit / 100));
+              setDialog("limit");
+            }}
+            arrow
+          />
+          <ListRow
+            title="Add to Apple Wallet"
+            subtitle={card.wallet ? "Added" : undefined}
+            onClick={() => setDialog("wallet")}
+            arrow
+          />
+          <ListRow
+            title="Order physical card"
+            subtitle={card.ordered ? "Ordered" : undefined}
+            onClick={() => setDialog("order")}
+            arrow
+          />
+        </Group>
+      )}
+      {notice && (
+        <p className="fs-muted" role="status">
+          {notice}
+        </p>
+      )}
       <Sheet
         title={
           dialog === "limit"
@@ -240,7 +271,7 @@ export function CardScreen() {
           </>
         )}
       </Sheet>
-    </Screen>
+    </>
   );
 }
 export function Transactions({ breakdown = false }: { breakdown?: boolean }) {
@@ -385,7 +416,7 @@ export function TransactionDetail({ id }: { id: string }) {
     );
   return (
     <Screen title={transaction.title} back="/app/payments/transactions">
-      <Monogram text={transaction.monogram} hue={transaction.hue} />
+      <TransactionLogo transaction={transaction} />
       <p className="fs-price-title">
         <AmountText value={transaction.amount} signed />
       </p>
@@ -545,7 +576,7 @@ export function AddMoney() {
             <ListRow
               key={name}
               title={name}
-              leading={<Monogram text={name === "Emirates NBD" ? "EN" : name} />}
+              leading={<BrandLogo brand={name} fallback={name === "Emirates NBD" ? "EN" : name} />}
               onClick={() => {
                 setBank(name);
                 setStage("consent");

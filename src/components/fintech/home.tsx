@@ -36,7 +36,7 @@ export function Home() {
         inbox
         leading={
           <IconButton label="Profile" to="/app/profile">
-            <Monogram text={profiles[story].initials} hue={160} />
+            <Monogram text={profiles[story].initials} neutral />
           </IconButton>
         }
       >

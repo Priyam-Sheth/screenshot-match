@@ -23,7 +23,7 @@ Money: AmountText formats balances and transactions with two decimals, tabular f
 
 DESIGN SYSTEM
 - Self-hosted Inter. Balance 40/48 and large title 34/41 at 740. Inline title 17, body 17/22, secondary 15/20, caption 13/18 and tab labels 10 at 500. Use tnum and cv11 for numbers.
-- Black, white, #F5F5F5 panels, #E6E6E6 dividers, #6B7079 secondary text. Green #00843D and red #C5221F are reserved for market movement. Incoming payments keep the default text colour and add a plus sign. Merchant monograms use muted, legible tints.
+- Black, white, #F5F5F5 panels, #E6E6E6 dividers, #6B7079 secondary text. Green #00843D and red #C5221F are reserved for market movement. Incoming payments keep the default text colour and add a plus sign. Use local, attributed company marks and neutral user initials. Use a monogram only when an original company mark is unavailable.
 - 20px margins, 8px spacing scale, 56px list rows, 12px list radius, 16px buttons and sheets. At least 44px per target.
 - Use iOS-style push transitions (350ms, spring 380/38), spring-up sheets, and 0.97 button press scale. Glass is reserved for the scrolled navbar, tab bar, sheets, and Face ID. The iPhone 15 Pro frame disappears below 500px.
 - The persona switch and simulation controls stay outside the phone or behind the separate mobile Demo button. Tabs are Home, Invest, Payday, Payments, Profile.
@@ -33,7 +33,7 @@ WRITING (every string)
 - Keep in-app copy to short labels. Open a sheet for context. Use a statement of fact on confirmations and a next action on errors.
 - Buttons say what happens ("Approve plan", "Try with AED 0"). Avoid "Submit", "Learn more", "Get started".
 - Numbers beat adjectives: "AED 0 plan fee", never "low fees".
-- Banned: em dashes, exclamation marks, emojis, unlock, seamless, empower, elevate, effortless, journey, revolutionise, game-changer, Oops, "Welcome to", "We're excited", "Let's", lorem ipsum, testimonials, star ratings, user counts, confetti, stock photos of people, AI-generated images.
+- Banned: em dashes, exclamation marks, emojis, unlock, seamless, empower, elevate, effortless, journey, revolutionise, game-changer, Oops, "Welcome to", "We're excited", "Let's", lorem ipsum, testimonials, star ratings, user counts, confetti and stock photos of people. Generated textures and wallpaper follow the active brief and live with their prompts.
 - Never invent facts: no licence numbers, awards, customer counts, partner banks or returns. Example values show a visible "Example" label.
 
 PRODUCT RULES
@@ -72,3 +72,4 @@ UAE CONVENTIONS
 - Give the desktop iPhone a fixed 393 × 852 logical screen. Scale the bezel and screen together with a transform, and give the browser layout a footprint to match.
 - Style the Prototype controls separately so their type and spacing do not compete with the phone.
 - Use a programmatically focusable heading for route announcements. Keep the visible focus outline on interactive controls.
+- Record each original logo source with its local asset. Keep the card number and controls in accessible HTML above the card texture.

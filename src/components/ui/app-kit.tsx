@@ -11,6 +11,7 @@ import { X } from "@phosphor-icons/react/dist/csr/X";
 import { Dialog, DialogClose, DialogContent, DialogTitle, DialogTrigger } from "./dialog";
 import { useAppStore } from "@/state/store";
 import { appMoney, precision, type Currency } from "@/lib/app-money";
+import appIcon from "@/assets/generated/app-icon.webp";
 export { Stepper } from "@/components/foundation/primitives";
 export { Button } from "./button";
 export { Switch } from "./switch";
@@ -63,10 +64,19 @@ export function AmountText({
   );
 }
 
-export function Monogram({ text, hue = 150 }: { text: string; hue?: number }) {
+export function Monogram({
+  text,
+  hue = 150,
+  neutral = false,
+}: {
+  text: string;
+  hue?: number;
+  neutral?: boolean;
+}) {
   return (
     <span
       className="fs-monogram"
+      data-neutral={neutral}
       aria-hidden="true"
       style={{ "--monogram-hue": hue } as CSSProperties}
     >
@@ -296,7 +306,8 @@ export function Banner({
     <aside className="fs-banner" aria-live="polite">
       <Link to={to} className="fs-banner-link" onClick={onDismiss}>
         <span className="fs-banner-meta">
-          <Monogram text="TR" /> Trade Republic <small>now</small>
+          <img className="fs-app-icon" src={appIcon} alt="" width={24} height={24} /> Trade Republic{" "}
+          <small>now</small>
         </span>
         <strong>{title}</strong>
         <span>{body}</span>

@@ -290,6 +290,10 @@ export function Profile({ view }: { view?: string }) {
       <Screen title="Legal" back="/app/profile">
         <p>Prototype with demo data. Not an offer of financial services.</p>
         <p className="fs-muted">Full legal and licence details are published at launch.</p>
+        <p className="fs-muted">
+          Trademarks belong to their owners. They identify companies in this non-commercial student
+          prototype.
+        </p>
       </Screen>
     );
   return (
@@ -298,7 +302,7 @@ export function Profile({ view }: { view?: string }) {
         <ListRow
           title={profile.name}
           subtitle="Personal account"
-          leading={<Monogram text={profile.initials} hue={162} />}
+          leading={<Monogram text={profile.initials} neutral />}
         />
       </Group>
       <Group title="Account">

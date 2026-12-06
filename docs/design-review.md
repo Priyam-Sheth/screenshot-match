@@ -22,3 +22,14 @@ The revised frame preserves its measurements under scaling. The wider, quieter D
 | Payments | 4 | 3 | 4 | 3 | 3 | 4 | 4 | The card still needs the visual weight it has in Revolut. |
 
 Focus now waits for the destination route to finish rendering. Clicking either tab focuses the heading without drawing an outline. Tab still draws the outline on the next interactive control. The shared rule applies across the app.
+
+## Part 3 · Logos and card
+
+| Screen | iPhone realism | Hierarchy | Spacing | Motion | Data and logos | Copy and visual audit | Accessibility | Biggest reference gap |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| Home | 4 | 4 | 4 | 3 | 4 | 4 | 4 | Wise's transaction timeline exposes a longer glance of recent activity. |
+| Invest and search | 4 | 4 | 4 | 3 | 4 | 4 | 4 | Trade Republic uses an intraday curve instead of the current demo graph. |
+| Payments and card | 4 | 5 | 4 | 4 | 4 | 4 | 4 | Revolut can show a system-provided Wallet path. The prototype simulates it in a sheet. |
+| Profile and legal | 4 | 4 | 4 | 4 | 4 | 4 | 4 | Monzo has real documents and support status. This build shows demo records. |
+
+Phone review exposed a cramped Visa badge and excessive space above headings without navigation actions. The badge now centres the unmodified mark, and the empty navigation row occupies less space. The second card face still requires simulated Face ID or passcode. [Logo sources and fallbacks](logo-sources.md).

@@ -1,0 +1,15 @@
+# Generated artwork
+
+These are built-in Codex ImageGen prompts. The app preserves the original marks used for company identification.
+
+## Card material
+
+Generate a single seamless-looking 3:2 material texture swatch for a premium black payment card UI. Full bleed macro of real matte black anodised brushed aluminum, with extremely fine horizontal grain, soft low-key studio illumination and one faint warm dusk reflection. The material should remain near black throughout and work under overlaid white accessible UI text. Straight-on orthographic view, no card silhouette, no borders, no text, no marks, no objects, no logos, no gradients with stark highlights. Photorealistic material.
+
+Stored as `card-metal.webp`, 768 × 512. The interactive card adds the marks, type, reflection and freeze state in HTML and CSS.
+
+## App icon substrate
+
+Create an app icon substrate only for a premium finance prototype app at square 1024px target. Solid perfectly flat deep black square field, full bleed edge to edge, no lighting, no gradient, no text, no shading, no bevel, no border, no symbol and no logo. The existing authentic white brand mark will be composited above the substrate by code, so keep its center perfectly empty. No transparent inset. The UI adds the iOS squircle clipping.
+
+Stored as `app-icon.webp`, 1024 × 1024, with the publisher's authentic mark composited from its [App Store listing](https://apps.apple.com/de/app/trade-republic-broker-bank/id1410703839).

@@ -1,9 +1,10 @@
 import { useId, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { AmountText, Button, ListRow, Monogram, NavBar, Sheet } from "@/components/ui/app-kit";
+import { AmountText, Button, ListRow, NavBar, Sheet } from "@/components/ui/app-kit";
 import { dateLabel } from "@/lib/app-money";
 import type { Transaction } from "@/data/app-demo";
 import { useAppStore } from "@/state/store";
+import { TransactionLogo } from "./brand-logo";
 
 export function Screen({
   title,
@@ -80,7 +81,7 @@ export function TransactionRow({
       ]
         .filter(Boolean)
         .join(" · ")}
-      leading={<Monogram text={transaction.monogram} hue={transaction.hue} />}
+      leading={<TransactionLogo transaction={transaction} />}
       trailing={<AmountText value={transaction.amount} signed />}
       to={`/app/payments/transaction/${transaction.id}`}
       arrow={false}

@@ -10,7 +10,6 @@ import {
   Group,
   IconButton,
   ListRow,
-  Monogram,
   SegmentedControl,
   Sheet,
   Skeleton,
@@ -20,6 +19,7 @@ import { aedPrice, assetByTicker, assets, type Asset, type Transaction } from "@
 import { percentage } from "@/lib/app-money";
 import { holdingsValue, orderQuote, orderValue, useAppStore, useWallet } from "@/state/store";
 import { AccountChart } from "./chart";
+import { BrandLogo } from "./brand-logo";
 import { Action, DetailLine, Empty, Info, Keypad, NumberField, Screen } from "./shared";
 
 const holdingsTabs = ["Holdings", "Savings plans", "Watchlist"] as const;
@@ -30,7 +30,7 @@ function AssetRow({ asset, onOpen }: { asset: Asset; onOpen?: () => void }) {
     <ListRow
       title={asset.name}
       subtitle={`${asset.ticker} · ${asset.exchange}`}
-      leading={<Monogram text={asset.ticker} hue={asset.kind === "Gold" ? 77 : 183} />}
+      leading={<BrandLogo brand={asset.ticker} stock />}
       trailing={
         <>
           <AmountText value={asset.price} currency={asset.currency} />
@@ -143,7 +143,7 @@ export function Invest() {
                 key={asset.ticker}
                 title={asset.name}
                 subtitle={`${units.toFixed(4)} shares`}
-                leading={<Monogram text={asset.ticker} hue={176} />}
+                leading={<BrandLogo brand={asset.ticker} stock />}
                 trailing={
                   <>
                     <AmountText value={value} />
@@ -167,7 +167,7 @@ export function Invest() {
               <ListRow
                 key={item.ticker}
                 title={assetByTicker(item.ticker)?.name ?? item.ticker}
-                leading={<Monogram text={item.ticker} />}
+                leading={<BrandLogo brand={item.ticker} stock />}
                 subtitle={
                   <>
                     <AmountText value={item.amount} /> · every 28th
@@ -326,9 +326,12 @@ export function AssetDetail({ ticker }: { ticker: string }) {
         </IconButton>
       }
     >
-      <p className="fs-muted">
-        {asset.ticker} · {asset.exchange} · Example
-      </p>
+      <div className="fs-asset-identity">
+        <BrandLogo brand={asset.ticker} stock />
+        <p className="fs-muted">
+          {asset.ticker} · {asset.exchange} · Example
+        </p>
+      </div>
       <AccountChart
         value={asset.price}
         currency={asset.currency}
@@ -507,7 +510,7 @@ export function Order({ ticker, side }: { ticker: string; side: "buy" | "sell" }
           <ListRow
             title={asset.name}
             subtitle={side === "buy" ? "Buy" : "Sell"}
-            leading={<Monogram text={ticker} />}
+            leading={<BrandLogo brand={ticker} stock />}
           />
         </Group>
         <dl className="fs-block">
