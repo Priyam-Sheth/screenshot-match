@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { BatteryHigh } from "@phosphor-icons/react/dist/csr/BatteryHigh";
 import { CellSignalFull } from "@phosphor-icons/react/dist/csr/CellSignalFull";
 import { WifiHigh } from "@phosphor-icons/react/dist/csr/WifiHigh";
@@ -8,6 +8,35 @@ import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { useAppStore } from "@/state/store";
 
 type Authorization = "face" | "checked" | "code";
+
+const deviceWidth = 405;
+const deviceHeight = 864;
+const panelWidth = 280;
+
+function useDeviceScale() {
+  const [scale, setScale] = useState(1);
+  useEffect(() => {
+    const update = () => {
+      const { clientWidth, clientHeight } = document.documentElement;
+      const reservedWidth = clientWidth >= 800 ? panelWidth : 0;
+      setScale(
+        Math.max(
+          0.01,
+          Math.min(
+            1.3,
+            (clientHeight - 48) / deviceHeight,
+            (clientWidth - reservedWidth - 96) / deviceWidth,
+          ),
+        ),
+      );
+    };
+    update();
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
+  }, []);
+  return scale;
+}
+
 function useAuthentication(onConfirm: () => void, enabled: boolean) {
   const faceId = useAppStore((state) => state.faceId);
   const [step, setStep] = useState<Authorization>(faceId ? "face" : "code");
@@ -234,6 +263,7 @@ export function DeviceFrame({
   const locked = useAppStore((state) => state.locked);
   const reduceMotion = useAppStore((state) => state.reduceMotion);
   const reduceTransparency = useAppStore((state) => state.reduceTransparency);
+  const scale = useDeviceScale();
   const [ready, setReady] = useState(false);
   const [controls, setControls] = useState(false);
   useEffect(() => {
@@ -246,31 +276,34 @@ export function DeviceFrame({
     document.documentElement.dataset["shellTransparency"] = reduceTransparency ? "reduced" : "full";
   }, [reduceMotion, reduceTransparency]);
   return (
-    <div className="fs-stage">
+    <div className="fs-stage" style={{ "--fs-device-scale": scale } as CSSProperties}>
       <a className="tr-skip" href="#app-content">
         Skip to content
       </a>
-      <div className="fs-device">
-        <div className="fs-status-bar" aria-hidden="true">
-          <span>9:41</span>
-          <span className="fs-island" />
-          <span className="fs-status-icons">
-            <CellSignalFull size={14} weight="fill" />
-            <WifiHigh size={14} />
-            <BatteryHigh size={19} />
-          </span>
-        </div>
-        <div className="fs-scroll" id="app-content" tabIndex={-1} inert={locked}>
-          {children}
-        </div>
-        {navigation && (
-          <div className="fs-nav-slot" inert={locked}>
-            {navigation}
+      <div className="fs-device-footprint">
+        <div className="fs-device">
+          <div className="fs-status-bar" aria-hidden="true">
+            <span>9:41</span>
+            <span className="fs-island" />
+            <span className="fs-status-icons">
+              <CellSignalFull size={14} weight="fill" />
+              <WifiHigh size={14} />
+              <BatteryHigh size={19} />
+            </span>
           </div>
-        )}
-        <div className="fs-home-indicator" aria-hidden="true" />
-        {notice}
-        {locked && (ready ? <LockScreen /> : <div className="fs-phone-lock" aria-hidden="true" />)}
+          <div className="fs-scroll" id="app-content" tabIndex={-1} inert={locked}>
+            {children}
+          </div>
+          {navigation && (
+            <div className="fs-nav-slot" inert={locked}>
+              {navigation}
+            </div>
+          )}
+          <div className="fs-home-indicator" aria-hidden="true" />
+          {notice}
+          {locked &&
+            (ready ? <LockScreen /> : <div className="fs-phone-lock" aria-hidden="true" />)}
+        </div>
       </div>
       <aside className="fs-controls" aria-label="Prototype controls">
         <h2 className="fs-controls-title">Prototype controls</h2>

@@ -5,7 +5,7 @@ WHO WE ARE
 You are working with the Trade Republic UAE launch team (product, design, engineering). We are building a high-fidelity, clickable pre-launch prototype of Trade Republic for UAE residents. It will be used in moderated usability tests and a leadership review. Bar: looks shippable, fully accessible, honest about money.
 
 WORKING AGREEMENT
-- Follow the active brief. For the full app shell, use docs/prompts/prompt-3-app-shell.md to resolve conflicts and record sensible choices without blocking work.
+- Follow the active brief. Use docs/prompts/prompt-4-craft-motion.md for current craft and motion requirements, and record decisions in docs/design-review.md.
 - Make one commit per numbered part and push it to main after verification.
 - After each change, report: what you built, what you skipped, and any rule below you could not meet.
 
@@ -22,7 +22,7 @@ React + Vite + TypeScript, Tailwind, shadcn/Radix, Phosphor at Regular 24px, Fra
 Money: AmountText formats balances and transactions with two decimals, tabular figures and a screen-reader amount. Use NumberFlow for user-caused changes and render final values immediately with Reduce Motion.
 
 DESIGN SYSTEM
-- Self-hosted Inter. Balance 40/44 and title 28/32 at 740. Row title 16/20 at 500. Section heading and subtitle 13/16. Use tnum and cv11 for numbers.
+- Self-hosted Inter. Balance 40/48 and large title 34/41 at 740. Inline title 17, body 17/22, secondary 15/20, caption 13/18 and tab labels 10 at 500. Use tnum and cv11 for numbers.
 - Black, white, #F5F5F5 panels, #E6E6E6 dividers, #6B7079 secondary text. Green #00843D and red #C5221F are reserved for market movement. Incoming payments keep the default text colour and add a plus sign. Merchant monograms use muted, legible tints.
 - 20px margins, 8px spacing scale, 56px list rows, 12px list radius, 16px buttons and sheets. At least 44px per target.
 - Use iOS-style push transitions (350ms, spring 380/38), spring-up sheets, and 0.97 button press scale. Glass is reserved for the scrolled navbar, tab bar, sheets, and Face ID. The iPhone 15 Pro frame disappears below 500px.
@@ -66,3 +66,8 @@ UAE CONVENTIONS
 - Capital markets regulator: Capital Market Authority (CMA), successor to the SCA since 1 Jan 2026.
 - UAE open finance is called AlTareq. Salary detection reads "via AlTareq Open Finance, with your consent".
 - Halal is a first-class choice: asked once, editable anywhere, respected by every plan.
+
+## Lessons learned
+
+- Give the desktop iPhone a fixed 393 × 852 logical screen. Scale the bezel and screen together with a transform, and give the browser layout a footprint to match.
+- Style the Prototype controls separately so their type and spacing do not compete with the phone.
