@@ -21,7 +21,7 @@ import { useAppStore } from "@/state/store";
 import { appMoney, type Currency } from "@/lib/app-money";
 import appIcon from "@/assets/generated/app-icon.webp";
 import { haptic } from "@/lib/haptics";
-import { useLanguage } from "@/i18n/language";
+import { translateText, useCopy, useLanguage } from "@/i18n/language";
 import { DirhamDigits } from "./dirham";
 export { Stepper } from "@/components/foundation/primitives";
 export { Button } from "./button";
@@ -48,7 +48,9 @@ export function AmountText({
   const money = appMoney(value, currency, signed, language);
   const visible =
     currency === "AED" ? (
-      <DirhamDigits sign={money.sign} weight={740}>{money.amount}</DirhamDigits>
+      <DirhamDigits sign={money.sign} weight={740}>
+        {money.amount}
+      </DirhamDigits>
     ) : (
       <bdi dir="ltr" className="uae-money-unit">
         {money.visible}
@@ -112,7 +114,8 @@ export function Monogram({
   );
 }
 export function SectionHeader({ children }: { children: ReactNode }) {
-  return <h2 className="fs-section-title">{children}</h2>;
+  const t = useCopy();
+  return <h2 className="fs-section-title">{translateText(t, children)}</h2>;
 }
 export function Group({ title, children }: { title?: string; children: ReactNode }) {
   return (
@@ -143,17 +146,19 @@ export function ListRow({
   swipe?: () => void;
   after?: ReactNode;
 }) {
+  const t = useCopy();
+  const rtl = useLanguage() === "ar";
   const start = useRef<number | null>(null);
   const swiped = useRef(false);
   const contents = (
     <>
       {leading}
       <span className="fs-row-copy">
-        <span>{title}</span>
-        {subtitle && <span className="fs-muted">{subtitle}</span>}
+        <span>{translateText(t, title)}</span>
+        {subtitle && <span className="fs-muted">{translateText(t, subtitle)}</span>}
       </span>
-      {trailing && <span className="fs-row-trailing">{trailing}</span>}
-      {arrow && <CaretRight size={16} aria-hidden="true" />}
+      {trailing && <span className="fs-row-trailing">{translateText(t, trailing)}</span>}
+      {arrow && <CaretRight className="fs-directional" size={16} aria-hidden="true" />}
     </>
   );
   return (
@@ -164,7 +169,11 @@ export function ListRow({
         if (swipe) start.current = event.clientX;
       }}
       onPointerUp={(event) => {
-        if (swipe && start.current !== null && start.current - event.clientX > 56) {
+        if (
+          swipe &&
+          start.current !== null &&
+          (rtl ? event.clientX - start.current : start.current - event.clientX) > 56
+        ) {
           swiped.current = true;
           haptic("tick");
           swipe();
@@ -205,9 +214,10 @@ export function Chip({
   selected: boolean;
   onClick: () => void;
 }) {
+  const t = useCopy();
   return (
     <button type="button" className="fs-chip" aria-pressed={selected} onClick={onClick}>
-      {children}
+      {translateText(t, children)}
     </button>
   );
 }
@@ -224,8 +234,9 @@ export function SegmentedControl<T extends string>({
   onChange: (value: T) => void;
   getLabel?: (value: T) => ReactNode;
 }) {
+  const t = useCopy();
   return (
-    <div className="fs-segmented" role="group" aria-label={label}>
+    <div className="fs-segmented" role="group" aria-label={t(label)}>
       {options.map((option) => (
         <Chip
           key={option}
@@ -248,6 +259,7 @@ export function IconButton({
   to,
   state,
   count,
+  name,
 }: {
   label: string;
   children: ReactNode;
@@ -255,7 +267,9 @@ export function IconButton({
   to?: string;
   state?: HistoryState;
   count?: number;
+  name?: string;
 }) {
+  const t = useCopy();
   const contents = (
     <>
       {children}
@@ -267,11 +281,23 @@ export function IconButton({
     </>
   );
   return to ? (
-    <Link to={to} {...(state ? { state } : {})} aria-label={label} className="fs-icon-button">
+    <Link
+      to={to}
+      {...(state ? { state } : {})}
+      aria-label={name ?? t(label)}
+      data-action={label}
+      className="fs-icon-button"
+    >
       {contents}
     </Link>
   ) : (
-    <button type="button" aria-label={label} className="fs-icon-button" onClick={onClick}>
+    <button
+      type="button"
+      aria-label={name ?? t(label)}
+      data-action={label}
+      className="fs-icon-button"
+      onClick={onClick}
+    >
       {contents}
     </button>
   );
@@ -291,6 +317,7 @@ export function NavBar({
   inbox?: boolean;
   leading?: ReactNode;
 }) {
+  const t = useCopy();
   const unread = useAppStore(
     (state) => state.wallets[state.story].notifications.filter((item) => !item.read).length,
   );
@@ -308,17 +335,18 @@ export function NavBar({
       <header ref={header} className="fs-nav" data-scrolled={scrolled}>
         {back && (
           <IconButton label="Back" to={back}>
-            <ArrowLeft aria-hidden="true" />
+            <ArrowLeft className="fs-directional" aria-hidden="true" />
           </IconButton>
         )}
         {leading}
         <span className="fs-nav-compact" aria-hidden="true">
-          {scrolled ? title : null}
+          {scrolled ? translateText(t, title) : null}
         </span>
         {children}
         {inbox && (
           <IconButton
-            label={unread ? `Notifications, ${unread} unread` : "Notifications"}
+            label="Notifications"
+            {...(unread ? { name: t("Notifications, {count} unread", { count: unread }) } : {})}
             to="/app/notifications"
             count={unread}
           >
@@ -332,7 +360,7 @@ export function NavBar({
           tabIndex={-1}
           {...(titleLayout ? { layoutId: titleLayout } : {})}
         >
-          {title}
+          {translateText(t, title)}
         </motion.h1>
       )}
     </>
@@ -349,15 +377,16 @@ export function Banner({
   to: string;
   onDismiss?: () => void;
 }) {
+  const t = useCopy();
   return (
     <aside className="fs-banner" aria-live="polite">
       <Link to={to} className="fs-banner-link" onClick={onDismiss}>
         <span className="fs-banner-meta">
           <img className="fs-app-icon" src={appIcon} alt="" width={24} height={24} /> Trade Republic{" "}
-          <small>now</small>
+          <small>{t("now")}</small>
         </span>
-        <strong>{title}</strong>
-        <span>{body}</span>
+        <strong>{t(title)}</strong>
+        <span>{t(body)}</span>
       </Link>
       {onDismiss && (
         <IconButton label="Dismiss notification" onClick={onDismiss}>
@@ -368,9 +397,10 @@ export function Banner({
   );
 }
 export function Skeleton({ label }: { label: string }) {
+  const t = useCopy();
   return (
     <div role="status" className="fs-skeleton">
-      <span className="sr-only">{label}</span>
+      <span className="sr-only">{t(label)}</span>
       <span />
       <span />
     </div>
@@ -388,6 +418,8 @@ function ConfirmGesture({
   onConfirm: () => void;
   disabled?: boolean | undefined;
 }) {
+  const t = useCopy();
+  const rtl = useLanguage() === "ar";
   const [progress, setProgress] = useState(0);
   const [complete, setComplete] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -429,7 +461,7 @@ function ConfirmGesture({
       className="fs-confirm-gesture"
       data-kind={kind}
       data-confirmed={complete}
-      aria-label={label}
+      aria-label={t(label)}
       style={{ "--progress": progress } as CSSProperties}
       disabled={disabled || complete}
       onClick={(event) => {
@@ -454,7 +486,8 @@ function ConfirmGesture({
           0,
           Math.min(
             1,
-            (event.clientX - start.current) / Math.max(1, event.currentTarget.clientWidth - 52),
+            ((rtl ? -1 : 1) * (event.clientX - start.current)) /
+              Math.max(1, event.currentTarget.clientWidth - 52),
           ),
         );
         setProgress(progressRef.current);
@@ -468,7 +501,11 @@ function ConfirmGesture({
     >
       {kind === "swipe" && (
         <span className="fs-confirm-thumb">
-          {complete ? <Check aria-hidden="true" /> : <ArrowRight aria-hidden="true" />}
+          {complete ? (
+            <Check aria-hidden="true" />
+          ) : (
+            <ArrowRight className="fs-directional" aria-hidden="true" />
+          )}
         </span>
       )}
       {kind === "hold" && (
@@ -481,7 +518,7 @@ function ConfirmGesture({
           <rect pathLength="1" x="1" y="1" width="98" height="46" rx="14" />
         </svg>
       )}
-      <span>{label}</span>
+      <span>{t(label)}</span>
     </button>
   );
 }

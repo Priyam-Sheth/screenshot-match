@@ -163,3 +163,19 @@ All four routes met the accessibility and best-practices targets. All four score
 - The landing header and large salary amounts wrap when enlarged. Help keeps the full word or shows its labelled icon at narrow widths.
 - The limits stepper edits its field without opening confirmation. Submitting the passcode closes the sheet and retains the edited limit after a reload.
 - Reduced motion immediately shows the final split. Animated amounts, plan error amounts and inline copy use the shared money formatter through `Money`.
+
+## Made for the UAE · Language coverage
+
+The Arabic switch is available in Profile → Preferences → Language and Prototype controls. The app persists the choice for the demo session. English startup skips the Arabic bundle. A Playwright recording verifies the switch, Arabic font load, reload persistence, Western digits, left-to-right charts and card information, right-to-left swipe to approve a transfer, and the passcode alternative. [Language-switch recording](qa/uae/language-switch.webm)
+
+Arabic copy covers Unlock, Home and its pot details, Payday and its proposal, review, trial and confirmation, Payments, card controls, Send, Profile and the notification inbox. The onboarding and recap screens are covered in their own implementation parts.
+
+These existing routes retain English body copy or English portions in the mirrored app. Shared navigation, common labels and money follow the selected language.
+
+- `/app/invest`, `/app/invest/search`, `/app/invest/risk`, `/app/invest/asset/$ticker`, `/app/invest/order/$ticker/$side`, `/app/invest/savings/$ticker`
+- `/app/arjun/trust`, `/app/arjun/questions`, `/app/arjun/starter`, `/app/farah/connect`, `/app/farah/payday`, `/app/farah/protect`
+- `/app/$story/shadow`, `/app/payday/history/$index`
+- `/app/payments/add`, `/app/payments/breakdown`, `/app/payments/transactions`, `/app/payments/transaction/$id`, `/app/payments/tracking`, `/app/payments/tracking/$id`, `/app/activity`
+- `/app/profile/plan` and `/app/settings` retain the seeded copilot activity sentences. `/app/profile/documents` keeps the exported statement in English.
+
+An editorial pass aligned Arabic wording across account balances, family transfers and approvals. A native Emirati Arabic speaker should proofread the demo copy before presentation. [Arabic glossary](../src/i18n/glossary.md)

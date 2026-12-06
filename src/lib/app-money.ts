@@ -55,16 +55,18 @@ export function appMoney(
 export function percentage(value: number) {
   return `${value < 0 ? "−" : "+"}${decimal.format(Math.abs(value))}%`;
 }
-export function dateLabel(date: string, now = demoStart) {
+export function dateLabel(date: string, now = demoStart, language: AppLanguage = "en") {
   const value = new Date(`${date}T12:00:00Z`);
   const days = (Date.parse(now) - Date.parse(date)) / 86400000;
-  if (days === 0) return "Today";
-  if (days === 1) return "Yesterday";
-  return new Intl.DateTimeFormat("en-GB", {
+  if (days === 0) return language === "ar" ? "اليوم" : "Today";
+  if (days === 1) return language === "ar" ? "أمس" : "Yesterday";
+  return new Intl.DateTimeFormat(language === "ar" ? localeFor(language) : "en-GB", {
     weekday: "short",
     day: "numeric",
     month: "short",
     timeZone: "UTC",
+    calendar: "gregory",
+    numberingSystem: "latn",
   })
     .format(value)
     .replace(",", "");

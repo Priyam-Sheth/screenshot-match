@@ -3,6 +3,7 @@ import { ContactlessPayment } from "@phosphor-icons/react/dist/csr/ContactlessPa
 import metal from "@/assets/generated/card-metal.webp";
 import { logoFiles } from "@/data/logo-files";
 import { useAppStore } from "@/state/store";
+import { useCopy } from "@/i18n/language";
 
 export function PaymentCard({
   lastFour,
@@ -15,6 +16,7 @@ export function PaymentCard({
   flipped: boolean;
   onFlip: () => void;
 }) {
+  const t = useCopy();
   const reduced = useAppStore((state) => state.reduceMotion);
   const tilt = (event: PointerEvent<HTMLButtonElement>) => {
     if (
@@ -41,14 +43,17 @@ export function PaymentCard({
       className="fs-card-object"
       data-frozen={frozen}
       data-flipped={flipped}
-      aria-label={flipped ? "Hide card details" : "Show card details"}
-      aria-description={`Card ending in ${lastFour}. ${frozen ? "Frozen" : "Active"}.`}
+      aria-label={t(flipped ? "Hide card details" : "Show card details")}
+      aria-description={t("Card ending in {lastFour}. {status}.", {
+        lastFour,
+        status: t(frozen ? "Frozen" : "Active"),
+      })}
       aria-pressed={flipped}
       onClick={onFlip}
       onPointerMove={tilt}
       onPointerLeave={reset}
     >
-      <span className="fs-card-object-inner" aria-hidden="true">
+      <span className="fs-card-object-inner" dir="ltr" aria-hidden="true">
         <span className="fs-card-face fs-card-face-front">
           <img className="fs-card-metal" src={metal} alt="" width={768} height={512} />
           <span className="fs-card-wordmark">

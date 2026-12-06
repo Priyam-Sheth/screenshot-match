@@ -4,7 +4,7 @@ import { Plus } from "@phosphor-icons/react/dist/csr/Plus";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { appMoney } from "@/lib/app-money";
-import { useLanguage } from "@/i18n/language";
+import { useCopy, useLanguage } from "@/i18n/language";
 import { DirhamDigits } from "@/components/ui/dirham";
 import type { Fils } from "@/data/scenarios";
 export { Button } from "@/components/ui/button";
@@ -34,7 +34,9 @@ export function Money({
   return (
     <span className={cn("tr-money", className)} aria-hidden={decorative || undefined}>
       <span aria-hidden="true">
-        <DirhamDigits sign={money.sign} weight={740}>{money.amount}</DirhamDigits>
+        <DirhamDigits sign={money.sign} weight={740}>
+          {money.amount}
+        </DirhamDigits>
       </span>
       {!decorative && <VisuallyHidden>{money.accessible}</VisuallyHidden>}
     </span>
@@ -132,6 +134,8 @@ export function Stepper({
   onChange: (value: number) => void;
   disabled?: boolean;
 }) {
+  const t = useCopy();
+  const name = t(label);
   const id = useId();
   const [draft, setDraft] = useState<string | null>(null);
   const [error, setError] = useState("");
@@ -149,20 +153,20 @@ export function Stepper({
       next > max ||
       Math.abs((next - min) / step - Math.round((next - min) / step)) > 0.000001
     ) {
-      setError(`Choose a value from ${min} to ${max} in steps of ${step}.`);
+      setError(t("Choose a value from {min} to {max} in steps of {step}.", { min, max, step }));
       return;
     }
     update(next);
   };
   return (
     <div className="tr-stepper">
-      <label htmlFor={id}>{label}</label>
+      <label htmlFor={id}>{name}</label>
       <div className="tr-stepper-controls">
         <Button
           type="button"
           variant="secondary"
           size="icon"
-          aria-label={`Decrease ${label}`}
+          aria-label={t("Decrease {label}", { label: name })}
           disabled={disabled || value <= min}
           onClick={() => update(Math.max(min, value - step))}
         >
@@ -171,6 +175,7 @@ export function Stepper({
         <input
           id={id}
           type="number"
+          dir="ltr"
           inputMode="decimal"
           className="tr-number"
           value={draft ?? value}
@@ -197,7 +202,7 @@ export function Stepper({
           type="button"
           variant="secondary"
           size="icon"
-          aria-label={`Increase ${label}`}
+          aria-label={t("Increase {label}", { label: name })}
           disabled={disabled || value >= max}
           onClick={() => update(Math.min(max, value + step))}
         >

@@ -1,3 +1,4 @@
+import { localeFor, useCopy, useLanguage } from "@/i18n/language";
 import { useEffect, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { Check } from "@phosphor-icons/react/dist/csr/Check";
@@ -56,14 +57,15 @@ function PaydayRing({
   salary: number;
   values: number[];
 }) {
+  const t = useCopy();
   const reduced = useAppStore((state) => state.reduceMotion);
   const systemReduced = useReducedMotion();
   const hidden = useAppStore((state) => state.hiddenAmounts);
   const description = hidden
-    ? "Payday plan. Amounts hidden."
+    ? t("Payday plan. Amounts hidden.")
     : ringLabels
         .map((name, index) => {
-          return `${name} ${Math.round((values[index]! * 100) / salary)}%`;
+          return `${t(name)} ${Math.round((values[index]! * 100) / salary)}%`;
         })
         .join(", ");
   let offset = 0;
@@ -97,7 +99,7 @@ function PaydayRing({
         })}
       </svg>
       <span>
-        <small>{title}</small>
+        <small>{t(title)}</small>
         <strong>
           <AmountText value={salary} />
         </strong>
@@ -109,8 +111,21 @@ function PaydayRing({
   );
 }
 export function Payday() {
+  const t = useCopy();
+  const language = useLanguage();
   const wallet = useWallet();
   const story = useAppStore((state) => state.story);
+  const formatDate = (date: string) =>
+    language === "en"
+      ? date
+      : new Intl.DateTimeFormat(localeFor(language), {
+          day: "numeric",
+          month: "short",
+          year: "numeric",
+          calendar: "gregory",
+          timeZone: "Asia/Dubai",
+          numberingSystem: "latn",
+        }).format(new Date(date + " UTC"));
   return (
     <Screen title="Payday">
       <PaydayRing
@@ -125,7 +140,7 @@ export function Payday() {
       <Group title="December">
         <ListRow
           title={wallet.approved ? "December plan approved" : "Plan ready"}
-          subtitle={wallet.skipped ? "January skipped" : "28 Dec 2026"}
+          subtitle={wallet.skipped ? "January skipped" : formatDate("28 Dec 2026")}
           trailing={<AmountText value={scenarios[story].salary} />}
           to="/app/payday/proposal"
         />
@@ -134,12 +149,12 @@ export function Payday() {
         )}
         {story === "arjun" && <ListRow title="Set up your starter plan" to="/app/arjun/trust" />}
       </Group>
-      {!wallet.approved && <Action to="/app/payday/proposal">Review plan</Action>}
+      {!wallet.approved && <Action to="/app/payday/proposal">{t("Review plan")}</Action>}
       <Group title="History">
         {paidDates.map((date, index) => (
           <ListRow
             key={date}
-            title={date}
+            title={formatDate(date)}
             subtitle="Payday plan"
             trailing={<AmountText value={scenarios[story].salary} />}
             to={`/app/payday/history/${index}`}
@@ -180,6 +195,7 @@ export function Proposal({
 }: {
   view?: "proposal" | "review" | "trial" | "done";
 }) {
+  const t = useCopy();
   const story = useAppStore((state) => state.story);
   const wallet = useWallet();
   const scenario = scenarios[story];
@@ -208,7 +224,7 @@ export function Proposal({
     "Review plan"
   ) : trial ? (
     <>
-      30 days with <AmountText value={0} />
+      {t("30 days with")} <AmountText value={0} />
     </>
   ) : (
     "Your payday plan"
@@ -237,7 +253,7 @@ export function Proposal({
             title={planPartNames[pot]}
             subtitle={
               pot === "grow" && wallet.managed
-                ? `Grow → ${wallet.managed.risk} portfolio`
+                ? t("Grow · {risk} portfolio", { risk: t(wallet.managed.risk) })
                 : pot === "grow" && !wallet.draft.grow
                   ? "Keep as cash"
                   : planPartWhy[pot]
@@ -270,7 +286,7 @@ export function Proposal({
       )}
       {recipient && send > 0 && !trial && (
         <section className="fs-block">
-          <h2 className="fs-section-title">Family transfer</h2>
+          <h2 className="fs-section-title">{t("Family transfer")}</h2>
           <dl className="fs-block">
             <DetailLine label="Recipient">{recipient.name}</DetailLine>
             <DetailLine label="You send">
@@ -292,13 +308,13 @@ export function Proposal({
       )}
       {trial && (
         <>
-          <p className="fs-muted">Nothing has moved.</p>
+          <p className="fs-muted">{t("Nothing has moved.")}</p>
           <ol className="fs-timeline">
-            <li>Payday</li>
-            <li>Rent</li>
-            {story === "farah" && <li>School fees</li>}
-            <li>Mid-month check</li>
-            <li>Next payday</li>
+            <li>{t("Payday")}</li>
+            <li>{t("Rent")}</li>
+            {story === "farah" && <li>{t("School fees")}</li>}
+            <li>{t("Mid-month check")}</li>
+            <li>{t("Next payday")}</li>
           </ol>
         </>
       )}
@@ -306,21 +322,22 @@ export function Proposal({
         <>
           <PlanFees grow={wallet.draft.grow} send={send > 0} />
           <p className={limit ? "fs-error" : "fs-muted"}>
-            {limit ? "Above your limits: this goes to your adviser" : "Within your limits"}
+            {t(limit ? "Above your limits: this goes to your adviser" : "Within your limits")}
           </p>
           {insufficient && (
             <>
               <p className="fs-error">
-                Not enough cash. You have <AmountText value={wallet.cash} /> available.
+                {t("Not enough cash. You have")} <AmountText value={wallet.cash} />{" "}
+                {t("available.")}
               </p>
               <Action to="/app/payments/add" secondary>
-                Add money
+                {t("Add money")}
               </Action>
             </>
           )}
           {error && (
             <p className="fs-error" role="alert">
-              {error}
+              {t(error)}
             </p>
           )}
           <HoldToConfirm
@@ -333,25 +350,25 @@ export function Proposal({
       )}
       {approved ? (
         <div className="fs-actions">
-          <Action to="/app/home">Done</Action>
+          <Action to="/app/home">{t("Done")}</Action>
           {planTransfer && (
             <Action to={`/app/payments/tracking/${planTransfer.id}`} secondary>
-              Track transfer
+              {t("Track transfer")}
             </Action>
           )}
         </div>
       ) : open ? (
         <div className="fs-actions">
           <Action to="/app/payday/trial" secondary>
-            Try with <AmountText value={0} />
+            {t("Try with")} <AmountText value={0} />
           </Action>
-          <Action to="/app/payday/review">Review</Action>
+          <Action to="/app/payday/review">{t("Review")}</Action>
         </div>
       ) : trial || view === "done" ? (
-        <Action to="/app/payday/review">Review plan</Action>
+        <Action to="/app/payday/review">{t("Review plan")}</Action>
       ) : null}
       <Sheet
-        title={edit ? `Edit ${planPartNames[edit]}` : "Edit part"}
+        title={edit ? t("Edit {part}", { part: t(planPartNames[edit]) }) : "Edit part"}
         open={edit !== null}
         onOpenChange={(show) => {
           if (!show) setEdit(null);
@@ -361,7 +378,7 @@ export function Proposal({
           <>
             {edit === "grow" ? (
               <AmountSlider
-                label="Grow in dirhams"
+                label={t("Grow in dirhams")}
                 value={wallet.draft.grow / 100}
                 max={(wallet.draft.grow + remainder) / 100}
                 onChange={(amount) =>
@@ -370,7 +387,7 @@ export function Proposal({
               />
             ) : (
               <Stepper
-                label={`${planPartNames[edit]} in dirhams`}
+                label={t("{part} in dirhams", { part: t(planPartNames[edit]) })}
                 value={wallet.draft[edit] / 100}
                 min={
                   story === "farah" && (edit === "family" || edit === "bills")
@@ -385,9 +402,9 @@ export function Proposal({
               />
             )}
             <p>
-              Left to spend <AmountText value={remainder} roll />
+              {t("Left to spend")} <AmountText value={remainder} roll />
             </p>
-            <Button onClick={() => setEdit(null)}>Done</Button>
+            <Button onClick={() => setEdit(null)}>{t("Done")}</Button>
           </>
         )}
       </Sheet>
@@ -442,6 +459,7 @@ export function PaydayHistory({ index }: { index: string }) {
   );
 }
 export function Limits() {
+  const t = useCopy();
   const { limits } = useWallet();
   const [draft, setDraft] = useState(limits);
   const [confirm, setConfirm] = useState(false);
@@ -460,7 +478,7 @@ export function Limits() {
         }}
       />
       <label className="fs-control-switch">
-        Always ask before adding to Grow
+        {t("Always ask before adding to Grow")}
         <Switch
           checked={draft.growAlwaysAsks}
           onCheckedChange={(growAlwaysAsks) => {
@@ -481,17 +499,17 @@ export function Limits() {
         }}
       />
       <p className="fs-muted" role="status">
-        Single Grow investments and copilot moves above <AmountText value={draft.adviserAbove} /> go
-        to your adviser.
+        {t("Single Grow investments and copilot moves above")}{" "}
+        <AmountText value={draft.adviserAbove} /> {t("go to your adviser.")}
       </p>
-      <p className="fs-muted">Your adviser (assigned at launch)</p>
+      <p className="fs-muted">{t("Your adviser (assigned at launch)")}</p>
       <Button onClick={() => setConfirm(true)}>
         {saved ? (
           <>
-            <Check /> Limits saved
+            <Check /> {t("Limits saved")}
           </>
         ) : (
-          "Save limits"
+          t("Save limits")
         )}
       </Button>
       {confirm && (

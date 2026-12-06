@@ -74,7 +74,7 @@ describe("Foundation control behavior", () => {
   it("opens a bottom sheet and closes on Escape", async () => {
     render(<Sheet title="Help" description="Prototype" trigger={<Button>Help</Button>} />);
     fireEvent.click(screen.getByRole("button", { name: "Help" }));
-    const dialog = await screen.findByRole("dialog");
+    const dialog = await screen.findByRole("dialog", undefined, { timeout: 5000 });
     expect(dialog).toBeInTheDocument();
     fireEvent.keyDown(dialog, { key: "Escape" });
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());

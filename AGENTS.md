@@ -57,7 +57,7 @@ ACCESSIBILITY: WCAG 2.2 AA, every item is a release blocker
 - Forms: visible labels, error text beside the field, aria-describedby, aria-invalid. Errors say how to fix it: "Add AED 300 to match your salary."
 - Simulated Face ID offers a six-digit passcode alternative. Approval itself has no time limit.
 - Text in rem; layout reflows at 320px; works at 200% zoom.
-- <html lang="en">. Any Arabic text sits in an element with lang="ar" dir="rtl". Use logical CSS (ps/pe, ms/me, start/end) everywhere so Arabic can be added later without layout work.
+- Keep <html lang="en"> for the landing page. Set lang and dir on the app shell and its portalled dialogs. Use logical CSS. Keep chart time, logos, card numbers, IBANs and currency runs left to right.
 - Support sits in Profile. Home and Invest link to the notification inbox.
 Targets on mobile Lighthouse: Accessibility 100, Best Practices 95+, Performance 90+ on all five tabs.
 
@@ -71,6 +71,7 @@ UAE CONVENTIONS
 
 - Keep the official dirham vector physically before the Western digits in one left-to-right bidi isolate. Keep accounting exports available with the currency code.
 - Scope chart and control SVG sizing to their own artwork. A currency glyph inside a chart label or button needs to size against its digits.
+- Load IBM Plex Sans Arabic and the Arabic dictionary on selection. Test RTL swipe coordinates and CSS together, and keep navigation selectors independent of translated labels.
 
 - Give the desktop iPhone a fixed 393 × 852 logical screen. Scale the bezel and screen together with a transform, and give the browser layout a footprint to match.
 - Style the Prototype controls separately so their type and spacing do not compete with the phone.

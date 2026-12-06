@@ -141,3 +141,30 @@ The currency pass checked the landing page and seven app routes at 390 × 844, 1
 | About | 4 / 4 / 4 / 4 / 5 / 4 / 4 / 4 / 5 / 5 | 4 / 4 / 4 / 4 / 5 / 4 / 4 / 4 / 5 / 5 | The attribution is visible with the prototype information. |
 
 Score order follows the brief: iPhone realism, hierarchy, spacing, motion, data and logo realism, anti-slop, accessibility, clarity, UAE authenticity and RTL correctness.
+
+## Made for the UAE · Part 2
+
+Playwright captured the 17 routes below in English and Arabic at 390 × 844, 1280 × 800 and 1920 × 1080. The 102 route captures had zero horizontal overflow. A separate interaction recording covers handset unlock, the Profile and Demo language controls, and an Arabic transfer.
+
+| Screen | English | Arabic |
+|---|---:|---:|
+| Unlock | 5 / 4 / 4 / 4 / 4 / 5 / 4 / 5 / 4 / 5 | 5 / 4 / 4 / 4 / 4 / 5 / 4 / 5 / 4 / 5 |
+| Home | 5 / 5 / 4 / 4 / 5 / 4 / 4 / 5 / 5 / 5 | 5 / 5 / 4 / 4 / 5 / 4 / 4 / 5 / 5 / 5 |
+| Pot details | 4 / 4 / 4 / 4 / 5 / 4 / 4 / 4 / 5 / 5 | 4 / 4 / 4 / 4 / 5 / 4 / 4 / 4 / 5 / 5 |
+| Payday overview | 4 / 4 / 4 / 4 / 5 / 4 / 4 / 4 / 5 / 5 | 4 / 4 / 4 / 4 / 5 / 4 / 4 / 4 / 5 / 5 |
+| Payday proposal | 4 / 5 / 4 / 4 / 5 / 4 / 4 / 5 / 5 / 5 | 4 / 5 / 4 / 4 / 5 / 4 / 4 / 5 / 5 / 5 |
+| Payday review | 4 / 4 / 4 / 4 / 5 / 4 / 4 / 4 / 5 / 5 | 4 / 4 / 4 / 4 / 5 / 4 / 4 / 4 / 5 / 5 |
+| Payday confirmation | 4 / 4 / 4 / 4 / 5 / 4 / 4 / 4 / 5 / 5 | 4 / 4 / 4 / 4 / 5 / 4 / 4 / 4 / 5 / 5 |
+| Payday trial | 4 / 4 / 4 / 4 / 5 / 4 / 4 / 4 / 5 / 5 | 4 / 4 / 4 / 4 / 5 / 4 / 4 / 4 / 5 / 5 |
+| Payday limits | 4 / 4 / 4 / 4 / 4 / 4 / 4 / 4 / 4 / 5 | 4 / 4 / 4 / 4 / 4 / 4 / 4 / 4 / 4 / 5 |
+| Payments and card | 5 / 5 / 4 / 4 / 5 / 4 / 4 / 5 / 5 / 5 | 5 / 5 / 4 / 4 / 5 / 4 / 4 / 5 / 5 / 5 |
+| Card settings | 4 / 4 / 4 / 4 / 5 / 4 / 4 / 4 / 5 / 5 | 4 / 4 / 4 / 4 / 5 / 4 / 4 / 4 / 5 / 5 |
+| Send money | 4 / 4 / 4 / 4 / 5 / 4 / 4 / 4 / 5 / 5 | 4 / 4 / 4 / 4 / 5 / 4 / 4 / 4 / 5 / 5 |
+| Profile | 4 / 4 / 4 / 4 / 5 / 4 / 4 / 4 / 5 / 5 | 4 / 4 / 4 / 4 / 5 / 4 / 4 / 4 / 5 / 5 |
+| Language | 4 / 5 / 4 / 4 / 4 / 5 / 4 / 5 / 5 / 5 | 4 / 5 / 4 / 4 / 4 / 5 / 4 / 5 / 5 / 5 |
+| Personal details | 4 / 4 / 4 / 4 / 5 / 4 / 4 / 4 / 5 / 5 | 4 / 4 / 4 / 4 / 5 / 4 / 4 / 4 / 5 / 5 |
+| Appearance | 4 / 4 / 4 / 4 / 4 / 4 / 4 / 4 / 4 / 5 | 4 / 4 / 4 / 4 / 4 / 4 / 4 / 4 / 4 / 5 |
+| About | 4 / 4 / 4 / 4 / 5 / 4 / 4 / 4 / 5 / 5 | 4 / 4 / 4 / 4 / 5 / 4 / 4 / 4 / 5 / 5 |
+| Notifications | 4 / 4 / 4 / 4 / 5 / 4 / 4 / 4 / 5 / 5 | 4 / 4 / 4 / 4 / 5 / 4 / 4 / 4 / 5 / 5 |
+
+The second pass fixed mirrored chevrons and transfer gestures, isolated signed percentages, and kept card artwork and numbers in their original direction. [Home](qa/uae/app-home-ar-phone.webp) · [Payday](qa/uae/app-payday-proposal-ar-phone.webp) · [Payments](qa/uae/app-payments-ar-phone.webp) · [Language](qa/uae/app-profile-language-ar-phone.webp) · [Unlock](qa/uae/unlock-ar-phone.webp)

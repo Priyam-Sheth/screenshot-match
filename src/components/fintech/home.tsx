@@ -1,3 +1,4 @@
+import { useCopy } from "@/i18n/language";
 import { useCallback, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowDownLeft } from "@phosphor-icons/react/dist/csr/ArrowDownLeft";
@@ -26,6 +27,7 @@ import { AccountChart } from "./chart";
 import { Action, DetailLine, Empty, Screen, TransactionRow } from "./shared";
 
 export function Home() {
+  const t = useCopy();
   const story = useAppStore((state) => state.story);
   const hidden = useAppStore((state) => state.hiddenAmounts);
   const reduced = useAppStore((state) => state.reduceMotion);
@@ -64,7 +66,7 @@ export function Home() {
           <MagnifyingGlass aria-hidden="true" />
         </IconButton>
       </NavBar>
-      <h1 className="sr-only">Home</h1>
+      <h1 className="sr-only">{t("Home")}</h1>
       <AccountChart
         value={total}
         movement={story === "arjun" ? 18240 : 28863}
@@ -95,14 +97,14 @@ export function Home() {
       </Group>
       <div className="fs-actions">
         <Action to="/app/payments/add" secondary>
-          <ArrowDownLeft size={18} /> Add money
+          <ArrowDownLeft className="fs-directional" size={18} /> {t("Add money")}
         </Action>
         <Action to="/app/payments/send" secondary>
-          <ArrowUpRight size={18} /> Send
+          <ArrowUpRight className="fs-directional" size={18} /> {t("Send")}
         </Action>
       </div>
       <section className="fs-group">
-        <SectionHeader>Set aside pots</SectionHeader>
+        <SectionHeader>{t("Set aside pots")}</SectionHeader>
         <motion.ul
           className="fs-pots-grid"
           {...(!reduced && !systemReduced ? { layoutId: "allocation" } : {})}
@@ -110,10 +112,10 @@ export function Home() {
           {potIds.map((id) => (
             <motion.li key={id} {...(!reduced && !systemReduced ? { layoutId: `pot-${id}` } : {})}>
               <Link to="/app/home/pot/$pot" params={{ pot: id }}>
-                <strong>{potNames[id]}</strong>
+                <strong>{t(potNames[id])}</strong>
                 <AmountText value={wallet.pots[id]} roll />
                 <progress
-                  aria-label={`${potNames[id]} target`}
+                  aria-label={t("{name} target", { name: t(potNames[id]) })}
                   value={Math.min(wallet.pots[id], wallet.targets[id])}
                   max={wallet.targets[id] || 1}
                 />
@@ -134,7 +136,7 @@ export function Home() {
           subtitle={
             wallet.approved ? (
               <>
-                <AmountText value={scenarios[story].salary} /> split
+                <AmountText value={scenarios[story].salary} /> {t("split")}
               </>
             ) : (
               "Plan ready to review"
@@ -156,6 +158,7 @@ export function Home() {
   );
 }
 export function PotDetail({ pot }: { pot: SetAsideId }) {
+  const t = useCopy();
   const wallet = useWallet();
   const reduced = useAppStore((state) => state.reduceMotion);
   const systemReduced = useReducedMotion();
@@ -186,7 +189,7 @@ export function PotDetail({ pot }: { pot: SetAsideId }) {
             setSheet("move");
           }}
         >
-          Move money
+          {t("Move money")}
         </Button>
         <Button
           variant="secondary"
@@ -195,11 +198,11 @@ export function PotDetail({ pot }: { pot: SetAsideId }) {
             setSheet("target");
           }}
         >
-          Edit target
+          {t("Edit target")}
         </Button>
       </div>
       <p role="status" className="fs-muted">
-        {notice}
+        {t(notice)}
       </p>
       <Group title="History">
         {history.map((item) => (
@@ -233,23 +236,23 @@ export function PotDetail({ pot }: { pot: SetAsideId }) {
                 setNotice("Target updated");
               }}
             >
-              Save target
+              {t("Save target")}
             </Button>
           </>
         ) : (
           <>
             <label className="fs-field">
-              Destination
+              {t("Destination")}
               <select
                 value={destination}
                 onChange={(event) => setDestination(event.target.value as SetAsideId | "cash")}
               >
-                <option value="cash">Cash</option>
+                <option value="cash">{t("Cash")}</option>
                 {potIds
                   .filter((id) => id !== pot)
                   .map((id) => (
                     <option key={id} value={id}>
-                      {potNames[id]}
+                      {t(potNames[id])}
                     </option>
                   ))}
               </select>
@@ -271,7 +274,7 @@ export function PotDetail({ pot }: { pot: SetAsideId }) {
                 }
               }}
             >
-              Move money
+              {t("Move money")}
             </Button>
           </>
         )}

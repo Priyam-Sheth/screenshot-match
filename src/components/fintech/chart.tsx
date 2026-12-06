@@ -5,6 +5,7 @@ import { useReducedMotion } from "framer-motion";
 import * as motion from "framer-motion/m";
 import { AmountText, Chip } from "@/components/ui/app-kit";
 import { appMoney, percentage, type Currency } from "@/lib/app-money";
+import { localeFor, useCopy, useLanguage } from "@/i18n/language";
 import {
   chartRanges,
   livePrice,
@@ -112,6 +113,8 @@ export function AccountChart({
   headlineLayout?: string;
   onLiveValue?: (source: number, current: number) => void;
 }) {
+  const t = useCopy();
+  const language = useLanguage();
   const date = useAppStore((state) => state.date);
   const masked = useAppStore((state) => state.hiddenAmounts);
   const reduced = useAppStore((state) => state.reduceMotion);
@@ -155,16 +158,24 @@ export function AccountChart({
   const direction = last.value - periodStart;
   const colour = direction > 0 ? "#00843D" : direction < 0 ? "#C5221F" : "#000";
   const geometry = chartGeometry(points, width, height, intraday ? previousClose : undefined);
-  const formattedDate = new Intl.DateTimeFormat("en-GB", {
+  const formattedDate = new Intl.DateTimeFormat(language === "ar" ? localeFor(language) : "en-GB", {
     day: "numeric",
     month: "short",
     timeZone: "Asia/Dubai",
+    calendar: "gregory",
+    numberingSystem: "latn",
     ...(intraday ? { hour: "numeric", minute: "2-digit", hour12: true } : { year: "numeric" }),
   }).format(new Date(point?.time ?? last.time));
   const directionWord = direction > 0 ? "Gain" : direction < 0 ? "Loss" : "Unchanged";
   const chartName = masked
-    ? `${label}. Amount hidden.`
-    : `${label} for ${range}. Latest value ${appMoney(last.value, currency).accessible}. ${directionWord} ${percentage(periodStart ? (direction / periodStart) * 100 : 0)}.`;
+    ? t("{label}. Amount hidden.", { label: t(label) })
+    : t("{label} for {range}. Latest value {value}. {change} {percent}.", {
+        label: t(label),
+        range: t(range),
+        value: appMoney(last.value, currency, false, language).accessible,
+        change: t(directionWord),
+        percent: percentage(periodStart ? (direction / periodStart) * 100 : 0),
+      });
   const changeCursor = (index: number, tactile = false) => {
     const bucket = Math.floor(points[index]!.time / (intraday ? 3_600_000 : 86_400_000));
     if (tactile && previousBoundary.current !== null && previousBoundary.current !== bucket)
@@ -193,7 +204,7 @@ export function AccountChart({
         >
           <button
             type="button"
-            aria-label={`Change period. ${changePeriods[period]}`}
+            aria-label={t("Change period. {period}", { period: t(changePeriods[period]!) })}
             onClick={() => setPeriod((period + 1) % changePeriods.length)}
           >
             <AmountText
@@ -208,12 +219,13 @@ export function AccountChart({
       {point && <p className="fs-muted fs-chart-date">{formattedDate}</p>}
       <p className={masked || !net ? "fs-muted" : net < 0 ? "fs-market-loss" : "fs-market-gain"}>
         {masked ? (
-          "Amounts hidden"
+          t("Amounts hidden")
         ) : (
           <>
-            <AmountText value={net} currency={currency} signed roll /> ({percentage(percent)}){" "}
-            <span>{net < 0 ? "loss" : net > 0 ? "gain" : "unchanged"}</span>
-            {!point && <span> · {intraday ? changePeriods[period] : range}</span>}
+            <AmountText value={net} currency={currency} signed roll />{" "}
+            <bdi dir="ltr">({percentage(percent)})</bdi>{" "}
+            <span>{t(net < 0 ? "loss" : net > 0 ? "gain" : "unchanged")}</span>
+            {!point && <span> · {t(intraday ? changePeriods[period]! : range)}</span>}
           </>
         )}
       </p>
@@ -221,12 +233,14 @@ export function AccountChart({
         className="fs-chart-hit"
         role="slider"
         tabIndex={0}
-        aria-label="Chart timeline"
+        aria-label={t("Chart timeline")}
         aria-valuemin={0}
         aria-valuemax={maxIndex}
         aria-valuenow={cursor ?? maxIndex}
         aria-valuetext={
-          masked ? formattedDate : `${formattedDate}, ${appMoney(current, currency).accessible}`
+          masked
+            ? formattedDate
+            : `${formattedDate}, ${appMoney(current, currency, false, language).accessible}`
         }
         onPointerDown={(event) => {
           event.currentTarget.setPointerCapture(event.pointerId);
@@ -289,7 +303,7 @@ export function AccountChart({
               stroke="#93969d"
               strokeDasharray="3 4"
             >
-              <title>Previous close</title>
+              <title>{t("Previous close")}</title>
             </path>
           )}
           <motion.path
@@ -325,7 +339,7 @@ export function AccountChart({
       <ul className="sr-only">
         <li>{chartName}</li>
       </ul>
-      <div className="fs-chart-ranges" role="group" aria-label="Chart range">
+      <div className="fs-chart-ranges" role="group" aria-label={t("Chart range")}>
         {chartRanges.map((item) => (
           <Chip
             key={item}

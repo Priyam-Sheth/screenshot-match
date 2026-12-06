@@ -6,6 +6,7 @@ import type { Transaction } from "@/data/app-demo";
 import { useAppStore } from "@/state/store";
 import { TransactionLogo } from "./brand-logo";
 import { haptic } from "@/lib/haptics";
+import { translateText, useCopy, useLanguage } from "@/i18n/language";
 
 export function Screen({
   title,
@@ -45,24 +46,27 @@ export function Action({
   children: ReactNode;
   secondary?: boolean;
 }) {
+  const t = useCopy();
   return (
     <Button asChild variant={secondary ? "secondary" : "primary"}>
-      <Link to={to}>{children}</Link>
+      <Link to={to}>{translateText(t, children)}</Link>
     </Button>
   );
 }
 export function DetailLine({ label, children }: { label: ReactNode; children: ReactNode }) {
+  const t = useCopy();
   return (
     <div className="fs-detail-line">
-      <dt>{label}</dt>
-      <dd>{children}</dd>
+      <dt>{translateText(t, label)}</dt>
+      <dd>{translateText(t, children)}</dd>
     </div>
   );
 }
 export function Empty({ text, action, to }: { text: string; action?: string; to?: string }) {
+  const t = useCopy();
   return (
     <div className="fs-empty">
-      <p className="fs-muted">{text}</p>
+      <p className="fs-muted">{t(text)}</p>
       {action && to && (
         <Action to={to} secondary>
           {action}
@@ -78,6 +82,8 @@ export function TransactionRow({
   transaction: Transaction;
   dated?: boolean;
 }) {
+  const t = useCopy();
+  const language = useLanguage();
   const [actions, setActions] = useState(false);
   const date = useAppStore((state) => state.date);
   const path = `/app/payments/transaction/${transaction.id}`;
@@ -85,9 +91,9 @@ export function TransactionRow({
     <ListRow
       title={transaction.title}
       subtitle={[
-        transaction.category,
-        dated ? dateLabel(transaction.date, date) : transaction.time,
-        transaction.pending ? "Pending" : "",
+        t(transaction.category),
+        dated ? dateLabel(transaction.date, date, language) : transaction.time,
+        transaction.pending ? t("Pending") : "",
       ]
         .filter(Boolean)
         .join(" · ")}
@@ -128,13 +134,15 @@ export function NumberField({
   step?: string;
   error?: string | undefined;
 }) {
+  const t = useCopy();
   const id = useId();
   return (
     <label className="fs-field" htmlFor={id}>
-      {label}
+      {t(label)}
       <input
         id={id}
         type="number"
+        dir="ltr"
         inputMode="decimal"
         min={min}
         step={step}
@@ -145,7 +153,7 @@ export function NumberField({
       />
       {error && (
         <span className="fs-error" id={id + "-error"}>
-          {error}
+          {t(error)}
         </span>
       )}
     </label>
@@ -160,6 +168,7 @@ export function Keypad({
   onValue: (value: string) => void;
   over?: boolean;
 }) {
+  const t = useCopy();
   const current = useRef(value);
   const delay = useRef<ReturnType<typeof setTimeout> | null>(null);
   const repeat = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -183,12 +192,12 @@ export function Keypad({
     onValue(next);
   };
   return (
-    <div className="fs-keypad" aria-label="Amount keypad" data-over={over}>
+    <div className="fs-keypad" dir="ltr" aria-label={t("Amount keypad")} data-over={over}>
       {["1", "2", "3", "4", "5", "6", "7", "8", "9", ".", "0", "⌫"].map((key) => (
         <button
           key={key}
           type="button"
-          aria-label={key === "⌫" ? "Delete digit" : key === "." ? "Decimal point" : key}
+          aria-label={t(key === "⌫" ? "Delete digit" : key === "." ? "Decimal point" : key)}
           onClick={() => tap(key)}
           onPointerDown={(event) => {
             if (key !== "⌫") return;
@@ -209,11 +218,12 @@ export function Keypad({
   );
 }
 export function Info({ title, children }: { title: string; children: ReactNode }) {
+  const t = useCopy();
   return (
     <Sheet
       title={title}
       trigger={
-        <button type="button" className="fs-icon-button fs-info" aria-label={title}>
+        <button type="button" className="fs-icon-button fs-info" aria-label={t(title)}>
           i
         </button>
       }
@@ -223,6 +233,7 @@ export function Info({ title, children }: { title: string; children: ReactNode }
   );
 }
 export function CopyValue({ value, label }: { value: string; label: string }) {
+  const t = useCopy();
   const [notice, setNotice] = useState("");
   return (
     <>
@@ -238,10 +249,10 @@ export function CopyValue({ value, label }: { value: string; label: string }) {
           }
         }}
       >
-        {label}
+        {t(label)}
       </Button>
       <span role="status" className="fs-muted">
-        {notice}
+        {t(notice)}
       </span>
     </>
   );

@@ -3,6 +3,7 @@ import { X } from "@phosphor-icons/react/dist/csr/X";
 import { Drawer } from "vaul";
 import { Button } from "./button";
 import type { AppDrawerProps } from "./app-drawer";
+import { useCopy, useLanguage } from "@/i18n/language";
 
 const detents = [0.55, 0.92];
 
@@ -17,6 +18,8 @@ export function AppDrawerContent({
   initialFocus,
   restoreFocus = true,
 }: Omit<AppDrawerProps, "trigger" | "defaultOpen">) {
+  const t = useCopy();
+  const language = useLanguage();
   const [snap, setSnap] = useState<number | string | null>(full ? detents[1]! : detents[0]!);
   const heading = useRef<HTMLHeadingElement>(null);
   const content = useRef<HTMLDivElement>(null);
@@ -43,6 +46,8 @@ export function AppDrawerContent({
         <Drawer.Overlay className="tr-dialog-overlay fs-drawer-overlay" />
         <Drawer.Content
           ref={content}
+          lang={language}
+          dir={language === "ar" ? "rtl" : "ltr"}
           className="fs-sheet fs-drawer"
           data-detent={snap === detents[0] ? "medium" : "large"}
           {...(description ? {} : { "aria-describedby": undefined })}
@@ -64,16 +69,16 @@ export function AppDrawerContent({
           <Drawer.Handle className="fs-grabber" />
           <Drawer.Title asChild>
             <Heading ref={heading} tabIndex={-1}>
-              {title}
+              {t(title)}
             </Heading>
           </Drawer.Title>
           <Drawer.Close asChild>
-            <Button variant="text" size="icon" className="tr-dialog-close" aria-label="Close">
+            <Button variant="text" size="icon" className="tr-dialog-close" aria-label={t("Close")}>
               <X aria-hidden="true" />
             </Button>
           </Drawer.Close>
           <div className="fs-drawer-body">
-            {description && <Drawer.Description>{description}</Drawer.Description>}
+            {description && <Drawer.Description>{t(description)}</Drawer.Description>}
             {children}
           </div>
         </Drawer.Content>

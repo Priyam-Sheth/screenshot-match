@@ -1,3 +1,4 @@
+import { useCopy } from "@/i18n/language";
 import { useEffect, useState } from "react";
 import { useLocation } from "@tanstack/react-router";
 import { Cardholder } from "@phosphor-icons/react/dist/csr/Cardholder";
@@ -51,14 +52,15 @@ const categories = [
 ] as const;
 const filters = ["All", "In", "Out", "Card", "Transfers"] as const;
 export function Payments() {
+  const t = useCopy();
   const wallet = useWallet();
   return (
     <Screen title="Payments">
       <CardPanel compact />
       <div className="fs-actions">
-        <Action to="/app/payments/send">Send</Action>
+        <Action to="/app/payments/send">{t("Send")}</Action>
         <Action to="/app/payments/add" secondary>
-          Add money
+          {t("Add money")}
         </Action>
       </div>
       <Group title="Activity">
@@ -86,6 +88,7 @@ export function CardScreen() {
 }
 
 function CardPanel({ compact = false }: { compact?: boolean }) {
+  const t = useCopy();
   const { card } = useWallet();
   const story = useAppStore((state) => state.story);
   const profile = profiles[story];
@@ -102,7 +105,7 @@ function CardPanel({ compact = false }: { compact?: boolean }) {
     <>
       <PaymentCard lastFour={profile.card} frozen={card.frozen} flipped={flipped} onFlip={flip} />
       {compact && (
-        <div className="fs-card-shortcuts" role="group" aria-label="Card controls">
+        <div className="fs-card-shortcuts" role="group" aria-label={t("Card controls")}>
           <button
             type="button"
             aria-pressed={card.frozen}
@@ -111,13 +114,13 @@ function CardPanel({ compact = false }: { compact?: boolean }) {
             <span>
               <Snowflake aria-hidden="true" />
             </span>
-            {card.frozen ? "Unfreeze" : "Freeze"}
+            {t(card.frozen ? "Unfreeze" : "Freeze")}
           </button>
           <button type="button" onClick={flip}>
             <span>
               <Eye aria-hidden="true" />
             </span>
-            Details
+            {t("Details")}
           </button>
           <button
             type="button"
@@ -129,13 +132,13 @@ function CardPanel({ compact = false }: { compact?: boolean }) {
             <span>
               <Gauge aria-hidden="true" />
             </span>
-            Limits
+            {t("Limits")}
           </button>
           <button type="button" onClick={() => setDialog("wallet")}>
             <span>
               <Wallet aria-hidden="true" />
             </span>
-            Wallet
+            {t("Wallet")}
           </button>
         </div>
       )}
@@ -156,7 +159,7 @@ function CardPanel({ compact = false }: { compact?: boolean }) {
       )}
       {card.frozen && (
         <p className="fs-inline-status" role="status">
-          <Snowflake size={20} /> Card frozen. Card payments are paused.
+          <Snowflake size={20} /> {t("Card frozen. Card payments are paused.")}
         </p>
       )}
       {!compact && (
@@ -216,7 +219,7 @@ function CardPanel({ compact = false }: { compact?: boolean }) {
       )}
       {notice && (
         <p className="fs-muted" role="status">
-          {notice}
+          {t(notice)}
         </p>
       )}
       <Sheet
@@ -248,12 +251,14 @@ function CardPanel({ compact = false }: { compact?: boolean }) {
                 setDialog(null);
               }}
             >
-              Save limit
+              {t("Save limit")}
             </Button>
           </>
         ) : dialog === "wallet" ? (
           <>
-            <p className="fs-muted">Demo wallet · •••• {profile.card}</p>
+            <p className="fs-muted">
+              {t("Demo wallet")} · <bdi dir="ltr">•••• {profile.card}</bdi>
+            </p>
             <Button
               onClick={() => {
                 write({ wallet: true });
@@ -261,12 +266,12 @@ function CardPanel({ compact = false }: { compact?: boolean }) {
                 setDialog(null);
               }}
             >
-              Add card
+              {t("Add card")}
             </Button>
           </>
         ) : (
           <>
-            <p>{profile.address}</p>
+            <p>{t(profile.address)}</p>
             <Button
               onClick={() => {
                 write({ ordered: true });
@@ -274,7 +279,7 @@ function CardPanel({ compact = false }: { compact?: boolean }) {
                 setDialog(null);
               }}
             >
-              Confirm address
+              {t("Confirm address")}
             </Button>
           </>
         )}
@@ -657,6 +662,7 @@ function Flag({ currency }: { currency: Recipient["currency"] }) {
   );
 }
 export function SendMoney() {
+  const t = useCopy();
   const wallet = useWallet();
   const [recipient, setRecipient] = useState<Recipient | null>(null);
   const [newRecipient, setNewRecipient] = useState(false);
@@ -708,8 +714,8 @@ export function SendMoney() {
         <p className="fs-price-title">
           <AmountText value={result.amount} roll />
         </p>
-        <p>{result.scheduled ? "Sends tomorrow" : "Arrives today, by 6:00 PM"}</p>
-        <Action to={`/app/payments/tracking/${result.id}`}>Done</Action>
+        <p>{t(result.scheduled ? "Sends tomorrow" : "Arrives today, by 6:00 PM")}</p>
+        <Action to={`/app/payments/tracking/${result.id}`}>{t("Done")}</Action>
       </Screen>
     );
   if (stage === "recipients")
@@ -728,20 +734,20 @@ export function SendMoney() {
             />
           ))}
         </Group>
-        <Button onClick={() => setNewRecipient(true)}>New recipient</Button>
+        <Button onClick={() => setNewRecipient(true)}>{t("New recipient")}</Button>
         <Sheet title="New recipient" open={newRecipient} onOpenChange={setNewRecipient}>
           <label className="fs-field">
-            Full name
+            {t("Full name")}
             <input value={name} onChange={(event) => setName(event.target.value)} />
           </label>
           <label className="fs-field">
-            Country
+            {t("Country")}
             <select
               value={country}
               onChange={(event) => setCountry(event.target.value as Recipient["currency"])}
             >
-              <option value="INR">India</option>
-              <option value="PKR">Pakistan</option>
+              <option value="INR">{t("India")}</option>
+              <option value="PKR">{t("Pakistan")}</option>
             </select>
           </label>
           <Button
@@ -760,7 +766,7 @@ export function SendMoney() {
               setName("");
             }}
           >
-            Save recipient
+            {t("Save recipient")}
           </Button>
         </Sheet>
       </Screen>
@@ -769,13 +775,16 @@ export function SendMoney() {
   const breakdown = (
     <dl className="fs-block">
       <DetailLine label="Exchange rate · Example">
-        <AmountText value={100} /> = {rate.toFixed(4)} {recipient.currency}
+        <AmountText value={100} /> ={" "}
+        <bdi dir="ltr">
+          {rate.toFixed(4)} {recipient.currency}
+        </bdi>
       </DetailLine>
       <DetailLine label="Fee">
         <AmountText value={transferFee} />
       </DetailLine>
       <DetailLine label="Arrives">
-        {scheduled ? "Tomorrow, by 6:00 PM" : "Today, by 6:00 PM"}
+        {t(scheduled ? "Tomorrow, by 6:00 PM" : "Today, by 6:00 PM")}
       </DetailLine>
     </dl>
   );
@@ -800,7 +809,7 @@ export function SendMoney() {
         {breakdown}
         {failure && (
           <p className="fs-error" role="alert">
-            {failure}
+            {t(failure)}
           </p>
         )}
         <SwipeToConfirm
@@ -809,7 +818,7 @@ export function SendMoney() {
           onConfirm={() => setFace(true)}
         />
         <Button variant="text" onClick={() => setStage("amount")}>
-          Edit amount
+          {t("Edit amount")}
         </Button>
         {face && (
           <FaceDialog
@@ -848,7 +857,7 @@ export function SendMoney() {
         }}
       />
       <NumberField
-        label={`They receive (${recipient.currency})`}
+        label={t("They receive ({currency})", { currency: recipient.currency })}
         value={received}
         setValue={setReceiverRaw}
       />
@@ -860,33 +869,35 @@ export function SendMoney() {
         }}
         over={amount + transferFee > wallet.cash}
       />
-      <p className="fs-muted">Rate guaranteed for 0:{String(quote.seconds).padStart(2, "0")}</p>
+      <p className="fs-muted">
+        {t("Rate guaranteed for {time}", { time: `0:${String(quote.seconds).padStart(2, "0")}` })}
+      </p>
       {breakdown}
       <label className="fs-control-switch">
-        Repeat monthly
+        {t("Repeat monthly")}
         <Switch checked={monthly} onCheckedChange={setMonthly} />
       </label>
       <label className="fs-control-switch">
-        Schedule for tomorrow
+        {t("Schedule for tomorrow")}
         <Switch checked={scheduled} onCheckedChange={setScheduled} />
       </label>
       {amount > 0 && amount < 1000 && (
         <p className="fs-error">
-          The minimum transfer is <AmountText value={1000} />.
+          {t("The minimum transfer is")} <AmountText value={1000} />.
         </p>
       )}
       {amount + transferFee > wallet.cash && (
         <>
           <p className="fs-error">
-            Not enough cash. You have <AmountText value={wallet.cash} /> available.
+            {t("Not enough cash. You have")} <AmountText value={wallet.cash} /> {t("available.")}
           </p>
           <Action to="/app/payments/add" secondary>
-            Add money
+            {t("Add money")}
           </Action>
         </>
       )}
       <Button disabled={!canSend} onClick={() => setStage("review")}>
-        Review
+        {t("Review")}
       </Button>
     </Screen>
   );

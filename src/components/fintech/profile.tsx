@@ -1,3 +1,4 @@
+import { useCopy, useLanguage } from "@/i18n/language";
 import { useState } from "react";
 import { CalendarCheck } from "@phosphor-icons/react/dist/csr/CalendarCheck";
 import { FileText } from "@phosphor-icons/react/dist/csr/FileText";
@@ -13,6 +14,7 @@ import {
   Group,
   ListRow,
   Monogram,
+  SegmentedControl,
   Sheet,
   Switch,
 } from "@/components/ui/app-kit";
@@ -44,6 +46,8 @@ const faqs = [
 const documents = ["November 2026", "October 2026", "September 2026"] as const;
 
 export function Profile({ view }: { view?: string }) {
+  const t = useCopy();
+  const language = useLanguage();
   const story = useAppStore((state) => state.story);
   const wallet = useWallet();
   const profile = profiles[story];
@@ -67,7 +71,7 @@ export function Profile({ view }: { view?: string }) {
         <dl className="fs-block">
           <DetailLine label="Account holder">{profile.name}</DetailLine>
           <DetailLine label="Address">{profile.address}</DetailLine>
-          <DetailLine label="Account currency">UAE dirham</DetailLine>
+          <DetailLine label="Account currency">{t("UAE dirham")}</DetailLine>
         </dl>
       </Screen>
     );
@@ -107,7 +111,7 @@ export function Profile({ view }: { view?: string }) {
             />
           )}
           <Button variant="secondary" onClick={() => setStatement(null)}>
-            Done
+            {t("Done")}
           </Button>
         </Sheet>
       </Screen>
@@ -116,8 +120,8 @@ export function Profile({ view }: { view?: string }) {
     return (
       <Screen title="Tax and residency" back="/app/profile">
         <dl>
-          <DetailLine label="Country of residence">United Arab Emirates</DetailLine>
-          <DetailLine label="Tax residency">United Arab Emirates · Demo</DetailLine>
+          <DetailLine label="Country of residence">{t("United Arab Emirates")}</DetailLine>
+          <DetailLine label="Tax residency">{t("United Arab Emirates · Demo")}</DetailLine>
         </dl>
       </Screen>
     );
@@ -151,10 +155,15 @@ export function Profile({ view }: { view?: string }) {
   if (view === "language")
     return (
       <Screen title="Language" back="/app/profile">
-        <Group>
-          <ListRow title="English" trailing="Selected" />
-          <ListRow title="Arabic" subtitle="Coming soon" />
-        </Group>
+        <SegmentedControl
+          label="Language"
+          options={["en", "ar"] as const}
+          value={language}
+          onChange={(value) => change({ language: value })}
+          getLabel={(value) =>
+            value === "ar" ? <span lang="ar">العربية</span> : <span lang="en">English</span>
+          }
+        />
       </Screen>
     );
   if (view === "devices")
@@ -185,7 +194,7 @@ export function Profile({ view }: { view?: string }) {
                     useAppStore.getState().updateWallet({ bank: null, connected: false })
                   }
                 >
-                  Disconnect
+                  {t("Disconnect")}
                 </Button>
               ) : null
             }
@@ -213,12 +222,12 @@ export function Profile({ view }: { view?: string }) {
         </Group>
         {wallet.paused && (
           <p className="fs-muted" role="status">
-            Copilot paused. Nothing moves until you resume it.
+            {t("Copilot paused. Nothing moves until you resume it.")}
           </p>
         )}
         {wallet.skipped && (
           <p className="fs-muted" role="status">
-            Next month skipped. Your plan resumes on 28 Feb.
+            {t("Next month skipped. Your plan resumes on 28 Feb.")}
           </p>
         )}
         <Group title="Copilot activity">
@@ -246,11 +255,11 @@ export function Profile({ view }: { view?: string }) {
       <Screen title="Help" back="/app/profile">
         {faqs.map(([question, answer]) => (
           <details className="fs-disclosure" key={question}>
-            <summary>{question}</summary>
-            <p>{answer}</p>
+            <summary>{t(question)}</summary>
+            <p>{t(answer)}</p>
           </details>
         ))}
-        <Button onClick={() => setDetail("chat")}>Chat with us</Button>
+        <Button onClick={() => setDetail("chat")}>{t("Chat with us")}</Button>
         <Sheet
           title="Chat"
           open={detail === "chat"}
@@ -261,7 +270,7 @@ export function Profile({ view }: { view?: string }) {
           {sent && (
             <div role="log" className="fs-block">
               <p>{sent}</p>
-              <p>Support details are published at launch.</p>
+              <p>{t("Support details are published at launch.")}</p>
             </div>
           )}
           <form
@@ -275,11 +284,11 @@ export function Profile({ view }: { view?: string }) {
             }}
           >
             <label className="fs-field">
-              Message
+              {t("Message")}
               <input value={message} onChange={(event) => setMessage(event.target.value)} />
             </label>
             <Button type="submit" disabled={!message.trim()}>
-              Send
+              {t("Send")}
             </Button>
           </form>
         </Sheet>
@@ -288,12 +297,13 @@ export function Profile({ view }: { view?: string }) {
   if (view === "legal")
     return (
       <Screen title="About" back="/app/profile">
-        <p>Prototype with demo data. Not an offer of financial services.</p>
-        <p className="fs-muted">Full legal and licence details are published at launch.</p>
-        <p>The dirham sign: introduced by the Central Bank of the UAE, March 2025.</p>
+        <p>{t("Prototype with demo data. Not an offer of financial services.")}</p>
+        <p className="fs-muted">{t("Full legal and licence details are published at launch.")}</p>
+        <p>{t("The dirham sign: introduced by the Central Bank of the UAE, March 2025.")}</p>
         <p className="fs-muted">
-          Trademarks belong to their owners. They identify companies in this non-commercial student
-          prototype.
+          {t(
+            "Trademarks belong to their owners. They identify companies in this non-commercial student prototype.",
+          )}
         </p>
       </Screen>
     );
@@ -312,7 +322,12 @@ export function Profile({ view }: { view?: string }) {
           leading={<UserCircle size={20} />}
           to="/app/profile/details"
         />
-        <ListRow title="IBAN" subtitle={mask} onClick={() => setDetail("iban")} arrow />
+        <ListRow
+          title="IBAN"
+          subtitle={<bdi dir="ltr">{mask}</bdi>}
+          onClick={() => setDetail("iban")}
+          arrow
+        />
         <ListRow
           title="Documents and statements"
           leading={<FileText size={20} />}
@@ -374,7 +389,11 @@ export function Profile({ view }: { view?: string }) {
           }
         />
         <ListRow title="Appearance" leading={<Gear size={20} />} to="/app/profile/appearance" />
-        <ListRow title="Language" trailing="English" to="/app/profile/language" />
+        <ListRow
+          title="Language"
+          trailing={language === "ar" ? <span lang="ar">العربية</span> : "English"}
+          to="/app/profile/language"
+        />
       </Group>
       <Group title="Payday">
         <ListRow title="Limits" leading={<CalendarCheck size={20} />} to="/app/payday/limits" />
@@ -392,12 +411,12 @@ export function Profile({ view }: { view?: string }) {
           void navigate({ to: "/app/home" });
         }}
       >
-        <SignOut size={20} /> Log out
+        <SignOut className="fs-directional" size={20} /> {t("Log out")}
       </Button>
       <p role="status" className="fs-muted">
-        {notice}
+        {t(notice)}
       </p>
-      <p className="fs-muted fs-version">v1.0.0 (prototype)</p>
+      <p className="fs-muted fs-version">{t("v1.0.0 (prototype)")}</p>
       <Sheet
         title={detail === "iban" ? "IBAN" : "Change passcode"}
         open={detail !== null}
@@ -407,15 +426,18 @@ export function Profile({ view }: { view?: string }) {
       >
         {detail === "iban" ? (
           <>
-            <p className="fs-number">{mask}</p>
+            <p className="fs-number">
+              <bdi dir="ltr">{mask}</bdi>
+            </p>
             <CopyValue value={profile.iban} label="Copy IBAN" />
           </>
         ) : (
           <>
             <label className="fs-field">
-              New six-digit passcode
+              {t("New six-digit passcode")}
               <input
                 type="password"
+                dir="ltr"
                 inputMode="numeric"
                 maxLength={6}
                 value={passcode}
@@ -431,7 +453,7 @@ export function Profile({ view }: { view?: string }) {
                 setPasscode("");
               }}
             >
-              Save passcode
+              {t("Save passcode")}
             </Button>
           </>
         )}

@@ -49,6 +49,7 @@ function AppLayout() {
   const banner = useAppStore((state) => state.banner);
   const dismiss = useAppStore((state) => state.dismissBanner);
   const locked = useAppStore((state) => state.locked);
+  const rtl = useAppStore((state) => state.language === "ar");
   const inAppReduced = useAppStore((state) => state.reduceMotion);
   const systemReduced = useReducedMotion();
   const still = inAppReduced || systemReduced;
@@ -66,9 +67,10 @@ function AppLayout() {
               : 1;
         document.documentElement.dataset["appNavigation"] =
           next > 0 ? "push" : next < 0 ? "pop" : "tab";
+        document.documentElement.dataset["appSlide"] = rtl ? "rtl" : "ltr";
         setDirection(next);
       }),
-    [router, still],
+    [router, rtl, still],
   );
   useEffect(() => {
     if (locked || path !== resolvedPath) return;
@@ -76,7 +78,7 @@ function AppLayout() {
       if (document.querySelector('[role="dialog"]')) return;
       document.getElementById("app-content")?.scrollTo(0, 0);
       const searchTrigger = restoreSearchFocus
-        ? document.querySelector<HTMLElement>('#app-content a[aria-label="Search investments"]')
+        ? document.querySelector<HTMLElement>('#app-content a[data-action="Search investments"]')
         : null;
       const target =
         searchTrigger ??
@@ -100,7 +102,7 @@ function AppLayout() {
                 if (router.history.canGoBack()) router.history.back();
                 else {
                   const target = document.querySelector<HTMLAnchorElement>(
-                    '.fs-nav a[aria-label="Back"]',
+                    '.fs-nav a[data-action="Back"]',
                   );
                   if (target) void router.navigate({ to: target.pathname });
                 }
@@ -127,7 +129,7 @@ function AppLayout() {
                   !direction ||
                   typeof globalThis.document?.startViewTransition === "function"
                     ? false
-                    : { x: direction > 0 ? "100%" : "-30%" }
+                    : { x: direction > 0 ? (rtl ? "-100%" : "100%") : rtl ? "30%" : "-30%" }
                 }
                 animate={{ x: 0 }}
                 transition={still ? { duration: 0 } : spring}

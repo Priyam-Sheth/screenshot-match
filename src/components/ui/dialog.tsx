@@ -6,6 +6,7 @@ import { X } from "@phosphor-icons/react/dist/csr/X";
 
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { useCopy } from "@/i18n/language";
 
 const Dialog = DialogPrimitive.Root;
 
@@ -26,27 +27,30 @@ DialogOverlay.displayName = DialogPrimitive.Overlay.displayName;
 const DialogContent = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> & { variant?: "center" | "bottom" }
->(({ className, children, variant = "center", ...props }, ref) => (
-  <DialogPortal>
-    <DialogOverlay />
-    <DialogPrimitive.Content
-      ref={ref}
-      className={cn(
-        "tr-dialog",
-        variant === "bottom" ? "tr-dialog-bottom" : "tr-dialog-center",
-        className,
-      )}
-      {...props}
-    >
-      {children}
-      <DialogPrimitive.Close asChild>
-        <Button variant="text" size="icon" className="tr-dialog-close" aria-label="Close">
-          <X aria-hidden="true" />
-        </Button>
-      </DialogPrimitive.Close>
-    </DialogPrimitive.Content>
-  </DialogPortal>
-));
+>(({ className, children, variant = "center", ...props }, ref) => {
+  const t = useCopy();
+  return (
+    <DialogPortal>
+      <DialogOverlay />
+      <DialogPrimitive.Content
+        ref={ref}
+        className={cn(
+          "tr-dialog",
+          variant === "bottom" ? "tr-dialog-bottom" : "tr-dialog-center",
+          className,
+        )}
+        {...props}
+      >
+        {children}
+        <DialogPrimitive.Close asChild>
+          <Button variant="text" size="icon" className="tr-dialog-close" aria-label={t("Close")}>
+            <X aria-hidden="true" />
+          </Button>
+        </DialogPrimitive.Close>
+      </DialogPrimitive.Content>
+    </DialogPortal>
+  );
+});
 DialogContent.displayName = DialogPrimitive.Content.displayName;
 
 const DialogHeader = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
