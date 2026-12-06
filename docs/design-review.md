@@ -168,3 +168,22 @@ Playwright captured the 17 routes below in English and Arabic at 390 × 844, 128
 | Notifications | 4 / 4 / 4 / 4 / 5 / 4 / 4 / 4 / 5 / 5 | 4 / 4 / 4 / 4 / 5 / 4 / 4 / 4 / 5 / 5 |
 
 The second pass fixed mirrored chevrons and transfer gestures, isolated signed percentages, and kept card artwork and numbers in their original direction. [Home](qa/uae/app-home-ar-phone.webp) · [Payday](qa/uae/app-payday-proposal-ar-phone.webp) · [Payments](qa/uae/app-payments-ar-phone.webp) · [Language](qa/uae/app-profile-language-ar-phone.webp) · [Unlock](qa/uae/unlock-ar-phone.webp)
+
+## Made for the UAE · Part 3
+
+Reviewed 60 captures of the ten onboarding screens across English Arjun and Arabic Farah. The first pass found that the entry transition could intercept the first tap. The revised entry opens the welcome screen directly. The request keeps the logo clear of Demo and the full brand name fits on handset widths.
+
+| Screen | English | Arabic |
+|---|---:|---:|
+| Welcome | 4 / 5 / 4 / 4 / 5 / 5 / 4 / 5 / 5 / 5 | 4 / 5 / 4 / 4 / 5 / 5 / 4 / 5 / 5 / 5 |
+| UAE PASS request | 4 / 4 / 4 / 4 / 5 / 4 / 4 / 5 / 5 / 5 | 4 / 4 / 4 / 4 / 5 / 4 / 4 / 5 / 5 / 5 |
+| Decline | 4 / 5 / 4 / 4 / 4 / 5 / 4 / 5 / 4 / 5 | 4 / 5 / 4 / 4 / 4 / 5 / 4 / 5 / 4 / 5 |
+| Sign up with email | 4 / 4 / 4 / 4 / 4 / 5 / 4 / 5 / 4 / 5 | 4 / 4 / 4 / 4 / 4 / 5 / 4 / 5 / 4 / 5 |
+| Email next step | 4 / 4 / 4 / 4 / 5 / 5 / 4 / 5 / 5 / 5 | 4 / 4 / 4 / 4 / 5 / 5 / 4 / 5 / 5 / 5 |
+| Confirm details | 4 / 4 / 4 / 4 / 5 / 4 / 4 / 5 / 5 / 5 | 4 / 4 / 4 / 4 / 5 / 4 / 4 / 5 / 5 / 5 |
+| Tax residency | 4 / 4 / 4 / 4 / 4 / 5 / 4 / 5 / 5 / 5 | 4 / 4 / 4 / 4 / 4 / 5 / 4 / 5 / 5 / 5 |
+| Source of funds | 4 / 4 / 4 / 4 / 4 / 5 / 4 / 5 / 5 / 5 | 4 / 4 / 4 / 4 / 4 / 5 / 4 / 5 / 5 / 5 |
+| PEP declaration | 4 / 4 / 4 / 4 / 4 / 5 / 4 / 4 / 5 / 5 | 4 / 4 / 4 / 4 / 4 / 5 / 4 / 4 / 5 / 5 |
+| Account ready | 5 / 5 / 4 / 4 / 5 / 4 / 4 / 5 / 5 / 5 | 5 / 5 / 4 / 4 / 5 / 4 / 4 / 5 / 5 / 5 |
+
+The Arabic edit favours plain language in the consent and PEP questions. The two recordings cover the alternative email path, identity verification, and sign-in after the account is ready. [English](qa/uae/uae-pass-en.webm) · [Arabic](qa/uae/uae-pass-ar.webm)

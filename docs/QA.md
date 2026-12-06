@@ -179,3 +179,9 @@ These existing routes retain English body copy or English portions in the mirror
 - `/app/profile/plan` and `/app/settings` retain the seeded copilot activity sentences. `/app/profile/documents` keeps the exported statement in English.
 
 An editorial pass aligned Arabic wording across account balances, family transfers and approvals. A native Emirati Arabic speaker should proofread the demo copy before presentation. [Arabic glossary](../src/i18n/glossary.md)
+
+## Made for the UAE · UAE PASS
+
+The first app visit for either persona opens `/app/onboarding`. The `step` query tracks welcome, request, decline, email, details, regulatory questions, and account readiness. Prototype controls offers **Replay onboarding**. The app’s lock screen launches the sign-in variant at `/app/onboarding?mode=signin`.
+
+Six Playwright runs passed across the requested three screen sizes with English Arjun and Arabic Farah. They checked consent and refusal, the email alternative, the masked identity and WPS employer, regulatory answers, Face ID setup, and repeat sign-in. Verification persists for the active persona and appears in Profile with the demo date. [Arjun onboarding](qa/uae/uae-pass-en.webm) · [Farah onboarding](qa/uae/uae-pass-ar.webm)

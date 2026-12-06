@@ -1,4 +1,5 @@
 import { scenarios, type PotId, type Story } from "./scenarios";
+import { demoIdentities } from "./uae-identity";
 
 export type AssetKind = "Stocks" | "ETFs" | "Gold";
 type Instrument = readonly [
@@ -197,8 +198,7 @@ export function demoHistory(story: Story): Transaction[] {
   return rows.sort((a, b) => b.date.localeCompare(a.date));
 }
 export function salaryTransaction(story: Story, date: string): Transaction {
-  const title =
-    story === "arjun" ? "Salary · Acme Technologies LLC" : "Salary · Crescent Media LLC";
+  const title = `Salary · ${demoIdentities[story].employer}`;
   return {
     id: `salary-${date}`,
     date,

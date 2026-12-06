@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import type { AppLanguage } from "@/i18n/language";
+import type { UaePassVerification } from "@/data/uae-identity";
 import { createJSONStorage, persist } from "zustand/middleware";
 import {
   aedPrice,
@@ -44,6 +45,7 @@ export type Transfer = {
 };
 export type Notification = { id: string; title: string; body: string; path: string; read: boolean };
 export type Wallet = {
+  uaePass?: UaePassVerification;
   cash: number;
   holdings: Holding[];
   managedBalance: number;

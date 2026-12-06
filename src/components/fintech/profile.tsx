@@ -19,6 +19,7 @@ import {
   Switch,
 } from "@/components/ui/app-kit";
 import { profiles } from "@/data/app-demo";
+import { demoIdentities, maskEmiratesId, maskIban } from "@/data/uae-identity";
 import { activityLogSeed, potNames, type HalalChoice } from "@/data/scenarios";
 import { useAppStore, useWallet } from "@/state/store";
 import { Action, CopyValue, DetailLine, Screen } from "./shared";
@@ -64,14 +65,22 @@ export function Profile({ view }: { view?: string }) {
   const [sent, setSent] = useState("");
   const [notice, setNotice] = useState("");
   const navigate = useNavigate();
-  const mask = `${profile.iban.slice(0, 4)} •••• •••• •••• •••• ${profile.iban.slice(-3)}`;
+  const mask = maskIban(profile.iban);
   if (view === "details")
     return (
       <Screen title="Personal details" back="/app/profile">
         <dl className="fs-block">
           <DetailLine label="Account holder">{profile.name}</DetailLine>
-          <DetailLine label="Address">{profile.address}</DetailLine>
+          <DetailLine label="Address">{wallet.uaePass?.address ?? profile.address}</DetailLine>
           <DetailLine label="Account currency">{t("UAE dirham")}</DetailLine>
+          {wallet.uaePass && (
+            <>
+              <DetailLine label="Emirates ID number">
+                <bdi dir="ltr">{maskEmiratesId(demoIdentities[story].emiratesId)}</bdi>
+              </DetailLine>
+              <DetailLine label="Employer">{wallet.uaePass.employer}</DetailLine>
+            </>
+          )}
         </dl>
       </Screen>
     );
@@ -317,6 +326,18 @@ export function Profile({ view }: { view?: string }) {
         />
       </Group>
       <Group title="Account">
+        {wallet.uaePass && (
+          <ListRow
+            title="Verified with UAE PASS"
+            subtitle={new Intl.DateTimeFormat(language === "ar" ? "ar-AE" : "en-GB", {
+              dateStyle: "medium",
+              calendar: "gregory",
+              numberingSystem: "latn",
+              timeZone: "UTC",
+            }).format(new Date(wallet.uaePass.verifiedDate))}
+            leading={<ShieldCheck size={20} />}
+          />
+        )}
         <ListRow
           title="Personal details"
           leading={<UserCircle size={20} />}

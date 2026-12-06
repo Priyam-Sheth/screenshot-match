@@ -15,6 +15,7 @@ import { Route as AppIndexRouteImport } from './routes/app.index'
 import { Route as AppActivityRouteImport } from './routes/app.activity'
 import { Route as AppHomeRouteImport } from './routes/app.home'
 import { Route as AppNotificationsRouteImport } from './routes/app.notifications'
+import { Route as AppOnboardingRouteImport } from './routes/app.onboarding'
 import { Route as AppSettingsRouteImport } from './routes/app.settings'
 import { Route as AppStoryApproveRouteImport } from './routes/app.$story.approve'
 import { Route as AppStoryProposalRouteImport } from './routes/app.$story.proposal'
@@ -90,6 +91,11 @@ const AppHomeRoute = AppHomeRouteImport.update({
 const AppNotificationsRoute = AppNotificationsRouteImport.update({
   id: '/notifications',
   path: '/notifications',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppOnboardingRoute = AppOnboardingRouteImport.update({
+  id: '/onboarding',
+  path: '/onboarding',
   getParentRoute: () => AppRoute,
 } as any)
 const AppSettingsRoute = AppSettingsRouteImport.update({
@@ -332,6 +338,7 @@ export interface FileRoutesByFullPath {
   '/app/activity': typeof AppActivityRoute
   '/app/home': typeof AppHomeRouteWithChildren
   '/app/notifications': typeof AppNotificationsRoute
+  '/app/onboarding': typeof AppOnboardingRoute
   '/app/settings': typeof AppSettingsRouteWithChildren
   '/app/': typeof AppIndexRoute
   '/app/$story/approve': typeof AppStoryApproveRoute
@@ -385,6 +392,7 @@ export interface FileRoutesByTo {
   '/app/activity': typeof AppActivityRoute
   '/app/home': typeof AppHomeRouteWithChildren
   '/app/notifications': typeof AppNotificationsRoute
+  '/app/onboarding': typeof AppOnboardingRoute
   '/app': typeof AppIndexRoute
   '/app/$story/approve': typeof AppStoryApproveRoute
   '/app/$story/proposal': typeof AppStoryProposalRoute
@@ -439,6 +447,7 @@ export interface FileRoutesById {
   '/app/activity': typeof AppActivityRoute
   '/app/home': typeof AppHomeRouteWithChildren
   '/app/notifications': typeof AppNotificationsRoute
+  '/app/onboarding': typeof AppOnboardingRoute
   '/app/settings': typeof AppSettingsRouteWithChildren
   '/app/': typeof AppIndexRoute
   '/app/$story/approve': typeof AppStoryApproveRoute
@@ -495,6 +504,7 @@ export interface FileRouteTypes {
     | '/app/activity'
     | '/app/home'
     | '/app/notifications'
+    | '/app/onboarding'
     | '/app/settings'
     | '/app/'
     | '/app/$story/approve'
@@ -548,6 +558,7 @@ export interface FileRouteTypes {
     | '/app/activity'
     | '/app/home'
     | '/app/notifications'
+    | '/app/onboarding'
     | '/app'
     | '/app/$story/approve'
     | '/app/$story/proposal'
@@ -601,6 +612,7 @@ export interface FileRouteTypes {
     | '/app/activity'
     | '/app/home'
     | '/app/notifications'
+    | '/app/onboarding'
     | '/app/settings'
     | '/app/'
     | '/app/$story/approve'
@@ -697,6 +709,13 @@ declare module '@tanstack/react-router' {
       path: '/notifications'
       fullPath: '/app/notifications'
       preLoaderRoute: typeof AppNotificationsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/onboarding': {
+      id: '/app/onboarding'
+      path: '/onboarding'
+      fullPath: '/app/onboarding'
+      preLoaderRoute: typeof AppOnboardingRouteImport
       parentRoute: typeof AppRoute
     }
     '/app/settings': {
@@ -1053,6 +1072,7 @@ interface AppRouteChildren {
   AppActivityRoute: typeof AppActivityRoute
   AppHomeRoute: typeof AppHomeRouteWithChildren
   AppNotificationsRoute: typeof AppNotificationsRoute
+  AppOnboardingRoute: typeof AppOnboardingRoute
   AppSettingsRoute: typeof AppSettingsRouteWithChildren
   AppIndexRoute: typeof AppIndexRoute
   AppStoryApproveRoute: typeof AppStoryApproveRoute
@@ -1103,6 +1123,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppActivityRoute: AppActivityRoute,
   AppHomeRoute: AppHomeRouteWithChildren,
   AppNotificationsRoute: AppNotificationsRoute,
+  AppOnboardingRoute: AppOnboardingRoute,
   AppSettingsRoute: AppSettingsRouteWithChildren,
   AppIndexRoute: AppIndexRoute,
   AppStoryApproveRoute: AppStoryApproveRoute,

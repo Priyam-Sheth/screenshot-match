@@ -86,9 +86,9 @@ export function LandingLayout({ children }: { children: ReactNode }) {
       /* use the current document */
     }
     setLaunching(true);
-    void router.preloadRoute({ to: "/app/home" });
+    void router.preloadRoute({ to: "/app/onboarding" });
     pending.current = setTimeout(() => {
-      void router.navigate({ to: "/app/home" });
+      void router.navigate({ to: "/app" });
     }, 1100);
   };
   return (

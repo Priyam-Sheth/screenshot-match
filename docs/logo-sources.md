@@ -2,6 +2,8 @@
 
 The dirham glyph preserves the vector path from [Wikimedia Commons, CC0](https://commons.wikimedia.org/wiki/File:UAE_Dirham_Symbol.svg). Placement, proportions and black or white rendering follow the [Central Bank guideline](https://centralbank.ae/media/e4ebcgtb/the_guidelines_for_the_national_currency_symbol_uae_dirham_english.pdf#page=22).
 
+The simulated identity flow uses the official UAE PASS black English and Arabic “Continue with” and “Sign in with” SVGs in `src/assets/uae-pass/`. The button artwork comes from the developer pack’s default active variants. [UAE PASS button assets](https://docs.uaepass.ae/guidelines/design-guidelines/button-guidelines/button-assets)
+
 Local files identify companies in the non-commercial student prototype. Stocks use the company mark. Funds share the relevant issuer mark when appropriate. Trademarks belong to their owners.
 
 | Mark | File | Source |

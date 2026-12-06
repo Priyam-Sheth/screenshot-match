@@ -49,6 +49,7 @@ function AppLayout() {
   const banner = useAppStore((state) => state.banner);
   const dismiss = useAppStore((state) => state.dismissBanner);
   const locked = useAppStore((state) => state.locked);
+  const onboarding = path.startsWith("/app/onboarding");
   const rtl = useAppStore((state) => state.language === "ar");
   const inAppReduced = useAppStore((state) => state.reduceMotion);
   const systemReduced = useReducedMotion();
@@ -73,7 +74,7 @@ function AppLayout() {
     [router, rtl, still],
   );
   useEffect(() => {
-    if (locked || path !== resolvedPath) return;
+    if ((locked && !onboarding) || path !== resolvedPath) return;
     const frame = requestAnimationFrame(() => {
       if (document.querySelector('[role="dialog"]')) return;
       document.getElementById("app-content")?.scrollTo(0, 0);
@@ -90,7 +91,7 @@ function AppLayout() {
       }
     });
     return () => cancelAnimationFrame(frame);
-  }, [path, resolvedPath, locked, restoreSearchFocus]);
+  }, [path, resolvedPath, locked, onboarding, restoreSearchFocus]);
   return (
     <IconContext.Provider value={{ size: 24, weight: "regular" }}>
       <LazyMotion features={loadMotion}>
@@ -108,9 +109,9 @@ function AppLayout() {
                 }
               }}
               onRefresh={() => router.invalidate()}
-              navigation={<TabBar path={path} />}
+              navigation={onboarding ? null : <TabBar path={path} />}
               notice={
-                !locked && banner ? (
+                !locked && !onboarding && banner ? (
                   <Banner
                     title={banner.title}
                     body={banner.body}

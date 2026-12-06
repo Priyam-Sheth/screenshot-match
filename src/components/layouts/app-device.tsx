@@ -121,9 +121,11 @@ function Passcode({
   );
 }
 export function FaceDialog({
+  title = "Face ID",
   onConfirm,
   onCancel,
 }: {
+  title?: string;
   onConfirm: () => void;
   onCancel: () => void;
 }) {
@@ -143,7 +145,7 @@ export function FaceDialog({
         dir={language === "ar" ? "rtl" : "ltr"}
         aria-describedby={undefined}
       >
-        <DialogTitle>{t("Face ID")}</DialogTitle>
+        <DialogTitle>{t(title)}</DialogTitle>
         {auth.step === "code" ? (
           <Passcode code={auth.code} onCode={auth.setCode} onConfirm={onConfirm} />
         ) : (
@@ -164,6 +166,7 @@ export function FaceDialog({
 
 function LockScreen() {
   const t = useCopy();
+  const navigate = useNavigate();
   const setLocked = useAppStore((state) => state.setLocked);
   const resumeRequired = useAppStore((state) => state.resumeRequired);
   const [requested, setRequested] = useState(false);
@@ -196,6 +199,15 @@ function LockScreen() {
             </Button>
           </>
         )}
+        {(!requested || auth.step === "code") && (
+          <Button
+            type="button"
+            variant="text"
+            onClick={() => void navigate({ to: "/app/onboarding", search: { mode: "signin" } })}
+          >
+            {t("Sign in with UAE PASS")}
+          </Button>
+        )}
       </section>
     </div>
   );
@@ -214,7 +226,7 @@ function DemoOptions({ onAction }: { onAction?: () => void }) {
     onAction?.();
   };
   const home = () => {
-    void navigate({ to: "/app/home" });
+    void navigate({ to: "/app" });
   };
   return (
     <div className="fs-controls-fields">
@@ -229,6 +241,12 @@ function DemoOptions({ onAction }: { onAction?: () => void }) {
           })
         }
       />
+      <Button
+        variant="secondary"
+        onClick={() => action(() => void navigate({ to: "/app/onboarding" }))}
+      >
+        {t("Replay onboarding")}
+      </Button>
       <SegmentedControl
         label="Language"
         options={["en", "ar"] as const}
@@ -320,7 +338,8 @@ export function DeviceFrame({
   const language = selectedLanguage === "ar" && arabic ? "ar" : "en";
   const t = language === "ar" && arabic ? arabic : english;
   const rtl = language === "ar";
-  const locked = useAppStore((state) => state.locked);
+  const lockPending = useAppStore((state) => state.locked);
+  const locked = lockPending && path !== "/app" && !path?.startsWith("/app/onboarding");
   const reduceMotion = useAppStore((state) => state.reduceMotion);
   const reduceTransparency = useAppStore((state) => state.reduceTransparency);
   const scale = useDeviceScale();

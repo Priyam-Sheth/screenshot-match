@@ -13,8 +13,8 @@ THE PRODUCT IN ONE SENTENCE
 Your salary lands, the app proposes a payday plan in AED across four parts (Bills, Family, Safety, Grow), shows every fee and the bad year first, and nothing moves until you approve. Bills and Safety are set aside in pots, Family goes to a saved recipient, and Grow funds the linked portfolio.
 
 USERS
-- Arjun, 29, QA engineer in Dubai, rents alone, net AED 12,000/month. Wants to start investing, fears losses and scams, freezes at the first product choice.
-- Farah, 38, marketing manager in Dubai, married, two children in school, household net AED 28,000/month. Rent, school fees, family transfers and trips home come first.
+- Arjun Menon, Indian, born 1997, QA engineer in Dubai, rents alone, net AED 12,000/month. Wants to start investing, fears losses and scams, freezes at the first product choice.
+- Farah Khan, Pakistani, born 1988, marketing manager in Dubai, married, two children in school, household net AED 28,000/month. Rent, school fees, family transfers and trips home come first.
 Design constraint: price sensitivity. Every fee and currency conversion is shown in AED before any approval.
 
 TECH
@@ -72,6 +72,7 @@ UAE CONVENTIONS
 - Keep the official dirham vector physically before the Western digits in one left-to-right bidi isolate. Keep accounting exports available with the currency code.
 - Scope chart and control SVG sizing to their own artwork. A currency glyph inside a chart label or button needs to size against its digits.
 - Load IBM Plex Sans Arabic and the Arabic dictionary on selection. Test RTL swipe coordinates and CSS together, and keep navigation selectors independent of translated labels.
+- Keep UAE PASS consent and verified details in the local prototype. Reuse the salary fixture’s employer and keep all identity numbers masked. Avoid a view transition from the empty app entry route so the first onboarding action is available immediately.
 
 - Give the desktop iPhone a fixed 393 × 852 logical screen. Scale the bezel and screen together with a transform, and give the browser layout a footprint to match.
 - Style the Prototype controls separately so their type and spacing do not compete with the phone.
