@@ -118,7 +118,7 @@ export function QuestionsScreen() {
   const last = step === questions.length - 1;
   function changeStep(next: number) {
     setStep(next);
-    heading.current?.focus();
+    requestAnimationFrame(() => heading.current?.focus());
   }
   function finish() {
     if (!goal || !horizon || !halalAnswer) return;
@@ -145,7 +145,8 @@ export function QuestionsScreen() {
       }}>
         <h1 id="question-title" ref={heading} tabIndex={-1} className="tr-app-title">{question.title}</h1>
         <p id="question-progress" className="tr-caption-secondary">Question {step + 1} of 3</p>
-        <progress className="tr-question-progress" aria-labelledby="question-progress" value={step + 1} max={3} />
+        <progress className="tr-question-progress" aria-labelledby="question-progress" value={step + 1} max={3}
+          aria-valuenow={step + 1} aria-valuemin={0} aria-valuemax={3} />
         <div key={step} role="radiogroup" aria-labelledby="question-title" className="grid gap-2">
           {question.options.map(({ label, value, choose }) => (
             <label key={value} className="tr-card tr-radio-card">
@@ -233,7 +234,7 @@ export function StarterScreen() {
           </div>
         </Sheet>
         <div className="tr-actions">
-          <Button asChild variant="secondary"><Link to="/app/$story/shadow" params={{ story }}>Try with AED 0</Link></Button>
+          <Button asChild variant="secondary"><Link to="/app/$story/shadow" params={{ story }}>Try with <Money amount={0} /></Link></Button>
           <Button asChild><Link to="/app/$story/proposal" params={{ story }}>Review this plan</Link></Button>
         </div>
       </div>

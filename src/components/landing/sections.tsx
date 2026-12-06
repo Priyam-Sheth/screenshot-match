@@ -8,13 +8,19 @@ import { TrustRows, trustCopy } from "@/components/foundation/trust-rows";
 import { potNames, scenarios, type PotId } from "@/data/scenarios";
 import { cn } from "@/lib/utils";
 
+function CopyWithMoney({ text }: { text: string }) {
+  return text.split(/AED (\d[\d,]*(?:\.\d{2})?)/).map((part, index) =>
+    index % 2 === 0 ? part : <Money key={index} amount={Math.round(Number(part.replaceAll(",", "")) * 100)} />,
+  );
+}
+
 /** "**Lead.** rest" renders the lead in ink and the rest in secondary text. */
 function Line({ text }: { text: string }) {
   const match = /^\*\*(.+?)\*\*\s?(.*)$/.exec(text);
   return (
     <li className="tr-line">
-      <strong>{match ? match[1] : text}</strong>
-      {match?.[2] ? <span> {match[2]}</span> : null}
+      <strong><CopyWithMoney text={match?.[1] ?? text} /></strong>
+      {match?.[2] ? <span> <CopyWithMoney text={match[2]} /></span> : null}
     </li>
   );
 }
@@ -25,7 +31,7 @@ function Section({ id, title, lines, visual, flip = false, dark = false }: { id?
     <section id={id} aria-labelledby={headingId} className={cn("tr-section", dark && "tr-section-dark")}>
       <div className={cn("tr-section-inner", flip && "tr-section-flip")}>
         <div className="tr-section-text">
-          <h2 id={headingId} className="tr-h2">{title}</h2>
+      <h2 id={headingId} className="tr-h2"><CopyWithMoney text={title} /></h2>
           <ul className="tr-lines">{lines.map((l) => <Line key={l} text={l} />)}</ul>
         </div>
         <div className="tr-section-visual">{visual}</div>
@@ -184,7 +190,7 @@ export function Faq() {
                     {expanded ? <Minus className="tr-icon" aria-hidden="true" /> : <Plus className="tr-icon" aria-hidden="true" />}
                   </button>
                 </h3>
-                <div id={`faq-${i}`} role="region" aria-labelledby={`faq-q-${i}`} hidden={!expanded} className="tr-faq-answer"><p>{a}</p></div>
+                <div id={`faq-${i}`} role="region" aria-labelledby={`faq-q-${i}`} hidden={!expanded} className="tr-faq-answer"><p><CopyWithMoney text={a} /></p></div>
               </li>
             );
           })}

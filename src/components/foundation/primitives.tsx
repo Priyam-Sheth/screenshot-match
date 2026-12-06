@@ -1,4 +1,4 @@
-import { useId, useState, type HTMLAttributes, type ReactNode } from "react";
+import { useId, useRef, useState, type HTMLAttributes, type ReactNode } from "react";
 import { Minus, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -25,16 +25,18 @@ export function Money({
   amount,
   className,
   signed = false,
+  decorative = false,
 }: {
   amount: Fils;
   className?: string;
   signed?: boolean;
+  decorative?: boolean;
 }) {
   const money = formatMoney(amount, { signed });
   return (
-    <span className={cn("tr-money", className)}>
+    <span className={cn("tr-money", className)} aria-hidden={decorative || undefined}>
       <span aria-hidden="true">{money.visible}</span>
-      <VisuallyHidden>{money.accessible}</VisuallyHidden>
+      {!decorative && <VisuallyHidden>{money.accessible}</VisuallyHidden>}
     </span>
   );
 }
@@ -86,11 +88,27 @@ export function Sheet({
   headingLevel?: "h1" | "h2";
 }) {
   const controlled = open === undefined ? {} : { open };
+  const heading = useRef<HTMLHeadingElement>(null);
+  const previousFocus = useRef<HTMLElement | null>(null);
   return (
     <Dialog defaultOpen={defaultOpen} {...controlled} {...(onOpenChange ? { onOpenChange } : {})}>
       {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
-      <DialogContent variant="bottom" {...(description ? {} : { "aria-describedby": undefined })}>
-        <DialogTitle asChild>{headingLevel === "h1" ? <h1>{title}</h1> : <h2>{title}</h2>}</DialogTitle>
+      <DialogContent variant="bottom" {...(description ? {} : { "aria-describedby": undefined })}
+        onOpenAutoFocus={(event) => {
+          previousFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+          event.preventDefault();
+          heading.current?.focus();
+        }}
+        onCloseAutoFocus={(event) => {
+          if (!trigger && previousFocus.current?.isConnected && previousFocus.current !== document.body) {
+            event.preventDefault();
+            previousFocus.current.focus();
+          }
+        }}>
+        <DialogTitle asChild>{headingLevel === "h1"
+          ? <h1 ref={heading} tabIndex={-1}>{title}</h1>
+          : <h2 ref={heading} tabIndex={-1}>{title}</h2>}
+        </DialogTitle>
         {description && <DialogDescription>{description}</DialogDescription>}
         {children}
       </DialogContent>
@@ -188,6 +206,7 @@ export function Stepper({
       <label htmlFor={id}>{label}</label>
       <div className="tr-stepper-controls">
         <Button
+          type="button"
           variant="secondary"
           size="icon"
           aria-label={`Decrease ${label}`}
@@ -215,10 +234,14 @@ export function Stepper({
           }}
           onBlur={(event) => validate(event.target.value)}
           onKeyDown={(event) => {
-            if (event.key === "Enter") validate(event.currentTarget.value);
+            if (event.key === "Enter") {
+              event.preventDefault();
+              validate(event.currentTarget.value);
+            }
           }}
         />
         <Button
+          type="button"
           variant="secondary"
           size="icon"
           aria-label={`Increase ${label}`}

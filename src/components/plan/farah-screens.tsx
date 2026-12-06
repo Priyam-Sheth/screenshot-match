@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useState, type ReactNode } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Check, Plus } from "lucide-react";
 import { AppShell } from "@/components/layouts/app-shell";
@@ -73,7 +73,7 @@ export function PaydayScreen() {
   );
 }
 
-function AmountField({ id, label, valueFils, onChange, error, hiddenLabel = false }: { id: string; label: string; valueFils: number; onChange: (fils: number | null) => void; error?: string | undefined; hiddenLabel?: boolean }) {
+function AmountField({ id, label, valueFils, onChange, error, hiddenLabel = false }: { id: string; label: string; valueFils: number; onChange: (fils: number | null) => void; error?: ReactNode; hiddenLabel?: boolean }) {
   const [raw, setRaw] = useState(String(valueFils / 100));
   return (
     <div className="tr-field">
@@ -101,17 +101,18 @@ export function ProtectScreen() {
   const [adding, setAdding] = useState(false);
   const [name, setName] = useState("");
   const [amount, setAmount] = useState<number | null>(null);
-  const [addErrors, setAddErrors] = useState<{ name?: string; amount?: string }>({});
+  const [addErrors, setAddErrors] = useState<{ name?: string; amount?: boolean }>({});
+  const amountError = <>Enter an amount of <Money amount={0} /> or more.</>;
   const dupes = duplicateProtectedIds(items);
   const nameId = useId();
   const save = (next: ProtectedItem[]) => updateSettings({ protectedItems: next });
   const blocked = dupes.size > 0 || invalid.size > 0;
 
   const add = () => {
-    const errs: { name?: string; amount?: string } = {};
+    const errs: { name?: string; amount?: boolean } = {};
     if (!name.trim()) errs.name = "Add a name, for example Car loan.";
     else if (isProtectedNameTaken(items, name)) errs.name = "This item is already protected. Choose a different name so it counts once.";
-    if (amount === null) errs.amount = "Enter an amount of AED 0 or more.";
+    if (amount === null) errs.amount = true;
     setAddErrors(errs);
     if (errs.name || errs.amount || amount === null) return;
     save([...items, { id: `added-${Date.now()}`, name: name.trim(), amount, on: true }]);
@@ -126,7 +127,6 @@ export function ProtectScreen() {
         <Lead lead="Protected items are never cut." rest="The plan works around them." />
         <ul className="tr-protect-list">
           {items.map((item) => {
-            const amountError = invalid.has(item.id) ? "Enter an amount of AED 0 or more." : undefined;
             return (
               <li key={item.id} className="tr-protect-row">
                 <div className="tr-protect-head">
@@ -137,7 +137,7 @@ export function ProtectScreen() {
                   <Switch checked={item.on} aria-labelledby={`${item.id}-name`}
                     onCheckedChange={(on) => { save(items.map((i) => (i.id === item.id ? { ...i, on } : i))); announce(`${item.name} ${on ? "protected" : "not protected"}`); }} />
                 </div>
-                <AmountField id={`${item.id}-amount`} label={`${item.name} amount`} hiddenLabel={false} valueFils={item.amount} error={amountError}
+                <AmountField id={`${item.id}-amount`} label={`${item.name} amount`} hiddenLabel={false} valueFils={item.amount} error={invalid.has(item.id) ? amountError : undefined}
                   onChange={(fils) => {
                     const next = new Set(invalid);
                     if (fils === null) next.add(item.id); else { next.delete(item.id); save(items.map((i) => (i.id === item.id ? { ...i, amount: fils } : i))); }
@@ -157,7 +157,7 @@ export function ProtectScreen() {
                 aria-invalid={addErrors.name ? true : undefined} aria-describedby={addErrors.name ? `${nameId}-error` : undefined} />
               {addErrors.name && <p id={`${nameId}-error`} className="tr-error">{addErrors.name}</p>}
             </div>
-            <AmountField key={String(adding)} id={`${nameId}-amount`} label="Amount each month" valueFils={0} error={addErrors.amount} onChange={setAmount} />
+            <AmountField key={String(adding)} id={`${nameId}-amount`} label="Amount each month" valueFils={0} error={addErrors.amount ? amountError : undefined} onChange={setAmount} />
             <Button onClick={add}>Add item</Button>
           </div>
         </Sheet>

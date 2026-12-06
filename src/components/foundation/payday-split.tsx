@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { animate, motion, useInView, useReducedMotion } from "framer-motion";
-import { Button, Ring, VisuallyHidden } from "@/components/foundation/primitives";
+import { Button, Money, Ring, VisuallyHidden } from "@/components/foundation/primitives";
 import { useDemo } from "@/context/demo-context";
 import { potNames, scenarios, type PotId, type Story } from "@/data/scenarios";
-import { formatMoney } from "@/lib/money";
 
 const order: readonly PotId[] = ["bills", "home", "safety", "grow"];
 const ease = [0.2, 0.8, 0.2, 1] as const;
@@ -14,10 +13,14 @@ function CountUp({ to, delay, duration, run }: { to: number; delay: number; dura
   useEffect(() => {
     if (!run) { setValue(to); return; }
     setValue(0);
-    const controls = animate(0, to, { delay, duration, ease, onUpdate: (v) => setValue(Math.round(v / 100) * 100) });
+    const controls = animate(0, to, {
+      delay, duration, ease,
+      onUpdate: (v) => setValue(Math.round(v / 100) * 100),
+      onComplete: () => setValue(to),
+    });
     return () => controls.stop();
   }, [to, delay, duration, run]);
-  return <span className="tr-money" aria-hidden="true">{formatMoney(value).visible}</span>;
+  return <Money amount={value} decorative />;
 }
 
 export function PaydaySplit({
@@ -41,7 +44,7 @@ export function PaydaySplit({
   const share = (amount: number) => Math.round((amount / scenario.salary) * 100);
   const date = scenario.payday.split(" ").slice(0, 2).join(" ");
   const show = (delay: number) =>
-    still ? { initial: false as const } : { initial: { opacity: 0 }, animate: inView ? { opacity: 1 } : { opacity: 0 }, transition: { delay, duration: 0.3, ease } };
+    still ? { initial: false as const, animate: { opacity: 1 }, transition: { duration: 0 } } : { initial: { opacity: 0 }, animate: inView ? { opacity: 1 } : { opacity: 0 }, transition: { delay, duration: 0.3, ease } };
 
   return (
     <div ref={ref} className="tr-split">
@@ -63,18 +66,18 @@ export function PaydaySplit({
         </ul>
         <motion.p className="tr-split-left" {...show(1.3)}>
           <span>Left to spend</span>
-          <span className="tr-money">{formatMoney(scenario.leftToSpend).visible}</span>
+          <Money amount={scenario.leftToSpend} decorative />
         </motion.p>
       </div>
-      <VisuallyHidden>
+      <div className="sr-only">
         <ul>
-          <li>Salary landed on {scenario.payday}: {formatMoney(scenario.salary).accessible}</li>
+          <li>Salary landed on {scenario.payday}: <Money amount={scenario.salary} /></li>
           {order.map((pot) => (
-            <li key={pot}>{potNames[pot]}: {formatMoney(scenario.pots[pot]).accessible}, {share(scenario.pots[pot])}% of salary</li>
+            <li key={pot}>{potNames[pot]}: <Money amount={scenario.pots[pot]} />, {share(scenario.pots[pot])}% of salary</li>
           ))}
-          <li>Left to spend: {formatMoney(scenario.leftToSpend).accessible}</li>
+          <li>Left to spend: <Money amount={scenario.leftToSpend} /></li>
         </ul>
-      </VisuallyHidden>
+      </div>
       <Button variant="text" className="tr-split-replay" onClick={() => setRound((r) => r + 1)} disabled={still}>
         Replay
       </Button>

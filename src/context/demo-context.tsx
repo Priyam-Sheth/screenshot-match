@@ -1,5 +1,4 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { MotionConfig } from "framer-motion";
 import { LiveRegion } from "@/components/foundation/primitives";
 import {
   demoSessionKey,
@@ -49,10 +48,8 @@ export function DemoProvider({ children }: { children: ReactNode }) {
   };
   return (
     <DemoContext.Provider value={value}>
-      <MotionConfig reducedMotion={settings.reduceMotion ? "always" : "user"}>
-        {children}
-        <LiveRegion>{announcement}</LiveRegion>
-      </MotionConfig>
+      {children}
+      <LiveRegion>{announcement}</LiveRegion>
     </DemoContext.Provider>
   );
 }

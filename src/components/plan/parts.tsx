@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { ExampleTag, Money } from "@/components/foundation/primitives";
 import type { PlanAmounts } from "@/context/demo-state";
-import { calculateFees, potNames } from "@/data/scenarios";
+import { calculateFees, potNames, type Fils } from "@/data/scenarios";
 import { potOrder } from "@/lib/plan";
 
 export function Lead({ lead, rest }: { lead: string; rest?: string }) {
@@ -34,6 +34,10 @@ export function PotSummary({ plan }: { plan: PlanAmounts }) {
       <Row label="Left to spend" value={<Money amount={plan.leftToSpend} />} />
     </ul>
   );
+}
+
+export function PlanGap({ gap }: { gap: Fils }) {
+  return <>{gap > 0 ? "Add" : "Remove"} <Money amount={Math.abs(gap)} /> to match your salary.</>;
 }
 
 export function FeeBlock({ grow }: { grow: number }) {

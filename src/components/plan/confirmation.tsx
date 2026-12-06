@@ -1,7 +1,7 @@
 import { useEffect, useId, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { Check, ScanFace } from "lucide-react";
-import { Button, VisuallyHidden } from "@/components/foundation/primitives";
+import { Button, LiveRegion, VisuallyHidden } from "@/components/foundation/primitives";
 import { useDemo } from "@/context/demo-context";
 
 type Method = "face_id" | "passcode";
@@ -45,12 +45,12 @@ export function Confirmation({
     setStep("done");
     onConfirm(method);
   };
-  if (step === "done") {
-    return <p className="tr-status tr-approved"><Check className="tr-icon" aria-hidden="true" /> {success}</p>;
-  }
   return (
     <>
-      {step === "scan" ? (
+      <LiveRegion>{step === "done" ? success : null}</LiveRegion>
+      {step === "done" ? (
+        <p className="tr-status tr-approved"><Check className="tr-icon" aria-hidden="true" /> {success}</p>
+      ) : step === "scan" ? (
         <>
           <FaceIdScan onDone={() => confirm("face_id")} />
           <Button variant="secondary" onClick={() => setStep("passcode")}>Use passcode instead</Button>
@@ -58,6 +58,7 @@ export function Confirmation({
       ) : step === "passcode" ? (
         <form className="tr-stack" onSubmit={(event) => {
           event.preventDefault();
+          event.stopPropagation();
           if (/^\d{6}$/.test(code)) confirm("passcode");
           else setCodeError("Enter all 6 digits of your passcode.");
         }}>
@@ -80,7 +81,7 @@ export function Confirmation({
           <Button variant="secondary" onClick={() => setStep("passcode")}>Use passcode instead</Button>
         </>
       )}
-      <Button variant="text" onClick={onCancel}>Cancel</Button>
+      {step !== "done" && <Button variant="text" onClick={onCancel}>Cancel</Button>}
     </>
   );
 }

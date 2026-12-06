@@ -8,22 +8,22 @@ import { useDemo } from "@/context/demo-context";
 import type { PlanAmounts } from "@/context/demo-state";
 import { fundFor, potNames, scenarios, type PotId, type Story } from "@/data/scenarios";
 import { formatMoney } from "@/lib/money";
-import { aboveAdviserLimit, balanceMessage, potOrder } from "@/lib/plan";
+import { aboveAdviserLimit, balanceMessage, planGap, potOrder } from "@/lib/plan";
 import { track } from "@/lib/track";
-import { FeeBlock, Lead, PotSummary, Row } from "./parts";
+import { FeeBlock, Lead, PlanGap, PotSummary, Row } from "./parts";
 import { Confirmation } from "./confirmation";
 import { usePlan } from "./use-plan";
 
 type EditKey = PotId | "leftToSpend";
 const label = (k: EditKey) => (k === "leftToSpend" ? "Left to spend" : potNames[k]);
 
-function why(story: Story, pot: PotId): string {
+function why(story: Story, pot: PotId) {
   const s = scenarios[story];
   switch (pot) {
     case "bills": return "Covers what's due before the next payday.";
     case "home": return "Your family transfer and trip home, as you set them.";
-    case "safety": return `Fills first until you have 3 months of essentials. You have ${formatMoney(s.safetyBalance).visible} of ${formatMoney(s.safetyTarget).visible}.`;
-    case "grow": return "What's left after essentials and safety. You can set it to AED 0.";
+    case "safety": return <>Fills first until you have 3 months of essentials. You have <Money amount={s.safetyBalance} /> of <Money amount={s.safetyTarget} />.</>;
+    case "grow": return <>What's left after essentials and safety. You can set it to <Money amount={0} />.</>;
   }
 }
 
@@ -46,7 +46,7 @@ export function ProposalScreen({ story }: { story: Story }) {
   const { settings, announce } = useDemo();
   const [open, setOpen] = useState<PotId | null>(null);
   const [editing, setEditing] = useState<EditKey | null>(null);
-  const message = balanceMessage(story, plan);
+  const gap = planGap(story, plan);
   const salary = scenarios[story].salary;
   useEffect(() => { track("proposal_viewed", { story }); }, [story]);
 
@@ -104,19 +104,19 @@ export function ProposalScreen({ story }: { story: Story }) {
           <span className="tr-row-label">Salary</span>
           <Money amount={salary} />
         </div>
-        {message && <p className="tr-error" id="plan-gap"><span aria-hidden="true">! </span>{message}</p>}
+        {gap !== 0 && <p className="tr-error tr-status" id="plan-gap"><CircleAlert className="tr-icon" aria-hidden="true" /><span><PlanGap gap={gap} /></span></p>}
         <Sheet title={editing ? `Edit ${label(editing)}` : "Edit"} open={editing !== null} onOpenChange={(o) => { if (!o) setEditing(null); }}>
           {editing && (
             <div className="tr-stack">
               <Stepper label={`${label(editing)} in AED`} value={valueOf(editing) / 100} min={0} max={salary / 100} step={50} onChange={(v) => change(editing, v)} />
-              {message ? <p className="tr-error">{message}</p> : <p className="tr-status"><Check className="tr-icon" aria-hidden="true" /> Your plan matches your salary.</p>}
+              {gap !== 0 ? <p className="tr-error"><PlanGap gap={gap} /></p> : <p className="tr-status"><Check className="tr-icon" aria-hidden="true" /> Your plan matches your salary.</p>}
               <Button onClick={() => setEditing(null)}>Done</Button>
             </div>
           )}
         </Sheet>
         <div className="tr-actions">
-          <Button asChild variant="secondary"><Link to="/app/$story/shadow" params={{ story }}>Try with AED 0</Link></Button>
-          {message ? (
+          <Button asChild variant="secondary"><Link to="/app/$story/shadow" params={{ story }}>Try with <Money amount={0} /></Link></Button>
+          {gap !== 0 ? (
             <Button disabled aria-describedby="plan-gap">Review plan</Button>
           ) : (
             <Button asChild><Link to="/app/$story/review" params={{ story }}>Review plan</Link></Button>
@@ -130,7 +130,7 @@ export function ProposalScreen({ story }: { story: Story }) {
 export function ReviewContent({ story }: { story: Story }) {
   const { plan } = usePlan(story);
   const { settings } = useDemo();
-  const message = balanceMessage(story, plan);
+  const gap = planGap(story, plan);
   return (
     <div className="tr-stack">
       <h1 className="tr-app-title">Review before you approve</h1>
@@ -155,14 +155,14 @@ export function ReviewContent({ story }: { story: Story }) {
           <Button asChild variant="text" className="tr-self-start"><Link to="/app/arjun/questions">Edit answers</Link></Button>
         </section>
       )}
-      {message && <p className="tr-error" id="review-gap">{message}</p>}
+      {gap !== 0 && <p className="tr-error" id="review-gap"><PlanGap gap={gap} /></p>}
       <Button asChild variant="text" className="tr-self-start"><Link to="/app/$story/proposal" params={{ story }}>Edit plan</Link></Button>
       <div className="tr-actions">
-        <Button asChild variant="secondary"><Link to="/app/$story/shadow" params={{ story }}>Try with AED 0</Link></Button>
-        {message ? (
+        <Button asChild variant="secondary"><Link to="/app/$story/shadow" params={{ story }}>Try with <Money amount={0} /></Link></Button>
+        {gap !== 0 ? (
           <Button disabled aria-describedby="review-gap">Approve plan</Button>
         ) : (
-          <Button asChild><Link to="/app/$story/approve" params={{ story }} onClick={() => track("approve_opened", { story })}>Approve plan</Link></Button>
+          <Button asChild><Link id="approve-plan" to="/app/$story/approve" params={{ story }} onClick={() => track("approve_opened", { story })}>Approve plan</Link></Button>
         )}
       </div>
     </div>
@@ -194,9 +194,9 @@ export function ShadowScreen({ story }: { story: Story }) {
     { name: "Left to spend", amount: plan.leftToSpend },
   ];
   return (
-    <AppShell title="Try with AED 0" story={story}>
+    <AppShell title={<>Try with <Money amount={0} /></>} story={story}>
       <div className="tr-stack">
-        <h1 className="tr-app-title">30 days with AED 0</h1>
+        <h1 className="tr-app-title">30 days with <Money amount={0} /></h1>
         <div className="tr-block">
           <div role="img" className="tr-timeline" aria-label={`Timeline: ${events.map((e) => `${e.label} on ${e.date}`).join(", ")}.`}>
             <div className="tr-timeline-track" aria-hidden="true" />
@@ -229,13 +229,12 @@ export function ApproveScreen({ story }: { story: Story }) {
   const { settings, updateSettings, announce } = useDemo();
   const navigate = useNavigate();
   const [approved, setApproved] = useState(false);
-  const message = balanceMessage(story, plan);
+  const gap = planGap(story, plan);
   const adviser = aboveAdviserLimit(plan, settings.limits);
 
   const approve = (method: string) => {
     setApproved(true);
     updateSettings({ approvedPlan: { story, ...plan }, skippedMonth: false });
-    announce("Plan approved");
     track("plan_approved", { story, method });
     setTimeout(() => navigate({ to: "/app/home" }), 700);
   };
@@ -256,9 +255,9 @@ export function ApproveScreen({ story }: { story: Story }) {
           <p className="tr-status">
             {adviser ? <><CircleAlert className="tr-icon" aria-hidden="true" /> Above your limits: this goes to your adviser</> : <><Check className="tr-icon" aria-hidden="true" /> Within your limits</>}
           </p>
-          {message || adviser ? (
+          {gap !== 0 || adviser ? (
             <>
-              {message && <p className="tr-error">{message}</p>}
+              {gap !== 0 && <p className="tr-error"><PlanGap gap={gap} /></p>}
               <Button variant="text" onClick={cancel}>Cancel</Button>
             </>
           ) : (

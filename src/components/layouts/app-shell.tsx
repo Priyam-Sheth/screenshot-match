@@ -17,7 +17,7 @@ export function AppShell({
   helpOpen = false,
 }: {
   helpOpen?: boolean;
-  title: string;
+  title: ReactNode;
   children: ReactNode;
   story?: "arjun" | "farah";
 }) {
