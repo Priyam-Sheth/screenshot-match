@@ -1,7 +1,7 @@
 import { useEffect, useId, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { motion, useReducedMotion } from "framer-motion";
-import { Check, ChevronDown, ChevronUp, ScanFace } from "lucide-react";
+import { Check, ChevronDown, ChevronUp, CircleAlert, ScanFace } from "lucide-react";
 import { AppShell } from "@/components/layouts/app-shell";
 import { PaydaySplit } from "@/components/foundation/payday-split";
 import { Button, ExampleTag, Money, Sheet, Stepper, VisuallyHidden } from "@/components/foundation/primitives";
@@ -254,7 +254,7 @@ export function ApproveScreen({ story }: { story: Story }) {
   const [codeError, setCodeError] = useState("");
   const codeId = useId();
   const message = balanceMessage(story, plan);
-  const adviser = aboveAdviserLimit(plan, defaultLimits.adviserAbove);
+  const adviser = aboveAdviserLimit(plan, defaultLimits);
 
   const approve = (method: string) => {
     setStep("done");
@@ -278,11 +278,11 @@ export function ApproveScreen({ story }: { story: Story }) {
           <PotSummary plan={plan} />
           <FeeBlock grow={plan.pots.grow} />
           <p className="tr-status">
-            {adviser ? <>Above your limits: this goes to your adviser</> : <><Check className="tr-icon" aria-hidden="true" /> Within your limits</>}
+            {adviser ? <><CircleAlert className="tr-icon" aria-hidden="true" /> Above your limits: this goes to your adviser</> : <><Check className="tr-icon" aria-hidden="true" /> Within your limits</>}
           </p>
           {message ? (
             <p className="tr-error">{message}</p>
-          ) : step === "done" ? (
+          ) : adviser ? null : step === "done" ? (
             <p className="tr-status tr-approved"><Check className="tr-icon" aria-hidden="true" /> Plan approved</p>
           ) : step === "scan" ? (
             <FaceIdScan onDone={() => approve("face_id")} />

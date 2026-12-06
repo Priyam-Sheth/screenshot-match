@@ -1,6 +1,6 @@
 import { Link, useLocation } from "@tanstack/react-router";
 import type { ReactNode } from "react";
-import { ArrowLeft, CircleHelp, House, LayoutGrid, List, Settings } from "lucide-react";
+import { ArrowLeft, HelpCircle, House, LayoutGrid, List, Settings } from "lucide-react";
 import { Button, GlassBar, Sheet, SkipLink } from "@/components/foundation/primitives";
 import { PhoneFrame } from "./phone-frame";
 const tabs = [
@@ -38,9 +38,9 @@ export function AppShell({
             defaultOpen={helpOpen}
             description="Prototype with demo data. Not an offer of financial services."
             trigger={
-              <Button variant="text">
-                <CircleHelp aria-hidden="true" />
-                <span>Help</span>
+              <Button variant="text" className="tr-app-help" aria-label="Help">
+                <HelpCircle aria-hidden="true" />
+                <span className="tr-help-label">Help</span>
               </Button>
             }
           />

@@ -1,0 +1,43 @@
+import type { ReactNode } from "react";
+import { Landmark, PhoneOff, Receipt, ShieldCheck } from "lucide-react";
+
+const trustLines = [
+  {
+    icon: ShieldCheck,
+    lead: "Look us up on the CMA register.",
+    rest: "Licence details are published at launch.",
+  },
+  {
+    icon: Landmark,
+    lead: "Your investments are held in your name by a custodian bank,",
+    rest: "separate from Trade Republic's own money.",
+  },
+  {
+    icon: PhoneOff,
+    lead: "We will never call or message you to ask for a transfer.",
+    rest: "If someone does, it isn't us.",
+  },
+  {
+    icon: Receipt,
+    lead: "Every fee in AED before every approval.",
+    rest: "No currency surprises.",
+  },
+] as const;
+
+export const trustCopy = trustLines.map(({ lead, rest }) => `**${lead}** ${rest}`);
+
+export function TrustRows({ registerAction }: { registerAction?: ReactNode }) {
+  return (
+    <ul className="tr-trust-list">
+      {trustLines.map(({ icon: Icon, lead, rest }, index) => (
+        <li key={lead}>
+          <Icon className="tr-icon" aria-hidden="true" />
+          <div>
+            <p className="tr-trust-copy"><strong>{lead}</strong> {rest}</p>
+            {index === 0 && registerAction}
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+}

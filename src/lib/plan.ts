@@ -1,4 +1,4 @@
-import { scenarios, type Fils, type PotId, type Story } from "@/data/scenarios";
+import { movePermission, scenarios, type Limits, type Fils, type PotId, type Story } from "@/data/scenarios";
 import type { PlanAmounts, ProtectedItem } from "@/context/demo-state";
 import { formatMoney } from "@/lib/money";
 
@@ -44,6 +44,6 @@ export function isProtectedNameTaken(items: readonly ProtectedItem[], name: stri
   return items.some((i) => norm(i.name) === norm(name));
 }
 
-export function aboveAdviserLimit(plan: PlanAmounts, adviserAbove: Fils): boolean {
-  return potOrder.some((pot) => plan.pots[pot] > adviserAbove);
+export function aboveAdviserLimit(plan: PlanAmounts, limits: Limits): boolean {
+  return movePermission(plan.pots.grow, "grow", "you", limits) === "adviser";
 }

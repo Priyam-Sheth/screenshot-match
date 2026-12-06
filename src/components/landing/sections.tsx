@@ -1,8 +1,9 @@
 import { useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { Landmark, Minus, PhoneOff, Plus, ReceiptText, ShieldCheck } from "lucide-react";
+import { Minus, Plus } from "lucide-react";
 import { Button, ExampleTag, Money, Ring, VisuallyHidden } from "@/components/foundation/primitives";
 import { PaydaySplit } from "@/components/foundation/payday-split";
+import { TrustRows, trustCopy } from "@/components/foundation/trust-rows";
 import { calculateOutcomes, potNames, scenarios, type PotId } from "@/data/scenarios";
 import { cn } from "@/lib/utils";
 
@@ -112,13 +113,18 @@ function OutcomeCard() {
 }
 
 function TimelineCard() {
-  const markers = [{ day: 1, label: "Payday" }, { day: 3, label: "Rent" }, { day: 10, label: "School fees" }];
+  const markers = [
+    { day: 1, label: "Payday" },
+    { day: 3, label: "Rent" },
+    { day: 15, label: "Mid-month check" },
+    { day: 30, label: "Next payday" },
+  ];
   const pos = (day: number) => `${((day - 1) / 29) * 100}%`;
   return (
     <div className="tr-visual-panel">
       <div className="tr-white-card">
         <h3 className="tr-card-title"><Money amount={0} /> moved</h3>
-        <div role="img" aria-label="30-day trial timeline: payday on day 1, rent on day 3, school fees on day 10. AED 0 moved." className="tr-timeline">
+        <div role="img" aria-label={`30-day trial timeline: ${markers.map(({ day, label }) => `day ${day}, ${label}`).join("; ")}. AED 0 moved.`} className="tr-timeline">
           <div className="tr-timeline-track" aria-hidden="true" />
           {markers.map((m) => (
             <span key={m.day} className="tr-timeline-marker" style={{ insetInlineStart: pos(m.day) }} aria-hidden="true">
@@ -134,20 +140,12 @@ function TimelineCard() {
 }
 
 function TrustCard() {
-  const items = [
-    { icon: Landmark, text: "CMA register" },
-    { icon: ShieldCheck, text: "Held in your name by a custodian bank" },
-    { icon: PhoneOff, text: "We never ask for a transfer by call or message" },
-    { icon: ReceiptText, text: "Every fee in AED before approval" },
-  ];
   return (
     <div className="tr-visual-panel tr-visual-panel-dark">
       <div className="tr-white-card tr-sheet-card">
         <span className="tr-sheet-grabber" aria-hidden="true" />
         <h3 className="tr-card-title">Check us before you trust us</h3>
-        <ul className="tr-trust-list">
-          {items.map(({ icon: Icon, text }) => <li key={text}><Icon className="tr-icon" aria-hidden="true" /><span>{text}</span></li>)}
-        </ul>
+        <TrustRows />
       </div>
     </div>
   );
@@ -177,12 +175,7 @@ export function TryZero() {
   ]} />;
 }
 export function Trust() {
-  return <Section dark flip title="Check us before you trust us" visual={<TrustCard />} lines={[
-    "**Look us up on the CMA register.** Licence details are published at launch.",
-    "**Your investments are held in your name by a custodian bank,** separate from Trade Republic's own money.",
-    "**We will never call or message you to ask for a transfer.** If someone does, it isn't us.",
-    "**Every fee in AED before every approval.** No currency surprises.",
-  ]} />;
+  return <Section dark flip title="Check us before you trust us" visual={<TrustCard />} lines={trustCopy} />;
 }
 
 const faqs = [

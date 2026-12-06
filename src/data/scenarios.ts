@@ -94,6 +94,11 @@ export const defaultLimits = {
   growAlwaysAsks: true,
   adviserAbove: 1_000_000,
 } as const;
+export interface Limits {
+  aloneUpTo: Fils;
+  growAlwaysAsks: boolean;
+  adviserAbove: Fils;
+}
 export interface ActivityEntry {
   readonly date: string;
   readonly actor: "Copilot" | "You";
@@ -152,9 +157,17 @@ export function calculateFees(monthlyGrow: Fils, convertedAmount: Fils = monthly
   const fund = Math.round((monthlyGrow * exampleFeeRates.annualFund) / 12);
   return { example: true, plan: exampleFeeRates.plan, conversion, fund, total: conversion + fund };
 }
-export function movePermission(amount: Fils, destination: PotId): "alone" | "ask" | "adviser" {
+export function movePermission(
+  amount: Fils,
+  destination: PotId,
+  actor: "copilot" | "you" = "copilot",
+  limits: Limits = defaultLimits,
+): "alone" | "ask" | "adviser" {
   assertFils(amount);
-  if (amount > defaultLimits.adviserAbove) return "adviser";
-  if (destination === "grow" || amount > defaultLimits.aloneUpTo) return "ask";
+  if ((actor === "copilot" || destination === "grow") && amount > limits.adviserAbove)
+    return "adviser";
+  if (actor === "you") return "alone";
+  if ((destination === "grow" && limits.growAlwaysAsks) || amount > limits.aloneUpTo)
+    return "ask";
   return "alone";
 }

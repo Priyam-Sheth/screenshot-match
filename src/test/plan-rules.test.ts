@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { aboveAdviserLimit, balanceMessage, duplicateProtectedIds, isProtectedNameTaken, planGap, scenarioPlan } from "@/lib/plan";
-import { defaultLimits } from "@/data/scenarios";
+import { defaultLimits, movePermission } from "@/data/scenarios";
 import { defaultProtectedItems, freshDemoSettings, restoreDemoSettings } from "@/context/demo-state";
 
 describe("Plan must add up to the salary", () => {
@@ -35,9 +35,20 @@ describe("Protected items count once", () => {
 });
 
 describe("Approval limits", () => {
-  it("sends a plan with any pot above AED 10,000 to the adviser", () => {
-    expect(aboveAdviserLimit(scenarioPlan("farah"), defaultLimits.adviserAbove)).toBe(true);
-    expect(aboveAdviserLimit(scenarioPlan("arjun"), defaultLimits.adviserAbove)).toBe(false);
+  it("keeps Farah's December plan within limits", () => {
+    expect(aboveAdviserLimit(scenarioPlan("farah"), defaultLimits)).toBe(false);
+  });
+  it("escalates only a Grow investment strictly above the limit for user approvals", () => {
+    const plan = scenarioPlan("arjun");
+    plan.pots.grow = defaultLimits.adviserAbove;
+    expect(aboveAdviserLimit(plan, defaultLimits)).toBe(false);
+    plan.pots.grow += 1;
+    expect(aboveAdviserLimit(plan, defaultLimits)).toBe(true);
+  });
+  it.each(["bills", "home", "safety"] as const)("applies the %s limit only to copilot moves", (pot) => {
+    const amount = defaultLimits.adviserAbove + 1;
+    expect(movePermission(amount, pot, "copilot")).toBe("adviser");
+    expect(movePermission(amount, pot, "you")).toBe("alone");
   });
 });
 
