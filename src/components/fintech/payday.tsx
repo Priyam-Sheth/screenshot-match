@@ -1,4 +1,4 @@
-import { localeFor, useCopy, useLanguage } from "@/i18n/language";
+import { useCopy, useLanguage } from "@/i18n/language";
 import { useEffect, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { Check } from "@phosphor-icons/react/dist/csr/Check";
@@ -38,8 +38,10 @@ import {
   useAppStore,
   useWallet,
 } from "@/state/store";
-import { Action, DetailLine, Screen } from "./shared";
+import { Action, DetailLine, DualDate, RecipientFlag, Screen } from "./shared";
 import { AmountSlider } from "./amount-slider";
+import { gregorianDate, hijriDate } from "@/lib/uae-dates";
+import { BrandLogo } from "./brand-logo";
 
 const partTones = ["#151515", "#535b62", "#7d776d", "#8d9a8b", "#b2b2b2", "#d0d0d0"];
 const ringLabels = [
@@ -47,7 +49,7 @@ const ringLabels = [
   "Transfer fee",
   "Left to spend",
 ];
-const paidDates = ["28 Nov 2026", "28 Oct 2026", "28 Sep 2026"] as const;
+const paidDates = ["2026-11-28", "2026-10-28", "2026-09-28"] as const;
 function PaydayRing({
   title,
   salary,
@@ -115,17 +117,6 @@ export function Payday() {
   const language = useLanguage();
   const wallet = useWallet();
   const story = useAppStore((state) => state.story);
-  const formatDate = (date: string) =>
-    language === "en"
-      ? date
-      : new Intl.DateTimeFormat(localeFor(language), {
-          day: "numeric",
-          month: "short",
-          year: "numeric",
-          calendar: "gregory",
-          timeZone: "Asia/Dubai",
-          numberingSystem: "latn",
-        }).format(new Date(date + " UTC"));
   return (
     <Screen title="Payday">
       <PaydayRing
@@ -140,7 +131,7 @@ export function Payday() {
       <Group title="December">
         <ListRow
           title={wallet.approved ? "December plan approved" : "Plan ready"}
-          subtitle={wallet.skipped ? "January skipped" : formatDate("28 Dec 2026")}
+          subtitle={wallet.skipped ? "January skipped" : gregorianDate("2026-12-28", language)}
           trailing={<AmountText value={scenarios[story].salary} />}
           to="/app/payday/proposal"
         />
@@ -154,8 +145,7 @@ export function Payday() {
         {paidDates.map((date, index) => (
           <ListRow
             key={date}
-            title={formatDate(date)}
-            subtitle="Payday plan"
+            title={<DualDate day={date} />}
             trailing={<AmountText value={scenarios[story].salary} />}
             to={`/app/payday/history/${index}`}
           />
@@ -288,7 +278,11 @@ export function Proposal({
         <section className="fs-block">
           <h2 className="fs-section-title">{t("Family transfer")}</h2>
           <dl className="fs-block">
-            <DetailLine label="Recipient">{recipient.name}</DetailLine>
+            <DetailLine label="Recipient">
+              <span className="fs-recipient-name">
+                <RecipientFlag currency={recipient.currency} /> {t(recipient.name)}
+              </span>
+            </DetailLine>
             <DetailLine label="You send">
               <AmountText value={send} />
             </DetailLine>
@@ -430,13 +424,15 @@ export function StoryProposal({
   );
 }
 export function PaydayHistory({ index }: { index: string }) {
+  const language = useLanguage();
   const story = useAppStore((state) => state.story);
   const scenario = scenarios[story];
   const parts = initialPlan(story);
   const fee = planTransferFee(parts);
   const date = paidDates[Number(index)] ?? paidDates[0];
   return (
-    <Screen title={date} back="/app/payday">
+    <Screen title={gregorianDate(date, language)} back="/app/payday">
+      <p className="fs-muted">{hijriDate(date, language)}</p>
       <PaydayRing
         title="Salary"
         salary={scenario.salary}
@@ -570,6 +566,7 @@ export function FarahConnect({ stage }: { stage: "connect" | "payday" | "protect
           ))}
         </select>
       </label>
+      <BrandLogo brand={bank} />
       {connecting ? (
         <Skeleton label="Connecting with AlTareq" />
       ) : (

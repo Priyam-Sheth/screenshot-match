@@ -1,11 +1,13 @@
-import { useCopy } from "@/i18n/language";
+import { useCopy, useLanguage } from "@/i18n/language";
+import { uaeTime } from "@/lib/uae-dates";
 import { Bell } from "@phosphor-icons/react/dist/csr/Bell";
 import { Check } from "@phosphor-icons/react/dist/csr/Check";
-import { Group, IconButton, ListRow, NavBar } from "@/components/ui/app-kit";
+import { AmountText, Group, IconButton, ListRow, NavBar } from "@/components/ui/app-kit";
 import { useAppStore, useWallet } from "@/state/store";
 
 export function Inbox() {
   const t = useCopy();
+  const language = useLanguage();
   const { notifications } = useWallet();
   const markRead = useAppStore((state) => state.markRead);
   return (
@@ -15,11 +17,23 @@ export function Inbox() {
         {notifications.map((item) => (
           <ListRow
             key={item.id}
-            title={item.title}
+            title={
+              item.amount === undefined ? (
+                item.title
+              ) : (
+                <>
+                  {t(item.title)} · <AmountText value={item.amount} />
+                </>
+              )
+            }
             subtitle={
-              item.body.startsWith("Paid out to ") && item.body.endsWith(".")
-                ? t("Paid out to {name}.", { name: t(item.body.slice(12, -1)) })
-                : t(item.body)
+              <>
+                {item.body.startsWith("Paid out to ") && item.body.endsWith(".")
+                  ? t("Paid out to {name}.", { name: t(item.body.slice(12, -1)) })
+                  : t(item.body)}
+                {" · "}
+                <bdi>{uaeTime(...(item.time ?? [14, 41]), language)}</bdi>
+              </>
             }
             to={item.path}
             onClick={() => markRead(item.id)}

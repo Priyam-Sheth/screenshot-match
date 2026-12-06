@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { AmountText, Button, Group, ListRow, SegmentedControl } from "@/components/ui/app-kit";
-import { useAppStore } from "@/state/store";
+import { useAppStore, useWallet } from "@/state/store";
 import {
   fiveYearOutcomes,
   initialRisk,
@@ -25,6 +25,7 @@ const questions = [
 ] as const;
 
 export function RiskCheck() {
+  const halalInvesting = useWallet().halalInvesting === true;
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<RiskAnswers>(initialRisk);
   const [done, setDone] = useState(false);
@@ -33,6 +34,9 @@ export function RiskCheck() {
   const [acknowledged, setAcknowledged] = useState(false);
   const navigate = useNavigate();
   const question = questions[step]!;
+  const halal = halalInvesting || answers.halal;
+  const totalSteps = halalInvesting ? 4 : 5;
+  const visibleStep = halalInvesting && step > 3 ? step : step + 1;
   const recommend = riskIndex(answers);
   const risk = choice ?? riskNames[recommend]!;
   const riskier = riskNames.indexOf(risk) > recommend;
@@ -56,11 +60,13 @@ export function RiskCheck() {
   if (!done)
     return (
       <Screen title={question.title} back="/app/invest">
-        <p className="fs-muted">Question {step + 1} of 5</p>
+        <p className="fs-muted">
+          Question {visibleStep} of {totalSteps}
+        </p>
         <progress
           className="fs-risk-progress"
-          value={step + 1}
-          max={5}
+          value={visibleStep}
+          max={totalSteps}
           aria-label="Risk check progress"
         />
         {step === 1 && (
@@ -93,7 +99,10 @@ export function RiskCheck() {
         )}
         <div className="fs-actions">
           {step > 0 && (
-            <Button variant="secondary" onClick={() => setStep(step - 1)}>
+            <Button
+              variant="secondary"
+              onClick={() => setStep(halalInvesting && step === 4 ? 2 : step - 1)}
+            >
               Back
             </Button>
           )}
@@ -101,7 +110,7 @@ export function RiskCheck() {
             disabled={step !== 2 && !picked.includes(step)}
             onClick={() => {
               if (step === 4) setDone(true);
-              else setStep(step + 1);
+              else setStep(halalInvesting && step === 2 ? 4 : step + 1);
             }}
           >
             {step === 4 ? "See portfolio" : "Next"}
@@ -109,7 +118,7 @@ export function RiskCheck() {
         </div>
       </Screen>
     );
-  const mix = managedMix(risk, answers.halal);
+  const mix = managedMix(risk, halal);
   const horizon = questions[0].answers[answers.horizon]!.toLowerCase();
   const loss = [
     "would sell in a bad year",
@@ -118,7 +127,7 @@ export function RiskCheck() {
   ][answers.loss];
   let offset = 0;
   return (
-    <Screen title={`${risk}${answers.halal ? " · Halal" : ""} portfolio`} back="/app/invest">
+    <Screen title={`${risk}${halal ? " · Halal" : ""} portfolio`} back="/app/invest">
       <p className="fs-muted">
         You have {horizon} and {loss}. Recommended: {riskNames[recommend]}.
       </p>
@@ -213,8 +222,8 @@ export function RiskCheck() {
           disabled={riskier && !acknowledged}
           onClick={() => {
             useAppStore.getState().updateWallet({
-              managed: { risk, halal: answers.halal },
-              halal: answers.halal ? "yes" : "no",
+              managed: { risk, halal },
+              halal: halal ? "yes" : "no",
             });
             void navigate({ to: "/app/payday/proposal" });
           }}

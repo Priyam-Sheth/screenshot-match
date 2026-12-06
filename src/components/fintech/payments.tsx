@@ -1,4 +1,4 @@
-import { useCopy } from "@/i18n/language";
+import { useCopy, useLanguage } from "@/i18n/language";
 import { useEffect, useState } from "react";
 import { useLocation } from "@tanstack/react-router";
 import { Cardholder } from "@phosphor-icons/react/dist/csr/Cardholder";
@@ -24,6 +24,7 @@ import {
 } from "@/components/ui/app-kit";
 import { banks, currencyRates, profiles, type Recipient, type Transaction } from "@/data/app-demo";
 import { appMoney, dateLabel } from "@/lib/app-money";
+import { gregorianDate, transferDates, uaeTime } from "@/lib/uae-dates";
 import { transferFee, useAppStore, useWallet, type Transfer } from "@/state/store";
 import {
   Action,
@@ -32,6 +33,7 @@ import {
   Empty,
   Keypad,
   NumberField,
+  RecipientFlag,
   Screen,
   TransactionRow,
 } from "./shared";
@@ -652,18 +654,11 @@ export function AddMoney() {
   );
 }
 
-function Flag({ currency }: { currency: Recipient["currency"] }) {
-  return (
-    <span aria-hidden="true" className={`fs-country fs-country-${currency.toLowerCase()}`}>
-      <i />
-      <i />
-      <i />
-    </span>
-  );
-}
 export function SendMoney() {
   const t = useCopy();
+  const language = useLanguage();
   const wallet = useWallet();
+  const date = useAppStore((state) => state.date);
   const [recipient, setRecipient] = useState<Recipient | null>(null);
   const [newRecipient, setNewRecipient] = useState(false);
   const [name, setName] = useState("");
@@ -699,6 +694,12 @@ export function SendMoney() {
   const send = receiverRaw === null ? raw : (amount / 100).toFixed(2);
   const canSend =
     Number.isSafeInteger(amount) && amount >= 1000 && amount + transferFee <= wallet.cash;
+  const calendar = transferDates(date, scheduled);
+  const arrivalLabel = (arrival: string) =>
+    t("Expected {date}, by {time}", {
+      date: gregorianDate(arrival, language, { weekday: "short" }),
+      time: uaeTime(18, 0, language),
+    });
   function choose(value: Recipient) {
     setRecipient(value);
     setQuote({ seconds: 30, revision: 0 });
@@ -714,7 +715,7 @@ export function SendMoney() {
         <p className="fs-price-title">
           <AmountText value={result.amount} roll />
         </p>
-        <p>{t(result.scheduled ? "Sends tomorrow" : "Arrives today, by 6:00 PM")}</p>
+        <p>{arrivalLabel(result.arrivalDate ?? calendar.arrival)}</p>
         <Action to={`/app/payments/tracking/${result.id}`}>{t("Done")}</Action>
       </Screen>
     );
@@ -727,7 +728,7 @@ export function SendMoney() {
               key={item.id}
               title={item.name}
               subtitle={item.city}
-              leading={<Flag currency={item.currency} />}
+              leading={<RecipientFlag currency={item.currency} />}
               trailing={item.last ? <AmountText value={item.last} /> : null}
               onClick={() => choose(item)}
               arrow
@@ -775,17 +776,14 @@ export function SendMoney() {
   const breakdown = (
     <dl className="fs-block">
       <DetailLine label="Exchange rate · Example">
-        <AmountText value={100} /> ={" "}
         <bdi dir="ltr">
-          {rate.toFixed(4)} {recipient.currency}
+          <AmountText value={100} /> = {rate.toFixed(4)} {recipient.currency}
         </bdi>
       </DetailLine>
       <DetailLine label="Fee">
         <AmountText value={transferFee} />
       </DetailLine>
-      <DetailLine label="Arrives">
-        {t(scheduled ? "Tomorrow, by 6:00 PM" : "Today, by 6:00 PM")}
-      </DetailLine>
+      <DetailLine label="Arrives">{arrivalLabel(calendar.arrival)}</DetailLine>
     </dl>
   );
   if (stage === "review")
@@ -795,7 +793,7 @@ export function SendMoney() {
           <ListRow
             title={recipient.name}
             subtitle={recipient.city}
-            leading={<Flag currency={recipient.currency} />}
+            leading={<RecipientFlag currency={recipient.currency} />}
           />
         </Group>
         <dl>
@@ -843,7 +841,7 @@ export function SendMoney() {
         <ListRow
           title={recipient.name}
           subtitle={recipient.city}
-          leading={<Flag currency={recipient.currency} />}
+          leading={<RecipientFlag currency={recipient.currency} />}
           onClick={() => setStage("recipients")}
           arrow
         />
@@ -878,7 +876,7 @@ export function SendMoney() {
         <Switch checked={monthly} onCheckedChange={setMonthly} />
       </label>
       <label className="fs-control-switch">
-        {t("Schedule for tomorrow")}
+        {t("Schedule for the next working day")}
         <Switch checked={scheduled} onCheckedChange={setScheduled} />
       </label>
       {amount > 0 && amount < 1000 && (
@@ -903,6 +901,8 @@ export function SendMoney() {
   );
 }
 export function Tracking({ id }: { id?: string }) {
+  const t = useCopy();
+  const language = useLanguage();
   const wallet = useWallet();
   const transfer = id ? wallet.transfers.find((item) => item.id === id) : undefined;
   if (!transfer)
@@ -930,7 +930,7 @@ export function Tracking({ id }: { id?: string }) {
         <ListRow
           title={transfer.recipient.name}
           subtitle={transfer.recipient.city}
-          leading={<Flag currency={transfer.recipient.currency} />}
+          leading={<RecipientFlag currency={transfer.recipient.currency} />}
         />
       </Group>
       <p className="fs-price-title">
@@ -952,6 +952,14 @@ export function Tracking({ id }: { id?: string }) {
         </li>
       </ol>
       <dl className="fs-block">
+        {!transfer.arrived && transfer.arrivalDate && (
+          <DetailLine label="Arrives">
+            {t("Expected {date}, by {time}", {
+              date: gregorianDate(transfer.arrivalDate, language, { weekday: "short" }),
+              time: uaeTime(18, 0, language),
+            })}
+          </DetailLine>
+        )}
         <DetailLine label="Exchange rate · Example">{transfer.rate.toFixed(4)}</DetailLine>
         <DetailLine label="Fee">
           <AmountText value={transfer.fee} />

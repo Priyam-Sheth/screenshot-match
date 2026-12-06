@@ -115,6 +115,8 @@ function AppLayout() {
                   <Banner
                     title={banner.title}
                     body={banner.body}
+                    {...(banner.amount === undefined ? {} : { amount: banner.amount })}
+                    {...(banner.time ? { time: banner.time } : {})}
                     to={banner.path}
                     onDismiss={dismiss}
                   />

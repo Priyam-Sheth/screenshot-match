@@ -60,7 +60,7 @@ export function dateLabel(date: string, now = demoStart, language: AppLanguage =
   const days = (Date.parse(now) - Date.parse(date)) / 86400000;
   if (days === 0) return language === "ar" ? "اليوم" : "Today";
   if (days === 1) return language === "ar" ? "أمس" : "Yesterday";
-  return new Intl.DateTimeFormat(language === "ar" ? localeFor(language) : "en-GB", {
+  return new Intl.DateTimeFormat(localeFor(language), {
     weekday: "short",
     day: "numeric",
     month: "short",

@@ -83,7 +83,17 @@ export function Home() {
         }
       />
       <Group>
-        <ListRow title="Available to spend" trailing={<AmountText value={wallet.cash} roll />} />
+        <ListRow
+          title="Available to spend"
+          subtitle={
+            wallet.halalInvesting
+              ? t("Profit on cash (Islamic) · {rate} expected (Example)", {
+                  rate: "\u20663.10%\u2069",
+                })
+              : undefined
+          }
+          trailing={<AmountText value={wallet.cash} roll />}
+        />
         <ListRow
           title="Set aside"
           subtitle="Bills and Safety"

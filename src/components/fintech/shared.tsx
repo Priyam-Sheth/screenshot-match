@@ -2,11 +2,32 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { AmountText, Button, ListRow, NavBar, Sheet } from "@/components/ui/app-kit";
 import { dateLabel } from "@/lib/app-money";
-import type { Transaction } from "@/data/app-demo";
+import type { Recipient, Transaction } from "@/data/app-demo";
 import { useAppStore } from "@/state/store";
 import { TransactionLogo } from "./brand-logo";
 import { haptic } from "@/lib/haptics";
 import { translateText, useCopy, useLanguage } from "@/i18n/language";
+import { gregorianDate, hijriDate } from "@/lib/uae-dates";
+
+export function DualDate({ day }: { day: string }) {
+  const language = useLanguage();
+  const hijri = hijriDate(day, language);
+  return (
+    <span className="fs-date-pair">
+      <time dateTime={day}>{gregorianDate(day, language)}</time>
+      {hijri && <span className="fs-muted">{hijri}</span>}
+    </span>
+  );
+}
+export function RecipientFlag({ currency }: { currency: Recipient["currency"] }) {
+  return (
+    <span aria-hidden="true" className={`fs-country fs-country-${currency.toLowerCase()}`}>
+      <i />
+      <i />
+      <i />
+    </span>
+  );
+}
 
 export function Screen({
   title,
@@ -89,7 +110,13 @@ export function TransactionRow({
   const path = `/app/payments/transaction/${transaction.id}`;
   return (
     <ListRow
-      title={transaction.title}
+      title={
+        transaction.descriptor === "WPS SALARY CREDIT"
+          ? t("Salary (WPS) · {employer}", {
+              employer: transaction.title.replace(/^Salary(?: \(WPS\))? · /, ""),
+            })
+          : transaction.title
+      }
       subtitle={[
         t(transaction.category),
         dated ? dateLabel(transaction.date, date, language) : transaction.time,

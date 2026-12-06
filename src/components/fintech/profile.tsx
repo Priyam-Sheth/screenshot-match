@@ -20,9 +20,10 @@ import {
 } from "@/components/ui/app-kit";
 import { profiles } from "@/data/app-demo";
 import { demoIdentities, maskEmiratesId, maskIban } from "@/data/uae-identity";
-import { activityLogSeed, potNames, type HalalChoice } from "@/data/scenarios";
+import { activityLogSeed, potNames } from "@/data/scenarios";
 import { useAppStore, useWallet } from "@/state/store";
-import { Action, CopyValue, DetailLine, Screen } from "./shared";
+import { Action, CopyValue, DetailLine, DualDate, Screen } from "./shared";
+import { gregorianDate, hijriDate } from "@/lib/uae-dates";
 import { DocumentPreview } from "./document-preview";
 
 const faqs = [
@@ -44,7 +45,11 @@ const faqs = [
   ],
   ["Can I speak to someone?", "Chat and phone support details are published at launch."],
 ] as const;
-const documents = ["November 2026", "October 2026", "September 2026"] as const;
+const documents = [
+  { month: "November 2026", date: "2026-11-30" },
+  { month: "October 2026", date: "2026-10-31" },
+  { month: "September 2026", date: "2026-09-30" },
+] as const;
 
 export function Profile({ view }: { view?: string }) {
   const t = useCopy();
@@ -59,7 +64,7 @@ export function Profile({ view }: { view?: string }) {
   const alerts = useAppStore((state) => state.notificationsEnabled);
   const change = useAppStore((state) => state.setPreferences);
   const [detail, setDetail] = useState<"passcode" | "iban" | "chat" | null>(null);
-  const [statement, setStatement] = useState<string | null>(null);
+  const [statement, setStatement] = useState<(typeof documents)[number] | null>(null);
   const [passcode, setPasscode] = useState("");
   const [message, setMessage] = useState("");
   const [sent, setSent] = useState("");
@@ -88,13 +93,13 @@ export function Profile({ view }: { view?: string }) {
     return (
       <Screen title="Documents and statements" back="/app/profile">
         <Group title="Monthly statements">
-          {documents.map((month) => (
+          {documents.map((document) => (
             <ListRow
-              key={month}
-              title={month}
-              subtitle="Account statement"
+              key={document.month}
+              title={document.month}
+              subtitle={<DualDate day={document.date} />}
               leading={<FileText />}
-              onClick={() => setStatement(month)}
+              onClick={() => setStatement(document)}
               arrow
             />
           ))}
@@ -109,9 +114,10 @@ export function Profile({ view }: { view?: string }) {
           {statement && (
             <DocumentPreview
               title="Account statement"
-              filename={`statement-${statement.toLowerCase().replace(" ", "-")}.pdf`}
+              filename={`statement-${statement.month.toLowerCase().replace(" ", "-")}.pdf`}
               lines={[
-                statement,
+                statement.month,
+                `${gregorianDate(statement.date, "en")} · ${hijriDate(statement.date, "en")}`,
                 profile.name,
                 `IBAN ${profile.iban.slice(0, 4)} XXXX XXXX XXXX XXXX ${profile.iban.slice(-3)}`,
                 "Account currency AED",
@@ -308,6 +314,11 @@ export function Profile({ view }: { view?: string }) {
       <Screen title="About" back="/app/profile">
         <p>{t("Prototype with demo data. Not an offer of financial services.")}</p>
         <p className="fs-muted">{t("Full legal and licence details are published at launch.")}</p>
+        <p>
+          {t(
+            "Built for residents of the UAE · regulated by the Capital Market Authority (licence pending, prototype)",
+          )}
+        </p>
         <p>{t("The dirham sign: introduced by the Central Bank of the UAE, March 2025.")}</p>
         <p className="fs-muted">
           {t(
@@ -329,12 +340,7 @@ export function Profile({ view }: { view?: string }) {
         {wallet.uaePass && (
           <ListRow
             title="Verified with UAE PASS"
-            subtitle={new Intl.DateTimeFormat(language === "ar" ? "ar-AE" : "en-GB", {
-              dateStyle: "medium",
-              calendar: "gregory",
-              numberingSystem: "latn",
-              timeZone: "UTC",
-            }).format(new Date(wallet.uaePass.verifiedDate))}
+            subtitle={gregorianDate(wallet.uaePass.verifiedDate, language)}
             leading={<ShieldCheck size={20} />}
           />
         )}
@@ -393,22 +399,7 @@ export function Profile({ view }: { view?: string }) {
             />
           }
         />
-        <ListRow
-          title="Halal only"
-          trailing={
-            <Switch
-              aria-label="Halal only"
-              checked={wallet.halal === "yes"}
-              onCheckedChange={(value) => {
-                const halal: HalalChoice = value ? "yes" : "no";
-                useAppStore.getState().updateWallet({
-                  halal,
-                  managed: wallet.managed ? { ...wallet.managed, halal: value } : null,
-                });
-              }}
-            />
-          }
-        />
+        <ListRow title="Halal investing" to="/app/settings/halal" />
         <ListRow title="Appearance" leading={<Gear size={20} />} to="/app/profile/appearance" />
         <ListRow
           title="Language"

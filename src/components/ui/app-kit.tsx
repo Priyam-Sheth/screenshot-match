@@ -22,6 +22,7 @@ import { appMoney, type Currency } from "@/lib/app-money";
 import appIcon from "@/assets/generated/app-icon.webp";
 import { haptic } from "@/lib/haptics";
 import { translateText, useCopy, useLanguage } from "@/i18n/language";
+import { uaeTime } from "@/lib/uae-dates";
 import { DirhamDigits } from "./dirham";
 export { Stepper } from "@/components/foundation/primitives";
 export { Button } from "./button";
@@ -370,22 +371,35 @@ export function Banner({
   title,
   body,
   to,
+  amount,
+  time,
   onDismiss,
 }: {
   title: string;
   body: string;
   to: string;
+  amount?: number;
+  time?: readonly [number, number];
   onDismiss?: () => void;
 }) {
   const t = useCopy();
+  const language = useLanguage();
   return (
     <aside className="fs-banner" aria-live="polite">
       <Link to={to} className="fs-banner-link" onClick={onDismiss}>
         <span className="fs-banner-meta">
           <img className="fs-app-icon" src={appIcon} alt="" width={24} height={24} /> Trade Republic{" "}
-          <small>{t("now")}</small>
+          <small>{time ? uaeTime(...time, language) : t("now")}</small>
         </span>
-        <strong>{t(title)}</strong>
+        <strong>
+          {t(title)}
+          {amount !== undefined && (
+            <>
+              {" "}
+              · <AmountText value={amount} />
+            </>
+          )}
+        </strong>
         <span>{t(body)}</span>
       </Link>
       {onDismiss && (

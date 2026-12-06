@@ -185,3 +185,22 @@ An editorial pass aligned Arabic wording across account balances, family transfe
 The first app visit for either persona opens `/app/onboarding`. The `step` query tracks welcome, request, decline, email, details, regulatory questions, and account readiness. Prototype controls offers **Replay onboarding**. The app’s lock screen launches the sign-in variant at `/app/onboarding?mode=signin`.
 
 Six Playwright runs passed across the requested three screen sizes with English Arjun and Arabic Farah. They checked consent and refusal, the email alternative, the masked identity and WPS employer, regulatory answers, Face ID setup, and repeat sign-in. Verification persists for the active persona and appears in Profile with the demo date. [Arjun onboarding](qa/uae/uae-pass-en.webm) · [Farah onboarding](qa/uae/uae-pass-ar.webm)
+
+## Made for the UAE · Local conventions
+
+Playwright checked the Friday scheduled transfer estimate in English and Arabic, both new payment picker marks, the Halal option and Search filter default, Umm al-Qura dates on statements and Payday history, and local notification time. The unit tests cover Intl-generated Hijri dates, Western digits, same-day transfers before the Friday cut-off and Monday arrival after the cut-off or over the weekend.
+
+## Made for the UAE checklist
+
+- [x] Official monochrome dirham sign across the landing and app. See the Home balance or the Payday ring.
+- [x] Arabic with Western digits and mirrored navigation. Change the language in Profile → Preferences → Language or Prototype controls.
+- [x] Simulated UAE PASS identity check, masked Emirates ID, UAE mobile number and fictional account. Open the app or select Replay onboarding.
+- [x] UAE PASS verification date in Profile. Complete onboarding, then open Account.
+- [x] Gregorian and Umm al-Qura dates. Open Profile → Documents and statements or Payday → History.
+- [x] Gulf working-week arrival estimates. Schedule an international transfer on Friday to see Monday.
+- [x] Local employer and WPS salary label. Jump to payday and open the transaction history.
+- [x] Dubai neighbourhood addresses and six local bank selections. Open Personal details or Payments → Add money.
+- [x] Recipient country marks and currencies. Open Send or the Family transfer section on the payday proposal.
+- [x] Halal as an explicit preference. Open Profile → Halal investing and then Home, Investment Search or the managed portfolio questionnaire.
+- [x] Local time and dirham amounts in salary notifications. Open Home → Notifications after a demo payday.
+- [x] UAE scope and licence pending information. Open Profile → About.

@@ -256,8 +256,9 @@ export function Invest() {
 }
 export function Search() {
   const [query, setQuery] = useState("");
-  const [filter, setFilter] = useState<(typeof searchFilters)[number]>("All");
+  const [selectedFilter, setFilter] = useState<(typeof searchFilters)[number] | null>(null);
   const wallet = useWallet();
+  const filter = selectedFilter ?? (wallet.halalInvesting ? "Halal" : "All");
   const locked = useAppStore((state) => state.locked);
   const router = useRouter();
   const origin = useLocation({ select: (location) => location.state.searchOrigin });

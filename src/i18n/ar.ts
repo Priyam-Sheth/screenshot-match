@@ -405,4 +405,17 @@ export const arabic = makeTranslator({
   "Where does your money come from?": "ما مصدر أموالك؟",
   Yes: "نعم",
   "Your account is open.": "تم فتح حسابك.",
+  "Built for residents of the UAE · regulated by the Capital Market Authority (licence pending, prototype)":
+    "صُمّم للمقيمين في الإمارات · تحت تنظيم هيئة سوق المال (الترخيص قيد الاستصدار، نموذج تجريبي)",
+  "Dubai Islamic Bank": "بنك دبي الإسلامي",
+  "Expected {date}, by {time}": "متوقع في {date} بحلول {time}",
+  Halal: "متوافق مع الشريعة",
+  "Halal investing": "الاستثمار المتوافق مع الشريعة",
+  "Profit on cash (Islamic) · {rate} expected (Example)":
+    "أرباح الرصيد النقدي (إسلامي) · {rate} متوقعة (مثال)",
+  "Salary (WPS) · {employer}": "الراتب (نظام حماية الأجور) · {employer}",
+  "Schedule for the next working day": "جدولة التحويل ليوم العمل التالي",
+  "See Sharia-screened investments and an example of Islamic profit on cash.":
+    "اعرض الاستثمارات المتوافقة مع الشريعة ومثالاً على أرباح الرصيد النقدي الإسلامي.",
+  "WPS transfer": "حوالة عبر نظام حماية الأجور",
 });

@@ -1,5 +1,6 @@
 import { scenarios, type PotId, type Story } from "./scenarios";
 import { demoIdentities } from "./uae-identity";
+import { shiftDay } from "@/lib/uae-dates";
 
 export type AssetKind = "Stocks" | "ETFs" | "Gold";
 type Instrument = readonly [
@@ -138,9 +139,7 @@ export type Transaction = {
 };
 export const demoStart = "2026-12-24";
 export function offsetDate(offset: number, from = demoStart): string {
-  const date = new Date(`${from}T12:00:00Z`);
-  date.setUTCDate(date.getUTCDate() + offset);
-  return date.toISOString().slice(0, 10);
+  return shiftDay(from, offset);
 }
 export function demoHistory(story: Story): Transaction[] {
   const rows: Transaction[] = [];
@@ -198,7 +197,7 @@ export function demoHistory(story: Story): Transaction[] {
   return rows.sort((a, b) => b.date.localeCompare(a.date));
 }
 export function salaryTransaction(story: Story, date: string): Transaction {
-  const title = `Salary · ${demoIdentities[story].employer}`;
+  const title = `Salary (WPS) · ${demoIdentities[story].employer}`;
   return {
     id: `salary-${date}`,
     date,
@@ -244,7 +243,14 @@ export const demoRecipients: Record<Story, Recipient[]> = {
   ],
 };
 export const currencyRates = { INR: 22.5416, PKR: 75.3189 } as const;
-export const banks = ["Emirates NBD", "ADCB", "FAB", "Mashreq"] as const;
+export const banks = [
+  "Emirates NBD",
+  "ADCB",
+  "FAB",
+  "Mashreq",
+  "Dubai Islamic Bank",
+  "ENBD X",
+] as const;
 export const profiles = {
   arjun: {
     name: "Arjun Menon",

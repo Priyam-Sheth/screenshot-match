@@ -187,3 +187,23 @@ Reviewed 60 captures of the ten onboarding screens across English Arjun and Arab
 | Account ready | 5 / 5 / 4 / 4 / 5 / 4 / 4 / 5 / 5 / 5 | 5 / 5 / 4 / 4 / 5 / 4 / 4 / 5 / 5 / 5 |
 
 The Arabic edit favours plain language in the consent and PEP questions. The two recordings cover the alternative email path, identity verification, and sign-in after the account is ready. [English](qa/uae/uae-pass-en.webm) · [Arabic](qa/uae/uae-pass-ar.webm)
+
+## Made for the UAE · Part 4
+
+The locale sweep checked 13 routes at all three sizes in both languages and exercised the active Halal and weekend quote states. The second pass isolated the exchange-rate equation and percentage in the Arabic interface.
+
+| Screen | English | Arabic |
+|---|---:|---:|
+| Home with Islamic cash wording | 5 / 4 / 4 / 4 / 5 / 4 / 4 / 5 / 5 / 5 | 5 / 4 / 4 / 4 / 5 / 4 / 4 / 5 / 5 / 5 |
+| Payday overview | 4 / 4 / 4 / 4 / 5 / 4 / 4 / 4 / 5 / 5 | 4 / 4 / 4 / 4 / 5 / 4 / 4 / 4 / 5 / 5 |
+| Payday history | 4 / 4 / 4 / 4 / 5 / 4 / 4 / 5 / 5 / 5 | 4 / 4 / 4 / 4 / 5 / 4 / 4 / 5 / 5 / 5 |
+| Payday proposal | 4 / 5 / 4 / 4 / 5 / 4 / 4 / 5 / 5 / 5 | 4 / 5 / 4 / 4 / 5 / 4 / 4 / 5 / 5 / 5 |
+| Add money and bank choices | 4 / 4 / 4 / 4 / 5 / 4 / 4 / 5 / 5 / 5 | 4 / 4 / 4 / 4 / 5 / 4 / 4 / 5 / 5 / 5 |
+| Send money and arrival estimate | 4 / 4 / 4 / 4 / 5 / 4 / 4 / 5 / 5 / 5 | 4 / 4 / 4 / 4 / 5 / 4 / 4 / 5 / 5 / 5 |
+| Transfer tracking | 4 / 4 / 4 / 4 / 5 / 4 / 4 / 4 / 5 / 5 | 4 / 4 / 4 / 4 / 5 / 4 / 4 / 4 / 5 / 5 |
+| Investment Search | 4 / 4 / 4 / 4 / 5 / 4 / 4 / 4 / 5 / 5 | 4 / 4 / 4 / 4 / 5 / 4 / 4 / 4 / 5 / 5 |
+| Managed portfolio questionnaire | 4 / 4 / 4 / 4 / 4 / 4 / 4 / 4 / 5 / 5 | 4 / 4 / 4 / 4 / 4 / 4 / 4 / 4 / 5 / 5 |
+| Halal investing settings | 4 / 5 / 4 / 4 / 4 / 5 / 4 / 5 / 5 / 5 | 4 / 5 / 4 / 4 / 4 / 5 / 4 / 5 / 5 / 5 |
+| Documents | 4 / 4 / 4 / 4 / 5 / 4 / 4 / 5 / 5 / 5 | 4 / 4 / 4 / 4 / 5 / 4 / 4 / 5 / 5 / 5 |
+| About | 4 / 4 / 4 / 4 / 5 / 4 / 4 / 4 / 5 / 5 | 4 / 4 / 4 / 4 / 5 / 4 / 4 / 4 / 5 / 5 |
+| Notifications | 4 / 4 / 4 / 4 / 5 / 4 / 4 / 5 / 5 / 5 | 4 / 4 / 4 / 4 / 5 / 4 / 4 / 5 / 5 / 5 |

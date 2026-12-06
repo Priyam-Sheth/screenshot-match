@@ -158,7 +158,7 @@ export function AccountChart({
   const direction = last.value - periodStart;
   const colour = direction > 0 ? "#00843D" : direction < 0 ? "#C5221F" : "#000";
   const geometry = chartGeometry(points, width, height, intraday ? previousClose : undefined);
-  const formattedDate = new Intl.DateTimeFormat(language === "ar" ? localeFor(language) : "en-GB", {
+  const formattedDate = new Intl.DateTimeFormat(localeFor(language), {
     day: "numeric",
     month: "short",
     timeZone: "Asia/Dubai",

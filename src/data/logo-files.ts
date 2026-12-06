@@ -18,6 +18,7 @@ export const logoFiles: Readonly<Record<string, string>> = {
   dubizzle: "dubizzle.png",
   emaar: "emaar.png",
   enbd: "enbd.svg",
+  "enbd-x": "enbd-x.png",
   enoc: "enoc.svg",
   etisalat: "etisalat.png",
   fab: "fab.png",

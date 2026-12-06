@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import type { AppLanguage } from "@/i18n/language";
 import type { UaePassVerification } from "@/data/uae-identity";
+import { transferDates } from "@/lib/uae-dates";
 import { createJSONStorage, persist } from "zustand/middleware";
 import {
   aedPrice,
@@ -10,7 +11,6 @@ import {
   demoRecipients,
   demoStart,
   initialPlan,
-  offsetDate,
   potIds,
   planPartIds,
   salaryTransaction,
@@ -42,8 +42,17 @@ export type Transfer = {
   arrived: boolean;
   scheduled: boolean;
   monthly: boolean;
+  arrivalDate?: string;
 };
-export type Notification = { id: string; title: string; body: string; path: string; read: boolean };
+export type Notification = {
+  id: string;
+  title: string;
+  body: string;
+  path: string;
+  read: boolean;
+  amount?: number;
+  time?: readonly [number, number];
+};
 export type Wallet = {
   uaePass?: UaePassVerification;
   cash: number;
@@ -76,6 +85,7 @@ export type Wallet = {
   managed: Managed | null;
   limits: Limits;
   halal: HalalChoice;
+  halalInvesting?: boolean;
   paused: boolean;
 };
 
@@ -254,6 +264,7 @@ function seedWallet(story: Story): Wallet {
     managed: null,
     limits: { ...defaultLimits },
     halal: "not sure",
+    halalInvesting: false,
     paused: false,
   };
 }
@@ -378,6 +389,7 @@ export const useAppStore = create<AppStore>()(
         body,
         path,
         read: false,
+        time: [14, 41],
       });
       function prepareTransfer(
         recipient: Recipient,
@@ -387,6 +399,7 @@ export const useAppStore = create<AppStore>()(
         scheduled: boolean,
       ) {
         const id = crypto.randomUUID();
+        const calendar = transferDates(date(), scheduled);
         const transfer: Transfer = {
           id,
           recipient,
@@ -397,6 +410,7 @@ export const useAppStore = create<AppStore>()(
           arrived: false,
           monthly,
           scheduled,
+          arrivalDate: calendar.arrival,
         };
         const transaction = {
           ...row(recipient.name, -(amount + transferFee), "International transfer", "Transfers"),
@@ -404,6 +418,7 @@ export const useAppStore = create<AppStore>()(
           pending: true,
           rate,
           fee: transferFee,
+          date: calendar.send,
         };
         return { transfer, transaction };
       }
@@ -424,12 +439,16 @@ export const useAppStore = create<AppStore>()(
           const wallet = active();
           if (wallet.salaryPosted) return;
           const salary = salaryTransaction(state.story, "2026-12-28");
-          const banner = note(
-            "dec-salary",
-            "Salary landed",
-            "Your December plan is ready.",
-            "/app/payday/proposal",
-          );
+          const banner: Notification = {
+            ...note(
+              "dec-salary",
+              "Salary landed",
+              "Your December plan is ready.",
+              "/app/payday/proposal",
+            ),
+            amount: salary.amount,
+            time: [9, 41],
+          };
           replace(
             {
               ...wallet,
@@ -640,7 +659,6 @@ export const useAppStore = create<AppStore>()(
             monthly,
             scheduled,
           );
-          if (scheduled) transaction.date = offsetDate(1, date());
           replace(
             {
               ...wallet,

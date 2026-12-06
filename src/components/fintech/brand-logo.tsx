@@ -40,6 +40,8 @@ const merchantNames: Record<string, string> = {
   "Starbucks Dubai Mall": "starbucks",
   "VOX Cinemas": "vox",
   "Emirates NBD": "enbd",
+  "Dubai Islamic Bank": "dib",
+  "ENBD X": "enbd-x",
 };
 
 export function BrandLogo({

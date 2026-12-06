@@ -27,6 +27,7 @@ Local files identify companies in the non-commercial student prototype. Stocks u
 | dubizzle | `dubizzle.png` | [Publisher artwork](https://is2-ssl.mzstatic.com/image/thumb/Purple221/v4/0e/68/48/0e684868-10cf-24e2-67b4-a91a3d4a474b/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg) |
 | emaar | `emaar.png` | [Original](https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/Emaar_logo.svg/330px-Emaar_logo.svg.png) |
 | enbd | `enbd.svg` | [Original](https://www.emiratesnbd.com/-/media/enbd/images/logos/horizontal_logo.svg?la=en&hash=A33654369475CF9B1FA76FEB570F9B9D) |
+| enbd-x | `enbd-x.png` | [Official App Store listing](https://apps.apple.com/ae/app/enbd-x/id1497518128) |
 | enoc | `enoc.svg` | [Original](https://upload.wikimedia.org/wikipedia/commons/e/eb/ENOC_DL_logo.svg) |
 | etisalat | `etisalat.png` | [Original](https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/Etisalat_EN_Logo.svg/330px-Etisalat_EN_Logo.svg.png) |
 | fab | `fab.png` | [Original](https://thumb.wikimedia.org/wikipedia/commons/thumb/2/22/First_Abu_Dhabi_Bank_Logo.svg/330px-First_Abu_Dhabi_Bank_Logo.svg.png) |

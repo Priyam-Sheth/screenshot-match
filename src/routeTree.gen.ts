@@ -53,6 +53,7 @@ import { Route as AppProfileLegalRouteImport } from './routes/app.profile.legal'
 import { Route as AppProfilePlanRouteImport } from './routes/app.profile.plan'
 import { Route as AppProfileTaxRouteImport } from './routes/app.profile.tax'
 import { Route as AppSettingsIndexRouteImport } from './routes/app.settings.index'
+import { Route as AppSettingsHalalRouteImport } from './routes/app.settings.halal'
 import { Route as AppSettingsLimitsRouteImport } from './routes/app.settings.limits'
 import { Route as AppHomePotPotRouteImport } from './routes/app.home.pot.$pot'
 import { Route as AppInvestAssetTickerRouteImport } from './routes/app.invest.asset.$ticker'
@@ -283,6 +284,11 @@ const AppSettingsIndexRoute = AppSettingsIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AppSettingsRoute,
 } as any)
+const AppSettingsHalalRoute = AppSettingsHalalRouteImport.update({
+  id: '/halal',
+  path: '/halal',
+  getParentRoute: () => AppSettingsRoute,
+} as any)
 const AppSettingsLimitsRoute = AppSettingsLimitsRouteImport.update({
   id: '/limits',
   path: '/limits',
@@ -372,6 +378,7 @@ export interface FileRoutesByFullPath {
   '/app/profile/legal': typeof AppProfileLegalRoute
   '/app/profile/plan': typeof AppProfilePlanRoute
   '/app/profile/tax': typeof AppProfileTaxRoute
+  '/app/settings/halal': typeof AppSettingsHalalRoute
   '/app/settings/limits': typeof AppSettingsLimitsRoute
   '/app/invest/': typeof AppInvestIndexRoute
   '/app/payday/': typeof AppPaydayIndexRoute
@@ -425,6 +432,7 @@ export interface FileRoutesByTo {
   '/app/profile/legal': typeof AppProfileLegalRoute
   '/app/profile/plan': typeof AppProfilePlanRoute
   '/app/profile/tax': typeof AppProfileTaxRoute
+  '/app/settings/halal': typeof AppSettingsHalalRoute
   '/app/settings/limits': typeof AppSettingsLimitsRoute
   '/app/invest': typeof AppInvestIndexRoute
   '/app/payday': typeof AppPaydayIndexRoute
@@ -481,6 +489,7 @@ export interface FileRoutesById {
   '/app/profile/legal': typeof AppProfileLegalRoute
   '/app/profile/plan': typeof AppProfilePlanRoute
   '/app/profile/tax': typeof AppProfileTaxRoute
+  '/app/settings/halal': typeof AppSettingsHalalRoute
   '/app/settings/limits': typeof AppSettingsLimitsRoute
   '/app/invest/': typeof AppInvestIndexRoute
   '/app/payday/': typeof AppPaydayIndexRoute
@@ -538,6 +547,7 @@ export interface FileRouteTypes {
     | '/app/profile/legal'
     | '/app/profile/plan'
     | '/app/profile/tax'
+    | '/app/settings/halal'
     | '/app/settings/limits'
     | '/app/invest/'
     | '/app/payday/'
@@ -591,6 +601,7 @@ export interface FileRouteTypes {
     | '/app/profile/legal'
     | '/app/profile/plan'
     | '/app/profile/tax'
+    | '/app/settings/halal'
     | '/app/settings/limits'
     | '/app/invest'
     | '/app/payday'
@@ -646,6 +657,7 @@ export interface FileRouteTypes {
     | '/app/profile/legal'
     | '/app/profile/plan'
     | '/app/profile/tax'
+    | '/app/settings/halal'
     | '/app/settings/limits'
     | '/app/invest/'
     | '/app/payday/'
@@ -977,6 +989,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsIndexRouteImport
       parentRoute: typeof AppSettingsRoute
     }
+    '/app/settings/halal': {
+      id: '/app/settings/halal'
+      path: '/halal'
+      fullPath: '/app/settings/halal'
+      preLoaderRoute: typeof AppSettingsHalalRouteImport
+      parentRoute: typeof AppSettingsRoute
+    }
     '/app/settings/limits': {
       id: '/app/settings/limits'
       path: '/limits'
@@ -1055,11 +1074,13 @@ const AppHomeRouteWithChildren =
   AppHomeRoute._addFileChildren(AppHomeRouteChildren)
 
 interface AppSettingsRouteChildren {
+  AppSettingsHalalRoute: typeof AppSettingsHalalRoute
   AppSettingsLimitsRoute: typeof AppSettingsLimitsRoute
   AppSettingsIndexRoute: typeof AppSettingsIndexRoute
 }
 
 const AppSettingsRouteChildren: AppSettingsRouteChildren = {
+  AppSettingsHalalRoute: AppSettingsHalalRoute,
   AppSettingsLimitsRoute: AppSettingsLimitsRoute,
   AppSettingsIndexRoute: AppSettingsIndexRoute,
 }

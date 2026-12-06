@@ -73,6 +73,7 @@ UAE CONVENTIONS
 - Scope chart and control SVG sizing to their own artwork. A currency glyph inside a chart label or button needs to size against its digits.
 - Load IBM Plex Sans Arabic and the Arabic dictionary on selection. Test RTL swipe coordinates and CSS together, and keep navigation selectors independent of translated labels.
 - Keep UAE PASS consent and verified details in the local prototype. Reuse the salary fixture’s employer and keep all identity numbers masked. Avoid a view transition from the empty app entry route so the first onboarding action is available immediately.
+- Use Gulf Standard Time and a shared Friday cut-off for transfer quotes and tracking. Keep Gregorian dates primary, add Umm al-Qura dates through Intl, and enable the Islamic cash example only through the Halal investing setting.
 
 - Give the desktop iPhone a fixed 393 × 852 logical screen. Scale the bezel and screen together with a transform, and give the browser layout a footprint to match.
 - Style the Prototype controls separately so their type and spacing do not compete with the phone.
