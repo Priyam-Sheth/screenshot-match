@@ -77,3 +77,4 @@ UAE CONVENTIONS
 - Keep mobile demo controls clear of sticky trade actions.
 - Keep keyboard, pointer and touch paths to each money action. Use one haptic helper and treat missing device feedback as a normal browser state.
 - Keep drawer headings, detents and close actions within an accessible modal. Return focus to the trigger after dismissal.
+- Keep launch choreography under 2.5 seconds, play it once per session, and bypass it for reduced motion and direct app visits.

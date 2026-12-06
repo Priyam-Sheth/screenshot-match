@@ -13,3 +13,9 @@ Stored as `card-metal.webp`, 768 × 512. The interactive card adds the marks, ty
 Create an app icon substrate only for a premium finance prototype app at square 1024px target. Solid perfectly flat deep black square field, full bleed edge to edge, no lighting, no gradient, no text, no shading, no bevel, no border, no symbol and no logo. The existing authentic white brand mark will be composited above the substrate by code, so keep its center perfectly empty. No transparent inset. The UI adds the iOS squircle clipping.
 
 Stored as `app-icon.webp`, 1024 × 1024, with the publisher's authentic mark composited from its [App Store listing](https://apps.apple.com/de/app/trade-republic-broker-bank/id1410703839).
+
+## Launch wallpaper
+
+Abstract iPhone wallpaper, portrait 9:19.5. Soft-focus atmospheric studio-light gradient, charcoal black fading into a quiet, muted warm dusk brown across the lower third, subtly lit top left. Premium and calm, no shapes identifiable as objects, no camera or lens effects, no people, no text, no icons, no logos. Full bleed, seamless cropping.
+
+Stored as `launch-wallpaper.webp`, 540 × 1170. The springboard icons are CSS shapes.

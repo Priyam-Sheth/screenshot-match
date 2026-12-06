@@ -54,3 +54,11 @@ Verified the dashed previous close, keyboard scrub and reset, a new price tick, 
 | Card limit drawer and transfer review | 4 | 4 | 4 | 5 | 4 | 4 | 4 | The native device's haptic confirmation still needs hands-on verification. |
 
 The drawer opens with two detents. The Playwright recording verifies dragging to the large detent, adjusting the slider with the keyboard, closing with Escape and recovering trigger focus. A second recording verifies swipe confirmation through to the transfer receipt. A third shows pointer scrubbing. The eight chart, haptic and detent tests cover deterministic prices and safe handling on unsupported platforms.
+
+## Part 6 · Landing launch
+
+| Screen or surface | iPhone realism | Hierarchy | Spacing | Motion | Data and logos | Copy and visual audit | Accessibility | Biggest reference gap |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| Landing to springboard, splash and Home | 4 | 4 | 4 | 4 | 5 | 4 | 4 | The App Store references begin in-app. The prototype pairs a simulated iOS launch with a visible demo disclosure. |
+
+The measured first launch took 2.44 seconds from click to unlocked Home. The replay check skipped the overlay within the same tab, and system Reduce Motion skipped the overlay in a fresh launch path.

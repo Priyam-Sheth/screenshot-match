@@ -92,7 +92,9 @@ export function Hero() {
           </p>
           <div className="tr-hero-actions">
             <Button asChild className="tr-button-inverse">
-              <Link to="/app">See your payday plan</Link>
+              <Link to="/app" data-app-launch>
+                Open the app
+              </Link>
             </Button>
             <a href="#payday" className="tr-button tr-button-text tr-on-ink">
               How it works
