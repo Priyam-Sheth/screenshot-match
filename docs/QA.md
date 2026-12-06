@@ -1,4 +1,78 @@
-# Prompt 5 QA
+# Full app shell QA
+
+The Prompt 3 v2 prototype uses simulated banking, market prices, approvals and transfer settlement. References and their application are documented in [App Store reference patterns](reference-patterns.md).
+
+## Screen inventory
+
+| Screen or step | Route | How to reach it |
+|---|---|---|
+| Entry, Face ID and passcode | `/app` → `/app/home` | Open the app. Face ID accepts after a short delay. Choose **Use passcode** for the keypad. Profile **Log out** returns here. |
+| Home and pot detail | `/app/home`, `/app/home/pot/:pot` | Home tab. Tap Bills, Home, Safety or Grow for history, moves and target editing. Tap the value to switch comparisons. |
+| Portfolio and savings plan | `/app/invest`, `/app/invest/savings/:ticker` | Invest tab, then Holdings, Savings plans or Watchlist. Tap a savings plan to pause, edit or delete it. |
+| Search, asset and order | `/app/invest/search`, `/app/invest/asset/:ticker`, `/app/invest/order/:ticker/:side` | Search from Home or Invest, open an instrument, and choose Buy or Sell. The order route contains the amount sheet, review, Face ID and receipt. `ISAC` is a sample ticker. |
+| Risk check and recommendation | `/app/invest/risk` | Invest → Managed for you. The five questions, result, risk override and Grow link are steps on the same route. |
+| Payday overview and plan history | `/app/payday`, `/app/payday/history/:index` | Payday tab. History contains November, October and September, with index `0` for November. |
+| Proposal, trial, review and receipt | `/app/payday/proposal`, `/app/payday/trial`, `/app/payday/review`, `/app/payday/done` | Open the Home payday row or **Review plan** on the Payday tab. Tap a pot to edit it. Use **Try with AED 0** or **Review**, then approve to see the receipt. |
+| Arjun starter | `/app/arjun/trust`, `/app/arjun/questions`, `/app/arjun/starter` | Select Arjun in Prototype controls. Payday → Set up your starter plan. The questions route includes all three questions. |
+| Farah salary connection and protected costs | `/app/farah/connect`, `/app/farah/payday`, `/app/farah/protect` | Select Farah. Payday → Connect salary account → Connect with AlTareq → Review expenses. |
+| Limits | `/app/payday/limits` | Payday → Set your limits, or Profile → Limits. |
+| Payments, card and controls | `/app/payments`, `/app/payments/card` | Payments → Your card. Tap the card for Face ID and details. Card controls open inline or in sheets. |
+| Transactions, breakdown and detail | `/app/payments/transactions`, `/app/payments/breakdown`, `/app/payments/transaction/:id` | Payments → Transactions. Select a row for details or choose **See breakdown**. `dec-order` is a seeded transaction ID. |
+| Add money | `/app/payments/add` | Home or Payments → Add money. The route contains bank selection, consent, confirmation and the deposit result. |
+| Recipients, quote, review and send receipt | `/app/payments/send` | Home or Payments → Send. Select a recipient, enter an amount, then review and confirm. |
+| Transfers and tracking | `/app/payments/tracking`, `/app/payments/tracking/:id` | Payments → Transfers, the transfer receipt, or an arrival notification. `dec-transfer` is a seeded transfer ID. |
+| Profile and account | `/app/profile`, `/app/profile/details`, `/app/profile/documents`, `/app/profile/tax` | Profile tab → Account. The masked IBAN, PDF previews and passcode change open in sheets. |
+| Devices, appearance, language and plan settings | `/app/profile/devices`, `/app/profile/appearance`, `/app/profile/language`, `/app/profile/plan` | Profile → Security, Preferences or Payday. |
+| Support and legal | `/app/profile/help`, `/app/profile/legal` | Profile → Support. Help includes an FAQ and a mock chat sheet. |
+| Notifications | `/app/notifications` | Select the bell in Home or Invest. Open a row to mark it read and follow the link. |
+| Prototype controls | All app routes | Desktop side panel or mobile **Demo** button. Includes persona switching, payday and arrival simulation, accessibility preferences and reset. |
+
+Compatibility URLs still open the equivalent domain views. These include `/app/activity`, `/app/settings`, `/app/settings/limits` and the story-specific proposal, review, shadow and approval URLs. The landing page remains at `/`.
+
+## Journey verification
+
+| Journey | Chromium browser | Vitest |
+|---|---|---|
+| Arjun edits Grow, approves and sees the new pot amounts | Passed | Passed |
+| Farah connects, protects school fees, sends home and sees the arrival | Passed | Passed |
+| Risk answers recommend Balanced and link it to Grow | Passed | Passed |
+| ETF buy updates cash, holdings and activity | Passed | Passed |
+| Card freezes and unfreezes | Passed | Passed |
+| Insufficient cash blocks an order, AlTareq deposit allows retry | Passed | Passed |
+| Reset restores the initial accounts and settings | Passed | Passed |
+
+Both statements and receipts were generated as one-page PDFs. I rendered and inspected a sample of each, and checked that the title and prototype disclosure were extractable.
+
+## Part 5 quality gates
+
+- **Automated checks.** All 83 Vitest tests passed, including the seven journeys, ledger invariants and AED formatting. TypeScript, ESLint and the Vite production build passed.
+- **Keyboard.** Verified that tab navigation reaches the app controls, search moves focus into the sheet, and Escape returns focus to the Search button on both Home and Invest. The Home chart and balance privacy control work without a pointer. Arjun's approval and Farah's review and approval also worked by keyboard.
+- **Reflow.** Checked 40 routes at 375px, on desktop, and at 200% CSS zoom. All 120 checks passed for heading and layout presence and horizontal overflow in the document, app scroll area and any open sheet. The keyboard and reflow sweeps ran against the production build in Chromium.
+- **Accessibility coverage.** The charts expose text summaries and a keyboard equivalent where values can be explored. The app kit provides labelled icon controls, visible focus indicators and 44px action targets. Native iPhone VoiceOver, browser zoom on Safari and device haptics were unavailable in this environment. The browser and Lighthouse checks cover the tested states.
+
+### Mobile Lighthouse
+
+Measured on the local production build with Lighthouse mobile throttling. Each tab met the brief's targets of at least 85 for performance and 100 for accessibility.
+
+| Route | Performance | Accessibility | Best practices |
+|---|---:|---:|---:|
+| `/app/home` | 91 | 100 | 100 |
+| `/app/invest` | 87 | 100 | 100 |
+| `/app/payday` | 98 | 100 | 100 |
+| `/app/payments` | 90 | 100 | 100 |
+| `/app/profile` | 97 | 100 | 100 |
+
+## Anti-slop audit
+
+I scanned the TypeScript string literals and JSX text for greetings, exclamation marks, marketing terms, emoji and round demo balances. A separate raw source search included the old icon library, scan rings, fake progress fills and toast styles. Archival prompt documents and test fixtures were outside the UI copy scan.
+
+```text
+Scanned 151 TypeScript source files. UI-pattern matches: 0.
+$ rg -n -i 'lucide|tr-faceid-ring|tr-progress-fill|tr-toast|0,000\.00' src AGENTS.md package.json components.json
+rg exit: 1
+```
+
+## Earlier Payday prototype QA
 
 Tested 6 Dec 2026 on the local Trade Republic UAE prototype with Chromium, gstack and Lighthouse 13.7.0. All amounts and approvals were simulated.
 

@@ -1,4 +1,8 @@
-export const goals = ["A safety net", "A goal in 1 to 3 years", "Long term, 5 years or more"] as const;
+export const goals = [
+  "A safety net",
+  "A goal in 1 to 3 years",
+  "Long term, 5 years or more",
+] as const;
 export const horizons = ["Within a year", "In 1 to 5 years", "Not for 5 years or more"] as const;
 
 export interface ArjunAnswers {

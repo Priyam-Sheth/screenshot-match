@@ -2,6 +2,13 @@ import { QueryClient } from "@tanstack/react-query";
 import { createRouter } from "@tanstack/react-router";
 import { routeTree } from "./routeTree.gen";
 
+declare module "@tanstack/react-router" {
+  interface HistoryState {
+    searchOrigin?: "/app/home" | "/app/invest";
+    restoreSearchFocus?: boolean;
+  }
+}
+
 export const getRouter = () => {
   // One client per request: a module-level QueryClient leaks cached data between SSR requests.
   const queryClient = new QueryClient();

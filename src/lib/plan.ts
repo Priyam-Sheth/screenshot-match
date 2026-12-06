@@ -1,4 +1,11 @@
-import { movePermission, scenarios, type Limits, type Fils, type PotId, type Story } from "@/data/scenarios";
+import {
+  movePermission,
+  scenarios,
+  type Limits,
+  type Fils,
+  type PotId,
+  type Story,
+} from "@/data/scenarios";
 import type { PlanAmounts, ProtectedItem } from "@/context/demo-state";
 import { formatMoney } from "@/lib/money";
 

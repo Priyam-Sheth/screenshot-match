@@ -1,7 +1,12 @@
 import { demoStart } from "@/data/app-demo";
 
 export type Currency = "AED" | "USD" | "INR" | "PKR";
-const names: Record<Currency, string> = { AED: "UAE dirhams", USD: "US dollars", INR: "Indian rupees", PKR: "Pakistani rupees" };
+const names: Record<Currency, string> = {
+  AED: "UAE dirhams",
+  USD: "US dollars",
+  INR: "Indian rupees",
+  PKR: "Pakistani rupees",
+};
 const symbols: Record<Currency, string> = { AED: "AED", USD: "USD", INR: "₹", PKR: "PKR" };
 export const precision = { minimumFractionDigits: 2, maximumFractionDigits: 2 };
 const decimal = new Intl.NumberFormat("en-AE", precision);
@@ -21,6 +26,12 @@ export function dateLabel(date: string, now = demoStart) {
   const days = (Date.parse(now) - Date.parse(date)) / 86400000;
   if (days === 0) return "Today";
   if (days === 1) return "Yesterday";
-  return new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" })
-    .format(value).replace(",", "");
+  return new Intl.DateTimeFormat("en-GB", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    timeZone: "UTC",
+  })
+    .format(value)
+    .replace(",", "");
 }

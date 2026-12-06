@@ -7,7 +7,10 @@ import { pageHead } from "@/lib/page-head";
 // project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
   head: () =>
-    pageHead("Trade Republic UAE", "Trade Republic plans your salary the moment it lands. In AED, with every fee shown first."),
+    pageHead(
+      "Trade Republic UAE",
+      "Trade Republic plans your salary the moment it lands. In AED, with every fee shown first.",
+    ),
   component: Index,
 });
 

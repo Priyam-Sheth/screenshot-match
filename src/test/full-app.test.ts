@@ -3,7 +3,16 @@ import { assetByTicker, currencyRates } from "@/data/app-demo";
 import { scenarios } from "@/data/scenarios";
 import { appMoney, percentage } from "@/lib/app-money";
 import { initialRisk, managedMix, riskIndex, riskNames } from "@/lib/managed";
-import { appSessionKey, holdingsValue, orderQuote, planRemainder, potsValue, transferFee, useAppStore, walletTotal } from "@/state/store";
+import {
+  appSessionKey,
+  holdingsValue,
+  orderQuote,
+  planRemainder,
+  potsValue,
+  transferFee,
+  useAppStore,
+  walletTotal,
+} from "@/state/store";
 
 const app = () => useAppStore.getState();
 const wallet = () => app().wallets[app().story];
@@ -64,7 +73,11 @@ describe("Full app journeys", () => {
     expect(risk).toBe("Balanced");
     app().updateWallet({ managed: { risk, halal: true }, halal: "yes" });
     expect(wallet().managed).toEqual({ risk: "Balanced", halal: true });
-    expect(managedMix(risk, true).map((part) => part.name)).toEqual(["Sharia-screened equities", "Sukuk", "Gold"]);
+    expect(managedMix(risk, true).map((part) => part.name)).toEqual([
+      "Sharia-screened equities",
+      "Sukuk",
+      "Gold",
+    ]);
     expect(managedMix("Adventurous", false).find((part) => part.name === "Crypto")?.value).toBe(5);
     expect(riskNames[riskIndex({ ...answers, horizon: 0 })]).toBe("Cautious");
   });
@@ -79,7 +92,10 @@ describe("Full app journeys", () => {
     const order = app().placeOrder(asset.ticker, "buy", 50000, "AED");
     expect(order?.amount).toBe(-quote.total);
     expect(wallet().cash).toBe(beforeCash - quote.total);
-    expect(wallet().holdings.find(({ ticker }) => ticker === "ISAC")!.units).toBeCloseTo(beforeUnits + quote.units, 4);
+    expect(wallet().holdings.find(({ ticker }) => ticker === "ISAC")!.units).toBeCloseTo(
+      beforeUnits + quote.units,
+      4,
+    );
     expect(wallet().history[0]).toEqual(order);
     expect(beforeTotal - balance()).toBeCloseTo(quote.execution + quote.conversion, -1);
   });
@@ -101,7 +117,11 @@ describe("Full app journeys", () => {
     expect(app().addCash(7000547, "ADCB")).toBe(true);
     expect(balance()).toBe(before + 7000547);
     expect(app().placeOrder("ISAC", "buy", 6000000, "AED")).not.toBeNull();
-    expect(wallet().history.slice(0, 2).map((entry) => entry.category)).toEqual(["Buy order", "AlTareq"]);
+    expect(
+      wallet()
+        .history.slice(0, 2)
+        .map((entry) => entry.category),
+    ).toEqual(["Buy order", "AlTareq"]);
   });
 
   it("persists changes per persona and resets all settings and both accounts to the seed", async () => {
@@ -110,7 +130,9 @@ describe("Full app journeys", () => {
     app().addCash(45071, "Mashreq");
     app().setPreferences({ hiddenAmounts: true, reduceMotion: true, faceId: false });
     expect(JSON.parse(sessionStorage.getItem(appSessionKey)!).state.story).toBe("farah");
-    expect(JSON.parse(sessionStorage.getItem(appSessionKey)!).state.wallets.farah.cash).toBe(starting.farah.cash + 45071);
+    expect(JSON.parse(sessionStorage.getItem(appSessionKey)!).state.wallets.farah.cash).toBe(
+      starting.farah.cash + 45071,
+    );
     expect(app().wallets.arjun).toEqual(starting.arjun);
     await useAppStore.persist.rehydrate();
     expect(wallet().bank).toBe("Mashreq");
@@ -130,7 +152,11 @@ describe("Accounting and amount presentation", () => {
     expect(app().move("safety", "cash", 3906)).toBe(true);
     expect(app().move("cash", "grow", wallet().cash + 1)).toBe(false);
     expect(balance()).toBe(initial);
-    expect(walletTotal(wallet())).toBe(wallet().cash + holdingsValue(wallet()) + Object.values(wallet().pots).reduce((a, b) => a + b, 0));
+    expect(walletTotal(wallet())).toBe(
+      wallet().cash +
+        holdingsValue(wallet()) +
+        Object.values(wallet().pots).reduce((a, b) => a + b, 0),
+    );
   });
 
   it("keeps the adviser threshold out of an approved Bills, Home or Safety allocation", () => {
@@ -147,10 +173,13 @@ describe("Accounting and amount presentation", () => {
     [18240, true, "+AED 182.40"],
     [-6759, true, "−AED 67.59"],
     [0, true, "AED 0.00"],
-  ] as const)("formats fils with two decimal places and the required sign", (value, signed, expected) => {
-    expect(appMoney(value, "AED", signed).visible).toBe(expected);
-    expect(appMoney(value, "AED", signed).accessible).toContain("UAE dirhams");
-    expect(percentage(1.84)).toBe("+1.84%");
-    expect(percentage(-2.1)).toBe("−2.10%");
-  });
+  ] as const)(
+    "formats fils with two decimal places and the required sign",
+    (value, signed, expected) => {
+      expect(appMoney(value, "AED", signed).visible).toBe(expected);
+      expect(appMoney(value, "AED", signed).accessible).toContain("UAE dirhams");
+      expect(percentage(1.84)).toBe("+1.84%");
+      expect(percentage(-2.1)).toBe("−2.10%");
+    },
+  );
 });

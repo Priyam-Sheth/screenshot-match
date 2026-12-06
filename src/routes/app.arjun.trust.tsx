@@ -2,4 +2,6 @@ import { createFileRoute } from "@tanstack/react-router";
 import { ArjunStart } from "@/components/fintech/payday";
 
 export const Route = createFileRoute("/app/arjun/trust")({ component: Page });
-function Page() { return <ArjunStart stage="trust" />; }
+function Page() {
+  return <ArjunStart stage="trust" />;
+}

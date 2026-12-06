@@ -16,7 +16,7 @@
 .fs-stage { min-block-size: 100dvh; display: grid; place-items: center; background: var(--fs-panel); }
 .fs-stage * { min-inline-size: 0; }
 .fs-device { position: relative; isolation: isolate; overflow: clip; background: var(--fs-surface); inline-size: min(100%, 393px); block-size: min(852px, 100dvh); display: flex; flex-direction: column; }
-.fs-scroll { overflow: auto; overscroll-behavior: contain; flex: 1; background: var(--fs-surface); scroll-padding-block: 4.5rem 5.5rem; scrollbar-width: none; }
+.fs-scroll { overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; flex: 1; background: var(--fs-surface); scroll-padding-block: 4.5rem 5.5rem; scrollbar-width: none; }
 .fs-page { display: grid; align-content: start; gap: 1rem; padding: 0 var(--fs-gutter) 1.5rem; min-block-size: 100%; }
 .fs-page > * { min-inline-size: 0; }
 .fs-page h1, .fs-page h2, .fs-page p, .fs-sheet p, .fs-sheet h2 { margin: 0; }
@@ -125,7 +125,9 @@
 .fs-confirm-thumb { position: absolute; inset-block: 0.25rem; inset-inline-start: calc(0.25rem + (100% - 3.1rem) * var(--progress,0)); display: grid; place-items: center; inline-size: 2.75rem; color: #000; background: #fff; border-radius: 0.75rem; pointer-events: none; }
 .fs-confirm-gesture[data-kind="swipe"] > span:last-child { padding-inline-start: 2.7rem; }
 [data-shell-transparency="reduced"] :is(.fs-nav,.fs-tabs,.fs-sheet,.fs-auth-dialog,.fs-phone-lock) { backdrop-filter: none; background-color: #fff; }
-[data-shell-motion="reduced"] :is(.fs-stage,.fs-sheet,.fs-auth-dialog) * { animation: none !important; transition: none !important; }
+[data-shell-motion="reduced"] :is(.fs-stage,.fs-sheet,.fs-auth-dialog) *,
+[data-shell-motion="reduced"] :is(.fs-stage,.fs-sheet,.fs-auth-dialog) *::before,
+[data-shell-motion="reduced"] :is(.fs-stage,.fs-sheet,.fs-auth-dialog) *::after { animation: none !important; transition: none !important; }
 @media (prefers-reduced-motion: reduce) { .fs-sheet { animation: none; } }
 @media (prefers-reduced-transparency: reduce) { :is(.fs-nav,.fs-tabs,.fs-sheet,.fs-auth-dialog,.fs-phone-lock) { backdrop-filter: none; background-color: #fff; } }
 
@@ -188,5 +190,6 @@
 .fs-timeline li::before { content: ""; position: absolute; inset-inline-start: -1.2rem; inset-block-start: 0.28em; inline-size: 0.54rem; block-size: 0.54rem; border-radius: 50%; background: #fff; border: 2px solid #333; }
 .fs-document { border-radius: 0.75rem; padding: 1rem; border: 1px solid var(--fs-divider); display: grid; gap: 0.75rem; background: white; min-block-size: 12rem; }
 .fs-version { text-align: center; }
+.fs-pdf { inline-size: 100%; block-size: min(60dvh, 30rem); border: 1px solid var(--fs-divider); border-radius: 0.75rem; background: white; }
 .fs-scroll:has(.fs-nav[data-scrolled="true"]) { scroll-padding-block-start: 4rem; }
 [data-shell-motion="reduced"] .fs-sheet { animation: none; }

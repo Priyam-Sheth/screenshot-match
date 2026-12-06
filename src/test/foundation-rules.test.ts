@@ -163,7 +163,11 @@ describe("Approval boundaries and demo settings", () => {
   it("restores an explicitly approved plan without inventing one", () => {
     const state = {
       ...freshDemoSettings(),
-      approvedPlan: { story: "arjun" as const, pots: { ...scenarios.arjun.pots }, leftToSpend: scenarios.arjun.leftToSpend },
+      approvedPlan: {
+        story: "arjun" as const,
+        pots: { ...scenarios.arjun.pots },
+        leftToSpend: scenarios.arjun.leftToSpend,
+      },
     };
     expect(restoreDemoSettings(JSON.stringify(state)).approvedPlan).toEqual(state.approvedPlan);
   });

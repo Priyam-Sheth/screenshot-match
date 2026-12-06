@@ -9,13 +9,20 @@ it("shows the final salary split immediately when the system requests reduced mo
     ...defaultMatchMedia(query),
     matches: query === "(prefers-reduced-motion)",
   }));
-  vi.stubGlobal("IntersectionObserver", class {
-    observe() {}
-    unobserve() {}
-    disconnect() {}
-  });
+  vi.stubGlobal(
+    "IntersectionObserver",
+    class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    },
+  );
   try {
-    const { container } = render(<DemoProvider><PaydaySplit story="arjun" /></DemoProvider>);
+    const { container } = render(
+      <DemoProvider>
+        <PaydaySplit story="arjun" />
+      </DemoProvider>,
+    );
     expect(container.querySelector(".tr-split-salary")).toHaveTextContent("AED 12,000");
     expect(container.querySelector(".tr-split-left")).toHaveStyle({ opacity: "1" });
     expect(screen.getByRole("button", { name: "Replay" })).toBeDisabled();

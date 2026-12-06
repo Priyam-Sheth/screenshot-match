@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { createFileRoute, Outlet, useLocation } from "@tanstack/react-router";
-import { IconContext } from "@phosphor-icons/react";
-import { motion, useReducedMotion } from "framer-motion";
+import { IconContext } from "@phosphor-icons/react/dist/lib/context";
+import { LayoutGroup, motion, useReducedMotion } from "framer-motion";
 import { DeviceFrame } from "@/components/layouts/app-device";
 import { TabBar } from "@/components/layouts/app-tabs";
 import { Banner } from "@/components/ui/app-kit";
@@ -9,6 +9,9 @@ import { useAppStore } from "@/state/store";
 export const Route = createFileRoute("/app")({ component: AppLayout });
 function AppLayout() {
   const path = useLocation({ select: (location) => location.pathname });
+  const restoreSearchFocus = useLocation({
+    select: (location) => location.state.restoreSearchFocus,
+  });
   const banner = useAppStore((state) => state.banner);
   const dismiss = useAppStore((state) => state.dismissBanner);
   const locked = useAppStore((state) => state.locked);
@@ -20,23 +23,50 @@ function AppLayout() {
     const frame = requestAnimationFrame(() => {
       if (document.querySelector('[role="dialog"]')) return;
       document.getElementById("app-content")?.scrollTo(0, 0);
-      const target = document.querySelector<HTMLElement>("#app-content h1:not(.sr-only)") ?? document.getElementById("app-content");
+      const searchTrigger = restoreSearchFocus
+        ? document.querySelector<HTMLElement>('#app-content a[aria-label="Search investments"]')
+        : null;
+      const target =
+        searchTrigger ??
+        document.querySelector<HTMLElement>("#app-content h1:not(.sr-only)") ??
+        document.getElementById("app-content");
       if (target) {
         if (target.matches("h1")) target.tabIndex = -1;
         target.focus({ preventScroll: true });
       }
     });
     return () => cancelAnimationFrame(frame);
-  }, [path, locked]);
+  }, [path, locked, restoreSearchFocus]);
   return (
     <IconContext.Provider value={{ size: 24, weight: "regular" }}>
-      <DeviceFrame navigation={<TabBar path={path} />}
-        notice={!locked && banner ? <Banner title={banner.title} body={banner.body} to={banner.path} onDismiss={dismiss} /> : null}>
-        <motion.div key={path} initial={still ? false : { x: 16 }} animate={{ x: 0 }}
-          transition={still ? { duration: 0 } : { type: "spring", stiffness: 380, damping: 38, duration: 0.35 }}>
-          <Outlet />
-        </motion.div>
-      </DeviceFrame>
+      <LayoutGroup id="payday-pots">
+        <DeviceFrame
+          navigation={<TabBar path={path} />}
+          notice={
+            !locked && banner ? (
+              <Banner
+                title={banner.title}
+                body={banner.body}
+                to={banner.path}
+                onDismiss={dismiss}
+              />
+            ) : null
+          }
+        >
+          <motion.div
+            key={path}
+            initial={still || locked ? false : { x: 16 }}
+            animate={{ x: 0 }}
+            transition={
+              still
+                ? { duration: 0 }
+                : { type: "spring", stiffness: 380, damping: 38, duration: 0.35 }
+            }
+          >
+            <Outlet />
+          </motion.div>
+        </DeviceFrame>
+      </LayoutGroup>
     </IconContext.Provider>
   );
 }

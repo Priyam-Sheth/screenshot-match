@@ -2,4 +2,6 @@ import { createFileRoute } from "@tanstack/react-router";
 import { FarahConnect } from "@/components/fintech/payday";
 
 export const Route = createFileRoute("/app/farah/payday")({ component: Page });
-function Page() { return <FarahConnect stage="payday" />; }
+function Page() {
+  return <FarahConnect stage="payday" />;
+}

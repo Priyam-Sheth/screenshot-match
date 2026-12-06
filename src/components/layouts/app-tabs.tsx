@@ -1,4 +1,8 @@
-import { CalendarCheck, ChartLineUp, CreditCard, House, UserCircle } from "@phosphor-icons/react";
+import { CalendarCheck } from "@phosphor-icons/react/dist/csr/CalendarCheck";
+import { ChartLineUp } from "@phosphor-icons/react/dist/csr/ChartLineUp";
+import { CreditCard } from "@phosphor-icons/react/dist/csr/CreditCard";
+import { House } from "@phosphor-icons/react/dist/csr/House";
+import { UserCircle } from "@phosphor-icons/react/dist/csr/UserCircle";
 import { Link } from "@tanstack/react-router";
 
 const tabs = [
@@ -12,13 +16,18 @@ export function TabBar({ path }: { path: string }) {
   return (
     <nav className="fs-tabs" aria-label="App tabs">
       {tabs.map(({ label, to, icon: Icon }) => {
-        const active = path === to || path.startsWith(to + "/") ||
+        const active =
+          path === to ||
+          path.startsWith(to + "/") ||
           (label === "Payday" && /^\/app\/(arjun|farah)\//.test(path)) ||
           (label === "Profile" && path.startsWith("/app/settings")) ||
           (label === "Payments" && path === "/app/activity");
-        return <Link to={to} key={label} aria-current={active ? "page" : undefined}>
-          <Icon size={24} weight={active ? "fill" : "regular"} aria-hidden="true" /><span>{label}</span>
-        </Link>;
+        return (
+          <Link to={to} key={label} aria-current={active ? "page" : undefined}>
+            <Icon size={24} weight={active ? "fill" : "regular"} aria-hidden="true" />
+            <span>{label}</span>
+          </Link>
+        );
       })}
     </nav>
   );

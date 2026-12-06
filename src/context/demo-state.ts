@@ -1,4 +1,12 @@
-import { defaultLimits, scenarios, type Fils, type HalalChoice, type Limits, type PotId, type Story } from "@/data/scenarios";
+import {
+  defaultLimits,
+  scenarios,
+  type Fils,
+  type HalalChoice,
+  type Limits,
+  type PotId,
+  type Story,
+} from "@/data/scenarios";
 import { restoreArjunAnswers, type ArjunAnswers } from "@/data/arjun-questions";
 export function defaultProtectedItems(): ProtectedItem[] {
   return scenarios.farah.protected.map((item, index) => ({
@@ -64,13 +72,19 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 function isStory(value: unknown): value is Story {
   return value === "arjun" || value === "farah";
 }
-const isFils = (v: unknown): v is Fils => typeof v === "number" && Number.isSafeInteger(v) && v >= 0;
+const isFils = (v: unknown): v is Fils =>
+  typeof v === "number" && Number.isSafeInteger(v) && v >= 0;
 function restoreLimits(value: unknown): Limits {
   if (!isRecord(value)) return { ...defaultLimits };
   return {
     aloneUpTo: isFils(value["aloneUpTo"]) ? value["aloneUpTo"] : defaultLimits.aloneUpTo,
-    growAlwaysAsks: typeof value["growAlwaysAsks"] === "boolean" ? value["growAlwaysAsks"] : defaultLimits.growAlwaysAsks,
-    adviserAbove: isFils(value["adviserAbove"]) ? value["adviserAbove"] : defaultLimits.adviserAbove,
+    growAlwaysAsks:
+      typeof value["growAlwaysAsks"] === "boolean"
+        ? value["growAlwaysAsks"]
+        : defaultLimits.growAlwaysAsks,
+    adviserAbove: isFils(value["adviserAbove"])
+      ? value["adviserAbove"]
+      : defaultLimits.adviserAbove,
   };
 }
 function isPlanAmounts(value: unknown): value is PlanAmounts {
@@ -93,7 +107,12 @@ function restoreDrafts(value: unknown): Partial<Record<Story, PlanAmounts>> {
 function restoreProtected(value: unknown): ProtectedItem[] {
   if (!Array.isArray(value)) return defaultProtectedItems();
   const ok = value.every(
-    (i) => isRecord(i) && typeof i["id"] === "string" && typeof i["name"] === "string" && isFils(i["amount"]) && typeof i["on"] === "boolean",
+    (i) =>
+      isRecord(i) &&
+      typeof i["id"] === "string" &&
+      typeof i["name"] === "string" &&
+      isFils(i["amount"]) &&
+      typeof i["on"] === "boolean",
   );
   return ok ? (value as ProtectedItem[]) : defaultProtectedItems();
 }
@@ -123,7 +142,9 @@ export function restoreDemoSettings(raw: string | null): DemoSettings {
       drafts: restoreDrafts(value["drafts"]),
       protectedItems: restoreProtected(value["protectedItems"]),
       connection:
-        value["connection"] === "altareq" || value["connection"] === "manual" ? value["connection"] : null,
+        value["connection"] === "altareq" || value["connection"] === "manual"
+          ? value["connection"]
+          : null,
       arjunAnswers: restoreArjunAnswers(value["arjunAnswers"]),
       limits: restoreLimits(value["limits"]),
       copilotPaused: value["copilotPaused"] === true,

@@ -11,7 +11,9 @@ export function Outcomes({ monthlyGrow }: { monthlyGrow: Fils }) {
   ];
   return (
     <div className="tr-white-card">
-      <p className="tr-outcome-paid">You pay in <Money amount={outcomes.paidIn} /></p>
+      <p className="tr-outcome-paid">
+        You pay in <Money amount={outcomes.paidIn} />
+      </p>
       <ul className="tr-outcome-rows">
         {rows.map(({ name, outcome, className, symbol }) => (
           <li key={name} className="tr-outcome-row">
@@ -24,7 +26,9 @@ export function Outcomes({ monthlyGrow }: { monthlyGrow: Fils }) {
           </li>
         ))}
       </ul>
-      <p className="tr-footnote"><span>Illustrative. Past ranges, not a forecast.</span> <ExampleTag /></p>
+      <p className="tr-footnote">
+        <span>Illustrative. Past ranges, not a forecast.</span> <ExampleTag />
+      </p>
     </div>
   );
 }

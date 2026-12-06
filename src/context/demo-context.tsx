@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import { LiveRegion } from "@/components/foundation/primitives";
 import {
   demoSessionKey,
@@ -37,9 +37,13 @@ export function DemoProvider({ children }: { children: ReactNode }) {
     html.dataset["reduceTransparency"] = String(settings.reduceTransparency);
     html.style.setProperty("--text-scale", String(settings.textSize / 100));
   }, [settings, hydrated]);
+  const updateSettings = useCallback(
+    (patch: Partial<DemoSettings>) => setSettings((previous) => ({ ...previous, ...patch })),
+    [],
+  );
   const value: DemoContextValue = {
     settings,
-    updateSettings: (patch) => setSettings((previous) => ({ ...previous, ...patch })),
+    updateSettings,
     resetDemo: () => {
       setSettings(freshDemoSettings());
       setAnnouncement("Demo reset");

@@ -20,7 +20,11 @@ afterEach(() => {
 
 describe("Arjun's starter plan", () => {
   it("uses a zero-investment cash recommendation when the money is needed within a year", () => {
-    const questions = render(<DemoProvider><QuestionsScreen /></DemoProvider>);
+    const questions = render(
+      <DemoProvider>
+        <QuestionsScreen />
+      </DemoProvider>,
+    );
     fireEvent.click(screen.getByRole("radio", { name: "A safety net" }));
     fireEvent.click(screen.getByRole("button", { name: "Next" }));
     fireEvent.click(screen.getByRole("radio", { name: "Within a year" }));
@@ -30,7 +34,11 @@ describe("Arjun's starter plan", () => {
     expect(navigate).toHaveBeenCalledWith({ to: "/app/arjun/starter" });
     questions.unmount();
 
-    render(<DemoProvider><StarterScreen /></DemoProvider>);
+    render(
+      <DemoProvider>
+        <StarterScreen />
+      </DemoProvider>,
+    );
     expect(screen.getByText("Money you need within a year is safer in cash.")).toBeVisible();
     const saved = JSON.parse(sessionStorage.getItem(demoSessionKey)!);
     expect(saved.drafts.arjun.pots.grow).toBe(0);
@@ -39,7 +47,11 @@ describe("Arjun's starter plan", () => {
   });
 
   it("keeps the slider and stepper in sync and recalculates fees, outcomes and leftover salary", () => {
-    render(<DemoProvider><StarterScreen /></DemoProvider>);
+    render(
+      <DemoProvider>
+        <StarterScreen />
+      </DemoProvider>,
+    );
     fireEvent.click(screen.getByRole("button", { name: "Increase Grow in AED" }));
     expect(screen.getByRole("slider")).toHaveValue("250");
     fireEvent.change(screen.getByRole("slider"), { target: { value: "500" } });

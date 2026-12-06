@@ -1,5 +1,6 @@
 import { useId, useRef, useState, type HTMLAttributes, type ReactNode } from "react";
-import { Minus, Plus } from "@phosphor-icons/react";
+import { Minus } from "@phosphor-icons/react/dist/csr/Minus";
+import { Plus } from "@phosphor-icons/react/dist/csr/Plus";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -93,21 +94,36 @@ export function Sheet({
   return (
     <Dialog defaultOpen={defaultOpen} {...controlled} {...(onOpenChange ? { onOpenChange } : {})}>
       {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
-      <DialogContent variant="bottom" {...(description ? {} : { "aria-describedby": undefined })}
+      <DialogContent
+        variant="bottom"
+        {...(description ? {} : { "aria-describedby": undefined })}
         onOpenAutoFocus={(event) => {
-          previousFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+          previousFocus.current =
+            document.activeElement instanceof HTMLElement ? document.activeElement : null;
           event.preventDefault();
           heading.current?.focus();
         }}
         onCloseAutoFocus={(event) => {
-          if (!trigger && previousFocus.current?.isConnected && previousFocus.current !== document.body) {
+          if (
+            !trigger &&
+            previousFocus.current?.isConnected &&
+            previousFocus.current !== document.body
+          ) {
             event.preventDefault();
             previousFocus.current.focus();
           }
-        }}>
-        <DialogTitle asChild>{headingLevel === "h1"
-          ? <h1 ref={heading} tabIndex={-1}>{title}</h1>
-          : <h2 ref={heading} tabIndex={-1}>{title}</h2>}
+        }}
+      >
+        <DialogTitle asChild>
+          {headingLevel === "h1" ? (
+            <h1 ref={heading} tabIndex={-1}>
+              {title}
+            </h1>
+          ) : (
+            <h2 ref={heading} tabIndex={-1}>
+              {title}
+            </h2>
+          )}
         </DialogTitle>
         {description && <DialogDescription>{description}</DialogDescription>}
         {children}

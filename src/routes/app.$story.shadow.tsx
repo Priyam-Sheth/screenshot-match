@@ -2,4 +2,6 @@ import { createFileRoute } from "@tanstack/react-router";
 import { StoryProposal } from "@/components/fintech/payday";
 
 export const Route = createFileRoute("/app/$story/shadow")({ component: Page });
-function Page() { return <StoryProposal story={Route.useParams().story} view="trial" />; }
+function Page() {
+  return <StoryProposal story={Route.useParams().story} view="trial" />;
+}

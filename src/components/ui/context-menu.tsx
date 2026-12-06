@@ -1,6 +1,8 @@
 import * as React from "react";
 import * as ContextMenuPrimitive from "@radix-ui/react-context-menu";
-import { Check, CaretRight as ChevronRight, Circle } from "@phosphor-icons/react";
+import { Check } from "@phosphor-icons/react/dist/csr/Check";
+import { CaretRight as ChevronRight } from "@phosphor-icons/react/dist/csr/CaretRight";
+import { Circle } from "@phosphor-icons/react/dist/csr/Circle";
 
 import { cn } from "@/lib/utils";
 

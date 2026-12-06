@@ -1,7 +1,7 @@
 import * as React from "react";
 import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
-import { SidebarSimple as PanelLeft } from "@phosphor-icons/react";
+import { SidebarSimple as PanelLeft } from "@phosphor-icons/react/dist/csr/SidebarSimple";
 
 import { useIsMobile } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";

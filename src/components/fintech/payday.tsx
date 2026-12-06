@@ -1,68 +1,168 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { Check } from "@phosphor-icons/react";
+import { Check } from "@phosphor-icons/react/dist/csr/Check";
 import { motion } from "framer-motion";
 import { FaceDialog } from "@/components/layouts/app-device";
 import { Outcomes } from "@/components/foundation/outcomes";
 import { TrustRows } from "@/components/foundation/trust-rows";
-import { AmountText, Button, Group, HoldToConfirm, ListRow, SegmentedControl, Sheet, Skeleton, Stepper, Switch } from "@/components/ui/app-kit";
+import {
+  AmountText,
+  Button,
+  Group,
+  HoldToConfirm,
+  ListRow,
+  SegmentedControl,
+  Sheet,
+  Skeleton,
+  Stepper,
+  Switch,
+} from "@/components/ui/app-kit";
 import { banks, currencyRates, potIds, potWhy } from "@/data/app-demo";
-import { calculateFees, fundFor, potNames, scenarios, type HalalChoice, type PotId, type Story } from "@/data/scenarios";
-import { planRemainder, potsValue, remittanceAmount, transferFee, useAppStore, useWallet } from "@/state/store";
+import {
+  calculateFees,
+  fundFor,
+  potNames,
+  scenarios,
+  type HalalChoice,
+  type PotId,
+  type Story,
+} from "@/data/scenarios";
+import {
+  planRemainder,
+  potsValue,
+  remittanceAmount,
+  transferFee,
+  useAppStore,
+  useWallet,
+} from "@/state/store";
 import { Action, DetailLine, Screen } from "./shared";
 
 const potTones = ["#151515", "#535b62", "#7d776d", "#8d9a8b", "#d0d0d0"];
 const paidDates = ["28 Nov 2026", "28 Oct 2026", "28 Sep 2026"] as const;
-function PaydayRing({ title, salary, values }: { title: string; salary: number; values: number[] }) {
+function PaydayRing({
+  title,
+  salary,
+  values,
+}: {
+  title: string;
+  salary: number;
+  values: number[];
+}) {
   const reduced = useAppStore((state) => state.reduceMotion);
   const hidden = useAppStore((state) => state.hiddenAmounts);
-  const description = hidden ? "Salary split. Amounts hidden." : [...potIds, "leftToSpend"].map((item, index) => {
-    const name = item === "leftToSpend" ? "Left to spend" : potNames[item as PotId];
-    return `${name} ${Math.round(values[index]! * 100 / salary)}%`;
-  }).join(", ");
+  const description = hidden
+    ? "Salary split. Amounts hidden."
+    : [...potIds, "leftToSpend"]
+        .map((item, index) => {
+          const name = item === "leftToSpend" ? "Left to spend" : potNames[item as PotId];
+          return `${name} ${Math.round((values[index]! * 100) / salary)}%`;
+        })
+        .join(", ");
   let offset = 0;
-  return <motion.div className="fs-payday-ring" {...(!reduced ? { layoutId: "allocation" } : {})}>
-    <svg viewBox="0 0 180 180" role="img" aria-label={description}>
-      {values.map((amount, index) => {
-        const ratio = amount * 100 / salary;
-        const start = offset;
-        offset += ratio;
-        return ratio > 0 && <circle key={index} cx="90" cy="90" r="77" fill="none" stroke={potTones[index]} strokeWidth="12" pathLength="100"
-          strokeDasharray={`${Math.max(0, ratio - 0.6)} ${Math.min(100, 100 - ratio + 0.6)}`}
-          strokeDashoffset={-start} transform="rotate(-90 90 90)" />;
-      })}
-    </svg>
-    <span><small>{title}</small><strong><AmountText value={salary} /></strong></span>
-    <ul className="sr-only"><li>{description}</li></ul>
-  </motion.div>;
+  return (
+    <motion.div className="fs-payday-ring" {...(!reduced ? { layoutId: "allocation" } : {})}>
+      <svg viewBox="0 0 180 180" role="img" aria-label={description}>
+        {values.map((amount, index) => {
+          const ratio = (amount * 100) / salary;
+          const start = offset;
+          offset += ratio;
+          return (
+            ratio > 0 && (
+              <circle
+                key={index}
+                cx="90"
+                cy="90"
+                r="77"
+                fill="none"
+                stroke={potTones[index]}
+                strokeWidth="12"
+                pathLength="100"
+                strokeDasharray={`${Math.max(0, ratio - 0.6)} ${Math.min(100, 100 - ratio + 0.6)}`}
+                strokeDashoffset={-start}
+                transform="rotate(-90 90 90)"
+              />
+            )
+          );
+        })}
+      </svg>
+      <span>
+        <small>{title}</small>
+        <strong>
+          <AmountText value={salary} />
+        </strong>
+      </span>
+      <ul className="sr-only">
+        <li>{description}</li>
+      </ul>
+    </motion.div>
+  );
 }
 export function Payday() {
   const wallet = useWallet();
   const story = useAppStore((state) => state.story);
-  return <Screen title="Payday">
-    <Group title="December">
-      <ListRow title={wallet.approved ? "December plan approved" : "Plan ready"} subtitle={wallet.skipped ? "January skipped" : "28 Dec 2026"}
-        trailing={<AmountText value={scenarios[story].salary} />} to="/app/payday/proposal" />
-      {story === "farah" && !wallet.connected && <ListRow title="Connect salary account" to="/app/farah/connect" />}
-      {story === "arjun" && <ListRow title="Set up your starter plan" to="/app/arjun/trust" />}
-    </Group>
-    {!wallet.approved && <Action to="/app/payday/proposal">Review plan</Action>}
-    <Group title="History">{paidDates.map((date, index) => <ListRow key={date} title={date} subtitle="Salary split"
-      trailing={<AmountText value={scenarios[story].salary} />} to={`/app/payday/history/${index}`} />)}</Group>
-    <Group title="Limits"><ListRow title="Set your limits" to="/app/payday/limits" /></Group>
-  </Screen>;
+  return (
+    <Screen title="Payday">
+      <Group title="December">
+        <ListRow
+          title={wallet.approved ? "December plan approved" : "Plan ready"}
+          subtitle={wallet.skipped ? "January skipped" : "28 Dec 2026"}
+          trailing={<AmountText value={scenarios[story].salary} />}
+          to="/app/payday/proposal"
+        />
+        {story === "farah" && !wallet.connected && (
+          <ListRow title="Connect salary account" to="/app/farah/connect" />
+        )}
+        {story === "arjun" && <ListRow title="Set up your starter plan" to="/app/arjun/trust" />}
+      </Group>
+      {!wallet.approved && <Action to="/app/payday/proposal">Review plan</Action>}
+      <Group title="History">
+        {paidDates.map((date, index) => (
+          <ListRow
+            key={date}
+            title={date}
+            subtitle="Salary split"
+            trailing={<AmountText value={scenarios[story].salary} />}
+            to={`/app/payday/history/${index}`}
+          />
+        ))}
+      </Group>
+      <Group title="Limits">
+        <ListRow title="Set your limits" to="/app/payday/limits" />
+      </Group>
+    </Screen>
+  );
 }
 function PlanFees({ grow, send }: { grow: number; send: boolean }) {
   const fees = calculateFees(grow);
-  return <dl className="fs-block">
-    <DetailLine label="Plan fee"><AmountText value={fees.plan} /></DetailLine>
-    <DetailLine label="Currency conversion"><AmountText value={fees.conversion} /></DetailLine>
-    <DetailLine label="Fund cost this month"><AmountText value={fees.fund} /></DetailLine>
-    {send && <DetailLine label="Transfer fee"><AmountText value={transferFee} /></DetailLine>}
-    <DetailLine label="Total fees · Example"><strong><AmountText value={fees.total + (send ? transferFee : 0)} /></strong></DetailLine>
-  </dl>;
+  return (
+    <dl className="fs-block">
+      <DetailLine label="Plan fee">
+        <AmountText value={fees.plan} />
+      </DetailLine>
+      <DetailLine label="Currency conversion">
+        <AmountText value={fees.conversion} />
+      </DetailLine>
+      <DetailLine label="Fund cost this month">
+        <AmountText value={fees.fund} />
+      </DetailLine>
+      {send && (
+        <DetailLine label="Transfer fee">
+          <AmountText value={transferFee} />
+        </DetailLine>
+      )}
+      <DetailLine label="Total fees · Example">
+        <strong>
+          <AmountText value={fees.total + (send ? transferFee : 0)} />
+        </strong>
+      </DetailLine>
+    </dl>
+  );
 }
-export function Proposal({ view = "proposal" }: { view?: "proposal" | "review" | "trial" | "done" }) {
+export function Proposal({
+  view = "proposal",
+}: {
+  view?: "proposal" | "review" | "trial" | "done";
+}) {
   const story = useAppStore((state) => state.story);
   const wallet = useWallet();
   const scenario = scenarios[story];
@@ -75,129 +175,373 @@ export function Proposal({ view = "proposal" }: { view?: "proposal" | "review" |
   const navigate = useNavigate();
   const values = [...potIds.map((id) => wallet.draft[id]), remainder];
   const limit = wallet.draft.grow > wallet.limits.adviserAbove;
-  const insufficient = wallet.cash < potsValue(wallet.draft) + (wallet.sendingHome ? transferFee : 0);
+  const insufficient =
+    wallet.cash < potsValue(wallet.draft) + (wallet.sendingHome ? transferFee : 0);
   const open = view === "proposal";
   const review = view === "review";
   const trial = view === "trial";
   const approved = wallet.approved;
-  const heading = approved ? "December plan approved" : review ? "Review plan" : trial ? "30 days with AED 0" : "December plan";
+  const heading = approved
+    ? "December plan approved"
+    : review
+      ? "Review plan"
+      : trial
+        ? "30 days with AED 0"
+        : "December plan";
   const target = () => {
-    if (useAppStore.getState().approvePlan()) { setFace(false); void navigate({ to: "/app/payday/done" }); }
-    else { setFace(false); setError("The plan was not approved. Review the cash balance and limits."); }
+    if (useAppStore.getState().approvePlan()) {
+      setFace(false);
+      void navigate({ to: "/app/payday/done" });
+    } else {
+      setFace(false);
+      setError("The plan was not approved. Review the cash balance and limits.");
+    }
   };
-  return <Screen title={heading} back={open ? "/app/payday" : "/app/payday/proposal"}>
-    <PaydayRing title={approved ? "Split" : "Salary"} salary={scenario.salary} values={values} />
-    <Group>{potIds.map((pot) => <ListRow key={pot} title={potNames[pot]}
-      subtitle={pot === "grow" && wallet.managed ? `Grow → ${wallet.managed.risk} portfolio` :
-        pot === "grow" && !wallet.draft.grow ? "Keep as cash" : potWhy[pot]}
-      trailing={<AmountText value={wallet.draft[pot]} />}
-      leading={<span className="fs-pot-dot" style={{ background: potTones[potIds.indexOf(pot)] }} aria-hidden="true" />}
-      onClick={open && !approved ? () => setEdit(pot) : undefined} arrow={open && !approved} />)}
-      <ListRow title="Left to spend" trailing={<AmountText value={remainder} roll />} />
-    </Group>
-    {story === "farah" && <Group title="Protected expenses">
-      {scenario.protected.map((item) => <ListRow key={item.name} title={item.name} subtitle={item.note}
-        trailing={<AmountText value={item.amount} />} />)}
-    </Group>}
-    {recipient && !trial && <section className="fs-block">
-      {open && !approved ? <label className="fs-control-switch"><strong>Send home</strong>
-        <Switch checked={wallet.sendingHome} onCheckedChange={(sendingHome) => useAppStore.getState().updateWallet({ sendingHome })} />
-      </label> : wallet.sendingHome && <strong>Send home</strong>}
-      {wallet.sendingHome && <dl className="fs-block">
-        <DetailLine label="Recipient">{recipient.name}</DetailLine><DetailLine label="You send"><AmountText value={send} /></DetailLine>
-        <DetailLine label={`${recipient.relationship} receives · Example rate`}><AmountText value={Math.round(send * currencyRates[recipient.currency])} currency={recipient.currency} /></DetailLine>
-        <DetailLine label="Transfer fee"><AmountText value={transferFee} /></DetailLine>
-      </dl>}
-    </section>}
-    {trial && <><p className="fs-muted">Nothing has moved.</p><ol className="fs-timeline"><li>Payday</li><li>Rent</li>
-      {story === "farah" && <li>School fees</li>}<li>Mid-month check</li><li>Next payday</li></ol></>}
-    {review && !approved && <>
-      <PlanFees grow={wallet.draft.grow} send={wallet.sendingHome} />
-      <p className={limit ? "fs-error" : "fs-muted"}>{limit ? "Above your limits: this goes to your adviser" : "Within your limits"}</p>
-      {insufficient && <><p className="fs-error">Not enough cash. You have <AmountText value={wallet.cash} /> available.</p>
-        <Action to="/app/payments/add" secondary>Add money</Action></>}
-      {error && <p className="fs-error" role="alert">{error}</p>}
-      <HoldToConfirm label="Approve plan" onConfirm={() => setFace(true)} disabled={limit || insufficient} />
-      {face && <FaceDialog onCancel={() => setFace(false)} onConfirm={target} />}
-    </>}
-    {approved ? <div className="fs-actions"><Action to="/app/home">Done</Action>
-      {wallet.transfers[0] && <Action to={`/app/payments/tracking/${wallet.transfers[0].id}`} secondary>Track transfer</Action>}</div> :
-      open ? <div className="fs-actions"><Action to="/app/payday/trial" secondary>Try with AED 0</Action><Action to="/app/payday/review">Review</Action></div>
-        : trial || view === "done" ? <Action to="/app/payday/review">Review plan</Action> : null}
-    <Sheet title={edit ? `Edit ${potNames[edit]}` : "Edit pot"} open={edit !== null} onOpenChange={(show) => { if (!show) setEdit(null); }}>
-      {edit && <>
-        <Stepper label={`${potNames[edit]} in AED`} value={wallet.draft[edit] / 100}
-          min={story === "farah" && (edit === "home" || edit === "bills") ? scenario.pots[edit] / 100 : 0}
-          max={(wallet.draft[edit] + remainder) / 100} step={0.01}
-          onChange={(amount) => useAppStore.getState().updatePot(edit, Math.round(amount * 100))} />
-        <p>Left to spend <AmountText value={remainder} roll /></p>
-        <Button onClick={() => setEdit(null)}>Done</Button>
-      </>}
-    </Sheet>
-  </Screen>;
+  return (
+    <Screen title={heading} back={open ? "/app/payday" : "/app/payday/proposal"}>
+      <PaydayRing title={approved ? "Split" : "Salary"} salary={scenario.salary} values={values} />
+      <Group>
+        {potIds.map((pot) => (
+          <ListRow
+            key={pot}
+            title={potNames[pot]}
+            subtitle={
+              pot === "grow" && wallet.managed
+                ? `Grow → ${wallet.managed.risk} portfolio`
+                : pot === "grow" && !wallet.draft.grow
+                  ? "Keep as cash"
+                  : potWhy[pot]
+            }
+            trailing={<AmountText value={wallet.draft[pot]} />}
+            leading={
+              <span
+                className="fs-pot-dot"
+                style={{ background: potTones[potIds.indexOf(pot)] }}
+                aria-hidden="true"
+              />
+            }
+            onClick={open && !approved ? () => setEdit(pot) : undefined}
+            arrow={open && !approved}
+          />
+        ))}
+        <ListRow title="Left to spend" trailing={<AmountText value={remainder} roll />} />
+      </Group>
+      {story === "farah" && (
+        <Group title="Protected expenses">
+          {scenario.protected.map((item) => (
+            <ListRow
+              key={item.name}
+              title={item.name}
+              subtitle={item.note}
+              trailing={<AmountText value={item.amount} />}
+            />
+          ))}
+        </Group>
+      )}
+      {recipient && !trial && (
+        <section className="fs-block">
+          {open && !approved ? (
+            <label className="fs-control-switch">
+              <strong>Send home</strong>
+              <Switch
+                checked={wallet.sendingHome}
+                onCheckedChange={(sendingHome) =>
+                  useAppStore.getState().updateWallet({ sendingHome })
+                }
+              />
+            </label>
+          ) : (
+            wallet.sendingHome && <strong>Send home</strong>
+          )}
+          {wallet.sendingHome && (
+            <dl className="fs-block">
+              <DetailLine label="Recipient">{recipient.name}</DetailLine>
+              <DetailLine label="You send">
+                <AmountText value={send} />
+              </DetailLine>
+              <DetailLine label={`${recipient.relationship} receives · Example rate`}>
+                <AmountText
+                  value={Math.round(send * currencyRates[recipient.currency])}
+                  currency={recipient.currency}
+                />
+              </DetailLine>
+              <DetailLine label="Transfer fee">
+                <AmountText value={transferFee} />
+              </DetailLine>
+            </dl>
+          )}
+        </section>
+      )}
+      {trial && (
+        <>
+          <p className="fs-muted">Nothing has moved.</p>
+          <ol className="fs-timeline">
+            <li>Payday</li>
+            <li>Rent</li>
+            {story === "farah" && <li>School fees</li>}
+            <li>Mid-month check</li>
+            <li>Next payday</li>
+          </ol>
+        </>
+      )}
+      {review && !approved && (
+        <>
+          <PlanFees grow={wallet.draft.grow} send={wallet.sendingHome} />
+          <p className={limit ? "fs-error" : "fs-muted"}>
+            {limit ? "Above your limits: this goes to your adviser" : "Within your limits"}
+          </p>
+          {insufficient && (
+            <>
+              <p className="fs-error">
+                Not enough cash. You have <AmountText value={wallet.cash} /> available.
+              </p>
+              <Action to="/app/payments/add" secondary>
+                Add money
+              </Action>
+            </>
+          )}
+          {error && (
+            <p className="fs-error" role="alert">
+              {error}
+            </p>
+          )}
+          <HoldToConfirm
+            label="Approve plan"
+            onConfirm={() => setFace(true)}
+            disabled={limit || insufficient}
+          />
+          {face && <FaceDialog onCancel={() => setFace(false)} onConfirm={target} />}
+        </>
+      )}
+      {approved ? (
+        <div className="fs-actions">
+          <Action to="/app/home">Done</Action>
+          {wallet.transfers[0] && (
+            <Action to={`/app/payments/tracking/${wallet.transfers[0].id}`} secondary>
+              Track transfer
+            </Action>
+          )}
+        </div>
+      ) : open ? (
+        <div className="fs-actions">
+          <Action to="/app/payday/trial" secondary>
+            Try with AED 0
+          </Action>
+          <Action to="/app/payday/review">Review</Action>
+        </div>
+      ) : trial || view === "done" ? (
+        <Action to="/app/payday/review">Review plan</Action>
+      ) : null}
+      <Sheet
+        title={edit ? `Edit ${potNames[edit]}` : "Edit pot"}
+        open={edit !== null}
+        onOpenChange={(show) => {
+          if (!show) setEdit(null);
+        }}
+      >
+        {edit && (
+          <>
+            <Stepper
+              label={`${potNames[edit]} in AED`}
+              value={wallet.draft[edit] / 100}
+              min={
+                story === "farah" && (edit === "home" || edit === "bills")
+                  ? scenario.pots[edit] / 100
+                  : 0
+              }
+              max={(wallet.draft[edit] + remainder) / 100}
+              step={0.01}
+              onChange={(amount) =>
+                useAppStore.getState().updatePot(edit, Math.round(amount * 100))
+              }
+            />
+            <p>
+              Left to spend <AmountText value={remainder} roll />
+            </p>
+            <Button onClick={() => setEdit(null)}>Done</Button>
+          </>
+        )}
+      </Sheet>
+    </Screen>
+  );
 }
-export function StoryProposal({ story, view }: { story: string; view: "proposal" | "review" | "trial" }) {
-  useEffect(() => { if (story === "arjun" || story === "farah") useAppStore.getState().setStory(story); }, [story]);
-  return story === "arjun" || story === "farah" ? <Proposal view={view} /> :
-    <Screen title="Plan unavailable" back="/app/payday"><Action to="/app/payday">See plans</Action></Screen>;
+export function StoryProposal({
+  story,
+  view,
+}: {
+  story: string;
+  view: "proposal" | "review" | "trial";
+}) {
+  useEffect(() => {
+    if (story === "arjun" || story === "farah") useAppStore.getState().setStory(story);
+  }, [story]);
+  return story === "arjun" || story === "farah" ? (
+    <Proposal view={view} />
+  ) : (
+    <Screen title="Plan unavailable" back="/app/payday">
+      <Action to="/app/payday">See plans</Action>
+    </Screen>
+  );
 }
 export function PaydayHistory({ index }: { index: string }) {
   const story = useAppStore((state) => state.story);
   const scenario = scenarios[story];
   const date = paidDates[Number(index)] ?? paidDates[0];
-  return <Screen title={date} back="/app/payday">
-    <PaydayRing title="Salary" salary={scenario.salary} values={[...potIds.map((pot) => scenario.pots[pot]), scenario.leftToSpend]} />
-    <Group>{potIds.map((item) => <ListRow key={item} title={potNames[item]} trailing={<AmountText value={scenario.pots[item]} />} />)}
-      <ListRow title="Left to spend" trailing={<AmountText value={scenario.leftToSpend} />} /></Group>
-  </Screen>;
+  return (
+    <Screen title={date} back="/app/payday">
+      <PaydayRing
+        title="Salary"
+        salary={scenario.salary}
+        values={[...potIds.map((pot) => scenario.pots[pot]), scenario.leftToSpend]}
+      />
+      <Group>
+        {potIds.map((item) => (
+          <ListRow
+            key={item}
+            title={potNames[item]}
+            trailing={<AmountText value={scenario.pots[item]} />}
+          />
+        ))}
+        <ListRow title="Left to spend" trailing={<AmountText value={scenario.leftToSpend} />} />
+      </Group>
+    </Screen>
+  );
 }
 export function Limits() {
   const { limits } = useWallet();
   const [draft, setDraft] = useState(limits);
   const [confirm, setConfirm] = useState(false);
   const [saved, setSaved] = useState(false);
-  return <Screen title="What the app can do alone" back="/app/payday">
-    <Stepper label="Move money between pots in AED" value={draft.aloneUpTo / 100} min={0} max={100000} step={1}
-      onChange={(value) => { setSaved(false); setDraft({ ...draft, aloneUpTo: value * 100 }); }} />
-    <label className="fs-control-switch">Always ask before adding to Grow<Switch checked={draft.growAlwaysAsks}
-      onCheckedChange={(growAlwaysAsks) => { setSaved(false); setDraft({ ...draft, growAlwaysAsks }); }} /></label>
-    <Stepper label="Goes to my adviser above AED" value={draft.adviserAbove / 100} min={0} max={100000} step={1}
-      onChange={(value) => { setSaved(false); setDraft({ ...draft, adviserAbove: value * 100 }); }} />
-    <p className="fs-muted" role="status">Single Grow investments and copilot moves above <AmountText value={draft.adviserAbove} /> go to your adviser.</p>
-    <p className="fs-muted">Your adviser (assigned at launch)</p>
-    <Button onClick={() => setConfirm(true)}>{saved ? <><Check /> Limits saved</> : "Save limits"}</Button>
-    {confirm && <FaceDialog onCancel={() => setConfirm(false)} onConfirm={() => {
-      useAppStore.getState().updateWallet({ limits: draft }); setConfirm(false); setSaved(true);
-    }} />}
-  </Screen>;
+  return (
+    <Screen title="What the app can do alone" back="/app/payday">
+      <Stepper
+        label="Move money between pots in AED"
+        value={draft.aloneUpTo / 100}
+        min={0}
+        max={100000}
+        step={1}
+        onChange={(value) => {
+          setSaved(false);
+          setDraft({ ...draft, aloneUpTo: value * 100 });
+        }}
+      />
+      <label className="fs-control-switch">
+        Always ask before adding to Grow
+        <Switch
+          checked={draft.growAlwaysAsks}
+          onCheckedChange={(growAlwaysAsks) => {
+            setSaved(false);
+            setDraft({ ...draft, growAlwaysAsks });
+          }}
+        />
+      </label>
+      <Stepper
+        label="Goes to my adviser above AED"
+        value={draft.adviserAbove / 100}
+        min={0}
+        max={100000}
+        step={1}
+        onChange={(value) => {
+          setSaved(false);
+          setDraft({ ...draft, adviserAbove: value * 100 });
+        }}
+      />
+      <p className="fs-muted" role="status">
+        Single Grow investments and copilot moves above <AmountText value={draft.adviserAbove} /> go
+        to your adviser.
+      </p>
+      <p className="fs-muted">Your adviser (assigned at launch)</p>
+      <Button onClick={() => setConfirm(true)}>
+        {saved ? (
+          <>
+            <Check /> Limits saved
+          </>
+        ) : (
+          "Save limits"
+        )}
+      </Button>
+      {confirm && (
+        <FaceDialog
+          onCancel={() => setConfirm(false)}
+          onConfirm={() => {
+            useAppStore.getState().updateWallet({ limits: draft });
+            setConfirm(false);
+            setSaved(true);
+          }}
+        />
+      )}
+    </Screen>
+  );
 }
 
 export function FarahConnect({ stage }: { stage: "connect" | "payday" | "protect" }) {
   const [bank, setBank] = useState<(typeof banks)[number]>(banks[0]);
   const [connecting, setConnecting] = useState(false);
   const navigate = useNavigate();
-  useEffect(() => { useAppStore.getState().setStory("farah"); }, []);
-  if (stage === "payday") return <Screen title="Salary landed" back="/app/payday">
-    <p className="fs-price-title"><AmountText value={scenarios.farah.salary} /></p><p className="fs-muted">via AlTareq Open Finance, with your consent</p>
-    <Action to="/app/farah/protect">Review expenses</Action>
-  </Screen>;
-  if (stage === "protect") return <Screen title="Protected expenses" back="/app/payday">
-    <Group>{scenarios.farah.protected.map((item) => <ListRow key={item.name} title={item.name} subtitle={item.note} trailing={<AmountText value={item.amount} />} />)}</Group>
-    <Action to="/app/payday/proposal">Review plan</Action>
-  </Screen>;
-  return <Screen title="Connect your salary account" back="/app/payday">
-    <p className="fs-muted">AlTareq Open Finance · Salary details and account balance</p>
-    <label className="fs-field">Bank<select value={bank} onChange={(event) => setBank(event.target.value as typeof bank)}>
-      {banks.map((name) => <option key={name}>{name}</option>)}</select></label>
-    {connecting ? <Skeleton label="Connecting with AlTareq" /> : <Button onClick={() => {
-      setConnecting(true);
-      setTimeout(() => {
-        useAppStore.getState().connect(bank); useAppStore.getState().jumpToPayday();
-        void navigate({ to: "/app/farah/payday" });
-      }, 500);
-    }}>Connect with AlTareq</Button>}
-    <Action to="/app/farah/protect" secondary>Not now</Action>
-  </Screen>;
+  useEffect(() => {
+    useAppStore.getState().setStory("farah");
+  }, []);
+  if (stage === "payday")
+    return (
+      <Screen title="Salary landed" back="/app/payday">
+        <p className="fs-price-title">
+          <AmountText value={scenarios.farah.salary} />
+        </p>
+        <p className="fs-muted">via AlTareq Open Finance, with your consent</p>
+        <Action to="/app/farah/protect">Review expenses</Action>
+      </Screen>
+    );
+  if (stage === "protect")
+    return (
+      <Screen title="Protected expenses" back="/app/payday">
+        <Group>
+          {scenarios.farah.protected.map((item) => (
+            <ListRow
+              key={item.name}
+              title={item.name}
+              subtitle={item.note}
+              trailing={<AmountText value={item.amount} />}
+            />
+          ))}
+        </Group>
+        <Action to="/app/payday/proposal">Review plan</Action>
+      </Screen>
+    );
+  return (
+    <Screen title="Connect your salary account" back="/app/payday">
+      <p className="fs-muted">AlTareq Open Finance · Salary details and account balance</p>
+      <label className="fs-field">
+        Bank
+        <select value={bank} onChange={(event) => setBank(event.target.value as typeof bank)}>
+          {banks.map((name) => (
+            <option key={name}>{name}</option>
+          ))}
+        </select>
+      </label>
+      {connecting ? (
+        <Skeleton label="Connecting with AlTareq" />
+      ) : (
+        <Button
+          onClick={() => {
+            setConnecting(true);
+            const { generation } = useAppStore.getState();
+            setTimeout(() => {
+              const state = useAppStore.getState();
+              if (state.generation !== generation || state.story !== "farah") return;
+              useAppStore.getState().connect(bank);
+              useAppStore.getState().jumpToPayday();
+              void navigate({ to: "/app/farah/payday" });
+            }, 500);
+          }}
+        >
+          Connect with AlTareq
+        </Button>
+      )}
+      <Action to="/app/farah/protect" secondary>
+        Not now
+      </Action>
+    </Screen>
+  );
 }
 export function ArjunStart({ stage }: { stage: "trust" | "questions" | "starter" }) {
   const wallet = useWallet();
@@ -208,45 +552,155 @@ export function ArjunStart({ stage }: { stage: "trust" | "questions" | "starter"
   const [options, setOptions] = useState(false);
   const [notice, setNotice] = useState("");
   const navigate = useNavigate();
-  useEffect(() => { useAppStore.getState().setStory("arjun"); }, []);
-  if (stage === "trust") return <Screen title="Check us before you trust us" back="/app/payday">
-    <TrustRows registerAction={<Button variant="text" onClick={() => setNotice("Link available at launch")}>Open CMA register</Button>} />
-    <p className="fs-muted" role="status">{notice}</p><Action to="/app/arjun/questions">Continue</Action>
-  </Screen>;
-  if (stage === "starter") return <Screen title="Your starter plan" back="/app/arjun/questions">
-    {wallet.draft.grow > 0 ? <>
-      <p><AmountText value={wallet.draft.grow} /> a month into {fundFor(wallet.halal)} · Example</p>
-      <Stepper label="Grow in AED" min={100} max={500} step={50}
-        value={wallet.draft.grow / 100} onChange={(amount) => useAppStore.getState().updatePot("grow", amount * 100)} />
-      <label className="fs-field">Monthly Grow amount<input type="range" min={100} max={500} step={50}
-        value={wallet.draft.grow / 100} onChange={(event) => useAppStore.getState().updatePot("grow", event.target.valueAsNumber * 100)} /></label>
-      <Outcomes monthlyGrow={wallet.draft.grow} />
-    </> : <p>Money you need within a year is safer in cash. You can still start with <AmountText value={0} />.</p>}
-    <PlanFees grow={wallet.draft.grow} send={false} />
-    <Sheet title="Other options" open={options} onOpenChange={setOptions} trigger={<Button variant="secondary">See other options</Button>}>
-      <Button variant="secondary" onClick={() => { useAppStore.getState().updatePot("grow", 0); setOptions(false); }}>Keep Grow as cash</Button>
-      <Button onClick={() => { useAppStore.getState().updatePot("grow", 10000); setOptions(false); }}>Start at <AmountText value={10000} /></Button>
-    </Sheet>
-    <div className="fs-actions"><Action to="/app/payday/trial" secondary>Try with AED 0</Action><Action to="/app/payday/proposal">Review this plan</Action></div>
-  </Screen>;
+  useEffect(() => {
+    useAppStore.getState().setStory("arjun");
+  }, []);
+  if (stage === "trust")
+    return (
+      <Screen title="Check us before you trust us" back="/app/payday">
+        <TrustRows
+          registerAction={
+            <Button variant="text" onClick={() => setNotice("Link available at launch")}>
+              Open CMA register
+            </Button>
+          }
+        />
+        <p className="fs-muted" role="status">
+          {notice}
+        </p>
+        <Action to="/app/arjun/questions">Continue</Action>
+      </Screen>
+    );
+  if (stage === "starter")
+    return (
+      <Screen title="Your starter plan" back="/app/arjun/questions">
+        {wallet.draft.grow > 0 ? (
+          <>
+            <p>
+              <AmountText value={wallet.draft.grow} /> a month into {fundFor(wallet.halal)} ·
+              Example
+            </p>
+            <Stepper
+              label="Grow in AED"
+              min={100}
+              max={500}
+              step={50}
+              value={wallet.draft.grow / 100}
+              onChange={(amount) => useAppStore.getState().updatePot("grow", amount * 100)}
+            />
+            <label className="fs-field">
+              Monthly Grow amount
+              <input
+                type="range"
+                min={100}
+                max={500}
+                step={50}
+                value={wallet.draft.grow / 100}
+                onChange={(event) =>
+                  useAppStore.getState().updatePot("grow", event.target.valueAsNumber * 100)
+                }
+              />
+            </label>
+            <Outcomes monthlyGrow={wallet.draft.grow} />
+          </>
+        ) : (
+          <p>
+            Money you need within a year is safer in cash. You can still start with{" "}
+            <AmountText value={0} />.
+          </p>
+        )}
+        <PlanFees grow={wallet.draft.grow} send={false} />
+        <Sheet
+          title="Other options"
+          open={options}
+          onOpenChange={setOptions}
+          trigger={<Button variant="secondary">See other options</Button>}
+        >
+          <Button
+            variant="secondary"
+            onClick={() => {
+              useAppStore.getState().updatePot("grow", 0);
+              setOptions(false);
+            }}
+          >
+            Keep Grow as cash
+          </Button>
+          <Button
+            onClick={() => {
+              useAppStore.getState().updatePot("grow", 10000);
+              setOptions(false);
+            }}
+          >
+            Start at <AmountText value={10000} />
+          </Button>
+        </Sheet>
+        <div className="fs-actions">
+          <Action to="/app/payday/trial" secondary>
+            Try with AED 0
+          </Action>
+          <Action to="/app/payday/proposal">Review this plan</Action>
+        </div>
+      </Screen>
+    );
   const questions = [
-    { title: "What is this money for?", options: ["A safety net", "A goal in 1 to 3 years", "Long term, 5 years or more"], value: goal, change: setGoal },
-    { title: "When might you need it?", options: ["Within a year", "In 1 to 5 years", "Not for 5 years or more"], value: horizon, change: setHorizon },
-    { title: "Halal investments only?", options: ["Yes", "No", "Not sure yet"], value: halal, change: setHalal },
+    {
+      title: "What is this money for?",
+      options: ["A safety net", "A goal in 1 to 3 years", "Long term, 5 years or more"],
+      value: goal,
+      change: setGoal,
+    },
+    {
+      title: "When might you need it?",
+      options: ["Within a year", "In 1 to 5 years", "Not for 5 years or more"],
+      value: horizon,
+      change: setHorizon,
+    },
+    {
+      title: "Halal investments only?",
+      options: ["Yes", "No", "Not sure yet"],
+      value: halal,
+      change: setHalal,
+    },
   ];
   const current = questions[step]!;
-  return <Screen title={current.title} back="/app/arjun/trust">
-    <p className="fs-muted">Question {step + 1} of 3</p><progress value={step + 1} max={3} aria-label="Starter questions" />
-    <SegmentedControl label={current.title} options={current.options} value={current.value} onChange={current.change} />
-    {step === 2 && <p className="fs-muted">If you are unsure, we will use a Sharia-screened fund.</p>}
-    <div className="fs-actions">{step > 0 && <Button variant="secondary" onClick={() => setStep(step - 1)}>Back</Button>}
-      <Button disabled={!current.value} onClick={() => {
-        if (step < 2) { setStep(step + 1); return; }
-        const choice = (halal === "Not sure yet" ? "not sure" : halal.toLowerCase()) as HalalChoice;
-        const store = useAppStore.getState();
-        store.updateWallet({ halal: choice });
-        store.updatePot("grow", horizon === "Within a year" ? 0 : 20000);
-        void navigate({ to: "/app/arjun/starter" });
-      }}>{step === 2 ? "See my starter plan" : "Next"}</Button></div>
-  </Screen>;
+  return (
+    <Screen title={current.title} back="/app/arjun/trust">
+      <p className="fs-muted">Question {step + 1} of 3</p>
+      <progress value={step + 1} max={3} aria-label="Starter questions" />
+      <SegmentedControl
+        label={current.title}
+        options={current.options}
+        value={current.value}
+        onChange={current.change}
+      />
+      {step === 2 && (
+        <p className="fs-muted">If you are unsure, we will use a Sharia-screened fund.</p>
+      )}
+      <div className="fs-actions">
+        {step > 0 && (
+          <Button variant="secondary" onClick={() => setStep(step - 1)}>
+            Back
+          </Button>
+        )}
+        <Button
+          disabled={!current.value}
+          onClick={() => {
+            if (step < 2) {
+              setStep(step + 1);
+              return;
+            }
+            const choice = (
+              halal === "Not sure yet" ? "not sure" : halal.toLowerCase()
+            ) as HalalChoice;
+            const store = useAppStore.getState();
+            store.updateWallet({ halal: choice });
+            store.updatePot("grow", horizon === "Within a year" ? 0 : 20000);
+            void navigate({ to: "/app/arjun/starter" });
+          }}
+        >
+          {step === 2 ? "See my starter plan" : "Next"}
+        </Button>
+      </div>
+    </Screen>
+  );
 }

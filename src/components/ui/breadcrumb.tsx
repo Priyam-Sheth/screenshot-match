@@ -1,6 +1,7 @@
 import * as React from "react";
 import { Slot } from "@radix-ui/react-slot";
-import { CaretRight as ChevronRight, DotsThree as MoreHorizontal } from "@phosphor-icons/react";
+import { CaretRight as ChevronRight } from "@phosphor-icons/react/dist/csr/CaretRight";
+import { DotsThree as MoreHorizontal } from "@phosphor-icons/react/dist/csr/DotsThree";
 
 import { cn } from "@/lib/utils";
 

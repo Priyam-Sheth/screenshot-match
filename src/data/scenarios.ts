@@ -168,7 +168,6 @@ export function movePermission(
   if ((actor === "copilot" || destination === "grow") && amount > limits.adviserAbove)
     return "adviser";
   if (actor === "you") return "alone";
-  if ((destination === "grow" && limits.growAlwaysAsks) || amount > limits.aloneUpTo)
-    return "ask";
+  if ((destination === "grow" && limits.growAlwaysAsks) || amount > limits.aloneUpTo) return "ask";
   return "alone";
 }

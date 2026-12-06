@@ -2,7 +2,9 @@
 
 import * as React from "react";
 import * as SelectPrimitive from "@radix-ui/react-select";
-import { Check, CaretDown as ChevronDown, CaretUp as ChevronUp } from "@phosphor-icons/react";
+import { Check } from "@phosphor-icons/react/dist/csr/Check";
+import { CaretDown as ChevronDown } from "@phosphor-icons/react/dist/csr/CaretDown";
+import { CaretUp as ChevronUp } from "@phosphor-icons/react/dist/csr/CaretUp";
 
 import { cn } from "@/lib/utils";
 

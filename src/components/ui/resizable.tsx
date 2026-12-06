@@ -1,4 +1,4 @@
-import { DotsSixVertical as GripVertical } from "@phosphor-icons/react";
+import { DotsSixVertical as GripVertical } from "@phosphor-icons/react/dist/csr/DotsSixVertical";
 import { Group, Panel, Separator } from "react-resizable-panels";
 
 import { cn } from "@/lib/utils";

@@ -1,7 +1,14 @@
 import { scenarios, type PotId, type Story } from "./scenarios";
 
 export type AssetKind = "Stocks" | "ETFs" | "Gold";
-type Instrument = readonly [ticker: string, name: string, kind: AssetKind, currency: "AED" | "USD", price: number, halal?: boolean];
+type Instrument = readonly [
+  ticker: string,
+  name: string,
+  kind: AssetKind,
+  currency: "AED" | "USD",
+  price: number,
+  halal?: boolean,
+];
 const instruments: readonly Instrument[] = [
   ["ISAC", "iShares MSCI World", "ETFs", "USD", 9237],
   ["ISWD", "Sharia-screened global ETF", "ETFs", "USD", 5743, true],
@@ -46,10 +53,24 @@ const instruments: readonly Instrument[] = [
 ];
 
 export const assets = instruments.map(([ticker, name, kind, currency, price, halal], index) => ({
-  ticker, name, kind, currency, price, halal: Boolean(halal),
-  exchange: ticker === "XAU" ? "Spot gold" : currency === "AED"
-    ? (["ADNOCGAS", "ADNOCDIST", "ALDAR", "FAB"].includes(ticker) ? "ADX" : "DFM")
-    : kind === "ETFs" || kind === "Gold" ? "NYSE Arca" : ["V", "MA", "ORCL"].includes(ticker) ? "NYSE" : "Nasdaq",
+  ticker,
+  name,
+  kind,
+  currency,
+  price,
+  halal: Boolean(halal),
+  exchange:
+    ticker === "XAU"
+      ? "Spot gold"
+      : currency === "AED"
+        ? ["ADNOCGAS", "ADNOCDIST", "ALDAR", "FAB"].includes(ticker)
+          ? "ADX"
+          : "DFM"
+        : kind === "ETFs" || kind === "Gold"
+          ? "NYSE Arca"
+          : ["V", "MA", "ORCL"].includes(ticker)
+            ? "NYSE"
+            : "Nasdaq",
   change: (index % 5 === 3 ? -1 : 1) * (0.32 + ((index * 47 + 152) % 418) / 100),
   annualCost: kind === "Stocks" ? 0 : ticker === "ISWD" ? 0.3 : 0.2,
 }));
@@ -59,8 +80,10 @@ export const usdToAed = 3.6725;
 export const aedPrice = (asset: Asset) => asset.price * (asset.currency === "USD" ? usdToAed : 1);
 export const potIds: readonly PotId[] = ["bills", "home", "safety", "grow"];
 export const potWhy: Record<PotId, string> = {
-  bills: "Upcoming bills", home: "Family transfers and trips home",
-  safety: "3 months of essentials", grow: "Long-term investing",
+  bills: "Upcoming bills",
+  home: "Family transfers and trips home",
+  safety: "3 months of essentials",
+  grow: "Long-term investing",
 };
 
 const merchants = [
@@ -81,10 +104,21 @@ const merchants = [
 ] as const;
 
 export type Transaction = {
-  id: string; date: string; time: string; title: string; category: string;
-  monogram: string; hue: number; descriptor: string; amount: number;
-  kind: "Card" | "Transfers" | "Orders" | "Pots"; pending?: boolean;
-  pot?: PotId; rate?: number; fee?: number; note?: string;
+  id: string;
+  date: string;
+  time: string;
+  title: string;
+  category: string;
+  monogram: string;
+  hue: number;
+  descriptor: string;
+  amount: number;
+  kind: "Card" | "Transfers" | "Orders" | "Pots";
+  pending?: boolean;
+  pot?: PotId;
+  rate?: number;
+  fee?: number;
+  note?: string;
 };
 export const demoStart = "2026-12-24";
 export function offsetDate(offset: number, from = demoStart): string {
@@ -96,9 +130,18 @@ export function demoHistory(story: Story): Transaction[] {
   const rows: Transaction[] = [];
   function card(index: number, offset: number, cycle: number) {
     const [title, category, monogram, hue, descriptor, base] = merchants[index]!;
-    rows.push({ id: `card-${index}-${offset}-${cycle}`, title, category, monogram, hue, descriptor,
-      date: offsetDate(-offset), time: ["2:41 PM", "10:18 AM", "6:24 PM", "8:03 AM"][cycle % 4]!,
-      amount: -(base + (index === 6 ? 0 : (cycle * 713) % 2400)), kind: "Card" });
+    rows.push({
+      id: `card-${index}-${offset}-${cycle}`,
+      title,
+      category,
+      monogram,
+      hue,
+      descriptor,
+      date: offsetDate(-offset),
+      time: ["2:41 PM", "10:18 AM", "6:24 PM", "8:03 AM"][cycle % 4]!,
+      amount: -(base + (index === 6 ? 0 : (cycle * 713) % 2400)),
+      kind: "Card",
+    });
   }
   for (let week = 0; week < 14; week++) {
     card(week % 3 === 0 ? 13 : week % 2, week * 7, week);
@@ -109,33 +152,97 @@ export function demoHistory(story: Story): Transaction[] {
   }
   for (const month of ["09", "10", "11", "12"]) {
     rows.push({
-      id: `dewa-${month}`, date: `2026-${month}-18`, time: "8:03 AM", title: "DEWA", category: "Utilities",
-      monogram: "D", hue: 83, descriptor: "DEWA BILL PAYMENT DUBAI AE", amount: -37652 - Number(month) * 89, kind: "Card",
+      id: `dewa-${month}`,
+      date: `2026-${month}-18`,
+      time: "8:03 AM",
+      title: "DEWA",
+      category: "Utilities",
+      monogram: "D",
+      hue: 83,
+      descriptor: "DEWA BILL PAYMENT DUBAI AE",
+      amount: -37652 - Number(month) * 89,
+      kind: "Card",
     });
     card(story === "arjun" ? 8 : 9, (12 - Number(month)) * 30 + 7, Number(month));
     if (month !== "12") rows.push(salaryTransaction(story, `2026-${month}-28`));
   }
-  for (const date of ["2026-10-01", "2026-07-01"]) rows.push({
-    id: `rent-${date}`, date, time: "10:18 AM", title: "Rent cheque", category: "Housing",
-    monogram: "R", hue: 42, descriptor: "RENT CHEQUE CLEARING DUBAI AE",
-    amount: -(scenarios[story].bills[0]!.amount * 3), kind: "Transfers",
-  });
+  for (const date of ["2026-10-01", "2026-07-01"])
+    rows.push({
+      id: `rent-${date}`,
+      date,
+      time: "10:18 AM",
+      title: "Rent cheque",
+      category: "Housing",
+      monogram: "R",
+      hue: 42,
+      descriptor: "RENT CHEQUE CLEARING DUBAI AE",
+      amount: -(scenarios[story].bills[0]!.amount * 3),
+      kind: "Transfers",
+    });
   return rows.sort((a, b) => b.date.localeCompare(a.date));
 }
 export function salaryTransaction(story: Story, date: string): Transaction {
-  const title = story === "arjun" ? "Salary · Acme Technologies LLC" : "Salary · Crescent Media LLC";
-  return { id: `salary-${date}`, date, time: "9:41 AM", title, category: "WPS transfer",
-    monogram: "W", hue: 150, descriptor: "WPS SALARY CREDIT", amount: scenarios[story].salary, kind: "Transfers" };
+  const title =
+    story === "arjun" ? "Salary · Acme Technologies LLC" : "Salary · Crescent Media LLC";
+  return {
+    id: `salary-${date}`,
+    date,
+    time: "9:41 AM",
+    title,
+    category: "WPS transfer",
+    monogram: "W",
+    hue: 150,
+    descriptor: "WPS SALARY CREDIT",
+    amount: scenarios[story].salary,
+    kind: "Transfers",
+  };
 }
 
-export type Recipient = { id: string; name: string; relationship: string; city: string; currency: "INR" | "PKR"; last: number };
+export type Recipient = {
+  id: string;
+  name: string;
+  relationship: string;
+  city: string;
+  currency: "INR" | "PKR";
+  last: number;
+};
 export const demoRecipients: Record<Story, Recipient[]> = {
-  arjun: [{ id: "mum", name: "Meera Menon", relationship: "Mum", city: "Kochi, India", currency: "INR", last: 147325 }],
-  farah: [{ id: "mum", name: "Samina Khan", relationship: "Mum", city: "Lahore, Pakistan", currency: "PKR", last: 187450 }],
+  arjun: [
+    {
+      id: "mum",
+      name: "Meera Menon",
+      relationship: "Mum",
+      city: "Kochi, India",
+      currency: "INR",
+      last: 147325,
+    },
+  ],
+  farah: [
+    {
+      id: "mum",
+      name: "Samina Khan",
+      relationship: "Mum",
+      city: "Lahore, Pakistan",
+      currency: "PKR",
+      last: 187450,
+    },
+  ],
 };
 export const currencyRates = { INR: 22.5416, PKR: 75.3189 } as const;
 export const banks = ["Emirates NBD", "ADCB", "FAB", "Mashreq"] as const;
 export const profiles = {
-  arjun: { name: "Arjun Menon", initials: "AM", card: "4417", iban: "AE070331234567890001234", address: "Al Barsha, Dubai, UAE" },
-  farah: { name: "Farah Khan", initials: "FK", card: "6923", iban: "AE110261725934860012639", address: "Mirdif, Dubai, UAE" },
+  arjun: {
+    name: "Arjun Menon",
+    initials: "AM",
+    card: "4417",
+    iban: "AE070331234567890001234",
+    address: "Al Barsha, Dubai, UAE",
+  },
+  farah: {
+    name: "Farah Khan",
+    initials: "FK",
+    card: "6923",
+    iban: "AE110261725934860012639",
+    address: "Mirdif, Dubai, UAE",
+  },
 } as const;

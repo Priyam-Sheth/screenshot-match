@@ -1,5 +1,7 @@
 import * as React from "react";
-import { CaretLeft as ChevronLeft, CaretRight as ChevronRight, DotsThree as MoreHorizontal } from "@phosphor-icons/react";
+import { CaretLeft as ChevronLeft } from "@phosphor-icons/react/dist/csr/CaretLeft";
+import { CaretRight as ChevronRight } from "@phosphor-icons/react/dist/csr/CaretRight";
+import { DotsThree as MoreHorizontal } from "@phosphor-icons/react/dist/csr/DotsThree";
 
 import { cn } from "@/lib/utils";
 import { ButtonProps, buttonVariants } from "@/components/ui/button";

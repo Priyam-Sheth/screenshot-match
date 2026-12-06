@@ -13,7 +13,15 @@ export function Lead({ lead, rest }: { lead: string; rest?: string }) {
   );
 }
 
-export function Row({ label, caption, value }: { label: ReactNode; caption?: ReactNode; value: ReactNode }) {
+export function Row({
+  label,
+  caption,
+  value,
+}: {
+  label: ReactNode;
+  caption?: ReactNode;
+  value: ReactNode;
+}) {
   return (
     <li className="tr-row">
       <span className="tr-row-text">
@@ -37,7 +45,11 @@ export function PotSummary({ plan }: { plan: PlanAmounts }) {
 }
 
 export function PlanGap({ gap }: { gap: Fils }) {
-  return <>{gap > 0 ? "Add" : "Remove"} <Money amount={Math.abs(gap)} /> to match your salary.</>;
+  return (
+    <>
+      {gap > 0 ? "Add" : "Remove"} <Money amount={Math.abs(gap)} /> to match your salary.
+    </>
+  );
 }
 
 export function FeeBlock({ grow }: { grow: number }) {
@@ -45,13 +57,23 @@ export function FeeBlock({ grow }: { grow: number }) {
   return (
     <section aria-labelledby="fees-heading" className="tr-block">
       <div className="tr-block-head">
-        <h2 id="fees-heading" className="tr-h3">What this costs you</h2>
+        <h2 id="fees-heading" className="tr-h3">
+          What this costs you
+        </h2>
         <ExampleTag />
       </div>
       <ul className="tr-rows">
         <Row label="Plan fee" value={<Money amount={fees.plan} />} />
-        <Row label="Currency conversion" caption="0.25% of the amount converted" value={<Money amount={fees.conversion} />} />
-        <Row label="Fund running cost" caption="0.20% a year, this month's share" value={<Money amount={fees.fund} />} />
+        <Row
+          label="Currency conversion"
+          caption="0.25% of the amount converted"
+          value={<Money amount={fees.conversion} />}
+        />
+        <Row
+          label="Fund running cost"
+          caption="0.20% a year, this month's share"
+          value={<Money amount={fees.fund} />}
+        />
         <Row label={<strong>Total this month</strong>} value={<Money amount={fees.total} />} />
       </ul>
     </section>
