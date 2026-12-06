@@ -1,7 +1,7 @@
 import { useEffect, useId, useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { useReducedMotion } from "framer-motion";
 import { Check, ScanFace } from "lucide-react";
-import { Button, LiveRegion, VisuallyHidden } from "@/components/foundation/primitives";
+import { Button, LiveRegion } from "@/components/foundation/primitives";
 import { useDemo } from "@/context/demo-context";
 
 type Method = "face_id" | "passcode";
@@ -11,19 +11,13 @@ function FaceIdScan({ onDone }: { onDone: () => void }) {
   const still = Boolean(useReducedMotion()) || settings.reduceMotion;
   useEffect(() => {
     if (still) { onDone(); return; }
-    const timer = setTimeout(onDone, 900);
+    const timer = setTimeout(onDone, 700);
     return () => clearTimeout(timer);
   }, [onDone, still]);
   return (
     <div className="tr-faceid" role="status">
-      <VisuallyHidden>Scanning with Face ID</VisuallyHidden>
-      {[0, 1, 2].map((ring) => (
-        <motion.span key={ring} className="tr-faceid-ring" aria-hidden="true"
-          initial={still ? false : { scale: 1.6 - ring * 0.15, opacity: 0.2 }}
-          animate={{ scale: 1 - ring * 0.18, opacity: 1 }}
-          transition={{ duration: still ? 0 : 0.9, ease: [0.2, 0.8, 0.2, 1] }} />
-      ))}
       <ScanFace className="tr-icon tr-faceid-icon" aria-hidden="true" />
+      <span>Face ID</span>
     </div>
   );
 }

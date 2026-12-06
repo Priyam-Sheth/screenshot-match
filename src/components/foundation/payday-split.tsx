@@ -40,11 +40,11 @@ export function PaydaySplit({
   const { settings } = useDemo();
   const still = Boolean(systemReduced) || settings.reduceMotion;
   const [round, setRound] = useState(0);
-  const run = inView && !still;
+  const run = inView && !still && round > 0;
   const share = (amount: number) => Math.round((amount / scenario.salary) * 100);
   const date = scenario.payday.split(" ").slice(0, 2).join(" ");
   const show = (delay: number) =>
-    still ? { initial: false as const, animate: { opacity: 1 }, transition: { duration: 0 } } : { initial: { opacity: 0 }, animate: inView ? { opacity: 1 } : { opacity: 0 }, transition: { delay, duration: 0.3, ease } };
+    run ? { initial: { opacity: 0 }, animate: { opacity: 1 }, transition: { delay, duration: 0.3, ease } } : { initial: false as const, animate: { opacity: 1 }, transition: { duration: 0 } };
 
   return (
     <div ref={ref} className="tr-split">

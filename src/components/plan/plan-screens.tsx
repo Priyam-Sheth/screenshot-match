@@ -302,9 +302,9 @@ export function HomeScreen() {
           {approved && !settings.skippedMonth && <Button variant="text" onClick={skip}>Skip next month</Button>}
         </div>
         {toast && (
-          <div className="tr-toast" role="status">
+          <div className="tr-inline-status" role="status">
             <span>Next month skipped. Your plan resumes on 28 Feb 2027.</span>
-            <Button variant="text" className="tr-on-ink" onClick={undo}>Undo</Button>
+            <Button variant="text" onClick={undo}>Undo</Button>
           </div>
         )}
       </div>

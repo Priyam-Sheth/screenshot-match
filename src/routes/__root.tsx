@@ -42,7 +42,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
       <div className="max-w-md text-center">
         <h1 className="text-title text-foreground">This page didn't load</h1>
         <p className="mt-2 text-body text-muted-foreground">
-          Something went wrong on our end. You can try refreshing or head back home.
+          This page is unavailable. Try again or go back to Home.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <Button

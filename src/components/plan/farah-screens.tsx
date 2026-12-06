@@ -19,7 +19,7 @@ export function ConnectScreen() {
       setState("done");
       updateSettings({ connection: "altareq" });
       announce("Salary account connected");
-    }, 1200);
+    }, 600);
     return () => clearTimeout(t);
   }, [state]);
   return (
@@ -37,8 +37,9 @@ export function ConnectScreen() {
         </section>
         <p className="tr-caption-secondary">Access lasts 12 months. Disconnect any time in Settings.</p>
         {state === "connecting" && (
-          <div className="tr-progress" role="progressbar" aria-label="Connecting with AlTareq" aria-valuetext="Connecting">
-            <span className="tr-progress-fill" />
+          <div className="tr-connection-skeleton" role="status">
+            <VisuallyHidden>Connecting with AlTareq</VisuallyHidden>
+            <span aria-hidden="true" />
           </div>
         )}
         {state === "done" ? (
@@ -64,7 +65,7 @@ export function PaydayScreen() {
         <h1 className="sr-only">Payday notification</h1>
         <p className="tr-lock-time" aria-hidden="true">09:41</p>
         <p className="tr-lock-date">Monday 28 December</p>
-        <Link to="/app/farah/protect" className="tr-notification tr-glass tr-glass-on-ink">
+        <Link to="/app/farah/protect" className="tr-notification">
           <span className="tr-notification-app">TRADE REPUBLIC · now</span>
           <span>Salary landed: <Money amount={scenarios.farah.salary} />. Your plan is ready.</span>
         </Link>
