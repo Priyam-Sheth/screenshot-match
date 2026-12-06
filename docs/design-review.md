@@ -33,3 +33,13 @@ Focus now waits for the destination route to finish rendering. Clicking either t
 | Profile and legal | 4 | 4 | 4 | 4 | 4 | 4 | 4 | Monzo has real documents and support status. This build shows demo records. |
 
 Phone review exposed a cramped Visa badge and excessive space above headings without navigation actions. The badge now centres the unmodified mark, and the empty navigation row occupies less space. The second card face still requires simulated Face ID or passcode. [Logo sources and fallbacks](logo-sources.md).
+
+## Part 4 · Charts
+
+| Screen | iPhone realism | Hierarchy | Spacing | Motion | Data and logos | Copy and visual audit | Accessibility | Biggest reference gap |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| Home | 4 | 4 | 4 | 4 | 4 | 4 | 4 | Wise puts currency-account balances closer to the top. |
+| Invest | 4 | 4 | 4 | 4 | 4 | 4 | 4 | Trade Republic graphs actual market prices. This build shows a repeatable simulated session. |
+| Asset detail | 4 | 5 | 4 | 4 | 4 | 4 | 4 | Trade Republic has richer market detail below the price without crowding the chart. |
+
+Verified the dashed previous close, keyboard scrub and reset, a new price tick, and a range change in Chromium. The phone capture exposed the floating Demo button over the Sell action, so the button now clears sticky actions. Native haptics still depend on the target device.

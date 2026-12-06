@@ -73,3 +73,5 @@ UAE CONVENTIONS
 - Style the Prototype controls separately so their type and spacing do not compete with the phone.
 - Use a programmatically focusable heading for route announcements. Keep the visible focus outline on interactive controls.
 - Record each original logo source with its local asset. Keep the card number and controls in accessible HTML above the card texture.
+- Keep the visual curve and the scrub values on the same deterministic price series. Pause simulated ticks when the tab is hidden or motion is reduced.
+- Keep mobile demo controls clear of sticky trade actions.

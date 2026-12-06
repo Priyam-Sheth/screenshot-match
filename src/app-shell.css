@@ -65,6 +65,7 @@
 @media (max-width: 499px) {
   .fs-device { inline-size: 100%; block-size: 100dvh; padding-block-start: env(safe-area-inset-top); }
   .fs-tabs { padding-block-end: max(0.25rem, env(safe-area-inset-bottom)); }
+  .fs-stage:has(.fs-sticky-actions) .fs-demo-button { inset-block-end: 8.75rem; }
 }
 .fs-amount, .fs-number, .fs-price-title, .fs-kpis { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1, "cv11" 1; }
 .fs-amount { white-space: normal; }
@@ -174,10 +175,14 @@
 .fs-info { font-weight: 740; color: var(--fs-ink); background: var(--fs-panel); }
 .fs-chart-block { display: grid; gap: 0.35rem; }
 .fs-chart-block > p { min-block-size: 1.15rem; font-size: 0.875rem; }
+.fs-chart-date { font-variant-numeric: tabular-nums; }
 .fs-chart-hit { touch-action: pan-y; cursor: crosshair; min-block-size: 7.5rem; display: flex; align-items: end; }
 .fs-chart-hit svg { inline-size: 100%; block-size: 7.75rem; overflow: visible; }
 .fs-chart-ranges { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 0.15rem; }
 .fs-chart-ranges .fs-chip { padding-inline: 0.2rem; }
+.fs-market-row { display: flex; align-items: center; justify-content: end; gap: 0.4rem; }
+.fs-market-amounts { display: grid; gap: 0.15rem; }
+.fs-sparkline { display: block; inline-size: 2.5rem; block-size: 1rem; }
 .fs-pots-grid { list-style: none; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0.5rem; padding: 0; margin: 0; }
 .fs-pots-grid li { background: var(--fs-panel); border-radius: 0.75rem; }
 .fs-pots-grid a { display: grid; gap: 0.25rem; padding: 0.75rem; text-decoration: none; min-block-size: 5rem; }

@@ -1,15 +1,91 @@
-import { useState, type PointerEvent } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type PointerEvent } from "react";
+import { scaleLinear } from "d3-scale";
+import { area, curveMonotoneX, line } from "d3-shape";
+import { motion, useReducedMotion } from "framer-motion";
 import { AmountText, Chip } from "@/components/ui/app-kit";
 import { appMoney, percentage, type Currency } from "@/lib/app-money";
-import { offsetDate } from "@/data/app-demo";
+import {
+  chartRanges,
+  livePrice,
+  pointIndex,
+  priceSeries,
+  samplePrices,
+  type ChartRange,
+  type PricePoint,
+} from "@/lib/chart-series";
 import { useAppStore } from "@/state/store";
 
-const ranges = ["1D", "1W", "1M", "1Y", "Max"] as const;
-const periods = [1, 7, 30, 365, 1080] as const;
-const shape = [
-  21, 28, 24, 36, 34, 45, 37, 32, 46, 44, 58, 53, 56, 49, 64, 59, 74, 69, 71, 66, 76, 80, 75, 86,
-];
 const changePeriods = ["Today", "Since buy", "1Y"] as const;
+const width = 320;
+const height = 115;
+
+function chartGeometry(
+  points: readonly PricePoint[],
+  width: number,
+  height: number,
+  reference?: number,
+) {
+  const sampled = samplePrices(points);
+  const values = points.map((point) => point.value);
+  if (reference !== undefined) values.push(reference);
+  const low = Math.min(...values);
+  const high = Math.max(...values);
+  const margin = Math.max(1, (high - low) * 0.08);
+  const x = scaleLinear()
+    .domain([points[0]!.time, points.at(-1)!.time])
+    .range([0, width]);
+  const y = scaleLinear()
+    .domain([low - margin, high + margin])
+    .range([height, 0]);
+  return {
+    x,
+    y,
+    stroke:
+      line<PricePoint>()
+        .x((point) => x(point.time))
+        .y((point) => y(point.value))
+        .curve(curveMonotoneX)(sampled) ?? "",
+    fill:
+      area<PricePoint>()
+        .x((point) => x(point.time))
+        .y0(height)
+        .y1((point) => y(point.value))
+        .curve(curveMonotoneX)(sampled) ?? "",
+  };
+}
+
+function useLivePrice(base: PricePoint, active: boolean) {
+  const [updates, setUpdates] = useState<{ base: PricePoint; prices: PricePoint[] }>();
+  const prices = updates?.base === base ? updates.prices : undefined;
+  useEffect(() => {
+    if (!active) return;
+    let timer: ReturnType<typeof setTimeout>;
+    function schedule() {
+      if (document.hidden) return;
+      timer = setTimeout(
+        () => {
+          setUpdates((previous) => {
+            const current = previous?.base === base ? previous.prices : [];
+            return { base, prices: [...current.slice(-11), livePrice(current.at(-1) ?? base)] };
+          });
+          schedule();
+        },
+        4000 + Math.random() * 2000,
+      );
+    }
+    function visibility() {
+      clearTimeout(timer);
+      schedule();
+    }
+    schedule();
+    document.addEventListener("visibilitychange", visibility);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", visibility);
+    };
+  }, [active, base]);
+  return prices;
+}
 
 export function AccountChart({
   value,
@@ -18,6 +94,8 @@ export function AccountChart({
   label,
   roll,
   action,
+  seed = label,
+  volatility,
 }: {
   value: number;
   movement: number;
@@ -25,52 +103,79 @@ export function AccountChart({
   label: string;
   roll?: boolean;
   action?: React.ReactNode;
+  seed?: string;
+  volatility?: number;
 }) {
   const date = useAppStore((state) => state.date);
   const masked = useAppStore((state) => state.hiddenAmounts);
-  const [range, setRange] = useState(0);
+  const reduced = useAppStore((state) => state.reduceMotion);
+  const systemReduced = useReducedMotion();
+  const still = reduced || systemReduced;
+  const [range, setRange] = useState<ChartRange>("1D");
   const [period, setPeriod] = useState(0);
   const [cursor, setCursor] = useState<number | null>(null);
-  const count = shape.length - 1;
-  const points = shape.map((y, index) => {
-    const turn = range ? Math.sin(index * (0.8 + range * 0.19)) * 11 : 0;
-    return [(index * 320) / count, 105 - y - turn] as const;
-  });
-  const path = points
-    .map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(2)} ${y.toFixed(2)}`)
-    .join(" ");
-  const net = Math.round(movement * [1, 4.18, 9.91][period]!);
-  const yRange = Math.max(1, points[0]![1] - points[count]![1]);
-  const current =
-    cursor === null
-      ? value
-      : Math.max(
-          0,
-          value - Math.round(((points[cursor]![1] - points[count]![1]) * Math.abs(net)) / yRange),
-        );
-  const currentDate = offsetDate(
-    cursor === null ? 0 : -Math.round(((count - cursor) * periods[range]!) / count),
-    date,
+  const previousBoundary = useRef<number | null>(null);
+  const gradient = useId();
+  const intraday = range === "1D";
+  const base = useMemo(
+    () =>
+      priceSeries({
+        seed,
+        date,
+        range,
+        finalValue: value,
+        dayMovement: movement,
+        usd: currency === "USD",
+        ...(volatility === undefined ? {} : { volatility }),
+      }),
+    [seed, date, range, value, movement, currency, volatility],
   );
+  const prices = useLivePrice(base.at(-1)!, intraday && !still);
+  const points = intraday && prices ? [...base, ...prices] : base;
+  const last = points.at(-1)!;
+  const maxIndex = points.length - 1;
+  const point = cursor === null ? null : points[Math.min(maxIndex, cursor)]!;
+  const previousClose = Math.max(0, value - movement);
+  const periodStart = intraday ? previousClose : points[0]!.value;
+  const comparisonStart =
+    period === 0 || !intraday
+      ? periodStart
+      : Math.max(0, last.value - movement * [1, 4.18, 9.91][period]!);
+  const current = point?.value ?? last.value;
+  const displayedStart = point ? periodStart : comparisonStart;
+  const net = current - displayedStart;
+  const percent = displayedStart ? (net / displayedStart) * 100 : 0;
+  const direction = last.value - periodStart;
+  const colour = direction > 0 ? "#00843D" : direction < 0 ? "#C5221F" : "#000";
+  const geometry = chartGeometry(points, width, height, intraday ? previousClose : undefined);
   const formattedDate = new Intl.DateTimeFormat("en-GB", {
     day: "numeric",
     month: "short",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(new Date(`${currentDate}T12:00:00Z`));
-  const point = cursor === null ? null : points[cursor];
-  const change = value ? (net / value) * 100 : 0;
+    timeZone: "Asia/Dubai",
+    ...(intraday ? { hour: "numeric", minute: "2-digit", hour12: true } : { year: "numeric" }),
+  }).format(new Date(point?.time ?? last.time));
+  const directionWord = direction > 0 ? "Gain" : direction < 0 ? "Loss" : "Unchanged";
   const chartName = masked
     ? `${label}. Amount hidden.`
-    : `${label} for ${ranges[range]}. Latest value ${appMoney(value, currency).accessible}. ${percentage(change)} ${changePeriods[period]}.`;
-  const scrub = (event: PointerEvent<HTMLDivElement>) => {
-    const box = event.currentTarget.getBoundingClientRect();
-    const index = Math.min(
-      count,
-      Math.max(0, Math.round(((event.clientX - box.left) / box.width) * count)),
-    );
-    if (event.pointerType === "touch" && index !== cursor) navigator.vibrate?.(5);
+    : `${label} for ${range}. Latest value ${appMoney(last.value, currency).accessible}. ${directionWord} ${percentage(periodStart ? (direction / periodStart) * 100 : 0)}.`;
+  const changeCursor = (index: number, tactile = false) => {
+    const bucket = Math.floor(points[index]!.time / (intraday ? 3_600_000 : 86_400_000));
+    if (tactile && previousBoundary.current !== null && previousBoundary.current !== bucket)
+      navigator.vibrate?.(5);
+    previousBoundary.current = bucket;
     setCursor(index);
+  };
+  const release = () => {
+    previousBoundary.current = null;
+    setCursor(null);
+  };
+  const scrub = (event: PointerEvent<HTMLDivElement>) => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    if (rect.width)
+      changeCursor(
+        pointIndex((event.clientX - rect.left) / rect.width, points.length),
+        event.pointerType === "touch",
+      );
   };
   return (
     <section className="fs-chart-block" aria-label={label}>
@@ -84,25 +189,21 @@ export function AccountChart({
             <AmountText
               value={current}
               currency={currency}
-              roll={Boolean(roll && cursor === null)}
+              roll={Boolean(roll || point || prices?.length)}
             />
           </button>
         </p>
         {action}
       </div>
-      <p
-        className={
-          cursor === null && !masked ? (net < 0 ? "fs-market-loss" : "fs-market-gain") : "fs-muted"
-        }
-      >
-        {cursor !== null ? (
-          formattedDate
-        ) : masked ? (
+      {point && <p className="fs-muted fs-chart-date">{formattedDate}</p>}
+      <p className={masked || !net ? "fs-muted" : net < 0 ? "fs-market-loss" : "fs-market-gain"}>
+        {masked ? (
           "Amounts hidden"
         ) : (
           <>
-            <AmountText value={net} currency={currency} signed /> ({percentage(change)}){" "}
-            {changePeriods[period] === "Today" ? "today" : changePeriods[period]}
+            <AmountText value={net} currency={currency} signed roll /> ({percentage(percent)}){" "}
+            <span>{net < 0 ? "loss" : net > 0 ? "gain" : "unchanged"}</span>
+            {!point && <span> · {intraday ? changePeriods[period] : range}</span>}
           </>
         )}
       </p>
@@ -112,8 +213,8 @@ export function AccountChart({
         tabIndex={0}
         aria-label="Chart timeline"
         aria-valuemin={0}
-        aria-valuemax={count}
-        aria-valuenow={cursor ?? count}
+        aria-valuemax={maxIndex}
+        aria-valuenow={cursor ?? maxIndex}
         aria-valuetext={
           masked ? formattedDate : `${formattedDate}, ${appMoney(current, currency).accessible}`
         }
@@ -124,39 +225,88 @@ export function AccountChart({
         onPointerMove={(event) => {
           if (event.currentTarget.hasPointerCapture(event.pointerId)) scrub(event);
         }}
-        onPointerUp={() => setCursor(null)}
-        onPointerCancel={() => setCursor(null)}
-        onBlur={() => setCursor(null)}
+        onPointerUp={release}
+        onPointerCancel={release}
+        onBlur={release}
         onKeyDown={(event) => {
-          const index = cursor ?? count;
-          const key = event.key;
-          if (!["ArrowLeft", "ArrowRight", "Home", "End", "Escape"].includes(key)) return;
+          const index = cursor ?? maxIndex;
+          switch (event.key) {
+            case "Escape":
+              release();
+              break;
+            case "Home":
+              changeCursor(0);
+              break;
+            case "End":
+              changeCursor(maxIndex);
+              break;
+            case "ArrowLeft":
+            case "ArrowDown":
+              changeCursor(Math.max(0, index - 1));
+              break;
+            case "ArrowRight":
+            case "ArrowUp":
+              changeCursor(Math.min(maxIndex, index + 1));
+              break;
+            default:
+              return;
+          }
           event.preventDefault();
-          setCursor(
-            key === "Escape"
-              ? null
-              : key === "Home"
-                ? 0
-                : key === "End"
-                  ? count
-                  : Math.max(0, Math.min(count, index + (key === "ArrowLeft" ? -1 : 1))),
-          );
         }}
       >
-        <svg viewBox="0 0 320 115" preserveAspectRatio="none" role="img" aria-label={chartName}>
-          <path d={`${path} L320 114 L0 114 Z`} fill="#121212" fillOpacity="0.07" />
-          <path
-            d={path}
+        <svg
+          viewBox={`0 0 ${width} ${height}`}
+          preserveAspectRatio="none"
+          role="img"
+          aria-label={chartName}
+        >
+          <defs>
+            <linearGradient
+              id={gradient}
+              x1="0"
+              x2="0"
+              y1="0"
+              y2="1"
+              gradientUnits="objectBoundingBox"
+            >
+              <stop stopColor={colour} stopOpacity={0.1} />
+              <stop offset="100%" stopColor={colour} stopOpacity={0} />
+            </linearGradient>
+          </defs>
+          {intraday && (
+            <path
+              d={`M0 ${geometry.y(previousClose)}H${width}`}
+              stroke="#93969d"
+              strokeDasharray="3 4"
+            >
+              <title>Previous close</title>
+            </path>
+          )}
+          <motion.path
+            initial={false}
+            animate={{ d: geometry.fill }}
+            transition={{ duration: still ? 0 : 0.35 }}
+            fill={`url(#${gradient})`}
+          />
+          <motion.path
+            initial={false}
+            animate={{ d: geometry.stroke }}
+            transition={{ duration: still ? 0 : 0.35 }}
             fill="none"
-            stroke="#151515"
+            stroke={colour}
             strokeWidth="2"
             vectorEffect="non-scaling-stroke"
           />
           {point && (
-            <>
-              <path d={`M${point[0]} 0V115`} stroke="#6b7079" />
-              <circle cx={point[0]} cy={point[1]} r="4" fill="#000" />
-            </>
+            <g aria-hidden="true">
+              <path d={`M${geometry.x(point.time)} 0V${height}`} stroke="#6b7079" />
+              <circle
+                cx={geometry.x(point.time)}
+                cy={geometry.y(point.value)}
+                r="3.5"
+                fill={colour}
+              />
+            </g>
           )}
         </svg>
       </div>
@@ -164,12 +314,52 @@ export function AccountChart({
         <li>{chartName}</li>
       </ul>
       <div className="fs-chart-ranges" role="group" aria-label="Chart range">
-        {ranges.map((item, index) => (
-          <Chip key={item} selected={range === index} onClick={() => setRange(index)}>
+        {chartRanges.map((item) => (
+          <Chip
+            key={item}
+            selected={range === item}
+            onClick={() => {
+              release();
+              setRange(item);
+            }}
+          >
             {item}
           </Chip>
         ))}
       </div>
     </section>
+  );
+}
+
+export function Sparkline({
+  seed,
+  value,
+  movement,
+}: {
+  seed: string;
+  value: number;
+  movement: number;
+}) {
+  const masked = useAppStore((state) => state.hiddenAmounts);
+  const date = useAppStore((state) => state.date);
+  if (masked) return null;
+  const points = priceSeries({ seed, date, range: "1D", finalValue: value, dayMovement: movement });
+  const start = value - movement;
+  const change = start ? (movement / start) * 100 : 0;
+  const chart = chartGeometry(points, 40, 16);
+  return (
+    <svg
+      className="fs-sparkline"
+      viewBox="0 0 40 16"
+      role="img"
+      aria-label={`Today ${percentage(change)}`}
+    >
+      <path
+        d={chart.stroke}
+        fill="none"
+        stroke={movement > 0 ? "#00843D" : movement < 0 ? "#C5221F" : "#000"}
+        strokeWidth="1.25"
+      />
+    </svg>
   );
 }

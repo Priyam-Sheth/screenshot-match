@@ -18,24 +18,47 @@ import {
 import { aedPrice, assetByTicker, assets, type Asset, type Transaction } from "@/data/app-demo";
 import { percentage } from "@/lib/app-money";
 import { holdingsValue, orderQuote, orderValue, useAppStore, useWallet } from "@/state/store";
-import { AccountChart } from "./chart";
+import { AccountChart, Sparkline } from "./chart";
 import { BrandLogo } from "./brand-logo";
 import { Action, DetailLine, Empty, Info, Keypad, NumberField, Screen } from "./shared";
 
 const holdingsTabs = ["Holdings", "Savings plans", "Watchlist"] as const;
 const searchFilters = ["All", "Stocks", "ETFs", "Halal", "Gold"] as const;
 
-function AssetRow({ asset, onOpen }: { asset: Asset; onOpen?: () => void }) {
+function assetVolatility(asset: Asset) {
+  if (asset.kind === "Gold") return 0.18;
+  if (asset.kind === "ETFs") return 0.15;
+  return ["NVDA", "TSLA", "AMD"].includes(asset.ticker) ? 0.52 : 0.29;
+}
+
+function AssetRow({
+  asset,
+  onOpen,
+  spark = false,
+}: {
+  asset: Asset;
+  onOpen?: () => void;
+  spark?: boolean;
+}) {
   return (
     <ListRow
       title={asset.name}
       subtitle={`${asset.ticker} · ${asset.exchange}`}
       leading={<BrandLogo brand={asset.ticker} stock />}
       trailing={
-        <>
-          <AmountText value={asset.price} currency={asset.currency} />
-          <MarketChange value={asset.change} />
-        </>
+        <div className={spark ? "fs-market-row" : undefined}>
+          {spark && (
+            <Sparkline
+              seed={asset.ticker}
+              value={asset.price}
+              movement={Math.round((asset.price * asset.change) / 100)}
+            />
+          )}
+          <div className="fs-market-amounts">
+            <AmountText value={asset.price} currency={asset.currency} />
+            <MarketChange value={asset.change} />
+          </div>
+        </div>
       }
       to={`/app/invest/asset/${asset.ticker}`}
       onClick={onOpen}
@@ -145,10 +168,17 @@ export function Invest() {
                 subtitle={`${units.toFixed(4)} shares`}
                 leading={<BrandLogo brand={asset.ticker} stock />}
                 trailing={
-                  <>
-                    <AmountText value={value} />
-                    <MarketChange value={change} />
-                  </>
+                  <div className="fs-market-row">
+                    <Sparkline
+                      seed={asset.ticker}
+                      value={value}
+                      movement={Math.round((value * asset.change) / 100)}
+                    />
+                    <div className="fs-market-amounts">
+                      <AmountText value={value} />
+                      <MarketChange value={change} />
+                    </div>
+                  </div>
                 }
                 to={`/app/invest/asset/${asset.ticker}`}
                 arrow={false}
@@ -189,7 +219,7 @@ export function Invest() {
         <Group>
           {wallet.watchlist
             .map(assetByTicker)
-            .map((asset) => (asset ? <AssetRow key={asset.ticker} asset={asset} /> : null))}
+            .map((asset) => (asset ? <AssetRow key={asset.ticker} asset={asset} spark /> : null))}
         </Group>
       )}
       <Group title="Managed for you">
@@ -337,6 +367,8 @@ export function AssetDetail({ ticker }: { ticker: string }) {
         currency={asset.currency}
         movement={Math.round((asset.price * asset.change) / 100)}
         label="Asset price"
+        seed={asset.ticker}
+        volatility={assetVolatility(asset)}
       />
       {holding && (
         <Group title="Your position">
