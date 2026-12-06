@@ -21,6 +21,8 @@ import { useAppStore } from "@/state/store";
 import { appMoney, type Currency } from "@/lib/app-money";
 import appIcon from "@/assets/generated/app-icon.webp";
 import { haptic } from "@/lib/haptics";
+import { useLanguage } from "@/i18n/language";
+import { DirhamDigits } from "./dirham";
 export { Stepper } from "@/components/foundation/primitives";
 export { Button } from "./button";
 export { Switch } from "./switch";
@@ -42,7 +44,16 @@ export function AmountText({
 }) {
   const hidden = useAppStore((state) => state.hiddenAmounts);
   const reduced = useAppStore((state) => state.reduceMotion);
-  const money = appMoney(value, currency, signed);
+  const language = useLanguage();
+  const money = appMoney(value, currency, signed, language);
+  const visible =
+    currency === "AED" ? (
+      <DirhamDigits sign={money.sign} weight={740}>{money.amount}</DirhamDigits>
+    ) : (
+      <bdi dir="ltr" className="uae-money-unit">
+        {money.visible}
+      </bdi>
+    );
   const canRoll =
     roll && !reduced && !globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   const [previous, setPrevious] = useState(value);
@@ -56,16 +67,24 @@ export function AmountText({
       className="fs-amount"
       data-market={tone === "market" && value !== 0 ? (value > 0 ? "gain" : "loss") : undefined}
     >
-      <span className="sr-only">{hidden ? "Amount hidden" : money.accessible}</span>
+      <span className="sr-only">
+        {hidden ? (language === "ar" ? "المبلغ مخفي" : "Amount hidden") : money.accessible}
+      </span>
       <span aria-hidden="true">
         {hidden ? (
           "••••"
         ) : canRoll && from !== null ? (
-          <Suspense fallback={money.visible}>
-            <AmountAnimation from={from} value={value} currency={currency} signed={signed} />
+          <Suspense fallback={visible}>
+            <AmountAnimation
+              from={from}
+              value={value}
+              currency={currency}
+              signed={signed}
+              language={language}
+            />
           </Suspense>
         ) : (
-          money.visible
+          visible
         )}
       </span>
     </span>
@@ -197,11 +216,13 @@ export function SegmentedControl<T extends string>({
   options,
   value,
   onChange,
+  getLabel,
 }: {
   label: string;
   options: readonly T[];
   value: T;
   onChange: (value: T) => void;
+  getLabel?: (value: T) => ReactNode;
 }) {
   return (
     <div className="fs-segmented" role="group" aria-label={label}>
@@ -214,7 +235,7 @@ export function SegmentedControl<T extends string>({
             onChange(option);
           }}
         >
-          {option}
+          {getLabel ? getLabel(option) : option}
         </Chip>
       ))}
     </div>
@@ -263,7 +284,7 @@ export function NavBar({
   inbox,
   leading,
 }: {
-  title?: string;
+  title?: ReactNode;
   titleLayout?: string;
   children?: ReactNode;
   back?: string;

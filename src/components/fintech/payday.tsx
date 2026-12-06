@@ -202,13 +202,17 @@ export function Proposal({
   const review = view === "review";
   const trial = view === "trial";
   const approved = wallet.approved;
-  const heading = approved
-    ? "December plan approved"
-    : review
-      ? "Review plan"
-      : trial
-        ? "30 days with AED 0"
-        : "Your payday plan";
+  const heading = approved ? (
+    "December plan approved"
+  ) : review ? (
+    "Review plan"
+  ) : trial ? (
+    <>
+      30 days with <AmountText value={0} />
+    </>
+  ) : (
+    "Your payday plan"
+  );
   const target = () => {
     if (useAppStore.getState().approvePlan()) {
       setFace(false);
@@ -339,7 +343,7 @@ export function Proposal({
       ) : open ? (
         <div className="fs-actions">
           <Action to="/app/payday/trial" secondary>
-            Try with AED 0
+            Try with <AmountText value={0} />
           </Action>
           <Action to="/app/payday/review">Review</Action>
         </div>
@@ -357,7 +361,7 @@ export function Proposal({
           <>
             {edit === "grow" ? (
               <AmountSlider
-                label="Grow in AED"
+                label="Grow in dirhams"
                 value={wallet.draft.grow / 100}
                 max={(wallet.draft.grow + remainder) / 100}
                 onChange={(amount) =>
@@ -366,7 +370,7 @@ export function Proposal({
               />
             ) : (
               <Stepper
-                label={`${planPartNames[edit]} in AED`}
+                label={`${planPartNames[edit]} in dirhams`}
                 value={wallet.draft[edit] / 100}
                 min={
                   story === "farah" && (edit === "family" || edit === "bills")
@@ -445,7 +449,7 @@ export function Limits() {
   return (
     <Screen title="What the app can do alone" back="/app/payday">
       <Stepper
-        label="Move money between pots in AED"
+        label="Move money between pots in dirhams"
         value={draft.aloneUpTo / 100}
         min={0}
         max={100000}
@@ -466,7 +470,7 @@ export function Limits() {
         />
       </label>
       <Stepper
-        label="Goes to my adviser above AED"
+        label="Adviser threshold in dirhams"
         value={draft.adviserAbove / 100}
         min={0}
         max={100000}
@@ -611,7 +615,7 @@ export function ArjunStart({ stage }: { stage: "trust" | "questions" | "starter"
               Example
             </p>
             <Stepper
-              label="Grow in AED"
+              label="Grow in dirhams"
               min={100}
               max={500}
               step={50}
@@ -666,7 +670,7 @@ export function ArjunStart({ stage }: { stage: "trust" | "questions" | "starter"
         </Sheet>
         <div className="fs-actions">
           <Action to="/app/payday/trial" secondary>
-            Try with AED 0
+            Try with <AmountText value={0} />
           </Action>
           <Action to="/app/payday/proposal">Review this plan</Action>
         </div>

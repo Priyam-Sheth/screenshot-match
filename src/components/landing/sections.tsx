@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { Minus } from "@phosphor-icons/react/dist/csr/Minus";
 import { Plus } from "@phosphor-icons/react/dist/csr/Plus";
@@ -50,13 +50,14 @@ function Section({
   dark = false,
 }: {
   id?: string;
-  title: string;
+  title: ReactNode;
   lines: readonly string[];
   visual: ReactNode;
   flip?: boolean;
   dark?: boolean;
 }) {
-  const headingId = `${id ?? title.replace(/\W+/g, "-").toLowerCase()}-heading`;
+  const fallbackId = useId();
+  const headingId = `${id ?? fallbackId}-heading`;
   return (
     <section
       id={id}
@@ -66,7 +67,7 @@ function Section({
       <div className={cn("tr-section-inner", flip && "tr-section-flip")}>
         <div className="tr-section-text">
           <h2 id={headingId} className="tr-h2">
-            <CopyWithMoney text={title} />
+            {typeof title === "string" ? <CopyWithMoney text={title} /> : title}
           </h2>
           <ul className="tr-lines">
             {lines.map((l) => (
@@ -89,8 +90,8 @@ export function Hero() {
             Where did last month's salary go?
           </h1>
           <p className="tr-hero-lead">
-            <strong>Trade Republic now plans your salary the moment it lands.</strong> In AED, with
-            every fee shown first.
+            <strong>Trade Republic now plans your salary the moment it lands.</strong> In dirhams,
+            with every fee shown first.
           </p>
           <div className="tr-hero-actions">
             <Button asChild className="tr-button-inverse">
@@ -254,7 +255,11 @@ export function BadYear() {
 export function TryZero() {
   return (
     <Section
-      title="Try it with AED 0"
+      title={
+        <>
+          Try it with <Money amount={0} />
+        </>
+      }
       visual={<TimelineCard />}
       lines={[
         "**Run your plan for 30 days without moving a dirham.**",

@@ -217,7 +217,7 @@ export function PotDetail({ pot }: { pot: SetAsideId }) {
         {sheet === "target" ? (
           <>
             <Stepper
-              label="Target in AED"
+              label="Target in dirhams"
               value={target}
               min={0}
               max={100000}
@@ -255,7 +255,7 @@ export function PotDetail({ pot }: { pot: SetAsideId }) {
               </select>
             </label>
             <Stepper
-              label="Amount in AED"
+              label="Amount in dirhams"
               value={amount}
               min={0}
               max={wallet.pots[pot] / 100}

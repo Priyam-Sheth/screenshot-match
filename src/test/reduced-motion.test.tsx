@@ -23,7 +23,7 @@ it("shows the final salary split immediately when the system requests reduced mo
         <PaydaySplit story="arjun" />
       </DemoProvider>,
     );
-    expect(container.querySelector(".tr-split-salary")).toHaveTextContent("AED 12,000");
+    expect(container.querySelector(".tr-split-salary")).toHaveTextContent("12,000");
     expect(container.querySelector(".tr-split-left")).toHaveStyle({ opacity: "1" });
     expect(screen.getByRole("button", { name: "Replay" })).toBeDisabled();
   } finally {

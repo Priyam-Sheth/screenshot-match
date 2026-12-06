@@ -71,7 +71,7 @@ export function RiskCheck() {
         )}
         {step === 2 ? (
           <AmountSlider
-            label="Monthly amount in AED"
+            label="Monthly amount in dirhams"
             max={5000}
             value={answers.budget / 100}
             onChange={(budget) => setAnswers({ ...answers, budget: budget * 100 })}

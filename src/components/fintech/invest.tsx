@@ -619,6 +619,7 @@ export function Order({ ticker, side }: { ticker: string; side: "buy" | "sell" }
         <SegmentedControl
           label="Order unit"
           options={["AED", "Shares"] as const}
+          getLabel={(option) => (option === "AED" ? "Dirhams" : option)}
           value={mode}
           onChange={(next) => {
             if (next === mode) return;
@@ -633,7 +634,7 @@ export function Order({ ticker, side }: { ticker: string; side: "buy" | "sell" }
           }}
         />
         <NumberField
-          label={mode === "AED" ? "Amount in AED" : "Shares"}
+          label={mode === "AED" ? "Amount in dirhams" : "Shares"}
           value={raw}
           setValue={setRaw}
           step={mode === "AED" ? "0.01" : "0.0001"}
@@ -724,7 +725,7 @@ export function SavingsDetail({ ticker }: { ticker: string }) {
         ) : (
           <>
             <NumberField
-              label="Monthly amount in AED"
+              label="Monthly amount in dirhams"
               value={amount}
               setValue={setAmount}
               min={10}

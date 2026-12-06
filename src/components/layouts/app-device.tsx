@@ -7,6 +7,7 @@ import { Button, FaceGlyph, SegmentedControl, Sheet, Switch } from "@/components
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { useAppStore } from "@/state/store";
 import { haptic } from "@/lib/haptics";
+import { LanguageContext } from "@/i18n/language";
 
 type Authorization = "face" | "checked" | "code";
 
@@ -277,6 +278,7 @@ export function DeviceFrame({
   onBack?: () => void;
   onRefresh?: () => Promise<unknown>;
 }) {
+  const language = useAppStore((state) => state.language);
   const locked = useAppStore((state) => state.locked);
   const reduceMotion = useAppStore((state) => state.reduceMotion);
   const reduceTransparency = useAppStore((state) => state.reduceTransparency);
@@ -302,113 +304,131 @@ export function DeviceFrame({
     document.documentElement.dataset["shellTransparency"] = reduceTransparency ? "reduced" : "full";
   }, [reduceMotion, reduceTransparency]);
   return (
-    <div className="fs-stage" style={{ "--fs-device-scale": scale } as CSSProperties}>
-      <a className="tr-skip" href="#app-content">
-        Skip to content
-      </a>
-      <div className="fs-device-footprint">
-        <div className="fs-device">
-          <div className="fs-status-bar" aria-hidden="true">
-            <span>9:41</span>
-            <span className="fs-island" />
-            <span className="fs-status-icons">
-              <CellSignalFull size={14} weight="fill" />
-              <WifiHigh size={14} />
-              <BatteryHigh size={19} />
-            </span>
-          </div>
-          <div
-            className="fs-scroll"
-            id="app-content"
-            tabIndex={-1}
-            inert={locked}
-            onTouchStart={(event) => {
-              const point = event.touches[0];
-              if (!point || event.touches.length !== 1 || refreshing) return;
-              const box = event.currentTarget.getBoundingClientRect();
-              const edge =
-                point.clientX - box.left <= 24 &&
-                Boolean(event.currentTarget.querySelector('.fs-nav a[aria-label="Back"]'));
-              const refresh =
-                (path === "/app/home" || path === "/app/invest") && !event.currentTarget.scrollTop;
-              touch.current = { x: point.clientX, y: point.clientY, edge, refresh, passed: false };
-            }}
-            onTouchMove={(event) => {
-              const point = event.touches[0];
-              const origin = touch.current;
-              if (!origin || !point || origin.edge || !origin.refresh) return;
-              const dy = point.clientY - origin.y;
-              if (dy < 0 || dy < Math.abs(point.clientX - origin.x)) return;
-              if (dy >= 92 && !origin.passed) haptic("tick");
-              origin.passed = dy >= 92;
-              setPull(Math.min(60, dy * 0.46));
-            }}
-            onTouchEnd={(event) => {
-              const origin = touch.current;
-              const point = event.changedTouches[0];
-              touch.current = null;
-              setPull(0);
-              if (!origin || !point) return;
-              if (
-                origin.edge &&
-                point.clientX - origin.x > 76 &&
-                Math.abs(point.clientY - origin.y) < 70
-              ) {
-                onBack?.();
-              } else if (origin.refresh && origin.passed && onRefresh) {
-                setRefreshing(true);
-                void onRefresh().finally(() => setRefreshing(false));
-              }
-            }}
-            onTouchCancel={() => {
-              touch.current = null;
-              setPull(0);
-            }}
-          >
-            {(pull > 0 || refreshing) && (
-              <div className="fs-pull-status" role="status">
-                {refreshing ? "Refreshing" : pull >= 42 ? "Release to refresh" : "Pull to refresh"}
+    <LanguageContext.Provider value={language}>
+      <div
+        className="fs-stage"
+        lang={language}
+        dir={language === "ar" ? "rtl" : "ltr"}
+        style={{ "--fs-device-scale": scale } as CSSProperties}
+      >
+        <a className="tr-skip" href="#app-content">
+          Skip to content
+        </a>
+        <div className="fs-device-footprint">
+          <div className="fs-device">
+            <div className="fs-status-bar" aria-hidden="true">
+              <span>9:41</span>
+              <span className="fs-island" />
+              <span className="fs-status-icons">
+                <CellSignalFull size={14} weight="fill" />
+                <WifiHigh size={14} />
+                <BatteryHigh size={19} />
+              </span>
+            </div>
+            <div
+              className="fs-scroll"
+              id="app-content"
+              tabIndex={-1}
+              inert={locked}
+              onTouchStart={(event) => {
+                const point = event.touches[0];
+                if (!point || event.touches.length !== 1 || refreshing) return;
+                const box = event.currentTarget.getBoundingClientRect();
+                const edge =
+                  point.clientX - box.left <= 24 &&
+                  Boolean(event.currentTarget.querySelector('.fs-nav a[aria-label="Back"]'));
+                const refresh =
+                  (path === "/app/home" || path === "/app/invest") &&
+                  !event.currentTarget.scrollTop;
+                touch.current = {
+                  x: point.clientX,
+                  y: point.clientY,
+                  edge,
+                  refresh,
+                  passed: false,
+                };
+              }}
+              onTouchMove={(event) => {
+                const point = event.touches[0];
+                const origin = touch.current;
+                if (!origin || !point || origin.edge || !origin.refresh) return;
+                const dy = point.clientY - origin.y;
+                if (dy < 0 || dy < Math.abs(point.clientX - origin.x)) return;
+                if (dy >= 92 && !origin.passed) haptic("tick");
+                origin.passed = dy >= 92;
+                setPull(Math.min(60, dy * 0.46));
+              }}
+              onTouchEnd={(event) => {
+                const origin = touch.current;
+                const point = event.changedTouches[0];
+                touch.current = null;
+                setPull(0);
+                if (!origin || !point) return;
+                if (
+                  origin.edge &&
+                  point.clientX - origin.x > 76 &&
+                  Math.abs(point.clientY - origin.y) < 70
+                ) {
+                  onBack?.();
+                } else if (origin.refresh && origin.passed && onRefresh) {
+                  setRefreshing(true);
+                  void onRefresh().finally(() => setRefreshing(false));
+                }
+              }}
+              onTouchCancel={() => {
+                touch.current = null;
+                setPull(0);
+              }}
+            >
+              {(pull > 0 || refreshing) && (
+                <div className="fs-pull-status" role="status">
+                  {refreshing
+                    ? "Refreshing"
+                    : pull >= 42
+                      ? "Release to refresh"
+                      : "Pull to refresh"}
+                </div>
+              )}
+              <div
+                className="fs-route-stack"
+                style={
+                  { "--fs-pull": `${reduceMotion ? 0 : refreshing ? 44 : pull}px` } as CSSProperties
+                }
+              >
+                {children}
+              </div>
+            </div>
+            {navigation && (
+              <div className="fs-nav-slot" inert={locked}>
+                {navigation}
               </div>
             )}
-            <div
-              className="fs-route-stack"
-              style={
-                { "--fs-pull": `${reduceMotion ? 0 : refreshing ? 44 : pull}px` } as CSSProperties
-              }
-            >
-              {children}
-            </div>
+            <div className="fs-home-indicator" aria-hidden="true" />
+            {notice}
+            {locked &&
+              (ready ? <LockScreen /> : <div className="fs-phone-lock" aria-hidden="true" />)}
           </div>
-          {navigation && (
-            <div className="fs-nav-slot" inert={locked}>
-              {navigation}
-            </div>
-          )}
-          <div className="fs-home-indicator" aria-hidden="true" />
-          {notice}
-          {locked &&
-            (ready ? <LockScreen /> : <div className="fs-phone-lock" aria-hidden="true" />)}
+          <div id="app-drawer-layer" className="fs-drawer-host" />
         </div>
-        <div id="app-drawer-layer" className="fs-drawer-host" />
+        <aside className="fs-controls" aria-label="Prototype controls">
+          <h2 className="fs-controls-title">Prototype controls</h2>
+          <DemoOptions />
+          <p>Prototype with demo data. Not an offer of financial services.</p>
+        </aside>
+        <Sheet
+          title="Prototype controls"
+          open={controls}
+          onOpenChange={setControls}
+          trigger={
+            <button type="button" className="fs-demo-button">
+              Demo
+            </button>
+          }
+        >
+          <DemoOptions onAction={() => setControls(false)} />
+          <p className="fs-muted">Prototype with demo data. Not an offer of financial services.</p>
+        </Sheet>
       </div>
-      <aside className="fs-controls" aria-label="Prototype controls">
-        <h2 className="fs-controls-title">Prototype controls</h2>
-        <DemoOptions />
-        <p>Prototype with demo data. Not an offer of financial services.</p>
-      </aside>
-      <Sheet
-        title="Prototype controls"
-        open={controls}
-        onOpenChange={setControls}
-        trigger={
-          <button type="button" className="fs-demo-button">
-            Demo
-          </button>
-        }
-      >
-        <DemoOptions onAction={() => setControls(false)} />
-        <p className="fs-muted">Prototype with demo data. Not an offer of financial services.</p>
-      </Sheet>
-    </div>
+    </LanguageContext.Provider>
   );
 }

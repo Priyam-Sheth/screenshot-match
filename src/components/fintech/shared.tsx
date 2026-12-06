@@ -15,7 +15,7 @@ export function Screen({
   children,
   actions,
 }: {
-  title: string;
+  title: ReactNode;
   titleLayout?: string;
   back?: string;
   inbox?: boolean;

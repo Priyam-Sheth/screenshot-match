@@ -223,7 +223,7 @@
     background-color var(--motion-button) var(--motion-ease),
     opacity var(--motion-button) var(--motion-ease);
 }
-.tr-button svg,
+.tr-button svg:not(.uae-dirham),
 .tr-icon {
   inline-size: var(--icon-size);
   block-size: var(--icon-size);

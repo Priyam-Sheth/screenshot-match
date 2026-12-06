@@ -1,5 +1,7 @@
 # Logo sources
 
+The dirham glyph preserves the vector path from [Wikimedia Commons, CC0](https://commons.wikimedia.org/wiki/File:UAE_Dirham_Symbol.svg). Placement, proportions and black or white rendering follow the [Central Bank guideline](https://centralbank.ae/media/e4ebcgtb/the_guidelines_for_the_national_currency_symbol_uae_dirham_english.pdf#page=22).
+
 Local files identify companies in the non-commercial student prototype. Stocks use the company mark. Funds share the relevant issuer mark when appropriate. Trademarks belong to their owners.
 
 | Mark | File | Source |

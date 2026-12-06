@@ -3,6 +3,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { Check } from "@phosphor-icons/react/dist/csr/Check";
 import { Plus } from "@phosphor-icons/react/dist/csr/Plus";
 import { AppShell } from "@/components/layouts/app-shell";
+import { Dirham } from "@/components/ui/dirham";
 import { Button, Money, Sheet, Switch, VisuallyHidden } from "@/components/foundation/primitives";
 import { useDemo } from "@/context/demo-context";
 import type { ProtectedItem } from "@/context/demo-state";
@@ -132,7 +133,7 @@ function AmountField({
         {label}
       </label>
       <span className="tr-amount-input">
-        <span aria-hidden="true">AED</span>
+        <Dirham weight={600} />
         <input
           id={id}
           className="tr-number"

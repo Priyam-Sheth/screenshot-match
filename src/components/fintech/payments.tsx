@@ -235,7 +235,7 @@ function CardPanel({ compact = false }: { compact?: boolean }) {
         {dialog === "limit" ? (
           <>
             <AmountSlider
-              label="Daily limit in AED"
+              label="Daily limit in dirhams"
               value={Math.round(Number(raw)) || 0}
               max={Math.max(10000, Math.round(card.limit / 100))}
               onChange={(amount) => setRaw(String(amount))}
@@ -604,7 +604,7 @@ export function AddMoney() {
           <Group>
             <ListRow title={bank} subtitle={profiles[story].name} leading={<Cardholder />} />
           </Group>
-          <NumberField label="Amount in AED" value={raw} setValue={setRaw} min={0.01} />
+          <NumberField label="Amount in dirhams" value={raw} setValue={setRaw} min={0.01} />
           <dl className="fs-block">
             <DetailLine label="Connection">AlTareq Open Finance</DetailLine>
             <DetailLine label="Shared">Account name, balance and transfer amount</DetailLine>
@@ -769,7 +769,7 @@ export function SendMoney() {
   const breakdown = (
     <dl className="fs-block">
       <DetailLine label="Exchange rate · Example">
-        1 AED = {rate.toFixed(4)} {recipient.currency}
+        <AmountText value={100} /> = {rate.toFixed(4)} {recipient.currency}
       </DetailLine>
       <DetailLine label="Fee">
         <AmountText value={transferFee} />
@@ -840,7 +840,7 @@ export function SendMoney() {
         />
       </Group>
       <NumberField
-        label="You send (AED)"
+        label="You send in dirhams"
         value={send}
         setValue={(next) => {
           setRaw(next);

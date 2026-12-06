@@ -58,9 +58,9 @@ describe("Arjun's starter plan", () => {
 
     expect(screen.getByRole("spinbutton")).toHaveValue(500);
     const badYear = screen.getByText("Bad year", { exact: true }).closest("li")!;
-    expect(within(badYear).getByText("AED 5,700")).toBeVisible();
-    expect(within(badYear).getByText("−AED 300")).toBeVisible();
-    expect(screen.getByText("AED 1.33")).toBeVisible();
+    expect(within(badYear).getByText("5,700.00")).toBeVisible();
+    expect(within(badYear).getByText("− 300.00")).toBeVisible();
+    expect(screen.getByText("1.33")).toBeVisible();
     expect(screen.getByRole("status")).toHaveTextContent("Grow changed to 500 UAE dirhams");
     const saved = JSON.parse(sessionStorage.getItem(demoSessionKey)!);
     expect(saved.drafts.arjun).toMatchObject({ pots: { grow: 50_000 }, leftToSpend: 300_000 });

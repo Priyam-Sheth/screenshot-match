@@ -124,3 +124,20 @@ Scores are in the order **iPhone realism / hierarchy / spacing / motion / data a
 | Notifications | 4 / 4 / 4 / 4 / 5 / 4 / 4 | Revolut's sent status and activity can update from real events. |
 
 Part 8 moved desktop drawers into the phone footprint, preserved keyboard focus when loading them on demand, and deferred amount and layout animation code. The approved visual review covers the screenshots and recorded interactions. The separate [performance gate](QA.md) tracks load and responsiveness.
+
+## Made for the UAE · Part 1
+
+The currency pass checked the landing page and seven app routes at 390 × 844, 1280 × 800 and 1920 × 1080 in both app directions. The currency treatment scored at least 4 on the ten review criteria. The scores below cover the currency change. The Arabic copy review belongs to Part 2.
+
+| Screen | English | Arabic direction | Observation |
+|---|---:|---:|---|
+| Landing | 4 / 5 / 4 / 4 / 5 / 4 / 4 / 5 / 5 / 5 | 4 / 5 / 4 / 4 / 5 / 4 / 4 / 5 / 5 / 5 | The landing keeps English and displays the official sign. |
+| Home | 5 / 5 / 4 / 4 / 5 / 4 / 4 / 5 / 5 / 5 | 5 / 5 / 4 / 4 / 5 / 4 / 4 / 5 / 5 / 5 | The balance and rows keep the sign beside the digits. |
+| Invest | 4 / 4 / 4 / 4 / 5 / 4 / 4 / 4 / 5 / 5 | 4 / 4 / 4 / 4 / 5 / 4 / 4 / 4 / 5 / 5 | Foreign currency values keep their own currency marks. |
+| Payday | 4 / 4 / 4 / 4 / 5 / 4 / 4 / 4 / 5 / 5 | 4 / 4 / 4 / 4 / 5 / 4 / 4 / 4 / 5 / 5 | The salary uses the dirham sign. |
+| Payday proposal | 4 / 5 / 4 / 4 / 5 / 4 / 4 / 5 / 5 / 5 | 4 / 5 / 4 / 4 / 5 / 4 / 4 / 5 / 5 / 5 | Review found a chart SVG width leaking into the balance. The fix scopes it to the chart artwork. |
+| Payday review | 4 / 4 / 4 / 4 / 5 / 4 / 4 / 4 / 5 / 5 | 4 / 4 / 4 / 4 / 5 / 4 / 4 / 4 / 5 / 5 | Approval amounts keep the glyph with the value. |
+| Payments | 4 / 4 / 4 / 4 / 5 / 4 / 4 / 4 / 5 / 5 | 4 / 4 / 4 / 4 / 5 / 4 / 4 / 4 / 5 / 5 | Payment amounts keep their leading sign in both directions. |
+| About | 4 / 4 / 4 / 4 / 5 / 4 / 4 / 4 / 5 / 5 | 4 / 4 / 4 / 4 / 5 / 4 / 4 / 4 / 5 / 5 | The attribution is visible with the prototype information. |
+
+Score order follows the brief: iPhone realism, hierarchy, spacing, motion, data and logo realism, anti-slop, accessibility, clarity, UAE authenticity and RTL correctness.

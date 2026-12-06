@@ -67,7 +67,7 @@ export function Profile({ view }: { view?: string }) {
         <dl className="fs-block">
           <DetailLine label="Account holder">{profile.name}</DetailLine>
           <DetailLine label="Address">{profile.address}</DetailLine>
-          <DetailLine label="Account currency">AED</DetailLine>
+          <DetailLine label="Account currency">UAE dirham</DetailLine>
         </dl>
       </Screen>
     );
@@ -287,9 +287,10 @@ export function Profile({ view }: { view?: string }) {
     );
   if (view === "legal")
     return (
-      <Screen title="Legal" back="/app/profile">
+      <Screen title="About" back="/app/profile">
         <p>Prototype with demo data. Not an offer of financial services.</p>
         <p className="fs-muted">Full legal and licence details are published at launch.</p>
+        <p>The dirham sign: introduced by the Central Bank of the UAE, March 2025.</p>
         <p className="fs-muted">
           Trademarks belong to their owners. They identify companies in this non-commercial student
           prototype.
@@ -381,7 +382,7 @@ export function Profile({ view }: { view?: string }) {
       </Group>
       <Group title="Support">
         <ListRow title="Help" leading={<Question size={20} />} to="/app/profile/help" />
-        <ListRow title="Legal" to="/app/profile/legal" />
+        <ListRow title="About" to="/app/profile/legal" />
       </Group>
       <Button
         variant="text"

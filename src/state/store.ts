@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import type { AppLanguage } from "@/i18n/language";
 import { createJSONStorage, persist } from "zustand/middleware";
 import {
   aedPrice,
@@ -256,6 +257,7 @@ function seedWallet(story: Story): Wallet {
 }
 const fresh = () => ({
   story: "arjun" as Story,
+  language: "en" as AppLanguage,
   wallets: { arjun: seedWallet("arjun"), farah: seedWallet("farah") },
   date: demoStart,
   reduceMotion: false,
@@ -282,6 +284,7 @@ type AppStore = Snapshot & {
         | "faceId"
         | "notificationsEnabled"
         | "passcodeConfigured"
+        | "language"
       >
     >,
   ) => void;
@@ -703,6 +706,7 @@ export const useAppStore = create<AppStore>()(
         faceId,
         notificationsEnabled,
         passcodeConfigured,
+        language,
       }) => ({
         story,
         wallets,
@@ -713,6 +717,7 @@ export const useAppStore = create<AppStore>()(
         faceId,
         notificationsEnabled,
         passcodeConfigured,
+        language,
       }),
     },
   ),

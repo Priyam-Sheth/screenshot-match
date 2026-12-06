@@ -5,7 +5,7 @@ WHO WE ARE
 You are working with the Trade Republic UAE launch team (product, design, engineering). We are building a high-fidelity, clickable pre-launch prototype of Trade Republic for UAE residents. It will be used in moderated usability tests and a leadership review. Bar: looks shippable, fully accessible, honest about money.
 
 WORKING AGREEMENT
-- Follow the active brief. Use docs/prompts/prompt-4-craft-motion.md for current craft and motion requirements, and record decisions in docs/design-review.md.
+- Follow docs/prompts/prompt-5-made-for-uae.md for UAE localisation and the month demo. Use docs/prompts/prompt-4-craft-motion.md for the underlying craft and motion system. Record decisions in docs/design-review.md.
 - Make one commit per numbered part and push it to main after verification.
 - After each change, report: what you built, what you skipped, and any rule below you could not meet.
 
@@ -19,7 +19,7 @@ Design constraint: price sensitivity. Every fee and currency conversion is shown
 
 TECH
 React + Vite + TypeScript, Tailwind, shadcn/Radix, Phosphor at Regular 24px, Framer Motion, TanStack Router, and Zustand persisted to sessionStorage in src/state/store.ts. Phosphor Fill marks the active tab. The app is a local simulation with no backend, live authentication, external APIs, or tracking. Demo amounts are integers in fils. Give each screen a direct URL.
-Money: AmountText formats balances and transactions with two decimals, tabular figures and a screen-reader amount. Use NumberFlow for user-caused changes and render final values immediately with Reduce Motion.
+Money: AmountText and Money show the official dirham sign with two decimals, tabular figures and a screen-reader amount. Keep AED for legal and fee copy, statements and PDFs. Use NumberFlow for user-caused changes and render final values immediately with Reduce Motion.
 
 DESIGN SYSTEM
 - Self-hosted Inter. Balance 40/48 and large title 34/41 at 740. Inline title 17, body 17/22, secondary 15/20, caption 13/18 and tab labels 10 at 500. Use tnum and cv11 for numbers.
@@ -68,6 +68,9 @@ UAE CONVENTIONS
 - Halal is a first-class choice: asked once, editable anywhere, respected by every plan.
 
 ## Lessons learned
+
+- Keep the official dirham vector physically before the Western digits in one left-to-right bidi isolate. Keep accounting exports available with the currency code.
+- Scope chart and control SVG sizing to their own artwork. A currency glyph inside a chart label or button needs to size against its digits.
 
 - Give the desktop iPhone a fixed 393 × 852 logical screen. Scale the bezel and screen together with a transform, and give the browser layout a footprint to match.
 - Style the Prototype controls separately so their type and spacing do not compete with the phone.

@@ -3,7 +3,9 @@ import { Minus } from "@phosphor-icons/react/dist/csr/Minus";
 import { Plus } from "@phosphor-icons/react/dist/csr/Plus";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { formatMoney } from "@/lib/money";
+import { appMoney } from "@/lib/app-money";
+import { useLanguage } from "@/i18n/language";
+import { DirhamDigits } from "@/components/ui/dirham";
 import type { Fils } from "@/data/scenarios";
 export { Button } from "@/components/ui/button";
 export { AppDrawer as Sheet } from "@/components/ui/app-drawer";
@@ -27,10 +29,13 @@ export function Money({
   signed?: boolean;
   decorative?: boolean;
 }) {
-  const money = formatMoney(amount, { signed });
+  const language = useLanguage();
+  const money = appMoney(amount, "AED", signed, language);
   return (
     <span className={cn("tr-money", className)} aria-hidden={decorative || undefined}>
-      <span aria-hidden="true">{money.visible}</span>
+      <span aria-hidden="true">
+        <DirhamDigits sign={money.sign} weight={740}>{money.amount}</DirhamDigits>
+      </span>
       {!decorative && <VisuallyHidden>{money.accessible}</VisuallyHidden>}
     </span>
   );

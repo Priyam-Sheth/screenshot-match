@@ -93,6 +93,7 @@
     transform-origin: top left;
     box-shadow: 0 0 0 1px #a5a29e, 0 0 0 3px #575553, 0 20px 46px -18px #37353870;
   }
+  .fs-stage[dir="rtl"] .fs-device { transform-origin: top right; }
   .fs-status-bar { display: flex; position: relative; align-items: center; justify-content: space-between; min-block-size: 3.125rem; flex-shrink: 0; padding-inline: 1.8rem; font-size: 0.875rem; font-weight: 740; background: white; z-index: 3; }
   .fs-status-icons { display: flex; align-items: center; gap: 0.25rem; }
   .fs-island { position: absolute; inset-block-start: 0.4rem; inset-inline-start: 50%; translate: -50% 0; inline-size: 7.875rem; block-size: 2.125rem; border-radius: 2rem; background: #080808; }
@@ -112,6 +113,10 @@
 }
 .fs-amount, .fs-number, .fs-price-title, .fs-kpis { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1, "cv11" 1; }
 .fs-amount { white-space: normal; }
+.uae-money-unit { display: inline-block; unicode-bidi: isolate; white-space: nowrap; }
+.uae-dirham { display: inline-block; inline-size: auto; block-size: max(12px, 1cap); vertical-align: -0.035em; color: var(--dirham-ink, #000); }
+:is(.tr-section-dark, .tr-hero, .tr-on-ink, .tr-button-primary, .fs-confirm-gesture) { --dirham-ink: #fff; }
+:is(.tr-white-card, .tr-button-inverse, .fs-sheet) { --dirham-ink: #000; }
 .fs-amount[data-market="gain"], .fs-market-gain { color: var(--fs-gain); }
 .fs-amount[data-market="loss"], .fs-market-loss, .fs-destructive { color: var(--fs-loss); }
 .fs-muted { color: var(--fs-muted); font-weight: 400; font-size: 0.9375rem; line-height: 1.25rem; }
@@ -277,7 +282,7 @@ body:has(.fs-drawer[data-state="open"]) .fs-device > :is(.fs-scroll,.fs-nav-slot
 .fs-pots-grid progress::-webkit-progress-value, .fs-risk-progress::-webkit-progress-value { background: var(--fs-ink); border-radius: 1rem; }
 .fs-pots-grid progress::-moz-progress-bar, .fs-risk-progress::-moz-progress-bar { background: var(--fs-ink); border-radius: 1rem; }
 .fs-payday-ring { position: relative; display: grid; place-items: center; inline-size: 11.25rem; max-inline-size: 100%; margin-inline: auto; }
-.fs-payday-ring svg { inline-size: 100%; }
+.fs-payday-ring > svg { inline-size: 100%; }
 .fs-payday-ring > span { position: absolute; display: grid; text-align: center; font-size: 1.125rem; }
 .fs-payday-ring small { color: var(--fs-muted); font-size: 0.8125rem; }
 .fs-payday-ring strong { font-weight: 740; }
