@@ -100,6 +100,19 @@ Both localized pages passed the five-size and 320px captures. The 22 app crops a
 
 Mobile Lighthouse reported 69 performance in English and 68 in Arabic, 100 accessibility and best practices for both, 54 SEO with the indexing hold and relative tags, and 0 CLS.
 
+## Landing rebuild · Part 11
+
+The app opener loads its wallpaper and animation only after a click. It sets a 1.94-second navigation timer, stores its played state per session, and bypasses the choreography for reduced motion. A verified demo account returns through the existing lock screen.
+
+The landing uses a cached mask backed by the official dirham vector, shares observers for repeated amounts, and leaves app providers in the app route. The generated English HTML fell from 155,956 to 63,959 bytes. Both routes passed the five-size and 320px captures.
+
+| Mobile route | Performance | Accessibility | Best practices | SEO with indexing hold | CLS |
+|---|---:|---:|---:|---:|---:|
+| / | 75 | 100 | 100 | 54 | 0 |
+| /ar | 72 | 100 | 100 | 54 | 0 |
+
+Both LCP results were 1.3 seconds. Total blocking time was 1,070 ms in English and 2,130 ms in Arabic. The 95 performance gate remained open.
+
 ## Before and after
 
 Each cell links to the baseline and final screen at the same viewport.

@@ -47,7 +47,8 @@ body:has(.landing) { margin: 0; }
 .landing :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 .landing-skip { position: fixed; inset-block-start: 1rem; inset-inline-start: 1rem; z-index: 20; background: white; color: black; padding: 0.75rem; }
 .landing-skip:not(:focus) { clip-path: inset(50%); }
-.landing section[id] { scroll-margin-block-start: 5rem; }
+html:has(.landing) { scroll-padding-block-start: 4.5rem; }
+.landing section[id] { scroll-margin-block-start: .5rem; }
 .landing-header { background: #000; color: #fff; }
 .landing-header-inner, .landing-header-actions { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
 .landing-header-inner { min-block-size: 4.5rem; }
@@ -84,6 +85,10 @@ body:has(.landing) { margin: 0; }
 .landing-line > span { display: block; animation: landing-line-in 650ms linear(0, .45 14%, .88 32%, 1.035 58%, 1 92%) var(--stagger, 0ms) backwards; }
 .landing-word { display: inline-block; animation: landing-word-in 320ms ease-out both; }
 .landing-roll { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.landing-roll[data-rolling="true"] { display: inline-grid; vertical-align: baseline; }
+.landing-roll-size, .landing-roll-value { grid-area: 1 / 1; }
+.landing-roll-size { visibility: hidden; }
+.landing-roll-value { text-align: end; }
 .landing-tilt { transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)); transition: transform 230ms ease-out; }
 @keyframes landing-line-in { from { transform: translateY(105%); } to { transform: translateY(0); } }
 @keyframes landing-word-in { from { transform: translateY(0.38em); opacity: 0; } }

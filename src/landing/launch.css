@@ -1,0 +1,21 @@
+.landing-page[data-launching="true"] { animation: landing-page-out 290ms ease both; }
+.landing-launch-stage { position: fixed; inset: 0; z-index: 25; display: grid; place-items: center; overflow: clip; background: #e6e6e6; animation: landing-stage-in 300ms ease both; }
+.landing-launch-device { position: relative; isolation: isolate; overflow: hidden; inline-size: min(91vw, calc((100dvh - 36px) * 405 / 864), 314px); aspect-ratio: 405 / 864; border: 5px solid #252525; border-radius: 14.75% / 6.9%; background: #151515; box-shadow: 0 1.4rem 3.75rem #0005; animation: landing-phone-center 460ms cubic-bezier(.22,.75,.28,1) both; }
+.landing-launch-wallpaper { inline-size: 100%; block-size: 100%; object-fit: cover; }
+.landing-launch-time { position: absolute; inset: 2.3% auto auto 7%; color: #fff; font-size: .9rem; font-weight: 700; }
+.landing-launch-island { position: absolute; inset: 2% 33% auto; block-size: 3.4%; border-radius: 999px; background: #090909; }
+.landing-launch-icons { position: absolute; inset: 11% 9% auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: .75rem .6rem; }
+.landing-launch-icons span { display: grid; place-items: center; aspect-ratio: 1; background: #ffffff35; border: 1px solid #fffa; border-radius: 24%; }
+.landing-launch-icons span::before { content: ""; inline-size: 43%; aspect-ratio: 1; border: 2px solid #fff; border-radius: 18%; }
+.landing-launch-icons span[data-shape="round"]::before { border-radius: 50%; }
+.landing-launch-icons span[data-shape="diamond"]::before { rotate: 45deg; inline-size: 36%; }
+.landing-launch-icons span[data-shape="lines"]::before { aspect-ratio: 1.4; border-inline: 0; border-radius: 0; }
+.landing-launch-dock { position: absolute; inset: auto 9% 3%; display: grid; place-items: center; block-size: 11%; border: 1px solid #fff6; border-radius: 1.25rem; background: #ffffff5a; }
+.landing-launch-dock img { block-size: 74%; inline-size: auto; border-radius: 22%; animation: landing-icon-tap 170ms ease 555ms both; }
+.landing-launch-open { position: absolute; inset: 0; display: grid; place-items: center; background: #000; transform-origin: 50% 91%; animation: landing-app-zoom 365ms cubic-bezier(.2,.8,.25,1) 675ms both; }
+.landing-launch-open img { inline-size: 58%; block-size: auto; filter: invert(1); animation: landing-stage-in 160ms ease 950ms both; }
+@keyframes landing-page-out { to { opacity: 0; } }
+@keyframes landing-stage-in { from { opacity: 0; } }
+@keyframes landing-phone-center { from { transform: translate(var(--launch-x), var(--launch-y)) scale(var(--launch-scale)); } }
+@keyframes landing-icon-tap { 52% { scale: .85; } }
+@keyframes landing-app-zoom { from { opacity: 0; scale: .15; border-radius: 25%; } to { opacity: 1; scale: 1; } }

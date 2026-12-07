@@ -1,7 +1,24 @@
 import { useEffect, useRef, useState, type PointerEvent } from "react";
+import { spring } from "framer-motion";
 
 export const popSpring = { type: "spring", stiffness: 260, damping: 18 } as const;
 export const wordInterval = 2_500;
+const overshoot = spring({
+  keyframes: [0, 1],
+  stiffness: popSpring.stiffness,
+  damping: popSpring.damping,
+});
+const popSamples = Array.from({ length: 14 }, (_, frame) =>
+  overshoot.next(frame * 50).value.toFixed(3),
+);
+export const popEase = `linear(${popSamples.join(", ")}, 1)`;
+const observers = new Map<
+  string,
+  {
+    observer: IntersectionObserver;
+    listeners: Map<Element, (visible: boolean) => void>;
+  }
+>();
 
 export function useMedia(query: string) {
   const [matches, setMatches] = useState(false);
@@ -32,16 +49,36 @@ export function useVisible<T extends HTMLElement>(
       setVisible(true);
       return;
     }
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry) return;
-        setVisible(entry.isIntersecting);
-        if (once && entry.isIntersecting) observer.disconnect();
-      },
-      { rootMargin: rootMargin ?? "0px", threshold: threshold ?? 0 },
-    );
+    const margin = rootMargin ?? "0px";
+    const ratio = threshold ?? 0;
+    const key = `${margin}:${String(ratio)}`;
+    let active = observers.get(key);
+    if (!active) {
+      const listeners = new Map<Element, (visible: boolean) => void>();
+      const observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) listeners.get(entry.target)?.(entry.isIntersecting);
+        },
+        { rootMargin: margin, threshold: ratio },
+      );
+      active = { observer, listeners };
+      observers.set(key, active);
+    }
+    const { observer, listeners } = active;
+    const release = () => {
+      observer.unobserve(node);
+      listeners.delete(node);
+      if (!listeners.size && observers.get(key)?.observer === observer) {
+        observer.disconnect();
+        observers.delete(key);
+      }
+    };
+    listeners.set(node, (next) => {
+      setVisible(next);
+      if (once && next) release();
+    });
     observer.observe(node);
-    return () => observer.disconnect();
+    return release;
   }, [rootMargin, threshold, once]);
   return [ref, visible] as const;
 }

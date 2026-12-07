@@ -52,12 +52,16 @@ export function Roll({
 }) {
   const [ref, visible] = useVisible<HTMLSpanElement>({ rootMargin: "0px 0px -3% 0px", once: true });
   const reduced = useLandingReducedMotion();
+  const rolling = visible && !reduced;
   return (
-    <span ref={ref} className="landing-roll">
-      {visible && !reduced ? (
+    <span ref={ref} className="landing-roll" data-rolling={rolling}>
+      {rolling ? (
         <>
           <span className="sr-only">{children}</span>
-          <span aria-hidden="true">
+          <span className="landing-roll-size" aria-hidden="true">
+            {children}
+          </span>
+          <span className="landing-roll-value" aria-hidden="true">
             <Suspense fallback={children}>
               <AnimatedNumber value={value} initial={initial} {...(format ? { format } : {})} />
             </Suspense>

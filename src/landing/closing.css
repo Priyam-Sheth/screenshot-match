@@ -1,5 +1,5 @@
 .landing-close { padding-block-end: 0; }
-.landing-faq { scroll-margin-block-start: 5rem; }
+.landing-faq { scroll-margin-block-start: .5rem; }
 .landing-faq-items { margin-block: 1.65rem var(--landing-section); }
 .landing-faq-items details { border-block-start: 1px solid #444; }
 .landing-faq-items details:last-child { border-block-end: 1px solid #444; }

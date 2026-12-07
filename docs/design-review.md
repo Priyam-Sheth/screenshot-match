@@ -98,6 +98,14 @@ The Dubai photo anchors the problem next to the four research sources. Local 200
 
 Apple’s product imagery makes the rendered device distinct from the photographic background. The bokeh and stone remain material layers, while the actual app supplies the screen and card details.
 
+## Landing rebuild · Part 11
+
+| Area | Clarity | Wow | Type | Rhythm | Motion | UAE | Honesty | Images | Access | Speed |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| App opening | 5 | 4 | 4 | 4 | 4 | 4 | 5 | 4 | 5 | 3 |
+
+Apple’s product transitions preserve the device as a visual reference. The opening sequence takes its starting geometry from the hero phone, moves to the silk springboard, and keeps the black wordmark through the handoff.
+
 ## Part 1 · Device and typography
 
 | Screen | iPhone realism | Hierarchy | Spacing | Motion | Data and logos | Copy and visual audit | Accessibility | Biggest reference gap |
