@@ -60,6 +60,17 @@ The first Part 5 snapshot returned a React hydration error. The subsequent consi
 
 The immediately following audit measured 64 performance in English and 68 in Arabic. The English contrast warning identified gray text on the pale-gold tile. The fix uses black for that source line. The final audit repeats the check.
 
+## Landing rebuild · Part 6
+
+The five responsive captures and 320px reflow check passed in English and Arabic. The three card finishes use the shared app front. The interactive chart loads near the section and uses the same geometry as the app. The bad year is shown before the other investment context.
+
+| Mobile route | Performance | Accessibility | Best practices | SEO with indexing hold | CLS |
+|---|---:|---:|---:|---:|---:|
+| / | 64 | 97 | 100 | 54 | 0 |
+| /ar | 68 | 100 | 100 | 54 | 0 |
+
+The English accessibility finding was the gold source text documented in Part 5. The fix is on the gold tile.
+
 ## Before and after
 
 Each cell links to the baseline and final screen at the same viewport.

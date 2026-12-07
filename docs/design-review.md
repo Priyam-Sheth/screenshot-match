@@ -54,6 +54,14 @@ Apple’s iPhone presentation keeps the product visible through each transition.
 
 The reference library records Revolut’s varied product-card sizes. This section uses a wide language tile, a separate calendar and compact quote and identity tiles. Visual review replaced the temporarily blurred Home crop, and the contrast audit led to black source text on the gold tile.
 
+## Landing rebuild · Part 6
+
+| Section | Clarity | Wow | Type | Rhythm | Motion | UAE | Honesty | Images | Access | Speed |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Investing and cards | 4 | 5 | 4 | 4 | 4 | 4 | 5 | 5 | 4 | 3 |
+
+Apple Card keeps product art visible without explaining the render. The landing uses the app’s actual card front and textures. The stock preview uses the same price series and curve as the app and gives the scrubber a keyboard path.
+
 ## Part 1 · Device and typography
 
 | Screen | iPhone realism | Hierarchy | Spacing | Motion | Data and logos | Copy and visual audit | Accessibility | Biggest reference gap |

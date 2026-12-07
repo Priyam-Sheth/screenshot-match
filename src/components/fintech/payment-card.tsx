@@ -1,10 +1,6 @@
 import { type PointerEvent } from "react";
-import { ContactlessPayment } from "@phosphor-icons/react/dist/csr/ContactlessPayment";
-import metal from "@/assets/generated/card-metal.webp";
-import desertGold from "@/assets/generated/card-desert-gold.webp";
-import pearl from "@/assets/generated/card-pearl.webp";
+import { CardFront, CardTexture } from "@/components/foundation/card-front";
 import type { CardStyle } from "@/data/card-style";
-import { logoFiles } from "@/data/logo-files";
 import { useAppStore } from "@/state/store";
 import { useCopy } from "@/i18n/language";
 
@@ -42,23 +38,11 @@ export function PaymentCard({
       event.currentTarget.style.removeProperty(property);
     }
   };
-  const texture =
-    appearance === "Desert Gold" ? desertGold : appearance === "Pearl" ? pearl : metal;
   const graphic = (
     <span className="fs-card-object-inner" dir="ltr" aria-hidden="true">
-      <span className="fs-card-face fs-card-face-front">
-        <img className="fs-card-metal" src={texture} alt="" width={768} height={512} />
-        <span className="fs-card-wordmark">
-          <img src="/logos/trade-republic.png" alt="" width={140} height={14} />
-          <ContactlessPayment size={25} />
-        </span>
-        <span className="fs-card-number">•••• {lastFour}</span>
-        <span className="fs-visa">
-          <img src={`/logos/${logoFiles["visa"]}`} alt="" width={40} height={16} />
-        </span>
-      </span>
+      <CardFront appearance={appearance} lastFour={lastFour} />
       <span className="fs-card-face fs-card-face-back">
-        <img className="fs-card-metal" src={texture} alt="" width={768} height={512} />
+        <CardTexture appearance={appearance} />
         <span className="fs-card-strip" />
         <span className="fs-card-number">9099 4161 2656 {lastFour}</span>
         <span className="fs-card-expiry">09/29 · CVC 648</span>

@@ -1,19 +1,11 @@
 import { useEffect, useId, useMemo, useRef, useState, type PointerEvent } from "react";
-import { scaleLinear } from "d3-scale";
-import { area, curveMonotoneX, line } from "d3-shape";
 import { useReducedMotion } from "framer-motion";
 import * as motion from "framer-motion/m";
 import { AmountText, Chip } from "@/components/ui/app-kit";
 import { appMoney, percentage, type Currency } from "@/lib/app-money";
 import { localeFor, useCopy, useLanguage } from "@/i18n/language";
-import {
-  chartRanges,
-  pointIndex,
-  priceSeries,
-  samplePrices,
-  type ChartRange,
-  type PricePoint,
-} from "@/lib/chart-series";
+import { chartRanges, pointIndex, priceSeries, type ChartRange } from "@/lib/chart-series";
+import { chartGeometry } from "@/lib/chart-geometry";
 import { useAppStore } from "@/state/store";
 import { haptic } from "@/lib/haptics";
 import { useLivePrice } from "@/lib/use-live-price";
@@ -21,41 +13,6 @@ import { useLivePrice } from "@/lib/use-live-price";
 const changePeriods = ["Today", "Since buy", "1Y"] as const;
 const width = 320;
 const height = 115;
-
-function chartGeometry(
-  points: readonly PricePoint[],
-  width: number,
-  height: number,
-  reference?: number,
-) {
-  const sampled = samplePrices(points);
-  const values = points.map((point) => point.value);
-  if (reference !== undefined) values.push(reference);
-  const low = Math.min(...values);
-  const high = Math.max(...values);
-  const margin = Math.max(1, (high - low) * 0.08);
-  const x = scaleLinear()
-    .domain([points[0]!.time, points.at(-1)!.time])
-    .range([0, width]);
-  const y = scaleLinear()
-    .domain([low - margin, high + margin])
-    .range([height, 0]);
-  return {
-    x,
-    y,
-    stroke:
-      line<PricePoint>()
-        .x((point) => x(point.time))
-        .y((point) => y(point.value))
-        .curve(curveMonotoneX)(sampled) ?? "",
-    fill:
-      area<PricePoint>()
-        .x((point) => x(point.time))
-        .y0(height)
-        .y1((point) => y(point.value))
-        .curve(curveMonotoneX)(sampled) ?? "",
-  };
-}
 
 export function AccountChart({
   value,

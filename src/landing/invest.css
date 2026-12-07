@@ -1,0 +1,44 @@
+.landing-invest h2 { max-inline-size: 15ch; }
+.landing-invest-layout { display: grid; gap: 2rem; margin-block-start: 2rem; }
+.landing-invest-list article { border-block-start: 1px solid #444; padding-block: .9rem; }
+.landing-invest-list h3, .landing-metals h3 { margin: 0; font-size: clamp(1.25rem, 3vw, 2rem); line-height: 1.15; }
+.landing-invest-list p { margin: .4rem 0; color: var(--landing-secondary); }
+.landing-chart-slot { min-block-size: 6rem; }
+.landing-invest-chart { margin-block: .55rem; }
+.landing-invest-chart svg { display: block; inline-size: 100%; max-block-size: 6rem; }
+.landing-invest-chart input { display: block; margin: 0; inline-size: 100%; min-block-size: 2.75rem; accent-color: white; }
+.landing-chart-value { display: flex; justify-content: space-between; gap: .6rem; }
+.landing-chart-value > span:last-child { color: #9aa0a8; font-size: .9rem; }
+.landing-bad-year { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .25rem .75rem; border: 1px solid #555; border-radius: .75rem; padding: .67rem .85rem; font-size: 1rem; }
+.landing-bad-year strong::before { content: ""; display: inline-block; inline-size: .5rem; block-size: .5rem; border-radius: 50%; background: #c5221f; margin-inline-end: .5rem; }
+.landing-metals h3 { margin-block: .35rem; }
+.landing-card-fan { position: relative; min-block-size: clamp(13rem, 31vw, 23rem); display: grid; place-items: center; isolation: isolate; perspective: 700px; }
+.landing-card-placement { position: absolute; inline-size: min(72%, 21rem); transform: translate(var(--fan-x, 0), var(--fan-y, 0)) rotate(var(--fan-angle, 0deg)); transition: transform 620ms cubic-bezier(.22,.75,.28,1); }
+.landing-card-placement[data-card="Black"] { --fan-x: -12%; --fan-y: -28%; --fan-angle: -12deg; }
+.landing-card-placement[data-card="Desert Gold"] { --fan-x: 13%; --fan-y: 10%; --fan-angle: 4deg; }
+.landing-card-placement[data-card="Pearl"] { --fan-x: -8%; --fan-y: 34%; --fan-angle: -7deg; }
+.landing-card-fan[data-selected="Black"] [data-card="Black"], .landing-card-fan[data-selected="Desert Gold"] [data-card="Desert Gold"], .landing-card-fan[data-selected="Pearl"] [data-card="Pearl"] { z-index: 3; }
+.landing-metal-card { display: block; position: relative; inline-size: 100%; aspect-ratio: 85.6 / 54; border-radius: 6% / 10%; color: #fff; }
+.landing-card-placement[data-card="Pearl"] .landing-metal-card { color: #000; }
+.landing-metal-card[data-frozen="true"] { filter: grayscale(1); }
+.landing-metal-card .fs-card-face { position: absolute; inset: 0; padding: 9% 9% 7%; display: grid; align-content: space-between; overflow: hidden; border-radius: inherit; border: 1px solid #ffffff3b; box-shadow: .2rem .75rem 2rem #0009; background: #222; }
+.landing-metal-card .fs-card-metal { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; }
+.landing-metal-card .fs-card-face::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at var(--shine-x, 30%) var(--shine-y, 8%), #fff4, transparent 62%); }
+.landing-metal-card .fs-card-wordmark { z-index: 1; display: flex; justify-content: space-between; align-items: center; }
+.landing-metal-card .fs-card-wordmark img { inline-size: 48%; block-size: auto; filter: invert(1); }
+.landing-card-placement[data-card="Pearl"] .fs-card-wordmark img { filter: none; }
+.landing-metal-card .fs-visa { z-index: 1; justify-self: end; display: grid; place-items: center; border-radius: .2rem; padding: .15rem .25rem; background: #fff; }
+.landing-metal-card .fs-visa img { inline-size: 2rem; block-size: auto; }
+.landing-metal-choices { display: flex; flex-wrap: wrap; gap: .45rem; }
+.landing-metal-choices button, .landing-freeze { background: transparent; color: #fff; border: 1px solid #777; border-radius: 999px; padding-inline: .75rem; min-block-size: 2.75rem; font-size: .875rem; }
+.landing-metal-choices button[aria-pressed="true"] { background: #fff; color: #000; }
+.landing-metals ul { display: flex; flex-wrap: wrap; gap: .25rem .95rem; list-style: none; padding: 0; margin: 1rem 0; color: var(--landing-secondary); font-size: .9rem; }
+.landing-invest-risk { padding-block-start: 1rem; border-block-start: 1px solid #444; }
+@media (min-width: 46rem) {
+  .landing-invest-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(2.5rem, 8vw, 7rem); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .landing-metals[data-visible="false"] .landing-card-placement { transform: none; }
+  .landing-metals[data-visible="true"] [data-card="Desert Gold"] .fs-card-face::after { animation: landing-card-shine 1.2s 400ms ease-out both; }
+  @keyframes landing-card-shine { from { opacity: 0; transform: translateX(-22%); } 50% { opacity: 1; } to { opacity: .65; } }
+}
