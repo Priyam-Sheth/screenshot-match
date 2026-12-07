@@ -54,10 +54,12 @@ export function PaydayRing({
   title,
   salary,
   values,
+  inverse = false,
 }: {
   title: string;
   salary: number;
   values: number[];
+  inverse?: boolean;
 }) {
   const t = useCopy();
   const reduced = useAppStore((state) => state.reduceMotion);
@@ -89,7 +91,11 @@ export function PaydayRing({
                 cy="90"
                 r="77"
                 fill="none"
-                stroke={partTones[index]}
+                stroke={
+                  (inverse ? ["#fff", "#d9d4ce", "#c5bab3", "#ac9e99", "#938782"] : partTones)[
+                    index
+                  ]
+                }
                 strokeWidth="12"
                 pathLength="100"
                 strokeDasharray={`${Math.max(0, ratio - 0.6)} ${Math.min(100, 100 - ratio + 0.6)}`}
@@ -117,6 +123,7 @@ export function Payday() {
   const language = useLanguage();
   const wallet = useWallet();
   const story = useAppStore((state) => state.story);
+  const demoNow = useAppStore((state) => state.demoNow);
   const salary = salaryFor(story, wallet);
   return (
     <Screen title="Payday">
@@ -148,6 +155,7 @@ export function Payday() {
         <ListRow title="Big payments" to="/app/payday/big-payments" />
       </Group>
       <Group title="History">
+        {demoNow >= demoDates.recap && <ListRow title="January in review" to="/app/payday/recap" />}
         {paidDates.map((date, index) => (
           <ListRow
             key={date}

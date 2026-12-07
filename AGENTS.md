@@ -77,6 +77,7 @@ UAE CONVENTIONS
 - Drive the demo with one date. Replay dated ledger events in order, keep salary posting idempotent, and keep preferences when restoring earlier balances.
 - Put rent and school-fee contributions inside Bills. Keep fees visible outside the five plan parts. A scheduled payment draws only from its designated pot, and the ledger retains the source and clearance date.
 - Keep pre-approval separate from ledger state. Recheck the received salary and limits on payday. A lower salary holds the signed plan and uses Spend first when suggesting a revised split.
+- Build the monthly recap from settled entries and the original approval dates. Keep playback optional and hide amounts every time the share view opens.
 
 - Give the desktop iPhone a fixed 393 × 852 logical screen. Scale the bezel and screen together with a transform, and give the browser layout a footprint to match.
 - Style the Prototype controls separately so their type and spacing do not compete with the phone.

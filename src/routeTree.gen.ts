@@ -35,6 +35,7 @@ import { Route as AppPaydayDoneRouteImport } from './routes/app.payday.done'
 import { Route as AppPaydayLimitsRouteImport } from './routes/app.payday.limits'
 import { Route as AppPaydayPreviewRouteImport } from './routes/app.payday.preview'
 import { Route as AppPaydayProposalRouteImport } from './routes/app.payday.proposal'
+import { Route as AppPaydayRecapRouteImport } from './routes/app.payday.recap'
 import { Route as AppPaydayReviewRouteImport } from './routes/app.payday.review'
 import { Route as AppPaydayTrialRouteImport } from './routes/app.payday.trial'
 import { Route as AppPaymentsIndexRouteImport } from './routes/app.payments.index'
@@ -196,6 +197,11 @@ const AppPaydayPreviewRoute = AppPaydayPreviewRouteImport.update({
 const AppPaydayProposalRoute = AppPaydayProposalRouteImport.update({
   id: '/payday/proposal',
   path: '/payday/proposal',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPaydayRecapRoute = AppPaydayRecapRouteImport.update({
+  id: '/payday/recap',
+  path: '/payday/recap',
   getParentRoute: () => AppRoute,
 } as any)
 const AppPaydayReviewRoute = AppPaydayReviewRouteImport.update({
@@ -389,6 +395,7 @@ export interface FileRoutesByFullPath {
   '/app/payday/limits': typeof AppPaydayLimitsRoute
   '/app/payday/preview': typeof AppPaydayPreviewRoute
   '/app/payday/proposal': typeof AppPaydayProposalRoute
+  '/app/payday/recap': typeof AppPaydayRecapRoute
   '/app/payday/review': typeof AppPaydayReviewRoute
   '/app/payday/trial': typeof AppPaydayTrialRoute
   '/app/payments/add': typeof AppPaymentsAddRoute
@@ -447,6 +454,7 @@ export interface FileRoutesByTo {
   '/app/payday/limits': typeof AppPaydayLimitsRoute
   '/app/payday/preview': typeof AppPaydayPreviewRoute
   '/app/payday/proposal': typeof AppPaydayProposalRoute
+  '/app/payday/recap': typeof AppPaydayRecapRoute
   '/app/payday/review': typeof AppPaydayReviewRoute
   '/app/payday/trial': typeof AppPaydayTrialRoute
   '/app/payments/add': typeof AppPaymentsAddRoute
@@ -508,6 +516,7 @@ export interface FileRoutesById {
   '/app/payday/limits': typeof AppPaydayLimitsRoute
   '/app/payday/preview': typeof AppPaydayPreviewRoute
   '/app/payday/proposal': typeof AppPaydayProposalRoute
+  '/app/payday/recap': typeof AppPaydayRecapRoute
   '/app/payday/review': typeof AppPaydayReviewRoute
   '/app/payday/trial': typeof AppPaydayTrialRoute
   '/app/payments/add': typeof AppPaymentsAddRoute
@@ -570,6 +579,7 @@ export interface FileRouteTypes {
     | '/app/payday/limits'
     | '/app/payday/preview'
     | '/app/payday/proposal'
+    | '/app/payday/recap'
     | '/app/payday/review'
     | '/app/payday/trial'
     | '/app/payments/add'
@@ -628,6 +638,7 @@ export interface FileRouteTypes {
     | '/app/payday/limits'
     | '/app/payday/preview'
     | '/app/payday/proposal'
+    | '/app/payday/recap'
     | '/app/payday/review'
     | '/app/payday/trial'
     | '/app/payments/add'
@@ -688,6 +699,7 @@ export interface FileRouteTypes {
     | '/app/payday/limits'
     | '/app/payday/preview'
     | '/app/payday/proposal'
+    | '/app/payday/recap'
     | '/app/payday/review'
     | '/app/payday/trial'
     | '/app/payments/add'
@@ -911,6 +923,13 @@ declare module '@tanstack/react-router' {
       path: '/payday/proposal'
       fullPath: '/app/payday/proposal'
       preLoaderRoute: typeof AppPaydayProposalRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/payday/recap': {
+      id: '/app/payday/recap'
+      path: '/payday/recap'
+      fullPath: '/app/payday/recap'
+      preLoaderRoute: typeof AppPaydayRecapRouteImport
       parentRoute: typeof AppRoute
     }
     '/app/payday/review': {
@@ -1190,6 +1209,7 @@ interface AppRouteChildren {
   AppPaydayLimitsRoute: typeof AppPaydayLimitsRoute
   AppPaydayPreviewRoute: typeof AppPaydayPreviewRoute
   AppPaydayProposalRoute: typeof AppPaydayProposalRoute
+  AppPaydayRecapRoute: typeof AppPaydayRecapRoute
   AppPaydayReviewRoute: typeof AppPaydayReviewRoute
   AppPaydayTrialRoute: typeof AppPaydayTrialRoute
   AppPaymentsAddRoute: typeof AppPaymentsAddRoute
@@ -1245,6 +1265,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppPaydayLimitsRoute: AppPaydayLimitsRoute,
   AppPaydayPreviewRoute: AppPaydayPreviewRoute,
   AppPaydayProposalRoute: AppPaydayProposalRoute,
+  AppPaydayRecapRoute: AppPaydayRecapRoute,
   AppPaydayReviewRoute: AppPaydayReviewRoute,
   AppPaydayTrialRoute: AppPaydayTrialRoute,
   AppPaymentsAddRoute: AppPaymentsAddRoute,

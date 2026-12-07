@@ -50,6 +50,7 @@ function AppLayout() {
   const dismiss = useAppStore((state) => state.dismissBanner);
   const locked = useAppStore((state) => state.locked);
   const onboarding = path.startsWith("/app/onboarding");
+  const recap = path === "/app/payday/recap";
   const rtl = useAppStore((state) => state.language === "ar");
   const inAppReduced = useAppStore((state) => state.reduceMotion);
   const systemReduced = useReducedMotion();
@@ -109,9 +110,9 @@ function AppLayout() {
                 }
               }}
               onRefresh={() => router.invalidate()}
-              navigation={onboarding ? null : <TabBar path={path} />}
+              navigation={onboarding || recap ? null : <TabBar path={path} />}
               notice={
-                !locked && !onboarding && banner ? (
+                !locked && !onboarding && !recap && banner ? (
                   <Banner
                     title={banner.title}
                     body={banner.body}

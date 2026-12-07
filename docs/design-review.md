@@ -254,3 +254,18 @@ The preview review captured eight states in English and Arabic at all three size
 | Advanced controls | 4 / 4 / 4 / 4 / 4 / 5 / 4 / 4 / 5 / 5 | 4 / 4 / 4 / 4 / 4 / 5 / 4 / 4 / 5 / 5 |
 | Salary hold | 4 / 5 / 4 / 4 / 5 / 4 / 4 / 5 / 5 / 5 | 4 / 5 / 4 / 4 / 5 / 4 / 4 / 5 / 5 / 5 |
 | Revised plan approved | 4 / 5 / 4 / 4 / 5 / 4 / 4 / 5 / 5 / 5 | 4 / 5 / 4 / 4 / 5 / 4 / 4 / 5 / 5 / 5 |
+
+## Made for the UAE · Part 10
+
+The recap review covered the before-date view, all five slides, the private share summary and the link to the Eid preset. Both backgrounds are under 10 KB. The second pass extended the artwork to the bottom of the app viewport and moved the story controls with it.
+
+| Screen or state | English | Arabic |
+|---|---:|---:|
+| Before recap date | 4 / 4 / 4 / 4 / 4 / 5 / 4 / 5 / 4 / 5 | 4 / 4 / 4 / 4 / 4 / 5 / 4 / 5 / 4 / 5 |
+| January and the five-part ring | 5 / 5 / 5 / 4 / 5 / 5 / 4 / 5 / 5 / 5 | 5 / 5 / 5 / 4 / 5 / 5 / 4 / 5 / 5 / 5 |
+| Family transfer | 5 / 5 / 5 / 4 / 5 / 5 / 4 / 5 / 5 / 5 | 5 / 5 / 5 / 4 / 5 / 5 / 4 / 5 / 5 / 5 |
+| Cleared payment | 5 / 5 / 5 / 4 / 5 / 5 / 4 / 5 / 5 / 5 | 5 / 5 / 5 / 4 / 5 / 5 / 4 / 5 / 5 / 5 |
+| Grow | 5 / 5 / 5 / 5 / 4 / 5 / 4 / 5 / 4 / 5 | 5 / 5 / 5 / 5 / 4 / 5 / 4 / 5 / 4 / 5 |
+| Spend and Eid link | 5 / 4 / 4 / 4 / 5 / 5 / 4 / 5 / 5 / 5 | 5 / 4 / 4 / 4 / 5 / 5 / 4 / 5 / 5 / 5 |
+| Private share | 5 / 5 / 4 / 4 / 5 / 5 / 4 / 5 / 5 / 5 | 5 / 5 / 4 / 4 / 5 / 5 / 4 / 5 / 5 / 5 |
+| Eid preset | 4 / 4 / 4 / 4 / 5 / 5 / 4 / 5 / 5 / 5 | 4 / 4 / 4 / 4 / 5 / 5 / 4 / 5 / 5 / 5 |

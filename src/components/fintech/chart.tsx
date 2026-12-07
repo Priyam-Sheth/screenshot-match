@@ -361,11 +361,14 @@ export function Sparkline({
   seed,
   value,
   movement,
+  label = "Today",
 }: {
   seed: string;
   value: number;
   movement: number;
+  label?: string;
 }) {
+  const t = useCopy();
   const masked = useAppStore((state) => state.hiddenAmounts);
   const date = useAppStore((state) => state.demoNow);
   if (masked) return null;
@@ -378,10 +381,11 @@ export function Sparkline({
       className="fs-sparkline"
       viewBox="0 0 40 16"
       role="img"
-      aria-label={`Today ${percentage(change)}`}
+      aria-label={`${t(label)} ${percentage(change)}`}
     >
       <path
         d={chart.stroke}
+        pathLength="1"
         fill="none"
         stroke={movement > 0 ? "#00843D" : movement < 0 ? "#C5221F" : "#000"}
         strokeWidth="1.25"

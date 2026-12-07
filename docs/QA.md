@@ -208,6 +208,7 @@ Playwright checked the Friday scheduled transfer estimate in English and Arabic,
 - [x] Rent cheques, term school fees and other scheduled commitments. Open Payday → Big payments, or open a pot from Home.
 - [x] Eid budgeting with a moon-sighting caveat and a neutral purpose. Open Big payments → Add a big payment → Eid and family celebrations.
 - [x] One approval before WPS salary arrives. Open Preview, approve, and choose Payday. Use Prototype controls → Advanced → Salary arrives lower to see the hold.
+- [x] January recap with a Gregorian and Hijri date, family transfers, cleared obligations and an Eid link. Choose Recap or open Payday → History.
 
 ## Demo dates
 
@@ -233,3 +234,9 @@ Arjun starts with 9,000.00 dirhams in Rent, funds the remaining 4,500.00 on appr
 The Preview date opens `/app/payday/preview`. Hold to approve and confirm with Face ID. The Home row shows the scheduled date and the cancel action while the balance stays the same. The Payday date posts the salary, applies the signed split once and opens `/app/payday/done`.
 
 The lower-salary option is available before payday. It reduces the simulated credit by 600.00 dirhams, leaves the original approval on hold, protects rent and school fees, and requires fresh approval of the revised split. Both personas and both languages passed the UI flows at all three viewport sizes. Vitest also checked cancellation, idempotent execution, and the order in which the revised split reduces Spend and Grow. [English payday recording](qa/uae/payday-en.webm) · [Arabic payday recording](qa/uae/payday-ar.webm)
+
+## January recap
+
+The Recap date opens `/app/payday/recap`. The same viewer is available through Payday → History and the 27 Jan notification. It shows the date approval was given and the date the plan ran. Manual navigation is the default. Play is optional, and holding the slide pauses playback. The share summary opens with amounts hidden every time.
+
+Playwright checked the five-slide viewer, mirrored swipe, both calendars, the private share state and the Eid preset in both languages and all three viewport sizes. [English recap](qa/uae/recap-en.webm) · [Arabic recap](qa/uae/recap-ar.webm)

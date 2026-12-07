@@ -135,6 +135,7 @@ export type Transaction = {
   pending?: boolean;
   pot?: PotId;
   paymentPot?: string;
+  paymentDue?: string;
   rate?: number;
   fee?: number;
   note?: string;

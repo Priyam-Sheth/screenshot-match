@@ -19,3 +19,11 @@ Stored as `app-icon.webp`, 1024 × 1024, with the publisher's authentic mark com
 Abstract iPhone wallpaper, portrait 9:19.5. Soft-focus atmospheric studio-light gradient, charcoal black fading into a quiet, muted warm dusk brown across the lower third, subtly lit top left. Premium and calm, no shapes identifiable as objects, no camera or lens effects, no people, no text, no icons, no logos. Full bleed, seamless cropping.
 
 Stored as `launch-wallpaper.webp`, 540 × 1170. The springboard icons are CSS shapes.
+
+## January recap backgrounds
+
+Portrait 9:19.5 background for a premium UAE finance app's month recap. Abstract warm Dubai dusk gradient, deep smoky charcoal and muted terracotta, a soft broad light band sweeping from the lower left into the centre, microscopically fine natural grain, extremely soft focus. Preserve dark quiet areas where white interface text can be overlaid. Full bleed. No skyline, objects, shapes identifiable as objects, text, marks, logos or people.
+
+Portrait 9:19.5 companion background for a UAE finance app's month recap. Abstract Dubai evening colour, deep plum-black and a muted rosy clay gradient with two very soft horizontal dusk light bands near the lower half and gentle photographic grain. Leave the top and centre dark and quiet for white typography over the background. Full bleed. No skyline, objects, shapes identifiable as objects, text, marks, logos or people.
+
+Stored as `recap-dusk.webp` and `recap-evening.webp`. The app adds an overlay for text contrast.

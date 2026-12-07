@@ -286,7 +286,9 @@ function DemoOptions({ onAction }: { onAction?: () => void }) {
                               : wallet.planHeld
                                 ? "/app/payday/preview"
                                 : "/app/payday"
-                            : "/app/home",
+                            : day === demoDates.recap
+                              ? "/app/payday/recap"
+                              : "/app/home",
                     });
                   })
                 }

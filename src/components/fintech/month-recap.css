@@ -1,0 +1,66 @@
+.fs-scroll:has(.fs-recap) {
+  background: #171313;
+}
+.fs-scroll:has(.fs-recap) :is(.fs-route-stack, .fs-route-layer) {
+  display: flex;
+  flex-direction: column;
+}
+.fs-scroll:has(.fs-recap) .fs-route-layer {
+  flex: 1;
+}
+.fs-recap {
+  --fs-muted: #e2dada;
+  --dirham-ink: #fff;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-block-size: 100%;
+  padding: 2.85rem var(--fs-gutter) 1rem;
+  color: #fff;
+  background: linear-gradient(rgb(0 0 0 / 63%), rgb(0 0 0 / 66%)), var(--recap-art) center / cover, #171313;
+}
+.fs-device:has(.fs-recap) .fs-status-bar { background: #171313; color: #fff; }
+.fs-device:has(.fs-recap) .fs-home-indicator { background: #171313; }
+.fs-device:has(.fs-recap) .fs-home-indicator::after { background: #fff; }
+.fs-recap p { margin: 0; }
+.fs-recap :focus-visible { outline-color: #fff; }
+.fs-recap a { color: inherit; }
+.fs-recap .fs-payday-ring { inline-size: min(53%, 10rem); }
+.fs-recap-header { display: grid; gap: 0.6rem; }
+.fs-recap-progress { display: flex; gap: 0.25rem; }
+.fs-recap-progress span { flex: 1; min-block-size: 0.2rem; background: #ffffff60; border-radius: 0.25rem; }
+.fs-recap-progress span[data-seen="true"] { background: #fff; }
+.fs-recap-tools, .fs-recap-controls { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+.fs-recap-tools > *, .fs-recap-controls > button { color: #fff; }
+.fs-recap-slide {
+  flex: 1;
+  display: grid;
+  align-content: center;
+  gap: 0.85rem;
+  touch-action: pan-y;
+  animation: fs-recap-arrive 300ms ease-out both;
+}
+.fs-recap-slide h1 { margin: 0; }
+.fs-recap-value { font-size: clamp(2.1rem, 11vw, 2.5rem); font-weight: 740; line-height: 1.15; }
+@media (max-width: 359px) {
+  .fs-recap-value { font-size: 1.75rem; }
+}
+.fs-recap-parts, .fs-recap-merchants { display: flex; flex-wrap: wrap; gap: 0.45rem 0.8rem; margin: 0; padding: 0; list-style-type: none; }
+.fs-recap-parts { justify-content: center; font-size: 0.875rem; }
+.fs-recap-merchants li { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.8125rem; }
+.fs-recap-merchants .fs-brand-logo { inline-size: 1.75rem; block-size: 1.75rem; flex-basis: 1.75rem; }
+.fs-recap-chart svg.fs-sparkline { display: block; inline-size: 100%; block-size: 6rem; }
+.fs-recap-chart path { stroke: #fff; stroke-dasharray: 1; animation: fs-recap-line 650ms ease-out both; }
+.fs-recap-example { display: inline-flex; border: 1px solid currentColor; padding-inline: 0.5rem; border-radius: 1rem; font-size: 0.8125rem; }
+.fs-recap-eid { display: grid; gap: 0.18rem; padding-block-start: 0.25rem; }
+.fs-recap-eid a { display: inline-flex; align-items: center; min-block-size: 2.75rem; font-weight: 650; text-decoration: underline; }
+.fs-recap-share.tr-button { background: white; color: black; }
+.fs-recap-summary { display: grid; gap: 0.8rem; padding: 1rem; background: var(--fs-panel); border-radius: 1rem; }
+.fs-recap-summary h3 { margin: 0; }
+@keyframes fs-recap-arrive { from { opacity: 0; } }
+@keyframes fs-recap-line { from { stroke-dashoffset: 1; } }
+:root[data-shell-motion="reduced"] :is(.fs-recap-slide, .fs-recap-chart path) { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  :is(.fs-recap-slide, .fs-recap-chart path) { animation: none; }
+}

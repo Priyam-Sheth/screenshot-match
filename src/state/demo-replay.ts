@@ -76,6 +76,7 @@ function clearDuePayments(wallet: Wallet, day: string) {
           amount: -payment.amount,
           kind: "Transfers",
           paymentPot: payment.id,
+          paymentDue: payment.due,
         },
         ...next.history,
       ],
@@ -181,6 +182,22 @@ export function replayMonth(
         ...next,
         cash: next.cash + transaction.amount,
         history: [transaction, ...next.history],
+      };
+    }
+    if (day === demoDates.recap) {
+      next = {
+        ...next,
+        notifications: [
+          {
+            id: "january-recap",
+            title: "Your January in review is ready.",
+            body: "See the full month in one recap.",
+            path: "/app/payday/recap",
+            time: [14, 41],
+            read: false,
+          },
+          ...next.notifications,
+        ],
       };
     }
   }
