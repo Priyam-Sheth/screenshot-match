@@ -5,5 +5,6 @@ Each pair places the Trade Republic reference on the left and the UAE prototype 
 | Checkpoint | Desktop · 1440 × 900 | Mobile · 390 × 844 |
 |---|---|---|
 | 1 · Deletions | [Compare](part-01-desktop.webp) | [Compare](part-01-mobile.webp) |
+| 2 · Floating frame | [Compare](part-02-desktop.webp) | [Compare](part-02-mobile.webp) |
 
 Full bilingual viewport captures and scroll recordings remain local in `.gstack/tr-v3-review/`. Ratings and the changes made after review are in [design review](../design-review.md).

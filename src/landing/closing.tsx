@@ -90,6 +90,8 @@ export function CloseLanding({ locale }: { locale: LandingLocale }) {
   return (
     <section
       className="landing-dark landing-section landing-close"
+      data-landing-theme
+      data-theme="dark"
       aria-labelledby="landing-faq-title"
     >
       <Faq locale={locale} />
@@ -123,7 +125,7 @@ export function CloseLanding({ locale }: { locale: LandingLocale }) {
 export function LandingFooter({ locale }: { locale: LandingLocale }) {
   const text = closing[locale];
   return (
-    <footer className="landing-footer">
+    <footer className="landing-footer" data-landing-theme data-theme="dark">
       <div className="landing-wrap">
         <div className="landing-footer-grid">
           <div>

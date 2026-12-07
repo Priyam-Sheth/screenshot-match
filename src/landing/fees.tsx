@@ -74,6 +74,8 @@ export function Fees({ locale }: { locale: LandingLocale }) {
     <section
       id="fees"
       className="landing-section landing-fees"
+      data-landing-theme
+      data-theme="light"
       aria-labelledby="landing-fees-title"
     >
       <div className="landing-wrap">

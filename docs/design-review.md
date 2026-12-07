@@ -13,6 +13,16 @@ The removed controls, labels, and repeated sections leave four interim content a
 
 Part 1 kept the interim layout usable while deleting the widget code. The comparison showed that the remaining phone-first hero and standalone figures still needed the larger real-media composition. Speed is measured on the production candidate in Part 8.
 
+## Landing v3 · Part 2
+
+The publisher still shows the wordmark floating directly over the media and the QR in a separate card. The UAE frame uses the same official mark, a distinct smaller QR card and a language switch. The mobile app action waits until after the hero. The full risk link wraps on narrow phones to keep the wording and tap target available. [Desktop comparison](tr-vs-ours/part-02-desktop.webp) · [Mobile comparison](tr-vs-ours/part-02-mobile.webp)
+
+| Area | Visual family | Clarity | Media | Warmth | Restraint | Type | Mobile | Honesty | Speed |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Floating frame | 4 | 5 | 4 | — | 4 | 4 | 4 | 5 | — |
+
+Playwright checked dark and light logo rendering, the pinned desktop QR, the mobile menu and its Escape focus return, and the post-hero app bar in both languages. The production build and 18 responsive checks passed.
+
 Scores use a 1–5 scale. The columns track the brief's seven criteria. Intermediate captures compare the visible changes for each part; the final captures belong in [QA](QA.md).
 
 ## Landing rebuild · Part 0

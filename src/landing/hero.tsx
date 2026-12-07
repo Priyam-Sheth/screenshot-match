@@ -20,6 +20,8 @@ export function Hero({ locale, heroMedia }: { locale: LandingLocale; heroMedia?:
     <section
       id="landing-hero"
       className="landing-hero landing-dark"
+      data-landing-theme
+      data-theme="dark"
       aria-labelledby="landing-title"
     >
       <img

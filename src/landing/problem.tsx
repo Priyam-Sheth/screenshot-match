@@ -43,6 +43,8 @@ export function Problem({ locale }: { locale: LandingLocale }) {
     <section
       id="how-it-works"
       className="landing-section landing-problem"
+      data-landing-theme
+      data-theme="light"
       aria-labelledby="landing-problem-title"
     >
       <div className="landing-wrap">

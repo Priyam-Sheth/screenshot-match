@@ -1,10 +1,21 @@
-import { ArrowUpRight } from "@phosphor-icons/react/dist/csr/ArrowUpRight";
+import { CaretRight } from "@phosphor-icons/react/dist/csr/CaretRight";
 import { List as Menu } from "@phosphor-icons/react/dist/csr/List";
 import { X } from "@phosphor-icons/react/dist/csr/X";
-import { useEffect, useRef, useState, type MouseEvent } from "react";
+import {
+  lazy,
+  Suspense,
+  useEffect,
+  useRef,
+  useState,
+  type MouseEvent,
+  type ReactNode,
+} from "react";
 import { landingCopy, navigation, oppositeLanguage, sectionIds, type LandingLocale } from "./copy";
+import { useMedia } from "./motion";
+import "./header.css";
 
-const riskDismissal = "tr-uae-landing-risk-dismissed";
+const QRCode = lazy(() => import("./qr"));
+const desktopQuery = "(min-width: 64rem)";
 
 export function LanguageSwitch({ locale }: { locale: LandingLocale }) {
   const other = locale === "ar" ? "en" : "ar";
@@ -47,7 +58,7 @@ export function AppLink({
 }: {
   locale: LandingLocale;
   className?: string;
-  children?: React.ReactNode;
+  children?: ReactNode;
 }) {
   return (
     <a className={className} href={`/app?lang=${locale}`} data-app-launch>
@@ -56,127 +67,108 @@ export function AppLink({
   );
 }
 
+function DesktopQr({ locale }: { locale: LandingLocale }) {
+  const desktop = useMedia(desktopQuery);
+  const [origin, setOrigin] = useState("");
+  useEffect(() => {
+    if (desktop) setOrigin(location.origin);
+  }, [desktop]);
+  return (
+    <AppLink locale={locale} className="landing-sticky-qr">
+      <span>{landingCopy[locale].getApp}</span>
+      <span className="landing-sticky-qr-code" aria-hidden="true">
+        {desktop && origin && (
+          <Suspense fallback={null}>
+            <QRCode href={`${origin}/app?lang=${locale}`} />
+          </Suspense>
+        )}
+      </span>
+    </AppLink>
+  );
+}
+
 export function LandingHeader({ locale }: { locale: LandingLocale }) {
   const copy = landingCopy[locale];
-  const [dismissed, setDismissed] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-  const [hidden, setHidden] = useState(false);
-  const [section, setSection] = useState("");
+  const [theme, setTheme] = useState<"light" | "dark">("dark");
+  const [pastHero, setPastHero] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
-    try {
-      setDismissed(localStorage.getItem(riskDismissal) === "true");
-    } catch {
-      /* use the current visit */
-    }
-    let lastY = window.scrollY;
-    let frame = 0;
+    const panels = Array.from(document.querySelectorAll<HTMLElement>("[data-landing-theme]"));
+    const hero = document.getElementById("landing-hero");
+    let observer: IntersectionObserver | undefined;
+    const line = () => Math.min(46, Math.floor(window.innerHeight / 3));
     const update = () => {
-      frame = 0;
-      const y = window.scrollY;
-      const beyondHero =
-        (document.getElementById("landing-hero")?.getBoundingClientRect().bottom ?? 0) < 70;
-      setScrolled(beyondHero);
-      if (Math.abs(y - lastY) > 4 || y < 72) {
-        setHidden(y > 160 && y > lastY && !dialog.current?.open);
-        lastY = y;
-      }
-      const inView = [...navigation].reverse().find(([id]) => {
-        const node = document.getElementById(id);
-        return node && node.getBoundingClientRect().top <= window.innerHeight * 0.4;
+      const y = line();
+      const panel = panels.find((item) => {
+        const { top, bottom } = item.getBoundingClientRect();
+        return top <= y && bottom > y;
       });
-      setSection(inView?.[0] ?? "");
+      const current = panel ?? panels[0];
+      setTheme(current?.dataset.theme === "dark" ? "dark" : "light");
+      setPastHero((hero?.getBoundingClientRect().bottom ?? Infinity) <= y);
     };
-    const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(update);
+    const observe = () => {
+      observer?.disconnect();
+      const top = line();
+      const bottom = Math.max(0, window.innerHeight - top - 2);
+      observer = new IntersectionObserver(update, { rootMargin: `-${top}px 0px -${bottom}px` });
+      for (const panel of panels) observer.observe(panel);
+      update();
     };
-    update();
-    window.addEventListener("scroll", onScroll, { passive: true });
+    if ("IntersectionObserver" in window) observe();
+    else {
+      update();
+      window.addEventListener("scroll", update, { passive: true });
+    }
+    window.addEventListener("resize", "IntersectionObserver" in window ? observe : update);
     return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", onScroll);
+      observer?.disconnect();
+      window.removeEventListener("resize", observe);
+      window.removeEventListener("resize", update);
+      window.removeEventListener("scroll", update);
     };
   }, []);
 
-  function dismissRisk() {
-    setDismissed(true);
-    try {
-      localStorage.setItem(riskDismissal, "true");
-    } catch {
-      /* use the current visit */
-    }
-  }
-
-  function links(mobile = false) {
-    return navigation.map(([id, en, ar]) => (
-      <a
-        key={id}
-        href={`#${id}`}
-        aria-current={section === id ? "location" : undefined}
-        onClick={mobile ? () => dialog.current?.close() : undefined}
-      >
-        {locale === "en" ? en : ar}
-      </a>
-    ));
-  }
-
   return (
     <>
-      {!dismissed && (
-        <div className="landing-risk">
-          <div className="landing-wrap">
-            <p>
-              {copy.risk}{" "}
-              <a href="#fees">
-                {copy.risks}
-                <ArrowUpRight size={14} aria-hidden="true" />
-              </a>
-            </p>
-            <button
-              type="button"
-              className="landing-icon"
-              aria-label={copy.close}
-              onClick={dismissRisk}
-            >
-              <X size={18} />
-            </button>
-          </div>
-        </div>
-      )}
-      <header
-        className="landing-header"
-        data-scrolled={scrolled}
-        data-hidden={hidden}
-        data-section={section}
-      >
-        <div className="landing-wrap landing-header-inner">
+      <div className="landing-risk">
+        <a href="#fees">
+          <span>
+            {copy.risk} {copy.risks}
+          </span>
+          <CaretRight size={14} aria-hidden="true" />
+        </a>
+      </div>
+      <header className="landing-header" data-theme={theme}>
+        <div className="landing-header-inner" dir="ltr">
           <a
             className="landing-wordmark"
             href={locale === "ar" ? "/ar" : "/"}
             aria-label={copy.home}
           >
-            <img src="/logos/trade-republic.png" width={140} height={14} alt="" />
+            <span className="landing-mark" aria-hidden="true">
+              <img src="/brand/trade-republic.svg" width={211} height={19} alt="" />
+              <img src="/brand/trade-republic.svg" width={211} height={19} alt="" />
+            </span>
+            <span className="landing-mark-uae" lang="en">
+              UAE
+            </span>
           </a>
-          <nav className="landing-nav" aria-label={copy.main}>
-            {links()}
-          </nav>
-          <div className="landing-header-actions">
-            <div className="landing-desktop-actions">
-              <LanguageSwitch locale={locale} />
-              <a href={`/app?lang=${locale}&login=true`}>{copy.login}</a>
-            </div>
-            <AppLink locale={locale} />
-            <button
-              type="button"
-              className="landing-icon landing-menu"
-              aria-label={copy.menu}
-              aria-haspopup="dialog"
-              onClick={() => dialog.current?.showModal()}
-            >
-              <Menu size={22} />
-            </button>
+          <div className="landing-desktop-actions">
+            <a href={`/app?lang=${locale}&login=true`}>{copy.login}</a>
+            <LanguageSwitch locale={locale} />
+            <DesktopQr locale={locale} />
           </div>
+          <button
+            type="button"
+            className="landing-icon landing-menu"
+            aria-label={copy.menu}
+            aria-haspopup="dialog"
+            onClick={() => dialog.current?.showModal()}
+          >
+            <Menu size={24} aria-hidden="true" />
+          </button>
         </div>
         <dialog
           ref={dialog}
@@ -193,9 +185,15 @@ export function LandingHeader({ locale }: { locale: LandingLocale }) {
               aria-label={copy.close}
               onClick={() => dialog.current?.close()}
             >
-              <X size={22} />
+              <X size={22} aria-hidden="true" />
             </button>
-            <nav aria-label={copy.main}>{links(true)}</nav>
+            <nav aria-label={copy.main}>
+              {navigation.map(([id, en, ar]) => (
+                <a key={id} href={`#${id}`} onClick={() => dialog.current?.close()}>
+                  {locale === "en" ? en : ar}
+                </a>
+              ))}
+            </nav>
             <div className="landing-dialog-actions">
               <LanguageSwitch locale={locale} />
               <a href={`/app?lang=${locale}&login=true`}>{copy.login}</a>
@@ -203,6 +201,9 @@ export function LandingHeader({ locale }: { locale: LandingLocale }) {
           </div>
         </dialog>
       </header>
+      <div className="landing-mobile-app" hidden={!pastHero}>
+        <AppLink locale={locale} />
+      </div>
     </>
   );
 }
