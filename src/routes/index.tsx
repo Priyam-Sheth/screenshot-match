@@ -9,7 +9,7 @@ export const Route = createFileRoute("/")({
   head: () =>
     pageHead(
       "Trade Republic UAE",
-      "Trade Republic plans your salary the moment it lands. In AED, with every fee shown first.",
+      "Trade Republic plans your salary in dirhams the moment it lands, with every fee shown first.",
     ),
   component: Index,
 });

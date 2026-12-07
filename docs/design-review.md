@@ -345,3 +345,7 @@ The PNG uses the evening artwork, keeps Latin amount groups intact, and mirrors 
 |---|---:|---:|
 | Share sheet and private image | 5 / 5 / 5 / 4 / 5 / 5 / 4 / 5 / 5 / 5 | 5 / 5 / 5 / 4 / 5 / 5 / 4 / 5 / 5 / 5 |
 | Explicit amount reveal | 5 / 5 / 5 / 4 / 5 / 5 / 4 / 5 / 5 / 5 | 5 / 5 / 5 / 4 / 5 / 5 / 4 / 5 / 5 / 5 |
+
+## Final visual checks
+
+The final pass kept the official dirham geometry and the same surrounding layout. The language fade runs for a deliberate switch. Restoring Arabic on reload skips the startup fade. Farah's virtual card in onboarding uses the same finish as Payments.

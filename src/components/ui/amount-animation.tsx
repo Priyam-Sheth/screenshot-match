@@ -42,7 +42,9 @@ export default function AmountAnimation({
     />
   );
   return currency === "AED" ? (
-    <DirhamDigits sign={sign} weight={740}>{digits}</DirhamDigits>
+    <DirhamDigits sign={sign} weight={740}>
+      {digits}
+    </DirhamDigits>
   ) : (
     <bdi dir="ltr" className="uae-money-unit">
       {digits}

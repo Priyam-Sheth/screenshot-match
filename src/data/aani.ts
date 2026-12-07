@@ -7,6 +7,7 @@ export const aaniContacts = [
   { id: "noor", name: "Noor K.", phone: "+971521690531", bank: "Mashreq" },
 ] as const;
 export type AaniContact = (typeof aaniContacts)[number];
+export type AaniMode = "send" | "request" | "split" | "incoming";
 export type AaniShare = { contact: AaniContact["id"]; amount: number };
 export type AaniTransfer = AaniShare & {
   id: string;
@@ -15,6 +16,13 @@ export type AaniTransfer = AaniShare & {
   date: string;
   source?: string;
   label?: string;
+};
+export const aaniStatus: Record<AaniTransfer["status"], string> = {
+  pending: "Pending",
+  sent: "Sent instantly",
+  received: "Received",
+  paid: "Paid",
+  declined: "Request declined",
 };
 
 export const aaniContact = (id: AaniContact["id"]) =>

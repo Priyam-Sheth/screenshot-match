@@ -195,7 +195,7 @@ export function ProposalScreen({ story }: { story: Story }) {
           {editing && (
             <div className="tr-stack">
               <Stepper
-                label={`${label(editing)} in AED`}
+                label={`${label(editing)} in dirhams`}
                 value={valueOf(editing) / 100}
                 min={0}
                 max={salary / 100}

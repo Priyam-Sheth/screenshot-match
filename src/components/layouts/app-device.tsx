@@ -387,6 +387,8 @@ export function DeviceFrame({
   const reduceTransparency = useAppStore((state) => state.reduceTransparency);
   const scale = useDeviceScale();
   const [ready, setReady] = useState(false);
+  const stage = useRef<HTMLDivElement>(null);
+  const previousLanguage = useRef<"en" | "ar" | undefined>(undefined);
   const [controls, setControls] = useState(false);
   const [pull, setPull] = useState(0);
   const [refreshing, setRefreshing] = useState(false);
@@ -411,6 +413,12 @@ export function DeviceFrame({
       });
   }, [selectedLanguage, arabic]);
   useEffect(() => {
+    if (!ready || selectedLanguage !== language) return;
+    if (stage.current && previousLanguage.current && previousLanguage.current !== language)
+      stage.current.dataset["languageChange"] = language;
+    previousLanguage.current = language;
+  }, [ready, selectedLanguage, language]);
+  useEffect(() => {
     document.documentElement.dataset["shellMotion"] = reduceMotion ? "reduced" : "full";
     document.documentElement.dataset["shellTransparency"] = reduceTransparency ? "reduced" : "full";
   }, [reduceMotion, reduceTransparency]);
@@ -419,9 +427,9 @@ export function DeviceFrame({
       <CopyContext.Provider value={t}>
         <div
           className="fs-stage"
+          ref={stage}
           lang={language}
           dir={rtl ? "rtl" : "ltr"}
-          data-language-change={ready ? language : undefined}
           style={{ "--fs-device-scale": scale } as CSSProperties}
         >
           <a className="tr-skip" href="#app-content">

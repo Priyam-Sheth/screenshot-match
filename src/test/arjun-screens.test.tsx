@@ -52,7 +52,7 @@ describe("Arjun's starter plan", () => {
         <StarterScreen />
       </DemoProvider>,
     );
-    fireEvent.click(screen.getByRole("button", { name: "Increase Grow in AED" }));
+    fireEvent.click(screen.getByRole("button", { name: "Increase Grow in dirhams" }));
     expect(screen.getByRole("slider")).toHaveValue("250");
     fireEvent.change(screen.getByRole("slider"), { target: { value: "500" } });
 

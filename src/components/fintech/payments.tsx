@@ -43,7 +43,7 @@ import { DocumentPreview } from "./document-preview";
 import { BrandLogo, TransactionLogo } from "./brand-logo";
 import { PaymentCard } from "./payment-card";
 import { AmountSlider } from "./amount-slider";
-import { AaniTransfers } from "./aani";
+import { AaniTransfers } from "./aani-entry";
 import { aaniActivity } from "@/state/aani";
 
 const categories = [

@@ -295,7 +295,7 @@ export function StarterScreen() {
         {!cash && max >= range.min && (
           <div className="tr-block">
             <Stepper
-              label="Grow in AED"
+              label="Grow in dirhams"
               min={range.min / 100}
               max={max / 100}
               step={range.step / 100}

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { getRouteApi } from "@tanstack/react-router";
 import { QrCode } from "@phosphor-icons/react/dist/csr/QrCode";
 import { FaceDialog } from "@/components/layouts/app-device";
 import {
@@ -14,44 +15,22 @@ import {
 import {
   aaniContact,
   aaniContacts,
+  aaniStatus,
   equalAaniShares,
   findAaniContact,
   type AaniContact,
-  type AaniTransfer,
+  type AaniMode,
 } from "@/data/aani";
 import { useCopy } from "@/i18n/language";
 import { aaniActivity } from "@/state/aani";
 import { useAppStore, useWallet } from "@/state/store";
 import { Action, DetailLine, Keypad, NumberField, Screen } from "./shared";
 import { BrandLogo } from "./brand-logo";
+import { AaniMark } from "./aani-entry";
 
 type ContactId = AaniContact["id"];
-export type AaniMode = "send" | "request" | "split" | "incoming";
 const toFils = (raw: string) =>
   /^\d{0,7}(\.\d{0,2})?$/.test(raw) ? Math.round(Number(raw) * 100) : 0;
-
-function AaniMark() {
-  return <img className="fs-aani-mark" src="/logos/aani.svg" alt="Aani" width={76} height={36} />;
-}
-
-export function SendOptions() {
-  return (
-    <Screen title="Send money" back="/app/payments">
-      <Group>
-        <ListRow
-          title="To someone in the UAE"
-          subtitle="Aani · instant"
-          leading={<AaniMark />}
-          to="/app/payments/aani"
-        />
-        <ListRow title="Abroad" subtitle="Family transfers" to="/app/payments/send-abroad" />
-      </Group>
-      <Action to="/app/payments/aani?mode=request" secondary>
-        Request money
-      </Action>
-    </Screen>
-  );
-}
 
 async function decodeQr(file: File) {
   const [image, { default: jsQR }] = await Promise.all([createImageBitmap(file), import("jsqr")]);
@@ -82,7 +61,7 @@ function Recipient({ contact }: { contact: AaniContact }) {
   );
 }
 
-export function AaniFlow({
+function AaniFlow({
   mode,
   transaction,
   request,
@@ -483,34 +462,8 @@ export function AaniFlow({
   );
 }
 
-const aaniStatus: Record<AaniTransfer["status"], string> = {
-  pending: "Pending",
-  sent: "Sent instantly",
-  received: "Received",
-  paid: "Paid",
-  declined: "Request declined",
-};
-
-export function AaniTransfers() {
-  const t = useCopy();
-  const wallet = useWallet();
-  return (
-    <Group title="Aani">
-      {aaniActivity(wallet).map((item) => (
-        <ListRow
-          key={item.id}
-          title={item.label ?? <bdi>{t(aaniContact(item.contact).name)}</bdi>}
-          subtitle={`${t(item.direction === "incoming" ? "Money request" : item.direction === "request" ? "Requested" : "Aani")} · ${t(aaniStatus[item.status])}`}
-          trailing={<AmountText value={item.amount} />}
-          to={
-            item.direction === "incoming"
-              ? `/app/payments/aani?mode=incoming&request=${item.id}`
-              : item.direction === "request"
-                ? undefined
-                : `/app/payments/transaction/${item.id}`
-          }
-        />
-      ))}
-    </Group>
-  );
+const route = getRouteApi("/app/payments/aani");
+export function AaniPage() {
+  const search = route.useSearch();
+  return <AaniFlow key={[search.mode, search.transaction, search.request].join(":")} {...search} />;
 }

@@ -190,7 +190,7 @@ Six Playwright runs passed across the requested three screen sizes with English 
 
 Playwright checked the Friday scheduled transfer estimate in English and Arabic, both new payment picker marks, the Halal option and Search filter default, Umm al-Qura dates on statements and Payday history, and local notification time. The unit tests cover Intl-generated Hijri dates, Western digits, same-day transfers before the Friday cut-off and Monday arrival after the cut-off or over the weekend.
 
-## Made for the UAE checklist
+## Localisation checks through Tier 1
 
 - [x] Official monochrome dirham sign across the landing and app. See the Home balance or the Payday ring.
 - [x] Arabic with Western digits and mirrored navigation. Change the language in Profile → Preferences → Language or Prototype controls.
@@ -287,7 +287,7 @@ Playwright checked the five-slide viewer, mirrored swipe, both calendars, the pr
 
 | Time | Run of show |
 |---|---|
-| 0:00–0:35 | Open `/app` as Arjun. Choose Continue with UAE PASS, approve the demo consent, confirm the masked details, and answer the tax, source-of-funds, and PEP questions. Tap the final action and let simulated Face ID open Home. |
+| 0:00–0:35 | Open `/app` as Arjun. Choose Continue with UAE PASS → Approve → confirm the masked details. Select United Arab Emirates, Salary, and No to the PEP question, tapping Continue after each. Choose Set up Face ID. |
 | 0:35–0:50 | Open Demo on the phone or Prototype controls next to the desktop frame. Select العربية to show the mirrored tabs and dirham amounts, then choose English for Arjun’s month. |
 | 0:50–1:35 | In Prototype controls choose Preview, hold the approval, and let Face ID complete. Choose Payday to see the plan run. Choose Mid-month, then See where it went. Choose Rent cheque, then Recap. Advance through the five slides, open Share recap, and leave Hide amounts on. |
 | 1:35–2:00 | Close the recap. In Payments → Send choose To someone in the UAE → Ahmed R. Enter 25 dirhams, review the fee, and swipe with simulated Face ID. The receipt appears in Transfers. |
@@ -301,7 +301,7 @@ Playwright checked the five-slide viewer, mirrored swipe, both calendars, the pr
 | Official dirham sign, two decimals, spoken UAE dirhams, and intact number direction | Home, Payday, gold confirmation, and the in-app amounts across both languages |
 | Arabic copy, right-to-left navigation, mirrored gestures, and readable IBAN, card number, and mobile fields | Profile → Language, Prototype controls, Payments → Card and Aani |
 | Simulated UAE PASS, masked Emirates ID, UAE mobile numbers, and WPS employer | `/app` onboarding and the Profile verification badge |
-| AlTareq with consent, UAE bank options including ENBD X and DIB, and UAE business-day cut-offs | Payday connection, Payments → Add money and the family transfer quote |
+| Dubai neighbourhood addresses, AlTareq with consent, UAE bank options including ENBD X and DIB, and UAE business-day cut-offs | Profile → Personal details, Payday connection, Payments → Add money and the family transfer quote |
 | Gregorian and secondary Hijri dates, Gulf time, and Friday/weekend handling | Account statements, Payday history, transfer tracking and the recap |
 | CMA and prototype wording, custody and scam information, and dirham fees before approval | Landing trust card, About, onboarding and review screens |
 | Halal choice, Sharia-screened investing, Islamic cash example, and Zakat estimate | Settings → Halal investing, Invest search, the Home balance and the Zakat pot |
@@ -310,3 +310,45 @@ Playwright checked the five-slide viewer, mirrored swipe, both calendars, the pr
 | Aani domestic payments, +971 contacts, local QR decoding, pending requests and splits | Payments → Send, Transfers, and eligible card transactions |
 | Dubai 24K, 22K, 21K and 18K gold rates, buy by gram or dirham, and gold in Grow | Invest → Gold, Holdings, Payday and the recap |
 | Desert Gold and Pearl metal finishes and Farah’s default card | Payments → Card settings → Card style |
+
+## Integrated release checks
+
+| Browser flow | Result |
+|---|---|
+| Arjun, English | UAE PASS → Preview → pre-approve → Payday auto-run → mid-month → rent paid → private recap passed end to end. The recap link created an Eid pot with a 600.00 dirham target and a 1 Mar due date. |
+| Farah, Arabic | UAE PASS → Preview → pre-approve → Payday auto-run → school fees paid → mid-month → private recap passed end to end. The Eid pot was created from the recap. Desert Gold appeared during onboarding and in Payments. |
+| Lower salary | The held plan requires fresh approval. Rent and school allocations remain protected while Spend absorbs the sample shortfall. |
+| Aani | Send and transaction split passed. Requests stay pending, acceptance debits the ledger once, and QR decoding stays local. |
+| Gold | A 10-dirham purchase followed by a 25% Grow share passed through execution and recap. |
+| Halal and Zakat | Turning on Halal investing, reviewing an above-nisab estimate, and creating a dated pot passed in both languages. |
+| 320 CSS pixels and native 200% zoom | Twelve routes, including all five tabs, reflowed at both sizes in English and Arabic in Chromium. |
+| Language restoration | Both deliberate switches animated. Restoring Arabic on reload skipped the startup fade while retaining the official dirham glyph. |
+| First landing launch | Open the app led to the UAE PASS welcome screen at 390 × 844 and 1280 × 800. |
+
+TypeScript, repo-wide ESLint with the local QA captures excluded, and the production build passed. Vitest passed **136 tests across 21 files** on a two-worker rerun. An earlier concurrent run hit a five-second timeout in the legacy bottom-sheet test.
+
+The anti-slop scan returned **0 matches** in app and landing TSX copy. The `AED` audit found no rendered use outside the financial disclosures, fees, statements, PDFs, and accessible text. Landing strings used by `CopyWithMoney` pass through the dirham component. Other matches are currency identifiers in code. The legacy Grow and plan editor labels now read “in dirhams.”
+
+### Final mobile Lighthouse
+
+Lighthouse 13.7.0 ran on the local production build with simulated mobile throttling and the matching language selected. Accessibility and Best Practices scored **100** on all ten audits.
+
+| App tab | Earlier English performance | Final English performance | Final Arabic performance |
+|---|---:|---:|---:|
+| Home | 82 | 63 | 47 |
+| Invest | 73 | 68 | 47 |
+| Payday | 62 | 66 | 53 |
+| Payments | 70 | 65 | 51 |
+| Profile | 79 | 70 | 53 |
+
+The mobile performance target and the no-regression gate remain open. The final run measured 0.9–1.3 seconds for largest contentful paint and 2.55–4.93 seconds for total blocking time. The reported host benchmark index varied from 414.5 to 877 during that pass. The final patch keeps the Aani form and QR decoder off the Payments startup path and reserves the language fade for deliberate switches.
+
+## Demo assumptions and native review
+
+- UAE PASS, AlTareq, WPS, and Aani use fictional identities, masked account details, and preset reference dates. The phone contacts and QR data are synthetic. UAE PASS and Aani interactions run in the browser. The prototype does not connect to a bank, vault, regulator or identity service.
+- The identity fixtures use 11 Sep 1997 for Arjun and 21 Aug 1988 for Farah, masked IDs, and the sample WPS employers and addresses. Verification dates follow the demo clock. GEMS uses the education icon because the repo had no verified GEMS mark.
+- The replay spans 25 Dec to 27 Jan. Rewinding restores a snapshot. Later recurring cheque dates are illustrative. Extra payee and merchant records use the typed demo data. The transfer replay uses sample receipt times and the brief’s Gulf Friday cut-off. The recap shows the actual signature and execution dates, the example four-hour family receipt, and the example portfolio move. The brief’s February and Ramadan dates remain examples or expectations.
+- The mid-month comparison covers equal elapsed days in consecutive pay cycles, uses a 5% budget tolerance, and floors the daily allowance to the nearest fils. The skip projection uses the linked portfolio’s risk or Cautious as the fallback. The January draft restores the skipped amount while retaining the historical December approval.
+- Family fees and the gold spread debit cash separately from the five plan parts. The lower-salary example subtracts 600.00 dirhams. The Aani fee and gold storage examples are zero. The gold spread is 0.5%, the sample order uses the 448.00 dirham quote, and the 1D gold chart and Zakat estimate use simulated ticks.
+- Gold is counted once in Zakat. The estimate applies when eligible net assets meet or exceed the nisab. A Zakat pot remains a balance in the account until paid outside this demo. The card carousel uses sample digits 4417 while actual demo cards keep their assigned numbers. Amounts stay hidden in exported recaps until the user explicitly reveals them.
+- A native Arabic reviewer should proofread the UAE PASS consent and regulatory questions, local banking terms, transfer and cheque status, Zakat guidance, and Arabic typography and announcements on an actual iPhone. The Web Share file hand-off passed with a browser stub. Native iOS share UI, VoiceOver and device haptics still need a device check.

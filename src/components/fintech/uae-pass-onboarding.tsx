@@ -10,6 +10,7 @@ import { useAppStore, useWallet } from "@/state/store";
 import type { OnboardingStep } from "@/routes/app.onboarding";
 import { CopyValue, DetailLine } from "./shared";
 import { PaymentCard } from "./payment-card";
+import { defaultCardStyle } from "@/data/card-style";
 import continueEn from "@/assets/uae-pass/continue-en.svg?url";
 import continueAr from "@/assets/uae-pass/continue-ar.svg?url";
 import signInEn from "@/assets/uae-pass/signin-en.svg?url";
@@ -377,6 +378,7 @@ export function UaePassOnboarding() {
         <CopyValue value={profile.iban} label="Copy IBAN" />
         <div className="uae-pass-card">
           <PaymentCard
+            appearance={wallet.card.style ?? defaultCardStyle(story)}
             lastFour={profile.card}
             frozen={false}
             flipped={flipped}

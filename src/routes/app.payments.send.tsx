@@ -1,4 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { SendOptions } from "@/components/fintech/aani";
+import { createFileRoute, lazyRouteComponent } from "@tanstack/react-router";
 
-export const Route = createFileRoute("/app/payments/send")({ component: SendOptions });
+export const Route = createFileRoute("/app/payments/send")({
+  component: lazyRouteComponent(() => import("@/components/fintech/aani-entry"), "SendOptions"),
+});

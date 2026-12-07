@@ -1,5 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { AaniFlow, type AaniMode } from "@/components/fintech/aani";
+import { createFileRoute, lazyRouteComponent } from "@tanstack/react-router";
+import type { AaniMode } from "@/data/aani";
 
 export const Route = createFileRoute("/app/payments/aani")({
   validateSearch: ({ mode: inputMode, request, transaction }: Record<string, unknown>) => {
@@ -13,10 +13,5 @@ export const Route = createFileRoute("/app/payments/aani")({
       request: typeof request === "string" ? request : undefined,
     };
   },
-  component: Page,
+  component: lazyRouteComponent(() => import("@/components/fintech/aani"), "AaniPage"),
 });
-
-function Page() {
-  const search = Route.useSearch();
-  return <AaniFlow key={[search.mode, search.transaction, search.request].join(":")} {...search} />;
-}
