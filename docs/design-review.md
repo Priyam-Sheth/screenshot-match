@@ -78,6 +78,16 @@ Wise puts each charge on its own line. The receipt gives the monthly cost includ
 
 Apple Card’s last invitation pairs the product and the next step. The final invitation uses the app card face over a material plate. The QR occupies a fixed space and its label is also an app link.
 
+## Landing rebuild · Part 9
+
+The five bilingual viewport captures retain their challenge and product hierarchy. The Arabic share image uses the app’s actual approved ring. The final crop now keeps Arabic type entirely inside the share canvas.
+
+| Area | Clarity | Wow | Type | Rhythm | Motion | UAE | Honesty | Images | Access | Speed |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Arabic and share preview | 5 | 4 | 4 | 4 | 4 | 5 | 5 | 4 | 5 | 3 |
+
+Trade Republic’s reference keeps product imagery prominent around localized type. The Arabic share layout places the actual Arabic app view across from the text and keeps the card artwork unmirrored.
+
 ## Part 1 · Device and typography
 
 | Screen | iPhone realism | Hierarchy | Spacing | Motion | Data and logos | Copy and visual audit | Accessibility | Biggest reference gap |

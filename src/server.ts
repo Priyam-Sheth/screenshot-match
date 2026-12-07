@@ -50,6 +50,14 @@ function isH3SwallowedErrorBody(body: string): boolean {
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
+      const { origin, pathname } = new URL(request.url);
+      if (pathname === "/sitemap.xml" && (request.method === "GET" || request.method === "HEAD")) {
+        const base = origin.replace(/&/g, "&amp;");
+        const content = `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${base}/</loc></url><url><loc>${base}/ar</loc></url></urlset>`;
+        return new Response(request.method === "HEAD" ? null : content, {
+          headers: { "content-type": "application/xml; charset=utf-8" },
+        });
+      }
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
       return await normalizeCatastrophicSsrResponse(response);

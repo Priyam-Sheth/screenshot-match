@@ -1,5 +1,15 @@
 export type LandingLocale = "en" | "ar";
 
+export const sectionIds = [
+  "landing-hero",
+  "your-month",
+  "how-it-works",
+  "made-for-the-uae",
+  "invest-and-spend",
+  "fees",
+  "faq",
+] as const;
+
 export const navigation = [
   ["how-it-works", "How it works", "كيف يعمل التطبيق"],
   ["made-for-the-uae", "Made for the UAE", "صُمّم للإمارات"],

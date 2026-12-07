@@ -86,6 +86,14 @@ Both localized pages render the final seven-section inventory. The five responsi
 | / | 65 | 100 | 100 | 54 | 0 |
 | /ar | 64 | 100 | 100 | 54 | 0 |
 
+## Landing rebuild · Part 9
+
+TanStack wrote the English and Arabic documents to `.output/public/index.html` and `.output/public/ar/index.html`. The titles and all seven sections are in both HTML files before scripts. Both routes passed the five-size and 320px reflow checks. The share images measure 1200 × 630.
+
+Set `VITE_PUBLIC_ORIGIN` to the public deployment origin for absolute canonical, language and share links in the pre-rendered documents. Without that setting, the metadata links are relative to the host. The public sitemap endpoint uses its incoming origin. Both documents have `noindex, nofollow`, and the shipping robots file disallows crawling.
+
+Mobile Lighthouse reported 69 performance in English and 72 in Arabic. Both received 100 accessibility and best practices, 54 SEO with the indexing hold and relative tags, and 0 CLS.
+
 ## Before and after
 
 Each cell links to the baseline and final screen at the same viewport.

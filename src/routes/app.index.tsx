@@ -4,9 +4,12 @@ import { useAppStore } from "@/state/store";
 import { acceptLandingDraft } from "@/state/landing-draft";
 
 export const Route = createFileRoute("/app/")({
-  validateSearch: (search: Record<string, unknown>): { help?: boolean; lang?: "ar" | "en" } => ({
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { help?: boolean; lang?: "ar" | "en"; login?: boolean } => ({
     ...(search["help"] === true || search["help"] === "open" ? { help: true } : {}),
     ...(search["lang"] === "ar" || search["lang"] === "en" ? { lang: search["lang"] } : {}),
+    ...(search["login"] === true ? { login: true } : {}),
   }),
   beforeLoad: ({ search }) => {
     if (search.help) throw redirect({ to: "/app/profile/help", replace: true });
@@ -16,18 +19,25 @@ export const Route = createFileRoute("/app/")({
 
 function AppEntry() {
   const navigate = useNavigate();
-  const { lang } = Route.useSearch();
+  const { lang, login } = Route.useSearch();
   useEffect(() => {
     const open = () => {
-      const { wallets, story, setPreferences } = useAppStore.getState();
+      const { wallets, story, setPreferences, setLocked } = useAppStore.getState();
       if (lang) setPreferences({ language: lang });
-      const preview = acceptLandingDraft();
+      const returning = Boolean(wallets[story].uaePass);
+      if (returning && lang) setLocked(true);
+      const preview = !login && acceptLandingDraft();
+      if (!returning) {
+        void navigate({
+          to: "/app/onboarding",
+          ...(login ? { search: { mode: "signin" } } : {}),
+          replace: true,
+          viewTransition: false,
+        });
+        return;
+      }
       void navigate({
-        to: wallets[story].uaePass
-          ? preview
-            ? "/app/payday/preview"
-            : "/app/home"
-          : "/app/onboarding",
+        to: preview ? "/app/payday/preview" : "/app/home",
         replace: true,
         viewTransition: false,
       });
@@ -35,6 +45,6 @@ function AppEntry() {
     if (!useAppStore.persist.hasHydrated()) return useAppStore.persist.onFinishHydration(open);
     open();
     return undefined;
-  }, [lang, navigate]);
+  }, [lang, login, navigate]);
   return null;
 }

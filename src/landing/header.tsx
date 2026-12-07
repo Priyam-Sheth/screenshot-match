@@ -2,7 +2,7 @@ import { ArrowUpRight } from "@phosphor-icons/react/dist/csr/ArrowUpRight";
 import { List as Menu } from "@phosphor-icons/react/dist/csr/List";
 import { X } from "@phosphor-icons/react/dist/csr/X";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
-import { landingCopy, navigation, type LandingLocale } from "./copy";
+import { landingCopy, navigation, sectionIds, type LandingLocale } from "./copy";
 
 const riskDismissal = "tr-uae-landing-risk-dismissed";
 
@@ -21,11 +21,14 @@ export function LanguageSwitch({ locale }: { locale: LandingLocale }) {
     return () => window.removeEventListener("hashchange", update);
   }, []);
   function preserveSection(event: MouseEvent<HTMLAnchorElement>) {
-    const currentSection =
-      document.querySelector<HTMLElement>(".landing-header")?.dataset["section"];
+    const readingLine = Math.min(120, window.innerHeight * 0.25);
+    const currentSection = [...sectionIds].reverse().find((id) => {
+      const box = document.getElementById(id)?.getBoundingClientRect();
+      return box && box.top <= readingLine;
+    });
     event.currentTarget.href = oppositeLanguage(
       locale,
-      location.hash || (currentSection ? "#" + currentSection : ""),
+      currentSection && currentSection !== "landing-hero" ? "#" + currentSection : location.hash,
     );
   }
   return (
@@ -157,9 +160,7 @@ export function LandingHeader({ locale }: { locale: LandingLocale }) {
             href={locale === "ar" ? "/ar" : "/"}
             aria-label={copy.home}
           >
-            <span lang="en" dir="ltr">
-              TRADE REPUBLIC
-            </span>
+            <img src="/logos/trade-republic.png" width={140} height={14} alt="" />
           </a>
           <nav className="landing-nav" aria-label={copy.main}>
             {links()}
@@ -167,7 +168,7 @@ export function LandingHeader({ locale }: { locale: LandingLocale }) {
           <div className="landing-header-actions">
             <div className="landing-desktop-actions">
               <LanguageSwitch locale={locale} />
-              <a href={locale === "ar" ? "/app?lang=ar" : "/app"}>{copy.login}</a>
+              <a href={`/app?lang=${locale}&login=true`}>{copy.login}</a>
             </div>
             <AppLink locale={locale} />
             <button
@@ -201,7 +202,7 @@ export function LandingHeader({ locale }: { locale: LandingLocale }) {
             <nav aria-label={copy.main}>{links(true)}</nav>
             <div className="landing-dialog-actions">
               <LanguageSwitch locale={locale} />
-              <a href={locale === "ar" ? "/app?lang=ar" : "/app"}>{copy.login}</a>
+              <a href={`/app?lang=${locale}&login=true`}>{copy.login}</a>
             </div>
           </div>
         </dialog>
