@@ -88,7 +88,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [
-      ...(matches.some((match) => match.routeId === "/" || match.routeId === "/ar")
+      ...(["/", "/ar", "/ar/"].includes(matches.at(-1)?.pathname ?? "")
         ? []
         : [{ rel: "stylesheet", href: appCss }]),
       { rel: "icon", href: appIcon, type: "image/webp" },

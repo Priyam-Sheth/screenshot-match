@@ -7,6 +7,7 @@ import * as motion from "framer-motion/m";
 import { FaceDialog } from "@/components/layouts/app-device";
 import { Outcomes } from "@/components/foundation/outcomes";
 import { TrustRows } from "@/components/foundation/trust-rows";
+import { PaydayChart, paydayTones } from "@/components/foundation/payday-chart";
 import {
   AmountText,
   Button,
@@ -50,7 +51,6 @@ import { januaryStarts } from "@/state/plan-skip";
 import { goldShareOf, goldSpread } from "@/lib/gold";
 import { PlanPartOptions } from "./plan-skip";
 
-const partTones = ["#151515", "#535b62", "#7d776d", "#8d9a8b", "#b2b2b2", "#d0d0d0"];
 const ringLabels = [...planPartIds.map((part) => planPartNames[part]), "Spend"];
 const paidDates = ["2026-11-28", "2026-10-28", "2026-09-28"] as const;
 export function PaydayRing({
@@ -75,49 +75,17 @@ export function PaydayRing({
           return `${t(name)} ${Math.round((values[index]! * 100) / salary)}%`;
         })
         .join(", ");
-  let offset = 0;
   return (
     <motion.div
       className="fs-payday-ring"
       {...(!reduced && !systemReduced ? { layoutId: "allocation" } : {})}
     >
-      <svg viewBox="0 0 180 180" role="img" aria-label={description}>
-        {values.map((amount, index) => {
-          const ratio = (amount * 100) / salary;
-          const start = offset;
-          offset += ratio;
-          return (
-            ratio > 0 && (
-              <circle
-                key={index}
-                cx="90"
-                cy="90"
-                r="77"
-                fill="none"
-                stroke={
-                  (inverse ? ["#fff", "#d9d4ce", "#c5bab3", "#ac9e99", "#938782"] : partTones)[
-                    index
-                  ]
-                }
-                strokeWidth="12"
-                pathLength="100"
-                strokeDasharray={`${Math.max(0, ratio - 0.6)} ${Math.min(100, 100 - ratio + 0.6)}`}
-                strokeDashoffset={-start}
-                transform="rotate(-90 90 90)"
-              />
-            )
-          );
-        })}
-      </svg>
-      <span>
+      <PaydayChart values={values} salary={salary} inverse={inverse} description={description}>
         <small>{t(title)}</small>
         <strong>
           <AmountText value={salary} />
         </strong>
-      </span>
-      <ul className="sr-only">
-        <li>{description}</li>
-      </ul>
+      </PaydayChart>
     </motion.div>
   );
 }
@@ -316,7 +284,7 @@ export function Proposal({
               leading={
                 <span
                   className="fs-pot-dot"
-                  style={{ background: partTones[planPartIds.indexOf(pot)] }}
+                  style={{ background: paydayTones[planPartIds.indexOf(pot)] }}
                   aria-hidden="true"
                 />
               }

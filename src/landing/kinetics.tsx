@@ -58,7 +58,7 @@ export function Roll({
           <span className="sr-only">{children}</span>
           <span aria-hidden="true">
             <Suspense fallback={children}>
-              <AnimatedNumber value={value} initial={initial} format={format} />
+              <AnimatedNumber value={value} initial={initial} {...(format ? { format } : {})} />
             </Suspense>
           </span>
         </>

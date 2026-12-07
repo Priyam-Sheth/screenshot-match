@@ -22,6 +22,14 @@ The headline settles in place without changing its accessible name. The rotating
 
 Linear’s type stays readable through transitions. The landing exposes the settled wording to assistive technology and uses a separate masked visual layer.
 
+## Landing rebuild · Part 2
+
+| Section | Clarity | Wow | Type | Rhythm | Motion | UAE | Honesty | Images | Access | Speed |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Hero and header | 5 | 4 | 4 | 3 | 4 | 4 | 4 | 4 | 4 | 3 |
+
+Apple places the device beside the full headline on desktop. The first capture put the device in a second grid row. The follow-up gives it a dedicated column and reduces the last line to fit. The full reduced-motion frame includes the fee.
+
 ## Part 1 · Device and typography
 
 | Screen | iPhone realism | Hierarchy | Spacing | Motion | Data and logos | Copy and visual audit | Accessibility | Biggest reference gap |

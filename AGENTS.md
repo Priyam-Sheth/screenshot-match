@@ -72,6 +72,7 @@ UAE CONVENTIONS
 - Prompt 6 owns the public landing at / and /ar. Use its seven-section rhythm, display typography, photo rules, and limited gold accents. Keep the existing app design and approval rules.
 - Keep the bilingual landing server-rendered. Use anchor and app links with real destinations so navigation works before the page hydrates.
 - Give rotating visual headlines a stable accessible name. Load rolling numbers when their values enter view and keep the settled values available as text.
+- Check the responsive hero on a full screenshot. Give its text and phone explicit columns so shared CSS cannot silently move the phone below the fold.
 - Keep the official dirham vector physically before the Western digits in one left-to-right bidi isolate. Keep accounting exports available with the currency code.
 - Scope chart and control SVG sizing to their own artwork. A currency glyph inside a chart label or button needs to size against its digits.
 - Load IBM Plex Sans Arabic and the Arabic dictionary on selection. Test RTL swipe coordinates and CSS together, and keep navigation selectors independent of translated labels.

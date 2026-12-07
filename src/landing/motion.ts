@@ -34,10 +34,11 @@ export function useVisible<T extends HTMLElement>(
     }
     const observer = new IntersectionObserver(
       ([entry]) => {
+        if (!entry) return;
         setVisible(entry.isIntersecting);
         if (once && entry.isIntersecting) observer.disconnect();
       },
-      { rootMargin, threshold },
+      { rootMargin: rootMargin ?? "0px", threshold: threshold ?? 0 },
     );
     observer.observe(node);
     return () => observer.disconnect();

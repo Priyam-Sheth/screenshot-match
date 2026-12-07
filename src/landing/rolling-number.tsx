@@ -15,5 +15,5 @@ export default function AnimatedNumber({
     const timer = window.setTimeout(() => setDisplay(value), 80);
     return () => window.clearTimeout(timer);
   }, [value]);
-  return <NumberFlow value={display} locales="en-AE" format={format} />;
+  return <NumberFlow value={display} locales="en-AE" {...(format ? { format } : {})} />;
 }

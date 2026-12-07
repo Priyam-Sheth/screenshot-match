@@ -21,6 +21,17 @@ Playwright captured the rebuilt product page in both languages at all five sizes
 
 The performance gate remains open. Lighthouse reports long browser tasks even on the foundation. The measured landing LCP was 1.3 seconds in English and 0.8 seconds in Arabic.
 
+## Landing rebuild · Part 2
+
+The hero and header passed the initial bilingual responsive capture at all five sizes and the 320px reflow check. The chart geometry is shared with the app. A follow-up adjusts the desktop grid and the reduced-motion fee pop-out.
+
+| Mobile route | Performance | Accessibility | Best practices | SEO with indexing hold | CLS |
+|---|---:|---:|---:|---:|---:|
+| / | 67 | 100 | 100 | 66 | 0 |
+| /ar | 100 | 100 | 100 | 66 | 0.027 |
+
+English performance and Arabic layout shift need a release recheck.
+
 ## Before and after
 
 Each cell links to the baseline and final screen at the same viewport.

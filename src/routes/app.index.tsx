@@ -3,8 +3,10 @@ import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
 import { useAppStore } from "@/state/store";
 
 export const Route = createFileRoute("/app/")({
-  validateSearch: (search: Record<string, unknown>): { help?: boolean } =>
-    search["help"] === true || search["help"] === "open" ? { help: true } : {},
+  validateSearch: (search: Record<string, unknown>): { help?: boolean; lang?: "ar" | "en" } => ({
+    ...(search["help"] === true || search["help"] === "open" ? { help: true } : {}),
+    ...(search["lang"] === "ar" || search["lang"] === "en" ? { lang: search["lang"] } : {}),
+  }),
   beforeLoad: ({ search }) => {
     if (search.help) throw redirect({ to: "/app/profile/help", replace: true });
   },
@@ -13,9 +15,11 @@ export const Route = createFileRoute("/app/")({
 
 function AppEntry() {
   const navigate = useNavigate();
+  const { lang } = Route.useSearch();
   useEffect(() => {
     const open = () => {
-      const { wallets, story } = useAppStore.getState();
+      const { wallets, story, setPreferences } = useAppStore.getState();
+      if (lang) setPreferences({ language: lang });
       void navigate({
         to: wallets[story].uaePass ? "/app/home" : "/app/onboarding",
         replace: true,
@@ -25,6 +29,6 @@ function AppEntry() {
     if (!useAppStore.persist.hasHydrated()) return useAppStore.persist.onFinishHydration(open);
     open();
     return undefined;
-  }, [navigate]);
+  }, [lang, navigate]);
   return null;
 }
