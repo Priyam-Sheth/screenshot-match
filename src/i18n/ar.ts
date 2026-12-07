@@ -762,4 +762,8 @@ export const arabic = makeTranslator({
   "Zakat pot saved": "تم حفظ مخصّص الزكاة",
   "Review the amount and due date.": "راجع المبلغ وتاريخ الاستحقاق.",
   "Money still in your account, set aside for zakat.": "مبلغ في حسابك خصّصته للزكاة.",
+  "Share recap image": "مشاركة صورة الملخّص",
+  "Download recap image": "تنزيل صورة الملخّص",
+  "Retry preparing image": "حاول تجهيز الصورة مجدداً",
+  "Recap image downloaded": "تم تنزيل صورة الملخّص",
 });

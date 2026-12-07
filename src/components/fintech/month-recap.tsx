@@ -10,13 +10,14 @@ import { AmountText, Button, IconButton, Sheet, Switch } from "@/components/ui/a
 import { planPartIds } from "@/data/app-demo";
 import { demoDates } from "@/data/demo-month";
 import { useCopy, useLanguage } from "@/i18n/language";
-import { gregorianDate } from "@/lib/uae-dates";
+import { gregorianDate, hijriDate } from "@/lib/uae-dates";
 import { planRemainder, salaryFor, useAppStore, useWallet } from "@/state/store";
 import { BrandLogo } from "./brand-logo";
 import { gramLabel } from "@/lib/gold";
 import { Sparkline } from "./chart";
 import { PaydayRing } from "./payday";
 import { DetailLine, DualDate, Screen } from "./shared";
+import { RecapExport } from "./recap-export";
 import dusk from "@/assets/generated/recap-dusk.webp";
 import evening from "@/assets/generated/recap-evening.webp";
 import "./month-recap.css";
@@ -113,6 +114,8 @@ export function MonthRecap() {
     { key: "Big payments", amount: cleared ? -cleared.amount : undefined, done: Boolean(cleared) },
     { key: "Grow", amount: grow || undefined, done: grow > 0 },
   ];
+  const privateAmounts = hideAmounts || hideWalletAmounts;
+  const shareTitle = t(wallet.approved ? "January, sorted." : "January in review");
 
   return (
     <main
@@ -339,12 +342,12 @@ export function MonthRecap() {
           {t("Hide amounts")} <Switch checked={hideAmounts} onCheckedChange={setHideAmounts} />
         </label>
         <div className="fs-recap-summary">
-          <h3>{t(wallet.approved ? "January, sorted." : "January in review")}</h3>
+          <h3>{shareTitle}</h3>
           <DualDate day={demoDates.recap} />
           <dl>
             {rows.map(({ key, amount, done }) => (
               <DetailLine key={key} label={key}>
-                {hideAmounts || amount === undefined ? (
+                {privateAmounts || amount === undefined ? (
                   done ? (
                     <>
                       <Check size={16} aria-hidden="true" />
@@ -359,9 +362,9 @@ export function MonthRecap() {
               </DetailLine>
             ))}
             <DetailLine label="Spend">
-              {hideAmounts && wallet.approved ? (
+              {privateAmounts && wallet.approved ? (
                 <bdi dir="ltr">{spendPercent}%</bdi>
-              ) : hideAmounts ? (
+              ) : privateAmounts ? (
                 t("Amount hidden")
               ) : (
                 <AmountText value={spent} />
@@ -369,6 +372,38 @@ export function MonthRecap() {
             </DetailLine>
           </dl>
         </div>
+        {sharing && (
+          <RecapExport
+            card={{
+              language,
+              title: shareTitle,
+              dates: [
+                gregorianDate(demoDates.recap, language),
+                hijriDate(demoDates.recap, language),
+              ],
+              disclaimer: t("Prototype with demo data. Not an offer of financial services."),
+              rows: [
+                ...rows.map(({ key, amount, done }) => ({
+                  label: t(key),
+                  value:
+                    !privateAmounts && amount !== undefined
+                      ? amount
+                      : done
+                        ? "✓"
+                        : t("No activity"),
+                })),
+                {
+                  label: t("Spend"),
+                  value: privateAmounts
+                    ? wallet.approved
+                      ? `${spendPercent}%`
+                      : t("Amount hidden")
+                    : spent,
+                },
+              ],
+            }}
+          />
+        )}
       </Sheet>
     </main>
   );

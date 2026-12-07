@@ -277,3 +277,36 @@ Playwright checked the five-slide viewer, mirrored swipe, both calendars, the pr
 - Settings → Halal investing shows Zakat estimate only when Halal investing is on. The direct route is `/app/settings/zakat`. It includes cash, Safety, other pots, investments, gold, and any added assets and debts. Exclusions apply before the 2.5% estimate. The calculator treats reaching the nisab as eligible and values its 85 g threshold from the current demo 24-karat price.
 - Confirming a Zakat pot reserves cash and records the picked due date. It does not pay it out. A saved pot still belongs to the account, so it remains one selectable balance in the estimate. The disclaimer stays in view on the calculator and is repeated in the confirmation sheet.
 - All six bilingual flows checked access, the live threshold, above and below nisab, exclusions, a dated pot, and the resulting Home balance. Vitest passed 136 tests. The production build, TypeScript, and scoped ESLint passed.
+
+## Recap PNG export
+
+- Share recap on the last slide generates a 1080 × 1920 image on-device. Downloads are available by default. Supported touch devices can use the native file share API. The general Hide amounts preference also applies to the export.
+- Six Playwright runs at the three requested sizes verified PNG dimensions, the text sent to the canvas, explicit amount reveal, and the private default when reopening. The desktop runs downloaded the PNG. The phone runs intercepted the Web Share API and verified the supplied file. The physical iOS share sheet was not tested. [English private PNG](qa/uae/recap-private-en.png) · [Arabic private PNG](qa/uae/recap-private-ar.png)
+
+## Three-minute leadership demo
+
+| Time | Run of show |
+|---|---|
+| 0:00–0:35 | Open `/app` as Arjun. Choose Continue with UAE PASS, approve the demo consent, confirm the masked details, and answer the tax, source-of-funds, and PEP questions. Tap the final action and let simulated Face ID open Home. |
+| 0:35–0:50 | Open Demo on the phone or Prototype controls next to the desktop frame. Select العربية to show the mirrored tabs and dirham amounts, then choose English for Arjun’s month. |
+| 0:50–1:35 | In Prototype controls choose Preview, hold the approval, and let Face ID complete. Choose Payday to see the plan run. Choose Mid-month, then See where it went. Choose Rent cheque, then Recap. Advance through the five slides, open Share recap, and leave Hide amounts on. |
+| 1:35–2:00 | Close the recap. In Payments → Send choose To someone in the UAE → Ahmed R. Enter 25 dirhams, review the fee, and swipe with simulated Face ID. The receipt appears in Transfers. |
+| 2:00–2:30 | Open Invest → Gold → Buy gold. Tap 10, review the example spread and storage, and confirm. Return to Gold, open Add gold to Grow, select 25%, and save. |
+| 2:30–3:00 | Switch to Farah and العربية in Prototype controls. Open Payments to see Desert Gold. Open Card settings → Card style, preview Pearl, and use the selector to return to the gold finish. |
+
+## Made for the UAE checklist
+
+| Check | Where to show it |
+|---|---|
+| Official dirham sign, two decimals, spoken UAE dirhams, and intact number direction | Home, Payday, gold confirmation, and the in-app amounts across both languages |
+| Arabic copy, right-to-left navigation, mirrored gestures, and readable IBAN, card number, and mobile fields | Profile → Language, Prototype controls, Payments → Card and Aani |
+| Simulated UAE PASS, masked Emirates ID, UAE mobile numbers, and WPS employer | `/app` onboarding and the Profile verification badge |
+| AlTareq with consent, UAE bank options including ENBD X and DIB, and UAE business-day cut-offs | Payday connection, Payments → Add money and the family transfer quote |
+| Gregorian and secondary Hijri dates, Gulf time, and Friday/weekend handling | Account statements, Payday history, transfer tracking and the recap |
+| CMA and prototype wording, custody and scam information, and dirham fees before approval | Landing trust card, About, onboarding and review screens |
+| Halal choice, Sharia-screened investing, Islamic cash example, and Zakat estimate | Settings → Halal investing, Invest search, the Home balance and the Zakat pot |
+| Rent cheques, term school fees, local merchants, and recipient flags and rates | Big payments, December plan, mid-month breakdown and Farah’s or Arjun’s recap |
+| Ramadan timing labelled as expected and the Eid savings preset | January recap → Set up an Eid pot |
+| Aani domestic payments, +971 contacts, local QR decoding, pending requests and splits | Payments → Send, Transfers, and eligible card transactions |
+| Dubai 24K, 22K, 21K and 18K gold rates, buy by gram or dirham, and gold in Grow | Invest → Gold, Holdings, Payday and the recap |
+| Desert Gold and Pearl metal finishes and Farah’s default card | Payments → Card settings → Card style |

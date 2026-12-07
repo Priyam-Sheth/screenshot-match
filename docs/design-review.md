@@ -336,3 +336,12 @@ The calculator lists one amount and explanation for each asset category. It keep
 | Halal settings and access gate | 5 / 5 / 4 / 4 / 5 / 5 / 4 / 5 / 5 / 5 | 5 / 5 / 4 / 4 / 5 / 5 / 4 / 5 / 5 / 5 |
 | Estimate, exclusions, debt and nisab | 5 / 5 / 4 / 4 / 5 / 5 / 4 / 5 / 5 / 5 | 5 / 5 / 4 / 4 / 5 / 5 / 4 / 5 / 5 / 5 |
 | Due date, confirmation and Home pot | 5 / 5 / 4 / 4 / 5 / 5 / 4 / 5 / 5 / 5 | 5 / 5 / 4 / 4 / 5 / 5 / 4 / 5 / 5 / 5 |
+
+## Made for the UAE · Tier 3 recap export
+
+The PNG uses the evening artwork, keeps Latin amount groups intact, and mirrors the Arabic layout. The private export uses checks and the Spend percentage, matching the summary.
+
+| Screen or state | English | Arabic |
+|---|---:|---:|
+| Share sheet and private image | 5 / 5 / 5 / 4 / 5 / 5 / 4 / 5 / 5 / 5 | 5 / 5 / 5 / 4 / 5 / 5 / 4 / 5 / 5 / 5 |
+| Explicit amount reveal | 5 / 5 / 5 / 4 / 5 / 5 / 4 / 5 / 5 / 5 | 5 / 5 / 5 / 4 / 5 / 5 / 4 / 5 / 5 / 5 |
