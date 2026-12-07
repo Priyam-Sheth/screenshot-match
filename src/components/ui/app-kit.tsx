@@ -36,27 +36,33 @@ export function AmountText({
   signed = false,
   roll = false,
   tone = "default",
+  showSymbol = true,
 }: {
   value: number;
   currency?: Currency;
   signed?: boolean;
   roll?: boolean;
   tone?: "default" | "market";
+  showSymbol?: boolean;
 }) {
   const hidden = useAppStore((state) => state.hiddenAmounts);
   const reduced = useAppStore((state) => state.reduceMotion);
   const language = useLanguage();
   const money = appMoney(value, currency, signed, language);
-  const visible =
-    currency === "AED" ? (
-      <DirhamDigits sign={money.sign} weight={740}>
-        {money.amount}
-      </DirhamDigits>
-    ) : (
-      <bdi dir="ltr" className="uae-money-unit">
-        {money.visible}
-      </bdi>
-    );
+  const visible = !showSymbol ? (
+    <bdi dir="ltr">
+      {money.sign}
+      {money.amount}
+    </bdi>
+  ) : currency === "AED" ? (
+    <DirhamDigits sign={money.sign} weight={740}>
+      {money.amount}
+    </DirhamDigits>
+  ) : (
+    <bdi dir="ltr" className="uae-money-unit">
+      {money.visible}
+    </bdi>
+  );
   const canRoll =
     roll && !reduced && !globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   const [previous, setPrevious] = useState(value);
@@ -370,15 +376,32 @@ export function NavBar({
 export function NotificationCopy({
   message,
   amount,
+  budget,
   values,
 }: {
   message: string;
   amount?: number | undefined;
+  budget?: number | undefined;
   values?: Readonly<Record<string, string>> | undefined;
 }) {
   const t = useCopy();
   const translated =
     values && Object.fromEntries(Object.entries(values).map(([field, value]) => [field, t(value)]));
+  if (budget !== undefined && amount !== undefined) {
+    return t(message, { ...translated, amount: "\uE000", budget: "\uE001" })
+      .split(/([\uE000\uE001])/)
+      .map((part, index) =>
+        part === "\uE000" || part === "\uE001" ? (
+          <AmountText
+            key={index}
+            value={part === "\uE000" ? amount : budget}
+            showSymbol={part === "\uE000"}
+          />
+        ) : (
+          part
+        ),
+      );
+  }
   if (amount === undefined) return t(message, translated);
   const marker = "\u0000";
   const [before, after] = t(message, { ...translated, amount: marker }).split(marker);
@@ -397,6 +420,7 @@ export function Banner({
   body,
   to,
   amount,
+  budget,
   time,
   data,
   onDismiss,
@@ -405,6 +429,7 @@ export function Banner({
   body: string;
   to: string;
   amount?: number;
+  budget?: number;
   time?: readonly [number, number];
   data?: Readonly<Record<string, string>>;
   onDismiss?: () => void;
@@ -429,6 +454,7 @@ export function Banner({
           <NotificationCopy
             message={body}
             amount={body.includes("{amount}") ? amount : undefined}
+            budget={budget}
             values={data}
           />
         </span>

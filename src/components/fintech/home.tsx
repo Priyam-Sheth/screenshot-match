@@ -26,6 +26,7 @@ import { holdingsValue, setAsideValue, useAppStore, useWallet, walletTotal } fro
 import { demoDates } from "@/data/demo-month";
 import { gregorianDate } from "@/lib/uae-dates";
 import { AccountChart } from "./chart";
+import { MidMonthCheck } from "./mid-month-check";
 import { Action, DetailLine, Empty, Screen, TransactionRow } from "./shared";
 
 export function Home() {
@@ -89,6 +90,7 @@ export function Home() {
           </IconButton>
         }
       />
+      <MidMonthCheck />
       <Group>
         <ListRow
           title="Available to spend"

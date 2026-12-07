@@ -32,6 +32,7 @@ export function Inbox() {
                   <NotificationCopy
                     message={item.body}
                     amount={item.body.includes("{amount}") ? item.amount : undefined}
+                    budget={item.budget}
                     values={item.data}
                   />
                 )}

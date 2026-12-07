@@ -3,7 +3,8 @@ import { demoDates, monthSpending, type DemoDate } from "@/data/demo-month";
 import type { Story } from "@/data/scenarios";
 import { shiftDay } from "@/lib/uae-dates";
 import { nextBigPaymentDate } from "@/lib/big-payments";
-import { applyPaydayPlan, type Preapproval } from "./payday-plan";
+import { spendingPace, spendToDate } from "@/lib/spend-pace";
+import { applyPaydayPlan, planRemainder, type Preapproval } from "./payday-plan";
 import type { Notification, Wallet } from "./store";
 
 export type CalendarHistory = {
@@ -184,6 +185,35 @@ export function replayMonth(
         history: [transaction, ...next.history],
       };
     }
+    if (day === demoDates.midMonth && next.approved) {
+      const amount = spendToDate(next.history, day);
+      const budget = planRemainder(story, next);
+      const { status } = spendingPace(amount, budget, day);
+      next = {
+        ...next,
+        notifications: [
+          {
+            id: "mid-month-check",
+            title: "Halfway through the month.",
+            body: "{amount} of {budget} spent · {pace}.",
+            amount,
+            budget,
+            data: {
+              pace:
+                status === "over"
+                  ? "over budget"
+                  : status === "ahead"
+                    ? "a bit ahead of pace"
+                    : "on track",
+            },
+            path: "/app/home",
+            time: [14, 41],
+            read: false,
+          },
+          ...next.notifications,
+        ],
+      };
+    }
     if (day === demoDates.recap) {
       next = {
         ...next,
@@ -217,6 +247,7 @@ function withCurrentPreferences(snapshot: Wallet, active: Wallet): Wallet {
     limits: active.limits,
     halal: active.halal,
     ...("halalInvesting" in active ? { halalInvesting: active.halalInvesting } : {}),
+    ...("halfwayDismissed" in active ? { halfwayDismissed: active.halfwayDismissed } : {}),
     paused: active.paused,
     draft: snapshot.approved ? snapshot.draft : active.draft,
   };

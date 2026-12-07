@@ -117,6 +117,7 @@ function AppLayout() {
                     title={banner.title}
                     body={banner.body}
                     {...(banner.amount === undefined ? {} : { amount: banner.amount })}
+                    {...(banner.budget === undefined ? {} : { budget: banner.budget })}
                     {...(banner.time ? { time: banner.time } : {})}
                     {...(banner.data ? { data: banner.data } : {})}
                     to={banner.path}

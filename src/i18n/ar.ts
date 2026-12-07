@@ -562,4 +562,21 @@ export const arabic = makeTranslator({
   "See Sharia-screened investments and an example of Islamic profit on cash.":
     "اعرض الاستثمارات المتوافقة مع الشريعة ومثالاً على أرباح الرصيد النقدي الإسلامي.",
   "WPS transfer": "حوالة عبر نظام حماية الأجور",
+  "Halfway check": "مراجعة منتصف الشهر",
+  "Halfway through the month.": "وصلت إلى منتصف الشهر.",
+  "{amount} of {budget} spent": "أنفقت {amount} من أصل {budget}",
+  "{amount} of {budget} spent · {pace}.": "أنفقت {amount} من أصل {budget} · {pace}.",
+  "{spent} spent of {budget}. Even pace: {percent}%.":
+    "أنفقت {spent} من أصل {budget}. وتيرة الإنفاق المنتظمة: {percent}%.",
+  "on track": "حسب الخطة",
+  "a bit ahead of pace": "أعلى قليلاً من الوتيرة المخططة",
+  "over budget": "تجاوزت الميزانية",
+  "A bit ahead of pace · {amount} a day for the next {days} days":
+    "أعلى قليلاً من الوتيرة المخططة · {amount} يومياً خلال الأيام الـ{days} المقبلة",
+  "Over by {amount} · your pots are untouched":
+    "تجاوزت الميزانية بمقدار {amount} · أرصدة أوعيتك كما هي",
+  "See where it went": "اطّلع على تفاصيل إنفاقك",
+  "Compared with the same days last month.": "مقارنةً بالفترة نفسها من الشهر الماضي.",
+  "Last month": "الشهر الماضي",
+  "Dismiss for this month": "إخفاء لهذا الشهر",
 });

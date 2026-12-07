@@ -269,3 +269,14 @@ The recap review covered the before-date view, all five slides, the private shar
 | Spend and Eid link | 5 / 4 / 4 / 4 / 5 / 5 / 4 / 5 / 5 / 5 | 5 / 4 / 4 / 4 / 5 / 5 / 4 / 5 / 5 / 5 |
 | Private share | 5 / 5 / 4 / 4 / 5 / 5 / 4 / 5 / 5 / 5 | 5 / 5 / 4 / 4 / 5 / 5 / 4 / 5 / 5 / 5 |
 | Eid preset | 4 / 4 / 4 / 4 / 5 / 5 / 4 / 5 / 5 / 5 | 4 / 4 / 4 / 4 / 5 / 5 / 4 / 5 / 5 / 5 |
+
+## Made for the UAE · Part 8
+
+The halfway check uses a single tick for even spending. The Arabic bar fills from the right and its amounts stay intact. The spending breakdown uses the existing local merchant marks. The second pass gave the breakdown button a white fill so it reads as the primary action on the grey card.
+
+| Screen or state | English | Arabic |
+|---|---:|---:|
+| Halfway notification | 5 / 4 / 4 / 4 / 5 / 5 / 4 / 5 / 5 / 5 | 5 / 4 / 4 / 4 / 5 / 5 / 4 / 5 / 5 / 5 |
+| Home with the halfway check | 5 / 5 / 5 / 4 / 5 / 5 / 4 / 5 / 5 / 5 | 5 / 5 / 4 / 4 / 5 / 5 / 4 / 5 / 5 / 5 |
+| Spending breakdown | 5 / 5 / 4 / 4 / 5 / 5 / 5 / 5 / 5 / 5 | 5 / 5 / 4 / 4 / 5 / 5 / 5 / 5 / 5 / 5 |
+| Home after dismissal | 5 / 5 / 5 / 4 / 5 / 5 / 4 / 5 / 5 / 5 | 5 / 5 / 5 / 4 / 5 / 5 / 4 / 5 / 5 / 5 |

@@ -61,6 +61,7 @@ export type Notification = {
   path: string;
   read: boolean;
   amount?: number;
+  budget?: number;
   time?: readonly [number, number];
 };
 export type Wallet = {
@@ -96,6 +97,7 @@ export type Wallet = {
   approvedOn?: string;
   appliedOn?: string;
   planHeld?: boolean;
+  halfwayDismissed?: boolean;
   planTransferId: string | null;
   managed: Managed | null;
   limits: Limits;

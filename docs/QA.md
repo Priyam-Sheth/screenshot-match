@@ -240,3 +240,10 @@ The lower-salary option is available before payday. It reduces the simulated cre
 The Recap date opens `/app/payday/recap`. The same viewer is available through Payday → History and the 27 Jan notification. It shows the date approval was given and the date the plan ran. Manual navigation is the default. Play is optional, and holding the slide pauses playback. The share summary opens with amounts hidden every time.
 
 Playwright checked the five-slide viewer, mirrored swipe, both calendars, the private share state and the Eid preset in both languages and all three viewport sizes. [English recap](qa/uae/recap-en.webm) · [Arabic recap](qa/uae/recap-ar.webm)
+
+## Mid-month spending check
+
+- On 11 Jan, Home and Notifications show the ledger's card spend against the approved Spend allocation. Arjun is on track at 1,642.18 of 3,300.00 dirhams. Farah is ahead at 1,191.82 of 2,000.00 dirhams and has 50.51 dirhams per day for the remaining 16 days.
+- The card is available on inclusive cycle days 10–20. The demo treats a variance of up to 5% of the full Spend budget as on track. The daily amount always rounds down to the nearest fils. The previous period starts on 28 Nov and compares the same number of elapsed days.
+- Vitest passed 122 tests, including the two seeded personas, the inclusive visibility window, over-budget calculations, the no-approval state and persistence of dismissal. TypeScript and scoped ESLint passed.
+- All six Playwright flows passed, with 24 captures of the notification, Home card, category comparison, and dismissed state across English and Arabic at 390 × 844, 1280 × 800, and 1920 × 1080. The checks verified tick direction, amounts, merchant marks, Escape and focus return, and dismissal after reload.
