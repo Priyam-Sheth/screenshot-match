@@ -12,6 +12,16 @@ The old page is archived in local Playwright captures at the five requested size
 
 Apple’s iPhone page pairs the headline with the product within the first screen. The next hero pass fills the reserved space with the app preview. Motion and imagery are scored again when those parts are present.
 
+## Landing rebuild · Part 1
+
+The headline settles in place without changing its accessible name. The rotating word pauses off screen and keeps the first word for reduced motion. The mobile English and Arabic views use the same headline scale and layout.
+
+| Section | Clarity | Wow | Type | Rhythm | Motion | UAE | Honesty | Images | Access | Speed |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Hero typography | 5 | 3 | 4 | 4 | 4 | 4 | 5 | — | 4 | 2 |
+
+Linear’s type stays readable through transitions. The landing exposes the settled wording to assistive technology and uses a separate masked visual layer.
+
 ## Part 1 · Device and typography
 
 | Screen | iPhone realism | Hierarchy | Spacing | Motion | Data and logos | Copy and visual audit | Accessibility | Biggest reference gap |

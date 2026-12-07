@@ -1,4 +1,5 @@
 import { landingCopy, type LandingLocale } from "./copy";
+import { Headline } from "./kinetics";
 import "./landing.css";
 
 export function Landing({ locale }: { locale: LandingLocale }) {
@@ -38,13 +39,7 @@ export function Landing({ locale }: { locale: LandingLocale }) {
           <div className="landing-wrap landing-grid">
             <div className="landing-hero-copy">
               <p className="landing-eyebrow">{copy.eyebrow}</p>
-              <h1 id="landing-title">
-                <span>{copy.headline[0]}</span>
-                <span>{copy.headline[1]}</span>
-                <span>
-                  {copy.headline[2]} {copy.words[0]}.
-                </span>
-              </h1>
+              <Headline id="landing-title" lines={copy.headline} words={copy.words} />
               <p className="landing-lead">{copy.lead}</p>
               <a className="landing-pill" href="/app">
                 {copy.open}

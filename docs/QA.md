@@ -8,6 +8,19 @@ The old English landing returned HTTP 200 at 1440 × 900, 1920 × 1080, 1280 × 
 
 The rebuilt foundation removes the old page and adds server-rendered English and Arabic entry points. Playwright captured both languages at all five sizes and checked 320px with no horizontal overflow. The production build and TypeScript check passed. The English mobile audit reported 69 performance, 100 accessibility, 100 best practices, 60 SEO and 0.003 CLS. The SEO run included the indexing hold.
 
+Part 0 Arabic mobile scored 67 performance, 100 accessibility, 100 best practices, 60 SEO and 0 CLS.
+
+## Landing rebuild · Part 1
+
+Playwright captured the rebuilt product page in both languages at all five sizes. Both routes also passed the 320px width and single-H1 checks. Production build passed. The landing sends its own type and layout stylesheet separately from the app styles.
+
+| Mobile route | Performance | Accessibility | Best practices | SEO with indexing hold | CLS |
+|---|---:|---:|---:|---:|---:|
+| / | 66 | 100 | 100 | 60 | 0.0007 |
+| /ar | 70 | 100 | 100 | 60 | 0 |
+
+The performance gate remains open. Lighthouse reports long browser tasks even on the foundation. The measured landing LCP was 1.3 seconds in English and 0.8 seconds in Arabic.
+
 ## Before and after
 
 Each cell links to the baseline and final screen at the same viewport.
