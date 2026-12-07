@@ -727,4 +727,39 @@ export const arabic = makeTranslator({
   "{style} card ending in {lastFour}": "بطاقة بتصميم {style} تنتهي بـ{lastFour}",
   "Your new card ships in 3–5 working days · free (Example)":
     "تُشحن بطاقتك الجديدة خلال 3 إلى 5 أيام عمل · مجاناً (مثال)",
+  "Zakat estimate": "تقدير الزكاة",
+  "This is an estimate. Rules vary between schools of thought. Please confirm with a qualified scholar or the UAE Zakat Fund.":
+    "هذا تقدير. تختلف الأحكام بين المذاهب. يرجى التحقّق مع عالم مؤهّل أو صندوق الزكاة في الإمارات.",
+  "Open Halal investing": "افتح إعدادات الاستثمار الحلال",
+  "Include the eligible wealth you held for a lunar year.":
+    "أدرج الأموال الخاضعة للزكاة التي حال عليها حول قمري.",
+  "Your assets": "أصولك",
+  "Cash available in your account.": "الرصيد النقدي المتاح في حسابك.",
+  "The balance in your emergency pot.": "الرصيد في مخصّص الطوارئ.",
+  "Exclude amounts you owe soon if you treat them as liabilities.":
+    "استبعد المبالغ المستحقّة قريباً إذا احتسبتها ضمن التزاماتك.",
+  "The current value of your investments, excluding your gold holding.":
+    "قيمة استثماراتك الحالية دون رصيد الذهب.",
+  "{grams} g valued at the demo 24-karat price.":
+    "{grams} غ محسوبة على سعر الذهب التجريبي لعيار 24.",
+  "Include {name}": "أدرج {name}",
+  "Other assets in dirhams": "الأصول الأخرى بالدرهم",
+  "Debts in dirhams": "الديون بالدرهم",
+  "Enter a valid amount to two decimal places.": "أدخل مبلغاً صحيحاً بمنزلتين عشريتين كحدّ أقصى.",
+  "Count each debt once. If you excluded an owed pot, leave that same amount out of debts.":
+    "احتسب كل دين مرة واحدة. إذا استبعدت مخصّصاً مستحقاً فلا تضف المبلغ نفسه إلى الديون.",
+  "Nisab · Example": "النصاب · مثال",
+  "85 g": "85 غ",
+  "Eligible wealth": "الأموال الخاضعة للزكاة",
+  "Above nisab": "بلغت النصاب",
+  "Below nisab": "دون النصاب",
+  "Estimated zakat": "الزكاة المقدّرة",
+  "No zakat due on these assets": "لا زكاة مستحقة على هذه الأصول",
+  "Zakat pot": "مخصّص الزكاة",
+  "Set aside in a Zakat pot": "خصّص مبلغ الزكاة",
+  "Confirm Zakat pot": "أكّد مخصّص الزكاة",
+  "Add cash before setting this amount aside.": "أضف مبلغاً إلى رصيدك قبل تخصيص هذا المبلغ.",
+  "Zakat pot saved": "تم حفظ مخصّص الزكاة",
+  "Review the amount and due date.": "راجع المبلغ وتاريخ الاستحقاق.",
+  "Money still in your account, set aside for zakat.": "مبلغ في حسابك خصّصته للزكاة.",
 });

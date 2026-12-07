@@ -271,3 +271,9 @@ Playwright checked the five-slide viewer, mirrored swipe, both calendars, the pr
 
 - Payments → Card settings → Card style opens `/app/payments/card-style`. Swipe or use the arrows and style chips. Arjun starts on Black and Farah starts on Desert Gold. The three previews use the brief's sample 4417. The actual demo cards keep their persona-specific last four digits.
 - All six Playwright flows passed with 42 captures at the three viewport sizes and both languages. They verified texture loading, pointer tilt, keyboard and mirrored swipe, confirmation, and the saved style after reload. Vitest covered session persistence and state across date changes. [English card style recording](qa/uae/card-en.webm) · [Arabic card style recording](qa/uae/card-ar.webm)
+
+## Halal Zakat estimate
+
+- Settings → Halal investing shows Zakat estimate only when Halal investing is on. The direct route is `/app/settings/zakat`. It includes cash, Safety, other pots, investments, gold, and any added assets and debts. Exclusions apply before the 2.5% estimate. The calculator treats reaching the nisab as eligible and values its 85 g threshold from the current demo 24-karat price.
+- Confirming a Zakat pot reserves cash and records the picked due date. It does not pay it out. A saved pot still belongs to the account, so it remains one selectable balance in the estimate. The disclaimer stays in view on the calculator and is repeated in the confirmation sheet.
+- All six bilingual flows checked access, the live threshold, above and below nisab, exclusions, a dated pot, and the resulting Home balance. Vitest passed 136 tests. The production build, TypeScript, and scoped ESLint passed.

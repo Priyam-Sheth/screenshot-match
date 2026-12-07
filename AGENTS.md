@@ -83,6 +83,7 @@ UAE CONVENTIONS
 - Keep Aani requests separate from settled transaction history. Allocate odd fils deterministically, and resolve demo QR data only against the seeded contact list.
 - Keep gold quotes stable during approval. Store weight precisely, round it for display, and record spread separately from the investment so balances and Payday allocations reconcile.
 - Keep metal textures separate from card lettering. Give the preview a keyboard and swipe path, and keep each account’s active finish and masked number consistent after reload.
+- Prefill Zakat from disjoint ledger balances so gold is counted once. Keep the disclaimer in view with the results, and freeze the set-aside quote while the user confirms the due date.
 
 - Give the desktop iPhone a fixed 393 × 852 logical screen. Scale the bezel and screen together with a transform, and give the browser layout a footprint to match.
 - Style the Prototype controls separately so their type and spacing do not compete with the phone.

@@ -61,6 +61,7 @@ import { Route as AppProfileTaxRouteImport } from './routes/app.profile.tax'
 import { Route as AppSettingsIndexRouteImport } from './routes/app.settings.index'
 import { Route as AppSettingsHalalRouteImport } from './routes/app.settings.halal'
 import { Route as AppSettingsLimitsRouteImport } from './routes/app.settings.limits'
+import { Route as AppSettingsZakatRouteImport } from './routes/app.settings.zakat'
 import { Route as AppHomePotPotRouteImport } from './routes/app.home.pot.$pot'
 import { Route as AppInvestAssetTickerRouteImport } from './routes/app.invest.asset.$ticker'
 import { Route as AppInvestGoldBuyRouteImport } from './routes/app.invest.gold.buy'
@@ -334,6 +335,11 @@ const AppSettingsLimitsRoute = AppSettingsLimitsRouteImport.update({
   path: '/limits',
   getParentRoute: () => AppSettingsRoute,
 } as any)
+const AppSettingsZakatRoute = AppSettingsZakatRouteImport.update({
+  id: '/zakat',
+  path: '/zakat',
+  getParentRoute: () => AppSettingsRoute,
+} as any)
 const AppHomePotPotRoute = AppHomePotPotRouteImport.update({
   id: '/pot/$pot',
   path: '/pot/$pot',
@@ -448,6 +454,7 @@ export interface FileRoutesByFullPath {
   '/app/profile/tax': typeof AppProfileTaxRoute
   '/app/settings/halal': typeof AppSettingsHalalRoute
   '/app/settings/limits': typeof AppSettingsLimitsRoute
+  '/app/settings/zakat': typeof AppSettingsZakatRoute
   '/app/invest/': typeof AppInvestIndexRoute
   '/app/payday/': typeof AppPaydayIndexRoute
   '/app/payments/': typeof AppPaymentsIndexRoute
@@ -512,6 +519,7 @@ export interface FileRoutesByTo {
   '/app/profile/tax': typeof AppProfileTaxRoute
   '/app/settings/halal': typeof AppSettingsHalalRoute
   '/app/settings/limits': typeof AppSettingsLimitsRoute
+  '/app/settings/zakat': typeof AppSettingsZakatRoute
   '/app/invest': typeof AppInvestIndexRoute
   '/app/payday': typeof AppPaydayIndexRoute
   '/app/payments': typeof AppPaymentsIndexRoute
@@ -579,6 +587,7 @@ export interface FileRoutesById {
   '/app/profile/tax': typeof AppProfileTaxRoute
   '/app/settings/halal': typeof AppSettingsHalalRoute
   '/app/settings/limits': typeof AppSettingsLimitsRoute
+  '/app/settings/zakat': typeof AppSettingsZakatRoute
   '/app/invest/': typeof AppInvestIndexRoute
   '/app/payday/': typeof AppPaydayIndexRoute
   '/app/payments/': typeof AppPaymentsIndexRoute
@@ -647,6 +656,7 @@ export interface FileRouteTypes {
     | '/app/profile/tax'
     | '/app/settings/halal'
     | '/app/settings/limits'
+    | '/app/settings/zakat'
     | '/app/invest/'
     | '/app/payday/'
     | '/app/payments/'
@@ -711,6 +721,7 @@ export interface FileRouteTypes {
     | '/app/profile/tax'
     | '/app/settings/halal'
     | '/app/settings/limits'
+    | '/app/settings/zakat'
     | '/app/invest'
     | '/app/payday'
     | '/app/payments'
@@ -777,6 +788,7 @@ export interface FileRouteTypes {
     | '/app/profile/tax'
     | '/app/settings/halal'
     | '/app/settings/limits'
+    | '/app/settings/zakat'
     | '/app/invest/'
     | '/app/payday/'
     | '/app/payments/'
@@ -1167,6 +1179,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsLimitsRouteImport
       parentRoute: typeof AppSettingsRoute
     }
+    '/app/settings/zakat': {
+      id: '/app/settings/zakat'
+      path: '/zakat'
+      fullPath: '/app/settings/zakat'
+      preLoaderRoute: typeof AppSettingsZakatRouteImport
+      parentRoute: typeof AppSettingsRoute
+    }
     '/app/home/pot/$pot': {
       id: '/app/home/pot/$pot'
       path: '/pot/$pot'
@@ -1268,12 +1287,14 @@ const AppHomeRouteWithChildren =
 interface AppSettingsRouteChildren {
   AppSettingsHalalRoute: typeof AppSettingsHalalRoute
   AppSettingsLimitsRoute: typeof AppSettingsLimitsRoute
+  AppSettingsZakatRoute: typeof AppSettingsZakatRoute
   AppSettingsIndexRoute: typeof AppSettingsIndexRoute
 }
 
 const AppSettingsRouteChildren: AppSettingsRouteChildren = {
   AppSettingsHalalRoute: AppSettingsHalalRoute,
   AppSettingsLimitsRoute: AppSettingsLimitsRoute,
+  AppSettingsZakatRoute: AppSettingsZakatRoute,
   AppSettingsIndexRoute: AppSettingsIndexRoute,
 }
 

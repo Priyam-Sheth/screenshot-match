@@ -326,3 +326,13 @@ The carousel uses the same card face as Payments and Card settings. The Pearl fi
 | Payments and card settings | 5 / 5 / 5 / 4 / 5 / 5 / 4 / 5 / 5 / 5 | 5 / 5 / 5 / 4 / 5 / 5 / 4 / 5 / 5 / 5 |
 | Black, Desert Gold, and Pearl previews | 5 / 5 / 5 / 5 / 4 / 5 / 4 / 5 / 5 / 5 | 5 / 5 / 5 / 5 / 4 / 5 / 4 / 5 / 5 / 5 |
 | Style confirmed after the flip | 5 / 5 / 5 / 5 / 5 / 5 / 4 / 5 / 5 / 5 | 5 / 5 / 5 / 5 / 5 / 5 / 4 / 5 / 5 / 5 |
+
+## Made for the UAE · Part 14
+
+The calculator lists one amount and explanation for each asset category. It keeps gold separate from other investments and uses the same simulated price for the gold balance and nisab. The second pass keeps the disclaimer below the navigation bar when the results are in view.
+
+| Screen or state | English | Arabic |
+|---|---:|---:|
+| Halal settings and access gate | 5 / 5 / 4 / 4 / 5 / 5 / 4 / 5 / 5 / 5 | 5 / 5 / 4 / 4 / 5 / 5 / 4 / 5 / 5 / 5 |
+| Estimate, exclusions, debt and nisab | 5 / 5 / 4 / 4 / 5 / 5 / 4 / 5 / 5 / 5 | 5 / 5 / 4 / 4 / 5 / 5 / 4 / 5 / 5 / 5 |
+| Due date, confirmation and Home pot | 5 / 5 / 4 / 4 / 5 / 5 / 4 / 5 / 5 / 5 | 5 / 5 / 4 / 4 / 5 / 5 / 4 / 5 / 5 / 5 |

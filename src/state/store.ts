@@ -6,6 +6,7 @@ import { demoDates, demoMoments, type DemoDate } from "@/data/demo-month";
 import { initialCalendar, materialiseDemoDate, rememberDemoDate } from "./demo-replay";
 import { januaryDraft, januaryStarts, skippableParts, type SkippedParts } from "./plan-skip";
 import type { CardStyle } from "@/data/card-style";
+import type { ZakatPot } from "@/lib/zakat";
 import { requestAani, resolveAani, sendAani } from "./aani";
 import { aaniTransaction, seedAani, type AaniShare, type AaniTransfer } from "@/data/aani";
 import {
@@ -83,6 +84,7 @@ export type Wallet = {
   holdings: Holding[];
   managedBalance: number;
   goldAllocation?: GoldAllocation;
+  zakatPot?: ZakatPot;
   appliedGoldAllocation?: GoldAllocation;
   pots: Record<SetAsideId, number>;
   bigPayments: BigPayment[];
@@ -133,7 +135,9 @@ export const holdingsValue = (wallet: Wallet) =>
   wallet.managedBalance + wallet.holdings.reduce((sum, entry) => sum + stockValue(entry), 0);
 export const potsValue = (pots: Wallet["pots"]) => potIds.reduce((sum, pot) => sum + pots[pot], 0);
 export const setAsideValue = (wallet: Wallet) =>
-  potsValue(wallet.pots) + wallet.bigPayments.reduce((sum, payment) => sum + payment.balance, 0);
+  potsValue(wallet.pots) +
+  wallet.bigPayments.reduce((sum, payment) => sum + payment.balance, 0) +
+  (wallet.zakatPot?.amount ?? 0);
 export const walletTotal = (wallet: Wallet) =>
   wallet.cash + holdingsValue(wallet) + setAsideValue(wallet);
 export { transferFee, planCost, planRemainder, planTransferFee, salaryFor } from "./payday-plan";
@@ -379,6 +383,7 @@ type AppStore = Snapshot & {
   resolveAani: (id: string, accept: boolean) => boolean;
   buyGold: (amount: number) => boolean;
   setGoldAllocation: (percent: GoldAllocation) => boolean;
+  saveZakatPot: (amount: number, due: string) => boolean;
 };
 
 export const appSessionKey = "trade-republic-app-v2";
@@ -433,7 +438,8 @@ export const useAppStore = create<AppStore>()(
           wallet.transfers !== previous.transfers ||
           wallet.aani !== previous.aani ||
           wallet.bigPayments !== previous.bigPayments ||
-          wallet.pots !== previous.pots;
+          wallet.pots !== previous.pots ||
+          wallet.zakatPot !== previous.zakatPot;
         const calendar = rememberDemoDate(state.calendar[state.story], wallet, ledgerChanged);
         set({
           wallets: { ...state.wallets, [state.story]: wallet },
@@ -875,6 +881,34 @@ export const useAppStore = create<AppStore>()(
           )
             return false;
           replace({ ...active(), goldAllocation: percent }, revision());
+          return true;
+        },
+        saveZakatPot: (amount, due) => {
+          const wallet = active();
+          const difference = amount - (wallet.zakatPot?.amount ?? 0);
+          const parsed = Date.parse(due);
+          if (
+            !wallet.halalInvesting ||
+            !moneyIsValid(amount) ||
+            !amount ||
+            difference > wallet.cash ||
+            !/^\d{4}-\d{2}-\d{2}$/.test(due) ||
+            !Number.isFinite(parsed) ||
+            new Date(parsed).toISOString().slice(0, 10) !== due ||
+            due < date()
+          )
+            return false;
+          replace(
+            {
+              ...wallet,
+              zakatPot: { amount, due },
+              cash: wallet.cash - difference,
+              history: difference
+                ? [row("Zakat pot", difference, "Set aside", "Pots"), ...wallet.history]
+                : wallet.history,
+            },
+            revision(),
+          );
           return true;
         },
         send: (recipient, amount, rate, monthly, scheduled) => {

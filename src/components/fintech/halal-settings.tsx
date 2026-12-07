@@ -25,6 +25,7 @@ export function HalalSettings() {
             />
           }
         />
+        {enabled && <ListRow title="Zakat estimate" to="/app/settings/zakat" />}
       </Group>
     </Screen>
   );

@@ -8,7 +8,6 @@ import { appMoney, percentage, type Currency } from "@/lib/app-money";
 import { localeFor, useCopy, useLanguage } from "@/i18n/language";
 import {
   chartRanges,
-  livePrice,
   pointIndex,
   priceSeries,
   samplePrices,
@@ -17,6 +16,7 @@ import {
 } from "@/lib/chart-series";
 import { useAppStore } from "@/state/store";
 import { haptic } from "@/lib/haptics";
+import { useLivePrice } from "@/lib/use-live-price";
 
 const changePeriods = ["Today", "Since buy", "1Y"] as const;
 const width = 320;
@@ -55,39 +55,6 @@ function chartGeometry(
         .y1((point) => y(point.value))
         .curve(curveMonotoneX)(sampled) ?? "",
   };
-}
-
-function useLivePrice(base: PricePoint, active: boolean) {
-  const [updates, setUpdates] = useState<{ base: PricePoint; prices: PricePoint[] }>();
-  const prices = updates?.base === base ? updates.prices : undefined;
-  useEffect(() => {
-    if (!active) return;
-    let timer: ReturnType<typeof setTimeout>;
-    function schedule() {
-      if (document.hidden) return;
-      timer = setTimeout(
-        () => {
-          setUpdates((previous) => {
-            const current = previous?.base === base ? previous.prices : [];
-            return { base, prices: [...current.slice(-11), livePrice(current.at(-1) ?? base)] };
-          });
-          schedule();
-        },
-        4000 + Math.random() * 2000,
-      );
-    }
-    function visibility() {
-      clearTimeout(timer);
-      schedule();
-    }
-    schedule();
-    document.addEventListener("visibilitychange", visibility);
-    return () => {
-      clearTimeout(timer);
-      document.removeEventListener("visibilitychange", visibility);
-    };
-  }, [active, base]);
-  return prices;
 }
 
 export function AccountChart({

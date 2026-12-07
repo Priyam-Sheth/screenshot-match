@@ -162,6 +162,16 @@ export function Home() {
           {t("Add a big payment")}
         </Action>
       </section>
+      {wallet.zakatPot && (
+        <Group>
+          <ListRow
+            title="Zakat pot"
+            subtitle={t("Due {date}", { date: gregorianDate(wallet.zakatPot.due, language) })}
+            trailing={<AmountText value={wallet.zakatPot.amount} />}
+            to={wallet.halalInvesting ? "/app/settings/zakat" : undefined}
+          />
+        </Group>
+      )}
       <Group title="Payday">
         <ListRow
           title={
