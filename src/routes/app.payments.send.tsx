@@ -1,7 +1,4 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { SendMoney } from "@/components/fintech/payments";
+import { SendOptions } from "@/components/fintech/aani";
 
-export const Route = createFileRoute("/app/payments/send")({ component: Page });
-function Page() {
-  return <SendMoney />;
-}
+export const Route = createFileRoute("/app/payments/send")({ component: SendOptions });

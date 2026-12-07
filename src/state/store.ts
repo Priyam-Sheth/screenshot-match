@@ -5,6 +5,8 @@ import { transferDates } from "@/lib/uae-dates";
 import { demoDates, demoMoments, type DemoDate } from "@/data/demo-month";
 import { initialCalendar, materialiseDemoDate, rememberDemoDate } from "./demo-replay";
 import { januaryDraft, januaryStarts, skippableParts, type SkippedParts } from "./plan-skip";
+import { requestAani, resolveAani, sendAani } from "./aani";
+import { aaniTransaction, seedAani, type AaniShare, type AaniTransfer } from "@/data/aani";
 import { seedBigPayments, type BigPayment } from "@/lib/big-payments";
 import {
   applyPaydayPlan,
@@ -80,6 +82,7 @@ export type Wallet = {
   recentSearches: string[];
   recipients: Recipient[];
   transfers: Transfer[];
+  aani?: AaniTransfer[];
   notifications: Notification[];
   card: {
     frozen: boolean;
@@ -192,7 +195,10 @@ function seedWallet(story: Story): Wallet {
         fee: transferFee,
         rate,
       },
-      ...demoHistory(story),
+      ...[
+        ...demoHistory(story),
+        ...seedAani.filter((item) => item.status !== "pending").map(aaniTransaction),
+      ].sort((a, b) => b.date.localeCompare(a.date)),
     ] satisfies Transaction[]
   ).sort((a, b) => b.date.localeCompare(a.date));
   return {
@@ -355,6 +361,9 @@ type AppStore = Snapshot & {
     scheduled: boolean,
   ) => Transfer | null;
   arrive: () => boolean;
+  sendAani: (share: AaniShare) => boolean;
+  requestAani: (shares: AaniShare[], source?: string) => boolean;
+  resolveAani: (id: string, accept: boolean) => boolean;
 };
 
 export const appSessionKey = "trade-republic-app-v2";
@@ -406,6 +415,7 @@ export const useAppStore = create<AppStore>()(
           wallet.draft !== previous.draft ||
           wallet.history !== previous.history ||
           wallet.transfers !== previous.transfers ||
+          wallet.aani !== previous.aani ||
           wallet.bigPayments !== previous.bigPayments ||
           wallet.pots !== previous.pots;
         const calendar = rememberDemoDate(state.calendar[state.story], wallet, ledgerChanged);
@@ -837,6 +847,24 @@ export const useAppStore = create<AppStore>()(
             revision(),
           );
           return transfer;
+        },
+        sendAani: (share) => {
+          const next = sendAani(active(), share, date(), crypto.randomUUID());
+          if (!next) return false;
+          replace(next, revision());
+          return true;
+        },
+        requestAani: (shares, source) => {
+          const next = requestAani(active(), shares, date(), crypto.randomUUID(), source);
+          if (!next) return false;
+          replace(next, revision());
+          return true;
+        },
+        resolveAani: (id, accept) => {
+          const next = resolveAani(active(), id, accept, date());
+          if (!next) return false;
+          replace(next, revision());
+          return true;
         },
         arrive: () => {
           const wallet = active();

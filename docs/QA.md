@@ -254,3 +254,9 @@ Playwright checked the five-slide viewer, mirrored swipe, both calendars, the pr
 - In January, Payday → January plan preview opens `/app/payday/january`. The new draft restores the skipped parts, and What changed lists their original amounts. The December approval remains intact. January is a preview and posts no transactions.
 - The Grow example compares 60 contributions with 59 using the existing five-year bad-year projection. It uses the linked portfolio's risk profile, or Cautious when a portfolio has yet to be linked. Safety is a cash contribution.
 - All six production-preview Playwright flows passed, with 66 captures across the three viewport sizes and both languages. Vitest passed 126 tests. TypeScript, scoped ESLint and the production build passed.
+
+## Aani domestic payments
+
+- Payments → Send presents the Aani and international choices at `/app/payments/send`. Aani opens `/app/payments/aani` and international transfers open `/app/payments/send-abroad`. Transfers shows Aani history and requests. An outgoing card transaction offers Split · Aani.
+- The prototype accepts the listed demo contacts and their mobile numbers. Scan QR decodes a local image containing one of those numbers, optionally starting with `tel:`. No QR image or phone number leaves the device. The example fee is zero and the bank limits are described without a number.
+- Six Playwright runs passed at all three viewport sizes in both languages and recorded 96 states, including decoding a supplied QR image, declining a request, and sending two equal or customised split requests. The recordings cover the send interaction with the simulated Face ID gesture. Vitest passed 129 tests, including acceptance, decline, duplicate split protection and cash effects. TypeScript, scoped ESLint and the production build passed. [English Aani recording](qa/uae/aani-en.webm) · [Arabic Aani recording](qa/uae/aani-ar.webm)

@@ -40,10 +40,12 @@ import { Route as AppPaydayRecapRouteImport } from './routes/app.payday.recap'
 import { Route as AppPaydayReviewRouteImport } from './routes/app.payday.review'
 import { Route as AppPaydayTrialRouteImport } from './routes/app.payday.trial'
 import { Route as AppPaymentsIndexRouteImport } from './routes/app.payments.index'
+import { Route as AppPaymentsAaniRouteImport } from './routes/app.payments.aani'
 import { Route as AppPaymentsAddRouteImport } from './routes/app.payments.add'
 import { Route as AppPaymentsBreakdownRouteImport } from './routes/app.payments.breakdown'
 import { Route as AppPaymentsCardRouteImport } from './routes/app.payments.card'
 import { Route as AppPaymentsSendRouteImport } from './routes/app.payments.send'
+import { Route as AppPaymentsSendAbroadRouteImport } from './routes/app.payments.send-abroad'
 import { Route as AppPaymentsTransactionsRouteImport } from './routes/app.payments.transactions'
 import { Route as AppProfileIndexRouteImport } from './routes/app.profile.index'
 import { Route as AppProfileAppearanceRouteImport } from './routes/app.profile.appearance'
@@ -225,6 +227,11 @@ const AppPaymentsIndexRoute = AppPaymentsIndexRouteImport.update({
   path: '/payments/',
   getParentRoute: () => AppRoute,
 } as any)
+const AppPaymentsAaniRoute = AppPaymentsAaniRouteImport.update({
+  id: '/payments/aani',
+  path: '/payments/aani',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppPaymentsAddRoute = AppPaymentsAddRouteImport.update({
   id: '/payments/add',
   path: '/payments/add',
@@ -243,6 +250,11 @@ const AppPaymentsCardRoute = AppPaymentsCardRouteImport.update({
 const AppPaymentsSendRoute = AppPaymentsSendRouteImport.update({
   id: '/payments/send',
   path: '/payments/send',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPaymentsSendAbroadRoute = AppPaymentsSendAbroadRouteImport.update({
+  id: '/payments/send-abroad',
+  path: '/payments/send-abroad',
   getParentRoute: () => AppRoute,
 } as any)
 const AppPaymentsTransactionsRoute = AppPaymentsTransactionsRouteImport.update({
@@ -405,10 +417,12 @@ export interface FileRoutesByFullPath {
   '/app/payday/recap': typeof AppPaydayRecapRoute
   '/app/payday/review': typeof AppPaydayReviewRoute
   '/app/payday/trial': typeof AppPaydayTrialRoute
+  '/app/payments/aani': typeof AppPaymentsAaniRoute
   '/app/payments/add': typeof AppPaymentsAddRoute
   '/app/payments/breakdown': typeof AppPaymentsBreakdownRoute
   '/app/payments/card': typeof AppPaymentsCardRoute
   '/app/payments/send': typeof AppPaymentsSendRoute
+  '/app/payments/send-abroad': typeof AppPaymentsSendAbroadRoute
   '/app/payments/transactions': typeof AppPaymentsTransactionsRoute
   '/app/profile/appearance': typeof AppProfileAppearanceRoute
   '/app/profile/details': typeof AppProfileDetailsRoute
@@ -465,10 +479,12 @@ export interface FileRoutesByTo {
   '/app/payday/recap': typeof AppPaydayRecapRoute
   '/app/payday/review': typeof AppPaydayReviewRoute
   '/app/payday/trial': typeof AppPaydayTrialRoute
+  '/app/payments/aani': typeof AppPaymentsAaniRoute
   '/app/payments/add': typeof AppPaymentsAddRoute
   '/app/payments/breakdown': typeof AppPaymentsBreakdownRoute
   '/app/payments/card': typeof AppPaymentsCardRoute
   '/app/payments/send': typeof AppPaymentsSendRoute
+  '/app/payments/send-abroad': typeof AppPaymentsSendAbroadRoute
   '/app/payments/transactions': typeof AppPaymentsTransactionsRoute
   '/app/profile/appearance': typeof AppProfileAppearanceRoute
   '/app/profile/details': typeof AppProfileDetailsRoute
@@ -528,10 +544,12 @@ export interface FileRoutesById {
   '/app/payday/recap': typeof AppPaydayRecapRoute
   '/app/payday/review': typeof AppPaydayReviewRoute
   '/app/payday/trial': typeof AppPaydayTrialRoute
+  '/app/payments/aani': typeof AppPaymentsAaniRoute
   '/app/payments/add': typeof AppPaymentsAddRoute
   '/app/payments/breakdown': typeof AppPaymentsBreakdownRoute
   '/app/payments/card': typeof AppPaymentsCardRoute
   '/app/payments/send': typeof AppPaymentsSendRoute
+  '/app/payments/send-abroad': typeof AppPaymentsSendAbroadRoute
   '/app/payments/transactions': typeof AppPaymentsTransactionsRoute
   '/app/profile/appearance': typeof AppProfileAppearanceRoute
   '/app/profile/details': typeof AppProfileDetailsRoute
@@ -592,10 +610,12 @@ export interface FileRouteTypes {
     | '/app/payday/recap'
     | '/app/payday/review'
     | '/app/payday/trial'
+    | '/app/payments/aani'
     | '/app/payments/add'
     | '/app/payments/breakdown'
     | '/app/payments/card'
     | '/app/payments/send'
+    | '/app/payments/send-abroad'
     | '/app/payments/transactions'
     | '/app/profile/appearance'
     | '/app/profile/details'
@@ -652,10 +672,12 @@ export interface FileRouteTypes {
     | '/app/payday/recap'
     | '/app/payday/review'
     | '/app/payday/trial'
+    | '/app/payments/aani'
     | '/app/payments/add'
     | '/app/payments/breakdown'
     | '/app/payments/card'
     | '/app/payments/send'
+    | '/app/payments/send-abroad'
     | '/app/payments/transactions'
     | '/app/profile/appearance'
     | '/app/profile/details'
@@ -714,10 +736,12 @@ export interface FileRouteTypes {
     | '/app/payday/recap'
     | '/app/payday/review'
     | '/app/payday/trial'
+    | '/app/payments/aani'
     | '/app/payments/add'
     | '/app/payments/breakdown'
     | '/app/payments/card'
     | '/app/payments/send'
+    | '/app/payments/send-abroad'
     | '/app/payments/transactions'
     | '/app/profile/appearance'
     | '/app/profile/details'
@@ -972,6 +996,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppPaymentsIndexRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/payments/aani': {
+      id: '/app/payments/aani'
+      path: '/payments/aani'
+      fullPath: '/app/payments/aani'
+      preLoaderRoute: typeof AppPaymentsAaniRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/payments/add': {
       id: '/app/payments/add'
       path: '/payments/add'
@@ -998,6 +1029,13 @@ declare module '@tanstack/react-router' {
       path: '/payments/send'
       fullPath: '/app/payments/send'
       preLoaderRoute: typeof AppPaymentsSendRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/payments/send-abroad': {
+      id: '/app/payments/send-abroad'
+      path: '/payments/send-abroad'
+      fullPath: '/app/payments/send-abroad'
+      preLoaderRoute: typeof AppPaymentsSendAbroadRouteImport
       parentRoute: typeof AppRoute
     }
     '/app/payments/transactions': {
@@ -1232,10 +1270,12 @@ interface AppRouteChildren {
   AppPaydayRecapRoute: typeof AppPaydayRecapRoute
   AppPaydayReviewRoute: typeof AppPaydayReviewRoute
   AppPaydayTrialRoute: typeof AppPaydayTrialRoute
+  AppPaymentsAaniRoute: typeof AppPaymentsAaniRoute
   AppPaymentsAddRoute: typeof AppPaymentsAddRoute
   AppPaymentsBreakdownRoute: typeof AppPaymentsBreakdownRoute
   AppPaymentsCardRoute: typeof AppPaymentsCardRoute
   AppPaymentsSendRoute: typeof AppPaymentsSendRoute
+  AppPaymentsSendAbroadRoute: typeof AppPaymentsSendAbroadRoute
   AppPaymentsTransactionsRoute: typeof AppPaymentsTransactionsRoute
   AppProfileAppearanceRoute: typeof AppProfileAppearanceRoute
   AppProfileDetailsRoute: typeof AppProfileDetailsRoute
@@ -1289,10 +1329,12 @@ const AppRouteChildren: AppRouteChildren = {
   AppPaydayRecapRoute: AppPaydayRecapRoute,
   AppPaydayReviewRoute: AppPaydayReviewRoute,
   AppPaydayTrialRoute: AppPaydayTrialRoute,
+  AppPaymentsAaniRoute: AppPaymentsAaniRoute,
   AppPaymentsAddRoute: AppPaymentsAddRoute,
   AppPaymentsBreakdownRoute: AppPaymentsBreakdownRoute,
   AppPaymentsCardRoute: AppPaymentsCardRoute,
   AppPaymentsSendRoute: AppPaymentsSendRoute,
+  AppPaymentsSendAbroadRoute: AppPaymentsSendAbroadRoute,
   AppPaymentsTransactionsRoute: AppPaymentsTransactionsRoute,
   AppProfileAppearanceRoute: AppProfileAppearanceRoute,
   AppProfileDetailsRoute: AppProfileDetailsRoute,

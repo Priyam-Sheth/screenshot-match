@@ -57,6 +57,8 @@ Local files identify companies in the non-commercial student prototype. Stocks u
 
 ## Fallbacks
 
+- The local Aani mark is the original artwork from Al Etihad Payments. It identifies the simulated domestic payment option. [Publisher page](https://aep.ae/en/services/aani/) · [Original SVG](https://aep.ae/media/kvynimmg/aani-logo.svg)
+
 - Spot gold (`XAU`) has no company or issuer, so its instrument row uses a monogram.
 - Cash events such as salary, a rent cheque and a pot move use neutral text identifiers. Real merchant rows use the publisher or company mark above.
 

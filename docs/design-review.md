@@ -292,3 +292,15 @@ The options button stays separate from the editable row. The Arabic sheet review
 | Protected part options | 5 / 5 / 4 / 4 / 5 / 5 / 4 / 5 / 5 / 5 | 5 / 5 / 4 / 4 / 5 / 5 / 4 / 5 / 5 / 5 |
 | December preview and plan settings | 5 / 5 / 4 / 4 / 5 / 5 / 4 / 5 / 5 / 5 | 5 / 5 / 4 / 4 / 5 / 5 / 4 / 5 / 5 / 5 |
 | January preview and restored amounts | 5 / 5 / 5 / 4 / 5 / 5 / 4 / 5 / 5 / 5 | 5 / 5 / 5 / 4 / 5 / 5 / 4 / 5 / 5 / 5 |
+
+## Made for the UAE · Part 11
+
+The official Aani mark anchors the domestic choice. Recipient names translate in Arabic while UAE numbers keep their reading order. The card split shows the full bill and splits every fils. The second pass verified recipient review, request resolution, and a real decoded demo QR image against the production preview.
+
+| Screen or state | English | Arabic |
+|---|---:|---:|
+| Send choices and family transfer | 5 / 5 / 4 / 4 / 5 / 5 / 4 / 5 / 5 / 5 | 5 / 5 / 4 / 4 / 5 / 5 / 4 / 5 / 5 / 5 |
+| Contacts, manual number and QR | 5 / 5 / 4 / 4 / 5 / 5 / 4 / 5 / 5 / 5 | 5 / 5 / 4 / 4 / 5 / 5 / 4 / 5 / 5 / 5 |
+| Amount, fee, confirmation and receipt | 5 / 5 / 4 / 5 / 5 / 5 / 4 / 5 / 5 / 5 | 5 / 5 / 4 / 5 / 5 / 5 / 4 / 5 / 5 / 5 |
+| Transfers and requests | 5 / 4 / 4 / 4 / 5 / 5 / 4 / 5 / 5 / 5 | 5 / 4 / 4 / 4 / 5 / 5 / 4 / 5 / 5 / 5 |
+| Equal and custom splits | 5 / 5 / 4 / 4 / 5 / 5 / 4 / 5 / 5 / 5 | 5 / 5 / 4 / 4 / 5 / 5 / 4 / 5 / 5 / 5 |

@@ -132,9 +132,14 @@ export function TransactionRow({
             swipe: () => setActions((visible) => !visible),
             after: actions && (
               <div className="fs-swipe-actions">
-                <Action to={`${path}?action=split`} secondary>
-                  Split
-                </Action>
+                {transaction.amount < 0 && (
+                  <Action
+                    to={`/app/payments/aani?mode=split&transaction=${transaction.id}`}
+                    secondary
+                  >
+                    Split · Aani
+                  </Action>
+                )}
                 <Action to={`${path}?action=category`} secondary>
                   Category
                 </Action>

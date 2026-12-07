@@ -23,6 +23,7 @@ import {
   Switch,
 } from "@/components/ui/app-kit";
 import { banks, currencyRates, profiles, type Recipient, type Transaction } from "@/data/app-demo";
+import { aaniTransaction, seedAani } from "@/data/aani";
 import { appMoney, dateLabel } from "@/lib/app-money";
 import { gregorianDate, transferDates, uaeTime } from "@/lib/uae-dates";
 import { transferFee, useAppStore, useWallet, type Transfer } from "@/state/store";
@@ -41,6 +42,8 @@ import { DocumentPreview } from "./document-preview";
 import { BrandLogo, TransactionLogo } from "./brand-logo";
 import { PaymentCard } from "./payment-card";
 import { AmountSlider } from "./amount-slider";
+import { AaniTransfers } from "./aani";
+import { aaniActivity } from "@/state/aani";
 
 const categories = [
   "Groceries",
@@ -66,9 +69,7 @@ export function Payments() {
         </Action>
       </div>
       <Group title="Activity">
-        {wallet.transfers.length > 0 && (
-          <ListRow title="Transfers" subtitle="Track a transfer" to="/app/payments/tracking" />
-        )}
+        <ListRow title="Transfers" subtitle="Track a transfer" to="/app/payments/tracking" />
         <ListRow title="Transactions" to="/app/payments/transactions" />
         <ListRow title="Card settings" to="/app/payments/card" />
         {wallet.history
@@ -413,15 +414,16 @@ export function TransactionDetail({ id }: { id: string }) {
   const wallet = useWallet();
   const story = useAppStore((state) => state.story);
   const date = useAppStore((state) => state.demoNow);
-  const transaction = wallet.history.find((item) => item.id === id);
+  const seeded = seedAani.find((item) => item.id === id && item.status !== "pending");
+  const transaction =
+    wallet.history.find((item) => item.id === id) ?? (seeded ? aaniTransaction(seeded) : undefined);
   const intent = useLocation({
     select: (location) => new URLSearchParams(location.searchStr).get("action"),
   });
-  const [sheet, setSheet] = useState<"category" | "split" | "report" | "receipt" | null>(
-    intent === "split" || intent === "category" ? intent : null,
+  const [sheet, setSheet] = useState<"category" | "report" | "receipt" | null>(
+    intent === "category" ? intent : null,
   );
   const [category, setCategory] = useState<string>(transaction?.category ?? "Other");
-  const [split, setSplit] = useState("2");
   const [note, setNote] = useState("");
   const [notice, setNotice] = useState("");
   const change = (patch: Partial<Transaction>) =>
@@ -474,7 +476,16 @@ export function TransactionDetail({ id }: { id: string }) {
         {transaction.note && <ListRow title="Note" subtitle={transaction.note} />}
       </Group>
       <Group title="Actions">
-        <ListRow title="Split" onClick={() => setSheet("split")} arrow />
+        {transaction.kind === "Card" &&
+          transaction.amount < 0 &&
+          (aaniActivity(wallet).some((item) => item.source === transaction.id) ? (
+            <ListRow title="Aani requests sent" to="/app/payments/tracking" />
+          ) : (
+            <ListRow
+              title="Split · Aani"
+              to={`/app/payments/aani?mode=split&transaction=${transaction.id}`}
+            />
+          ))}
         <ListRow title="Report a problem" onClick={() => setSheet("report")} arrow />
         <ListRow title="Download receipt" onClick={() => setSheet("receipt")} arrow />
       </Group>
@@ -485,11 +496,9 @@ export function TransactionDetail({ id }: { id: string }) {
         title={
           sheet === "category"
             ? "Category"
-            : sheet === "split"
-              ? "Split"
-              : sheet === "report"
-                ? "Report a problem"
-                : "Receipt preview"
+            : sheet === "report"
+              ? "Report a problem"
+              : "Receipt preview"
         }
         open={sheet !== null}
         onOpenChange={(open) => {
@@ -514,32 +523,6 @@ export function TransactionDetail({ id }: { id: string }) {
               }}
             >
               Save category
-            </Button>
-          </>
-        ) : sheet === "split" ? (
-          <>
-            <NumberField
-              label="Number of people"
-              value={split}
-              setValue={setSplit}
-              step="1"
-              min={2}
-            />
-            <p>
-              Per person{" "}
-              <AmountText
-                value={Math.round(Math.abs(transaction.amount) / Math.max(2, Number(split) || 2))}
-              />
-            </p>
-            <Button
-              disabled={Number(split) < 2}
-              onClick={() => {
-                change({ note: `Split between ${split} people` });
-                setNotice("Split saved");
-                setSheet(null);
-              }}
-            >
-              Save split
             </Button>
           </>
         ) : sheet === "report" ? (
@@ -728,7 +711,7 @@ export function SendMoney() {
     );
   if (stage === "recipients")
     return (
-      <Screen title="Send money" back="/app/payments">
+      <Screen title="Family transfers" back="/app/payments/send">
         <Group title="Recipients">
           {wallet.recipients.map((item) => (
             <ListRow
@@ -779,7 +762,7 @@ export function SendMoney() {
         </Sheet>
       </Screen>
     );
-  if (!recipient) return <Screen title="Choose a recipient" back="/app/payments" />;
+  if (!recipient) return <Screen title="Choose a recipient" back="/app/payments/send" />;
   const breakdown = (
     <dl className="fs-block">
       <DetailLine label="Exchange rate · Example">
@@ -795,7 +778,7 @@ export function SendMoney() {
   );
   if (stage === "review")
     return (
-      <Screen title="Review transfer" back="/app/payments">
+      <Screen title="Review transfer" back="/app/payments/send">
         <Group>
           <ListRow
             title={recipient.name}
@@ -843,7 +826,7 @@ export function SendMoney() {
       </Screen>
     );
   return (
-    <Screen title="Send money" back="/app/payments">
+    <Screen title="Family transfers" back="/app/payments/send">
       <Group>
         <ListRow
           title={recipient.name}
@@ -915,6 +898,10 @@ export function Tracking({ id }: { id?: string }) {
   if (!transfer)
     return (
       <Screen title="Transfers" back="/app/payments">
+        <AaniTransfers />
+        <Action to="/app/payments/aani?mode=request" secondary>
+          Request money
+        </Action>
         <Group>
           {wallet.transfers.map((item) => (
             <ListRow
@@ -926,9 +913,6 @@ export function Tracking({ id }: { id?: string }) {
             />
           ))}
         </Group>
-        {!wallet.transfers.length && (
-          <Empty text="No transfers yet." action="Send" to="/app/payments/send" />
-        )}
       </Screen>
     );
   return (

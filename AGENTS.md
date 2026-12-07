@@ -80,6 +80,7 @@ UAE CONVENTIONS
 - Build the monthly recap from settled entries and the original approval dates. Keep playback optional and hide amounts every time the share view opens.
 - Calculate spending pace from settled card activity and the approved Spend allocation. Compare the same number of days in each pay cycle, and mirror the fill and tick together.
 - Keep a skipped contribution with its approved month and restore it only in the following draft. Reserve drawer heading space on the logical end so Arabic titles clear the close button.
+- Keep Aani requests separate from settled transaction history. Allocate odd fils deterministically, and resolve demo QR data only against the seeded contact list.
 
 - Give the desktop iPhone a fixed 393 × 852 logical screen. Scale the bezel and screen together with a transform, and give the browser layout a footprint to match.
 - Style the Prototype controls separately so their type and spacing do not compete with the phone.
