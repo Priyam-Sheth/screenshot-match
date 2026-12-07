@@ -74,6 +74,7 @@ UAE CONVENTIONS
 - Give rotating visual headlines a stable accessible name. Load rolling numbers when their values enter view and keep the settled values available as text.
 - Check the responsive hero on a full screenshot. Give its text and phone explicit columns so shared CSS cannot silently move the phone below the fold.
 - Carry calculator input into an unsigned demo draft. Preserve posted or signed plans, and verify a cited figure against the source population before publishing it.
+- Capture app states through the dated demo controls. Warm the story crops near the viewport so the pinned phone does not flash on its chapter change.
 - Keep the official dirham vector physically before the Western digits in one left-to-right bidi isolate. Keep accounting exports available with the currency code.
 - Scope chart and control SVG sizing to their own artwork. A currency glyph inside a chart label or button needs to size against its digits.
 - Load IBM Plex Sans Arabic and the Arabic dictionary on selection. Test RTL swipe coordinates and CSS together, and keep navigation selectors independent of translated labels.

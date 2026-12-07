@@ -1,5 +1,6 @@
 import { lazy, Suspense, type CSSProperties, type ReactNode } from "react";
 import { useActiveLoop, useHeroWord, useLandingReducedMotion, useVisible } from "./motion";
+import type { RollFormat } from "./rolling-number";
 
 const AnimatedNumber = lazy(() => import("./rolling-number"));
 
@@ -46,7 +47,7 @@ export function Roll({
 }: {
   value: number;
   initial?: number;
-  format?: Intl.NumberFormatOptions;
+  format?: RollFormat;
   children: ReactNode;
 }) {
   const [ref, visible] = useVisible<HTMLSpanElement>({ rootMargin: "0px 0px -3% 0px", once: true });

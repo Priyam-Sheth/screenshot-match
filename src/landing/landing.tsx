@@ -2,6 +2,7 @@ import { landingCopy, type LandingLocale } from "./copy";
 import { LandingHeader } from "./header";
 import { Hero } from "./hero";
 import { Problem } from "./problem";
+import { PaydayStory } from "./story";
 import "./landing.css";
 
 export function Landing({ locale }: { locale: LandingLocale }) {
@@ -15,6 +16,7 @@ export function Landing({ locale }: { locale: LandingLocale }) {
       <main id="landing-content" tabIndex={-1}>
         <Hero locale={locale} />
         <Problem locale={locale} />
+        <PaydayStory locale={locale} />
       </main>
       <footer className="landing-footer">
         <div className="landing-wrap">

@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import NumberFlow from "@number-flow/react";
 
+export type RollFormat = Omit<Intl.NumberFormatOptions, "notation">;
+
 export default function AnimatedNumber({
   value,
   initial,
@@ -8,7 +10,7 @@ export default function AnimatedNumber({
 }: {
   value: number;
   initial: number;
-  format?: Intl.NumberFormatOptions;
+  format?: RollFormat;
 }) {
   const [display, setDisplay] = useState(initial);
   useEffect(() => {

@@ -38,6 +38,14 @@ Apple places the device beside the full headline on desktop. The first capture p
 
 Wise puts inputs beside the result and ties each control to a quote. Here, equal-width inputs and outputs sit together on larger displays. Numeric fields and buttons provide alternatives to dragging.
 
+## Landing rebuild · Part 4
+
+| Section | Clarity | Wow | Type | Rhythm | Motion | UAE | Honesty | Images | Access | Speed |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Payday story | 5 | 4 | 4 | 4 | 4 | 5 | 5 | 4 | 4 | 3 |
+
+Apple’s iPhone presentation keeps the product visible through each transition. The story pins one frame on wide screens and gives each chapter its own frame on mobile. The initial capture exposed a blank frame while the next screenshot loaded. The near-viewport preload now warms all five frames for the desktop story.
+
 ## Part 1 · Device and typography
 
 | Screen | iPhone realism | Hierarchy | Spacing | Motion | Data and logos | Copy and visual audit | Accessibility | Biggest reference gap |

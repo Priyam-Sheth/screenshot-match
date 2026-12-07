@@ -43,6 +43,17 @@ Both localized pages passed the five-size Playwright capture and the 320px reflo
 
 Research wording follows the source populations. The Central Bank figure covers outward transfers through exchange businesses. BlackRock’s 49% applies to regular savers surveyed who hold cash. The 24% refers to workers surveyed who contribute to a pension or long-term plan.
 
+## Landing rebuild · Part 4
+
+Playwright captured the live prototype at 3× device scale. The full flow confirmed the pre-approved plan on payday, then opened the live spending check, rent cheque and recap states. The [screen manifest](../src/assets/landing/screens/manifest.md) records each route and state. Every story crop was under 20 KB.
+
+Viewport captures cover both routes at the five requested sizes. The first sticky frame swap was captured before the newly selected image could decode. The story now prefetches its five images as the wide layout approaches the viewport.
+
+| Mobile route | Performance | Accessibility | Best practices | SEO with indexing hold | CLS |
+|---|---:|---:|---:|---:|---:|
+| / | 61 | 100 | 100 | 54 | 0 |
+| /ar | 69 | 100 | 100 | 54 | 0.0002 |
+
 ## Before and after
 
 Each cell links to the baseline and final screen at the same viewport.
