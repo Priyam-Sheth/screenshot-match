@@ -39,7 +39,7 @@ export function PaydayPreview() {
         ? (signed.goldAllocation ?? 0)
         : wallet.goldAllocation,
   );
-  const expected = scenarios[story].salary;
+  const expected = wallet.expectedSalary ?? scenarios[story].salary;
   const payday = gregorianDate(demoDates.payday, language, { weekday: "short", year: undefined });
   const due = wallet.bigPayments.filter((payment) => payment.due < demoDates.recap);
   const title = wallet.approved

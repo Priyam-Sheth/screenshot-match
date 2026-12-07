@@ -33,7 +33,7 @@ export const planCost = (draft: PlanParts, goldAllocation: GoldAllocation = 0) =
   goldSpread(goldShareOf(draft.grow, goldAllocation));
 
 export function salaryFor(story: Story, wallet: Wallet) {
-  return wallet.receivedSalary ?? scenarios[story].salary;
+  return wallet.receivedSalary ?? wallet.expectedSalary ?? scenarios[story].salary;
 }
 
 export function planRemainder(story: Story, wallet: Wallet) {

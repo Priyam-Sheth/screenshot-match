@@ -99,7 +99,8 @@ export function replayMonth(
   const spending = monthSpending(story);
   for (let day = shiftDay(from, 1); day <= to; day = shiftDay(day, 1)) {
     if (day === demoDates.payday && !next.salaryPosted) {
-      const expected = salaryTransaction(story, day);
+      const fixture = salaryTransaction(story, day);
+      const expected = { ...fixture, amount: next.expectedSalary ?? fixture.amount };
       const actual = expected.amount - (options.lowerSalary ? 60_000 : 0);
       const salary = { ...expected, amount: actual };
       let notice: Notification = {

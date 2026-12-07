@@ -114,6 +114,7 @@ export type Wallet = {
   connected: boolean;
   salaryPosted: boolean;
   receivedSalary?: number;
+  expectedSalary?: number;
   approvedOn?: string;
   appliedOn?: string;
   planHeld?: boolean;
@@ -555,7 +556,7 @@ export const useAppStore = create<AppStore>()(
         preapprovePlan: () => {
           const state = get();
           const wallet = active();
-          const amount = scenarios[state.story].salary;
+          const amount = salaryFor(state.story, wallet);
           if (
             state.demoNow >= demoDates.payday ||
             wallet.approved ||

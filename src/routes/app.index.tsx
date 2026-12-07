@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
 import { useAppStore } from "@/state/store";
+import { acceptLandingDraft } from "@/state/landing-draft";
 
 export const Route = createFileRoute("/app/")({
   validateSearch: (search: Record<string, unknown>): { help?: boolean; lang?: "ar" | "en" } => ({
@@ -20,8 +21,13 @@ function AppEntry() {
     const open = () => {
       const { wallets, story, setPreferences } = useAppStore.getState();
       if (lang) setPreferences({ language: lang });
+      const preview = acceptLandingDraft();
       void navigate({
-        to: wallets[story].uaePass ? "/app/home" : "/app/onboarding",
+        to: wallets[story].uaePass
+          ? preview
+            ? "/app/payday/preview"
+            : "/app/home"
+          : "/app/onboarding",
         replace: true,
         viewTransition: false,
       });

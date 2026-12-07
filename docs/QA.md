@@ -32,6 +32,17 @@ The hero and header passed the initial bilingual responsive capture at all five 
 
 English performance and Arabic layout shift need a release recheck.
 
+## Landing rebuild · Part 3
+
+Both localized pages passed the five-size Playwright capture and the 320px reflow check. The browser set a salary of 18,000 dirhams, annual rent of 60,000 dirhams in two cheques, and 1,600 dirhams for family. The app retained those values through the onboarding entry in English and Arabic. The plan was unsigned.
+
+| Mobile route | Performance | Accessibility | Best practices | SEO with indexing hold | CLS |
+|---|---:|---:|---:|---:|---:|
+| / | 67 | 100 | 100 | 54 | 0 |
+| /ar | 68 | 100 | 100 | 54 | 0 |
+
+Research wording follows the source populations. The Central Bank figure covers outward transfers through exchange businesses. BlackRock’s 49% applies to regular savers surveyed who hold cash. The 24% refers to workers surveyed who contribute to a pension or long-term plan.
+
 ## Before and after
 
 Each cell links to the baseline and final screen at the same viewport.

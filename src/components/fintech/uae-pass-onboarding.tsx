@@ -127,7 +127,10 @@ export function UaePassOnboarding() {
 
   const goHome = () => {
     useAppStore.getState().setLocked(false);
-    void navigate({ to: "/app/home", replace: true });
+    void navigate({
+      to: wallet.expectedSalary && !wallet.approved ? "/app/payday/preview" : "/app/home",
+      replace: true,
+    });
   };
   const verify = () => {
     setBiometric(null);
