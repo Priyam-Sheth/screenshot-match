@@ -79,6 +79,7 @@ UAE CONVENTIONS
 - Keep pre-approval separate from ledger state. Recheck the received salary and limits on payday. A lower salary holds the signed plan and uses Spend first when suggesting a revised split.
 - Build the monthly recap from settled entries and the original approval dates. Keep playback optional and hide amounts every time the share view opens.
 - Calculate spending pace from settled card activity and the approved Spend allocation. Compare the same number of days in each pay cycle, and mirror the fill and tick together.
+- Keep a skipped contribution with its approved month and restore it only in the following draft. Reserve drawer heading space on the logical end so Arabic titles clear the close button.
 
 - Give the desktop iPhone a fixed 393 × 852 logical screen. Scale the bezel and screen together with a transform, and give the browser layout a footprint to match.
 - Style the Prototype controls separately so their type and spacing do not compete with the phone.

@@ -224,25 +224,11 @@ export function Profile({ view }: { view?: string }) {
               />
             }
           />
-          <ListRow
-            title="Skip next month"
-            trailing={
-              <Switch
-                aria-label="Skip next month"
-                checked={wallet.skipped}
-                onCheckedChange={(skipped) => useAppStore.getState().updateWallet({ skipped })}
-              />
-            }
-          />
+          <ListRow title="Review plan parts" to="/app/payday/proposal" />
         </Group>
         {wallet.paused && (
           <p className="fs-muted" role="status">
             {t("Copilot paused. Nothing moves until you resume it.")}
-          </p>
-        )}
-        {wallet.skipped && (
-          <p className="fs-muted" role="status">
-            {t("Next month skipped. Your plan resumes on 28 Feb.")}
           </p>
         )}
         <Group title="Copilot activity">

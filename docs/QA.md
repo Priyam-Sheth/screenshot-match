@@ -247,3 +247,10 @@ Playwright checked the five-slide viewer, mirrored swipe, both calendars, the pr
 - The card is available on inclusive cycle days 10–20. The demo treats a variance of up to 5% of the full Spend budget as on track. The daily amount always rounds down to the nearest fils. The previous period starts on 28 Nov and compares the same number of elapsed days.
 - Vitest passed 122 tests, including the two seeded personas, the inclusive visibility window, over-budget calculations, the no-approval state and persistence of dismissal. TypeScript and scoped ESLint passed.
 - All six Playwright flows passed, with 24 captures of the notification, Home card, category comparison, and dismissed state across English and Arabic at 390 × 844, 1280 × 800, and 1920 × 1080. The checks verified tick direction, amounts, merchant marks, Escape and focus return, and dismissal after reload.
+
+## One-month plan skips
+
+- On the unsigned December proposal, open the options for Grow or Safety. Skipping adds the original amount to Spend and marks the part as skipped. Bills, Family and each big payment explain why they cannot be skipped.
+- In January, Payday → January plan preview opens `/app/payday/january`. The new draft restores the skipped parts, and What changed lists their original amounts. The December approval remains intact. January is a preview and posts no transactions.
+- The Grow example compares 60 contributions with 59 using the existing five-year bad-year projection. It uses the linked portfolio's risk profile, or Cautious when a portfolio has yet to be linked. Safety is a cash contribution.
+- All six production-preview Playwright flows passed, with 66 captures across the three viewport sizes and both languages. Vitest passed 126 tests. TypeScript, scoped ESLint and the production build passed.

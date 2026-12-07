@@ -46,6 +46,8 @@ import { PaymentStatus } from "./big-payment-status";
 import { allocateBigPayments } from "@/lib/big-payments";
 import { demoDates } from "@/data/demo-month";
 import { fitPlanToSalary } from "@/state/payday-plan";
+import { januaryStarts } from "@/state/plan-skip";
+import { PlanPartOptions } from "./plan-skip";
 
 const partTones = ["#151515", "#535b62", "#7d776d", "#8d9a8b", "#b2b2b2", "#d0d0d0"];
 const ringLabels = [...planPartIds.map((part) => planPartNames[part]), "Spend"];
@@ -141,7 +143,7 @@ export function Payday() {
                 ? "Plan on hold"
                 : "Plan ready"
           }
-          subtitle={wallet.skipped ? "January skipped" : gregorianDate("2026-12-28", language)}
+          subtitle={gregorianDate("2026-12-28", language)}
           trailing={<AmountText value={salary} />}
           to={wallet.approved ? "/app/payday/done" : "/app/payday/preview"}
         />
@@ -151,6 +153,11 @@ export function Payday() {
         {story === "arjun" && <ListRow title="Set up your starter plan" to="/app/arjun/trust" />}
       </Group>
       {!wallet.approved && <Action to="/app/payday/preview">{t("Review plan")}</Action>}
+      {demoNow >= januaryStarts && (
+        <Group title="January">
+          <ListRow title="January plan preview" to="/app/payday/january" />
+        </Group>
+      )}
       <Group>
         <ListRow title="Big payments" to="/app/payday/big-payments" />
       </Group>
@@ -231,6 +238,8 @@ export function Proposal({
   const review = view === "review";
   const trial = view === "trial";
   const approved = wallet.approved;
+  const editable = open && !approved && !(early && signed);
+  const canSkip = editable && demoNow < januaryStarts;
   const heading = approved ? (
     "December plan approved"
   ) : review ? (
@@ -257,30 +266,45 @@ export function Proposal({
       {approved && <SuccessCheck />}
       <PaydayRing title={approved ? "Approved" : "Salary"} salary={salary} values={values} />
       <Group>
-        {planPartIds.map((pot) => (
-          <ListRow
-            key={pot}
-            title={planPartNames[pot]}
-            subtitle={
-              pot === "grow" && wallet.managed
-                ? t("Grow · {risk} portfolio", { risk: t(wallet.managed.risk) })
-                : pot === "grow" && !draft.grow
-                  ? "Keep as cash"
-                  : planPartWhy[pot]
-            }
-            trailing={<AmountText value={draft[pot]} roll />}
-            leading={
-              <span
-                className="fs-pot-dot"
-                style={{ background: partTones[planPartIds.indexOf(pot)] }}
-                aria-hidden="true"
-              />
-            }
-            onClick={open && !approved && !(early && signed) ? () => setEdit(pot) : undefined}
-            arrow={open && !approved && !(early && signed)}
-          />
-        ))}
-        <ListRow title="Spend" trailing={<AmountText value={remainder} roll />} />
+        {planPartIds.map((pot) => {
+          const skipped = (pot === "grow" || pot === "safety") && wallet.skippedParts?.[pot];
+          return (
+            <ListRow
+              key={pot}
+              title={planPartNames[pot]}
+              subtitle={
+                skipped ? (
+                  <span className="fs-skip-chip">{t("Skipped · Dec")}</span>
+                ) : pot === "grow" && wallet.managed ? (
+                  t("Grow · {risk} portfolio", { risk: t(wallet.managed.risk) })
+                ) : pot === "grow" && !draft.grow ? (
+                  "Keep as cash"
+                ) : (
+                  planPartWhy[pot]
+                )
+              }
+              trailing={<AmountText value={draft[pot]} roll />}
+              leading={
+                <span
+                  className="fs-pot-dot"
+                  style={{ background: partTones[planPartIds.indexOf(pot)] }}
+                  aria-hidden="true"
+                />
+              }
+              onClick={editable && !skipped ? () => setEdit(pot) : undefined}
+              arrow={Boolean(editable && !skipped)}
+              after={canSkip && <PlanPartOptions part={pot} amount={draft[pot]} />}
+            />
+          );
+        })}
+        <ListRow
+          title="Spend"
+          trailing={
+            <span aria-live="polite">
+              <AmountText value={remainder} roll />
+            </span>
+          }
+        />
       </Group>
       {wallet.bigPayments.length > 0 && (
         <details className="fs-disclosure">
@@ -293,6 +317,11 @@ export function Proposal({
                 subtitle={<PaymentStatus payment={item} day={demoNow} />}
                 trailing={<AmountText value={allocation.funding[item.id] ?? 0} />}
                 to={`/app/payday/big-payments/${item.id}`}
+                after={
+                  canSkip && (
+                    <PlanPartOptions part="bills" label={item.name} amount={item.monthly} />
+                  )
+                }
               />
             ))}
             <ListRow

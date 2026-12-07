@@ -267,6 +267,8 @@ export function IconButton({
   state,
   count,
   name,
+  "aria-haspopup": popup,
+  "aria-expanded": expanded,
 }: {
   label: string;
   children: ReactNode;
@@ -275,6 +277,8 @@ export function IconButton({
   state?: HistoryState;
   count?: number;
   name?: string;
+  "aria-haspopup"?: "dialog";
+  "aria-expanded"?: boolean;
 }) {
   const t = useCopy();
   const contents = (
@@ -301,6 +305,8 @@ export function IconButton({
     <button
       type="button"
       aria-label={name ?? t(label)}
+      aria-haspopup={popup}
+      aria-expanded={expanded}
       data-action={label}
       className="fs-icon-button"
       onClick={onClick}

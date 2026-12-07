@@ -84,6 +84,11 @@ export function PaydayPreview() {
           <ListRow
             key={part}
             title={planPartNames[part]}
+            subtitle={
+              (part === "grow" || part === "safety") && wallet.skippedParts?.[part] ? (
+                <span className="fs-skip-chip">{t("Skipped · Dec")}</span>
+              ) : undefined
+            }
             trailing={<AmountText value={draft[part]} roll />}
           />
         ))}

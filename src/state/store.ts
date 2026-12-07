@@ -4,6 +4,7 @@ import type { UaePassVerification } from "@/data/uae-identity";
 import { transferDates } from "@/lib/uae-dates";
 import { demoDates, demoMoments, type DemoDate } from "@/data/demo-month";
 import { initialCalendar, materialiseDemoDate, rememberDemoDate } from "./demo-replay";
+import { januaryDraft, januaryStarts, skippableParts, type SkippedParts } from "./plan-skip";
 import { seedBigPayments, type BigPayment } from "@/lib/big-payments";
 import {
   applyPaydayPlan,
@@ -91,6 +92,7 @@ export type Wallet = {
   bank: string | null;
   approved: boolean;
   skipped: boolean;
+  skippedParts?: SkippedParts;
   connected: boolean;
   salaryPosted: boolean;
   receivedSalary?: number;
@@ -333,6 +335,8 @@ type AppStore = Snapshot & {
   updateWallet: (patch: Partial<Wallet>) => void;
   markRead: (id: string) => void;
   updatePart: (part: PlanPartId, amount: number) => void;
+  skipPart: (part: PlanPartId) => boolean;
+  restorePart: (part: PlanPartId) => boolean;
   move: (from: SetAsideId | "cash", to: SetAsideId | "cash", value: number) => boolean;
   connect: (bank: string) => void;
   addCash: (amount: number, bank: string) => boolean;
@@ -399,6 +403,7 @@ export const useAppStore = create<AppStore>()(
         const ledgerChanged =
           wallet.cash !== previous.cash ||
           wallet.approved !== previous.approved ||
+          wallet.draft !== previous.draft ||
           wallet.history !== previous.history ||
           wallet.transfers !== previous.transfers ||
           wallet.bigPayments !== previous.bigPayments ||
@@ -634,11 +639,23 @@ export const useAppStore = create<AppStore>()(
           const wallet = active();
           if (
             wallet.approved ||
+            skippableParts.some(
+              (candidate) => candidate === part && wallet.skippedParts?.[candidate],
+            ) ||
             (get().preapprovals[get().story] && get().demoNow < demoDates.payday)
           )
             return;
           const story = get().story;
-          const cap = planRemainder(story, wallet) + wallet.draft[part];
+          const january = januaryDraft(wallet);
+          const cap =
+            Math.min(
+              planRemainder(story, wallet),
+              planRemainder(story, {
+                ...wallet,
+                receivedSalary: scenarios[story].salary,
+                draft: january,
+              }),
+            ) + wallet.draft[part];
           const floor =
             story === "farah" && (part === "family" || part === "bills")
               ? initialPlan("farah")[part]
@@ -650,6 +667,49 @@ export const useAppStore = create<AppStore>()(
             },
             revision(),
           );
+        },
+        skipPart: (part) => {
+          const wallet = active();
+          const { story, demoNow, preapprovals } = get();
+          if (
+            (part !== "grow" && part !== "safety") ||
+            demoNow >= januaryStarts ||
+            wallet.approved ||
+            (demoNow < demoDates.payday && preapprovals[story]) ||
+            wallet.draft[part] <= 0 ||
+            (wallet.planHeld &&
+              fitPlanToSalary(wallet.draft, salaryFor(story, wallet))[part] !== wallet.draft[part])
+          )
+            return false;
+          replace(
+            {
+              ...wallet,
+              skippedParts: { ...wallet.skippedParts, [part]: wallet.draft[part] },
+              draft: { ...wallet.draft, [part]: 0 },
+            },
+            revision(),
+          );
+          return true;
+        },
+        restorePart: (part) => {
+          const wallet = active();
+          const { story, demoNow, preapprovals } = get();
+          if (
+            (part !== "grow" && part !== "safety") ||
+            demoNow >= januaryStarts ||
+            wallet.approved ||
+            (demoNow < demoDates.payday && preapprovals[story])
+          )
+            return false;
+          const skippedParts = { ...wallet.skippedParts };
+          const original = skippedParts[part];
+          if (!original || original > planRemainder(story, wallet)) return false;
+          delete skippedParts[part];
+          replace(
+            { ...wallet, skippedParts, draft: { ...wallet.draft, [part]: original } },
+            revision(),
+          );
+          return true;
         },
         move: (from, to, amount) => {
           const wallet = active();

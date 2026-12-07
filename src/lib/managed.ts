@@ -40,9 +40,9 @@ export function managedMix(risk: Managed["risk"], halal: boolean) {
     { name: "Crypto", value: crypto!, color: "#839082" },
   ].filter((item) => item.value > 0);
 }
-export function fiveYearOutcomes(risk: Managed["risk"]) {
+export function fiveYearOutcomes(risk: Managed["risk"], monthly = 100_000, contributions = 60) {
   const index = riskNames.indexOf(risk);
-  const total = 60 * 100000;
+  const total = contributions * monthly;
   const factors = [0.96 - index * 0.045, 1.08 + index * 0.045, 1.16 + index * 0.1];
   return ["Bad year", "Typical year", "Good year"].map((label, idx) => {
     const outcome = Math.round(total * factors[idx]!);

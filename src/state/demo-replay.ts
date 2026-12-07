@@ -250,6 +250,7 @@ function withCurrentPreferences(snapshot: Wallet, active: Wallet): Wallet {
     ...("halfwayDismissed" in active ? { halfwayDismissed: active.halfwayDismissed } : {}),
     paused: active.paused,
     draft: snapshot.approved ? snapshot.draft : active.draft,
+    ...(!snapshot.approved && active.skippedParts ? { skippedParts: active.skippedParts } : {}),
   };
 }
 

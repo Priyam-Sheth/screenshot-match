@@ -579,4 +579,31 @@ export const arabic = makeTranslator({
   "Compared with the same days last month.": "مقارنةً بالفترة نفسها من الشهر الماضي.",
   "Last month": "الشهر الماضي",
   "Dismiss for this month": "إخفاء لهذا الشهر",
+  "Options for {part}": "خيارات {part}",
+  "Skip {part} in December?": "هل تريد تخطّي {part} في ديسمبر؟",
+  "Restore {part} in December?": "هل تريد إعادة {part} في ديسمبر؟",
+  "Big payments can't be skipped. Change the amount instead.":
+    "لا يمكنك تخطّي الدفعات الكبيرة. يمكنك تعديل المبلغ.",
+  "Family can't be skipped. Change the amount instead.":
+    "لا يمكنك تخطّي تحويل العائلة. يمكنك تعديل المبلغ.",
+  "{amount} goes back to your plan.": "يعود {amount} إلى خطتك.",
+  "{amount} more to spend this month": "يتاح لك {amount} إضافية للإنفاق هذا الشهر",
+  "Your savings plan pauses once, then continues in January":
+    "تتوقف خطة ادّخارك لشهر واحد، ثم تستأنف في يناير",
+  "5-year bad-year outcome: about {amount} lower (Example)":
+    "قيمة خطة السنوات الخمس في السيناريو السيّئ: أقلّ بحوالي {amount} (مثال)",
+  "There is nothing to skip in this part.": "لا يوجد مبلغ لتخطّيه في هذا الجزء.",
+  "Review the plan amounts before changing this part.": "راجع مبالغ الخطة قبل تغيير هذا الجزء.",
+  "Restore December": "إعادة المبلغ في ديسمبر",
+  "Skip December": "تخطّي ديسمبر",
+  "Keep it": "الإبقاء عليه",
+  January: "يناير",
+  "January plan preview": "معاينة خطة يناير",
+  "Preview only. You still approve before anything moves.":
+    "هذه معاينة. تحتاج إلى الموافقة قبل نقل أي مبلغ.",
+  "What changed": "ما تغيّر",
+  "{part} resumes in January": "يُستأنف {part} في يناير",
+  "No parts were skipped in December.": "لم تتخطَّ أي جزء في ديسمبر.",
+  "Skipped · Dec": "تم التخطي · ديسمبر",
+  "Review plan parts": "مراجعة أجزاء الخطة",
 });

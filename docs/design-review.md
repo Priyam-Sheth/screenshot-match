@@ -280,3 +280,15 @@ The halfway check uses a single tick for even spending. The Arabic bar fills fro
 | Home with the halfway check | 5 / 5 / 5 / 4 / 5 / 5 / 4 / 5 / 5 / 5 | 5 / 5 / 4 / 4 / 5 / 5 / 4 / 5 / 5 / 5 |
 | Spending breakdown | 5 / 5 / 4 / 4 / 5 / 5 / 5 / 5 / 5 / 5 | 5 / 5 / 4 / 4 / 5 / 5 / 5 / 5 / 5 / 5 |
 | Home after dismissal | 5 / 5 / 5 / 4 / 5 / 5 / 4 / 5 / 5 / 5 | 5 / 5 / 5 / 4 / 5 / 5 / 4 / 5 / 5 / 5 |
+
+## Made for the UAE · Part 9
+
+The options button stays separate from the editable row. The Arabic sheet review moved the drawer title's reserved close-button space to the logical end. The Spend row rolls to the new amount and keeps a stable announcement for assistive technology.
+
+| Screen or state | English | Arabic |
+|---|---:|---:|
+| December proposal and skipped parts | 5 / 5 / 4 / 5 / 5 / 5 / 4 / 5 / 5 / 5 | 5 / 5 / 4 / 5 / 5 / 5 / 4 / 5 / 5 / 5 |
+| Grow and Safety skip sheets | 5 / 5 / 4 / 4 / 5 / 5 / 4 / 5 / 5 / 5 | 5 / 5 / 4 / 4 / 5 / 5 / 4 / 5 / 5 / 5 |
+| Protected part options | 5 / 5 / 4 / 4 / 5 / 5 / 4 / 5 / 5 / 5 | 5 / 5 / 4 / 4 / 5 / 5 / 4 / 5 / 5 / 5 |
+| December preview and plan settings | 5 / 5 / 4 / 4 / 5 / 5 / 4 / 5 / 5 / 5 | 5 / 5 / 4 / 4 / 5 / 5 / 4 / 5 / 5 / 5 |
+| January preview and restored amounts | 5 / 5 / 5 / 4 / 5 / 5 / 4 / 5 / 5 / 5 | 5 / 5 / 5 / 4 / 5 / 5 / 4 / 5 / 5 / 5 |
