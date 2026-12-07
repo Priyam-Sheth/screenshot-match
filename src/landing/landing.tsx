@@ -1,15 +1,12 @@
 import { landingCopy, type LandingLocale } from "./copy";
 import { LandingHeader } from "./header";
 import { Hero } from "./hero";
-import { Invest } from "./invest";
 import { Fees } from "./fees";
 import { CloseLanding, LandingFooter } from "./closing";
 import { LaunchExperience } from "./launch";
 import { popEase } from "./motion";
 import type { CSSProperties } from "react";
 import { Problem } from "./problem";
-import { PaydayStory } from "./story";
-import { UAEFeatures } from "./uae";
 import "./landing.css";
 
 export function Landing({ locale }: { locale: LandingLocale }) {
@@ -29,9 +26,6 @@ export function Landing({ locale }: { locale: LandingLocale }) {
         <main id="landing-content" tabIndex={-1}>
           <Hero locale={locale} />
           <Problem locale={locale} />
-          <PaydayStory locale={locale} />
-          <UAEFeatures locale={locale} />
-          <Invest locale={locale} />
           <Fees locale={locale} />
           <CloseLanding locale={locale} />
         </main>

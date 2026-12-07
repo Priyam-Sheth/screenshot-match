@@ -22,17 +22,15 @@ const builderCopy = {
     rent: "Rent per year",
     family: "Money home each month",
     school: "School fees per term",
-    include: "Include school fees",
     cheques: "Rent cheques per year",
-    plan: "Your example plan",
+    plan: "Your plan",
     rentPot: "Rent set aside each payday",
     cheque: "Each rent cheque",
     spend: "Left to spend",
     impossible: "Your fixed costs are higher than your salary. Start with what fits.",
-    fees: "The example transfer fee comes out of Spend.",
+    fees: "The transfer fee comes out of Spend.",
     help: "Illustrative. Your real plan uses your salary and bills, with your consent.",
     try: "Open the app with this plan",
-    source: "Source: Your entries and Arjun’s demo plan",
     decrease: "Decrease",
     increase: "Increase",
     dirhams: "in dirhams",
@@ -44,17 +42,15 @@ const builderCopy = {
     rent: "الإيجار السنوي",
     family: "المبلغ المرسل للعائلة شهريًا",
     school: "رسوم الفصل الدراسي",
-    include: "أضف رسوم الدراسة",
     cheques: "شيكات الإيجار سنويًا",
-    plan: "مثال لخطتك",
+    plan: "خطتك",
     rentPot: "ما تدّخره للإيجار كل يوم راتب",
     cheque: "مبلغ كل شيك إيجار",
     spend: "المتبقي للإنفاق",
     impossible: "تكاليفك الثابتة أعلى من راتبك. ابدأ بما يسمح به راتبك.",
-    fees: "يُخصم رسم التحويل التوضيحي من مبلغ الإنفاق.",
+    fees: "يُخصم رسم التحويل من مبلغ الإنفاق.",
     help: "مثال توضيحي. بموافقتك، تستخدم خطتك الفعلية راتبك وفواتيرك.",
     try: "افتح التطبيق بهذه الخطة",
-    source: "المصدر: أرقامك وخطة أرجون التوضيحية",
     decrease: "خفض",
     increase: "زيادة",
     dirhams: "بالدرهم",
@@ -85,7 +81,7 @@ function AmountControl({
     <div className="landing-amount-control">
       <label htmlFor={`landing-${name}-range`}>{label}</label>
       <output htmlFor={`landing-${name}-range landing-${name}-number`}>
-        <LandingMoney locale={locale} value={value} roll />
+        <LandingMoney locale={locale} value={value} />
       </output>
       <input
         id={`landing-${name}-range`}
@@ -142,9 +138,7 @@ export function PlanBuilder({ locale }: { locale: LandingLocale }) {
   const text = builderCopy[locale];
   const [ready, setReady] = useState(false);
   const [inputs, setInputs] = useState(defaultMonth);
-  const [schoolEnabled, setSchoolEnabled] = useState(false);
-  const activeInputs = { ...inputs, school: schoolEnabled ? inputs.school : 0 };
-  const plan = calculateMonth(activeInputs);
+  const plan = calculateMonth(inputs);
   const distribution = Object.values(plan.parts);
   useEffect(() => setReady(true), []);
   const update = <Key extends keyof MonthInputs>(key: Key, value: MonthInputs[Key]) =>
@@ -153,7 +147,7 @@ export function PlanBuilder({ locale }: { locale: LandingLocale }) {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
       return;
     try {
-      sessionStorage.setItem(landingDraftKey, JSON.stringify(activeInputs));
+      sessionStorage.setItem(landingDraftKey, JSON.stringify(inputs));
     } catch {
       /* use the app defaults */
     }
@@ -204,54 +198,43 @@ export function PlanBuilder({ locale }: { locale: LandingLocale }) {
             step={10_000}
             update={(value) => update("family", value)}
           />
-          <label className="landing-school-toggle">
-            <input
-              type="checkbox"
-              role="switch"
-              checked={schoolEnabled}
-              onChange={(event) => setSchoolEnabled(event.target.checked)}
-            />
-            {text.include}
-          </label>
-          {schoolEnabled && (
-            <AmountControl
-              locale={locale}
-              name="school"
-              label={text.school}
-              value={inputs.school}
-              step={25_000}
-              update={(value) => update("school", value)}
-            />
-          )}
+          <AmountControl
+            locale={locale}
+            name="school"
+            label={text.school}
+            value={inputs.school}
+            step={25_000}
+            update={(value) => update("school", value)}
+          />
         </fieldset>
         <div className="landing-builder-plan">
           <h4>{text.plan}</h4>
-          <PlanRing locale={locale} salary={inputs.salary} values={distribution} roll />
+          <PlanRing locale={locale} salary={inputs.salary} values={distribution} />
           <dl className="landing-plan-values">
             {distribution.map((value, index) => (
               <div key={index}>
                 <dt>{planNames[locale][index]}</dt>
                 <dd>
-                  <LandingMoney locale={locale} value={value} roll />
+                  <LandingMoney locale={locale} value={value} />
                 </dd>
               </div>
             ))}
             <div className="landing-builder-detail">
               <dt>{text.rentPot}</dt>
               <dd>
-                <LandingMoney locale={locale} value={plan.rentPerPayday} roll />
+                <LandingMoney locale={locale} value={plan.rentPerPayday} />
               </dd>
             </div>
             <div>
               <dt>{text.cheque}</dt>
               <dd>
-                <LandingMoney locale={locale} value={plan.chequeAmount} roll />
+                <LandingMoney locale={locale} value={plan.chequeAmount} />
               </dd>
             </div>
             <div>
               <dt>{text.spend}</dt>
               <dd>
-                <LandingMoney locale={locale} value={plan.parts.spend} roll />
+                <LandingMoney locale={locale} value={plan.parts.spend} />
               </dd>
             </div>
           </dl>
@@ -263,7 +246,6 @@ export function PlanBuilder({ locale }: { locale: LandingLocale }) {
             {text.try}
             <ArrowUpRight size={17} aria-hidden="true" />
           </a>
-          <p className="landing-source">{text.source}</p>
           <p className="landing-source">{text.help}</p>
         </div>
       </div>

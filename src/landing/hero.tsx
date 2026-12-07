@@ -37,7 +37,7 @@ export function Hero({ locale, heroMedia }: { locale: LandingLocale; heroMedia?:
           <p className="landing-lead">{copy.lead}</p>
           <div className="landing-hero-actions">
             <AppLink locale={locale} />
-            <a className="landing-text-link" href="#how-it-works">
+            <a className="landing-text-link" href="#try-your-month">
               {copy.see}
               <ArrowDown size={16} aria-hidden="true" />
             </a>

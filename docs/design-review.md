@@ -1,5 +1,18 @@
 # Craft and motion design review
 
+## Landing v3 · Part 1
+
+The removed controls, labels, and repeated sections leave four interim content areas. Amounts render at their settled values and the calculator still hands off a draft. The desktop reference puts a full human image beside one call to action. That gap remains visible in the [Part 1 comparison](tr-vs-ours/part-01-desktop.webp); Parts 3 and 4 supply the photo and new two-line compositions. The [mobile comparison](tr-vs-ours/part-01-mobile.webp) uses the accessible reference frame.
+
+| Area | Visual family | Clarity | Media | Warmth | Restraint | Type | Mobile | Honesty | Speed |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Interim hero | 2 | 4 | 3 | 2 | 3 | 4 | 4 | 4 | — |
+| Figures and calculator | 2 | 4 | 3 | 2 | 4 | 4 | 4 | 5 | — |
+| Fees | 2 | 4 | 3 | 2 | 4 | 4 | 4 | 4 | — |
+| FAQ and final band | 3 | 4 | 4 | 2 | 4 | 4 | 4 | 5 | — |
+
+Part 1 kept the interim layout usable while deleting the widget code. The comparison showed that the remaining phone-first hero and standalone figures still needed the larger real-media composition. Speed is measured on the production candidate in Part 8.
+
 Scores use a 1–5 scale. The columns track the brief's seven criteria. Intermediate captures compare the visible changes for each part; the final captures belong in [QA](QA.md).
 
 ## Landing rebuild · Part 0

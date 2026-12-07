@@ -16,14 +16,12 @@ const copy = {
   en: {
     title: "Every fee in dirhams. Nothing moves without you.",
     investing: "Investing",
-    receipt: "Example receipt",
     order: "Order fee",
     fx: "Currency conversion",
     fund: "Fund cost for one month",
     fundYear: "Fund cost per year",
     total: "Estimated total",
-    example: "Example",
-    table: "Example values",
+    table: "Other fees",
     charge: "Fee",
     value: "Amount",
     plan: "Payday plan",
@@ -31,7 +29,6 @@ const copy = {
     family: "Money home",
     gold: "Gold price difference",
     on: "On a gold order of",
-    source: "Source: Prototype fees in the app",
     trust: [
       ["CMA licence pending.", "Check the register at launch."],
       ["Your investments are held in your name", "by a regulated custodian."],
@@ -42,14 +39,12 @@ const copy = {
   ar: {
     title: "كل الرسوم بالدرهم. وموافقتك تسبق كل حركة.",
     investing: "استثمار",
-    receipt: "إيصال توضيحي",
     order: "رسم تنفيذ الأمر",
     fx: "تحويل العملة",
     fund: "تكلفة الصندوق لشهر واحد",
     fundYear: "تكلفة الصندوق سنويًا",
     total: "الإجمالي التقريبي",
-    example: "مثال",
-    table: "مبالغ توضيحية",
+    table: "رسوم أخرى",
     charge: "الرسم",
     value: "المبلغ",
     plan: "خطة يوم الراتب",
@@ -57,7 +52,6 @@ const copy = {
     family: "التحويل للعائلة",
     gold: "فرق سعر الذهب",
     on: "لطلب شراء ذهب بقيمة",
-    source: "المصدر: رسوم النموذج التوضيحي",
     trust: [
       ["ترخيص هيئة سوق المال قيد الإصدار.", "راجع السجل عند الإطلاق."],
       ["تُحفظ استثماراتك باسمك", "لدى أمين حفظ مرخّص."],
@@ -87,7 +81,6 @@ export function Fees({ locale }: { locale: LandingLocale }) {
         <div className="landing-fees-grid">
           <div>
             <div className="landing-receipt">
-              <p className="landing-source">{text.receipt}</p>
               <h3>
                 {text.investing} <LandingMoney locale={locale} value={receiptInvestment} />
               </h3>
@@ -117,15 +110,12 @@ export function Fees({ locale }: { locale: LandingLocale }) {
                   </dd>
                 </div>
                 <div className="landing-receipt-total">
-                  <dt>
-                    {text.total} <small>{text.example}</small>
-                  </dt>
+                  <dt>{text.total}</dt>
                   <dd>
-                    ≈ <LandingMoney locale={locale} value={amounts.total} roll />
+                    ≈ <LandingMoney locale={locale} value={amounts.total} />
                   </dd>
                 </div>
               </dl>
-              <p className="landing-source">{text.source}</p>
             </div>
             <table className="landing-fee-table">
               <caption>{text.table}</caption>
@@ -153,7 +143,6 @@ export function Fees({ locale }: { locale: LandingLocale }) {
                 ))}
               </tbody>
             </table>
-            <p className="landing-source">{text.source}</p>
           </div>
           <ul className="landing-trust-rows">
             {text.trust.map(([lead, rest], index) => {

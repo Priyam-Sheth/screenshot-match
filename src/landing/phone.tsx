@@ -15,13 +15,11 @@ export function PlanRing({
   values,
   salary,
   inverse = false,
-  roll = false,
 }: {
   locale: LandingLocale;
   values: readonly number[];
   salary: number;
   inverse?: boolean;
-  roll?: boolean;
 }) {
   const names = planNames[locale];
   const description = names
@@ -34,7 +32,7 @@ export function PlanRing({
       <PaydayChart values={values} salary={salary} inverse={inverse} description={description}>
         <small>{locale === "ar" ? "يوم الراتب" : "Payday plan"}</small>
         <strong>
-          <LandingMoney locale={locale} value={salary} roll={roll} />
+          <LandingMoney locale={locale} value={salary} />
         </strong>
       </PaydayChart>
     </div>
@@ -68,7 +66,6 @@ const screens = {
     covered: "Fully covered",
     family: "Mum receives",
     fee: "Fee",
-    example: "Example · Arjun’s December demo",
     label: "App preview. Salary arrives, a plan splits it, and you approve it.",
   },
   ar: {
@@ -82,7 +79,6 @@ const screens = {
     covered: "المبلغ مغطّى بالكامل",
     family: "يصل إلى والدتك",
     fee: "الرسم",
-    example: "مثال · بيانات أرجون لديسمبر",
     label: "عرض للتطبيق. يصل راتبك، توزّعه الخطة، ثم توافق عليها.",
   },
 } as const;
@@ -149,7 +145,7 @@ export function HeroPhone({
                         <span lang="en" dir="ltr">
                           Acme Technologies LLC
                         </span>
-                        <LandingMoney locale={locale} value={salary} signed decimals roll />
+                        <LandingMoney locale={locale} value={salary} signed decimals />
                       </div>
                     </div>
                   )}
@@ -162,17 +158,12 @@ export function HeroPhone({
                     locale={locale}
                     values={phase === 2 ? [salary] : values}
                     salary={salary}
-                    roll={phase === 3}
                   />
                   <ul>
                     {planNames[locale].map((name, index) => (
                       <li key={name}>
                         <span>{name}</span>
-                        <LandingMoney
-                          locale={locale}
-                          value={values[index] ?? 0}
-                          roll={phase === 3}
-                        />
+                        <LandingMoney locale={locale} value={values[index] ?? 0} />
                       </li>
                     ))}
                   </ul>
@@ -216,7 +207,6 @@ export function HeroPhone({
           )}
         </div>
       </div>
-      <figcaption className="landing-source">{text.example}</figcaption>
     </figure>
   );
 }

@@ -10,7 +10,7 @@ export const faqCopy = {
     ],
     [
       "What does it cost?",
-      "The example payday plan has no plan fee. You see the fees for transfers and investments before you approve.",
+      "The payday plan has no plan fee. You see transfer and investment fees before you approve.",
     ],
     [
       "What if my salary is lower one month?",

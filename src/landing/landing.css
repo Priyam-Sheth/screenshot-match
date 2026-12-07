@@ -81,17 +81,7 @@ html:has(.landing) { scroll-padding-block-start: 4.5rem; }
   .landing-grid { gap: 1.5rem; }
   .landing-hero { display: grid; align-items: center; }
 }
-.landing-line { overflow: clip; overflow-clip-margin: 0.13em; }
-.landing-line > span { display: block; animation: landing-line-in 650ms linear(0, .45 14%, .88 32%, 1.035 58%, 1 92%) var(--stagger, 0ms) backwards; }
-.landing-word { display: inline-block; animation: landing-word-in 320ms ease-out both; }
-.landing-roll { white-space: nowrap; font-variant-numeric: tabular-nums; }
-.landing-roll[data-rolling="true"] { display: inline-grid; vertical-align: baseline; }
-.landing-roll-size, .landing-roll-value { grid-area: 1 / 1; }
-.landing-roll-size { visibility: hidden; }
-.landing-roll-value { text-align: end; }
 .landing-tilt { transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)); transition: transform 230ms ease-out; }
-@keyframes landing-line-in { from { transform: translateY(105%); } to { transform: translateY(0); } }
-@keyframes landing-word-in { from { transform: translateY(0.38em); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
   .landing *, .landing *::before, .landing *::after { animation: none !important; scroll-behavior: auto !important; transition: none !important; }
   .landing-tilt { transform: none; }

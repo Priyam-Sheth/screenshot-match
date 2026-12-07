@@ -19,19 +19,10 @@ export const research = {
   photo: "https://unsplash.com/photos/city-with-high-rise-buildings-during-night-time-gd3Qa4i6USo",
 } as const;
 
-export const sectionIds = [
-  "landing-hero",
-  "your-month",
-  "how-it-works",
-  "made-for-the-uae",
-  "invest-and-spend",
-  "fees",
-  "faq",
-] as const;
+export const sectionIds = ["landing-hero", "your-month", "how-it-works", "fees", "faq"] as const;
 
 export const navigation = [
   ["how-it-works", "How it works", "كيف يعمل التطبيق"],
-  ["made-for-the-uae", "Made for the UAE", "صُمّم للإمارات"],
   ["fees", "Fees", "الرسوم"],
   ["faq", "FAQ", "أسئلة شائعة"],
 ] as const;
