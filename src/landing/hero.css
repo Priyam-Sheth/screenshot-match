@@ -4,6 +4,8 @@
 .landing-risk a { display: inline-flex; gap: .25rem; align-items: center; min-block-size: 2.75rem; text-decoration: underline; font-weight: 700; }
 .landing-header { position: sticky; inset-block-start: 0; z-index: 15; background: #000; color: #fff; transition: transform 230ms ease, background 230ms ease; }
 .landing-header[data-scrolled="true"] { background: rgb(255 255 255 / .96); color: #000; backdrop-filter: blur(1.5rem); box-shadow: inset 0 -1px #e6e6e6; }
+.landing-wordmark img { inline-size: min(8.75rem, 100%); block-size: auto; filter: invert(1); }
+.landing-header[data-scrolled="true"] .landing-wordmark img { filter: none; }
 .landing-header[data-hidden="true"]:not(:focus-within):not(:has(dialog[open])) { transform: translateY(-102%); }
 .landing .landing-header[data-scrolled="true"] .landing-pill { background: #000; color: #fff; }
 .landing .landing-header[data-scrolled="true"] .landing-pill:focus-visible { outline-color: #000; }
@@ -58,7 +60,6 @@
 .landing-ring small { color: var(--landing-secondary); font-size: .85em; }
 .landing-phone .landing-ring small { color: #6b7079; }
 .landing-money bdi { display: inline-flex; gap: .16em; align-items: baseline; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.landing-money svg { inline-size: .8em; block-size: .7em; }
 .landing-face, .landing-approved { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: .8rem; text-align: center; padding-inline: 8%; font-weight: 700; }
 .landing-face { background: rgb(255 255 255 / .92); }
 .landing-approved { color: #000; font-size: 10cqi; }
@@ -69,10 +70,11 @@
 .landing-popout-rent { inset: 28% auto auto 0; --pop-rotate: -3deg; }
 .landing-popout-family { inset: 62% 0 auto auto; --pop-rotate: 3deg; }
 .landing-popout-fee { inset: auto auto 13% 8%; --pop-rotate: -2deg; }
-.landing-popout { rotate: var(--pop-rotate); animation: landing-pop-in 660ms linear(0, .35 17%, .84 36%, 1.15 55%, .97 75%, 1) both; }
-.landing-phone-visual[data-loop="true"] .landing-popout { animation: landing-pop-in 660ms linear(0, .35 17%, .84 36%, 1.15 55%, .97 75%, 1) both, landing-float 2.4s 750ms ease-in-out 2 alternate; }
-.landing-popout-family { animation-delay: 80ms; }
-.landing-popout-fee { animation-delay: 160ms; }
+.landing-popout { rotate: var(--pop-rotate); animation: landing-pop-in 660ms var(--pop-ease, ease-out) var(--pop-delay, 0ms) both; }
+.landing-phone-visual .landing-popout { animation: landing-pop-in 660ms var(--pop-ease, ease-out) var(--pop-delay, 0ms) both, landing-float 2.4s 750ms ease-in-out 2 alternate paused; }
+.landing-phone-visual[data-loop="true"] .landing-popout { animation-play-state: running, running; }
+.landing-popout-family { --pop-delay: 80ms; }
+.landing-popout-fee { --pop-delay: 160ms; }
 .landing-hero-film { inline-size: 100%; block-size: auto; }
 @keyframes landing-pop-in { from { opacity: 0; scale: .83; translate: 0 .9rem; } }
 @keyframes landing-float { to { translate: 0 -.31rem; } }

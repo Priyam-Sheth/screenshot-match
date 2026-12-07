@@ -88,6 +88,16 @@ The five bilingual viewport captures retain their challenge and product hierarch
 
 Trade Republic’s reference keeps product imagery prominent around localized type. The Arabic share layout places the actual Arabic app view across from the text and keeps the card artwork unmirrored.
 
+## Landing rebuild · Part 10
+
+The Dubai photo anchors the problem next to the four research sources. Local 200% material-detail comparisons informed the choice of hero, silk and stone plates. The real app crops were checked for the destination heading, money values and whether an authentication overlay covered the view.
+
+| Area | Clarity | Wow | Type | Rhythm | Motion | UAE | Honesty | Images | Access | Speed |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Material and product imagery | 4 | 4 | 4 | 4 | 4 | 5 | 5 | 5 | 4 | 3 |
+
+Apple’s product imagery makes the rendered device distinct from the photographic background. The bokeh and stone remain material layers, while the actual app supplies the screen and card details.
+
 ## Part 1 · Device and typography
 
 | Screen | iPhone realism | Hierarchy | Spacing | Motion | Data and logos | Copy and visual audit | Accessibility | Biggest reference gap |

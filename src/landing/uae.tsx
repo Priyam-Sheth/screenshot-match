@@ -4,15 +4,17 @@ import { CaretRight as ChevronRight } from "@phosphor-icons/react/dist/csr/Caret
 import { Bank as Landmark } from "@phosphor-icons/react/dist/csr/Bank";
 import { DeviceMobile as Smartphone } from "@phosphor-icons/react/dist/csr/DeviceMobile";
 import { useEffect, useState } from "react";
-import { Dirham } from "@/components/ui/dirham";
+import { LandingDirham } from "./dirham-glyph";
+import { SuccessCheck } from "@/components/foundation/success-check";
 import passEn from "@/assets/uae-pass/continue-en.svg?url";
 import passAr from "@/assets/uae-pass/continue-ar.svg?url";
 import { goldMinimum, goldPrice, karatPrice } from "@/lib/gold";
+import { livePrice } from "@/lib/chart-series";
 import { demoStart } from "@/data/app-demo";
 import { demoDates } from "@/data/demo-month";
 import type { LandingLocale } from "./copy";
 import { LandingMoney } from "./money";
-import { useLandingReducedMotion, useVisible } from "./motion";
+import { useActiveLoop, useLandingReducedMotion, useVisible } from "./motion";
 import { ProductScreen } from "./product-screen";
 import "./uae.css";
 
@@ -100,6 +102,10 @@ const localized = {
 const schoolDays = Math.round(
   (Date.parse(demoDates.schoolFees) - Date.parse(demoStart)) / 86_400_000,
 );
+const goldSamples = [0.65, 0.34, 0.78].reduce<number[]>(
+  (values, random) => [...values, livePrice({ time: 0, value: values.at(-1)! }, random).value],
+  [goldPrice],
+);
 
 export function GoldChip({
   locale,
@@ -109,14 +115,24 @@ export function GoldChip({
   variant?: "full" | "small";
 }) {
   const copy = localized[locale];
+  const [ref, visible] = useVisible<HTMLDivElement>();
+  const reduced = useLandingReducedMotion();
+  const running = useActiveLoop(visible, reduced);
+  const [tick, setTick] = useState(0);
+  useEffect(() => {
+    if (!running || tick >= goldSamples.length - 1) return;
+    const timer = window.setTimeout(() => setTick(tick + 1), 650);
+    return () => window.clearTimeout(timer);
+  }, [running, tick]);
+  const price = reduced ? goldPrice : goldSamples[tick]!;
   return (
-    <div className={`landing-gold-chip landing-gold-${variant}`}>
+    <div ref={ref} className={`landing-gold-chip landing-gold-${variant}`}>
       <div>
         <span className="landing-karat" dir="ltr">
           24{copy.karat}
         </span>
         <strong>
-          <LandingMoney locale={locale} value={goldPrice} roll decimals />
+          <LandingMoney locale={locale} value={price} roll decimals />
         </strong>
         <span>{copy.perGram}</span>
       </div>
@@ -129,7 +145,7 @@ export function GoldChip({
                 {copy.karat}
               </dt>
               <dd>
-                <LandingMoney locale={locale} value={karatPrice(karat)} roll decimals />
+                <LandingMoney locale={locale} value={karatPrice(karat, price)} roll decimals />
               </dd>
             </div>
           ))}
@@ -188,8 +204,8 @@ export function UAEFeatures({ locale }: { locale: LandingLocale }) {
           <article className="landing-tile landing-tile-language">
             <div className="landing-bento-lead">
               <p className="landing-dirham-mark" aria-hidden="true">
-                <span>{locale === "en" ? "Dirham" : "الدرهم"}</span>
-                <Dirham weight={740} />
+                <span className="landing-dirham-word">{locale === "en" ? "Dirham" : "الدرهم"}</span>
+                <LandingDirham />
               </p>
               <h3>{copy.language}</h3>
               <button
@@ -256,7 +272,7 @@ export function UAEFeatures({ locale }: { locale: LandingLocale }) {
             <p className="landing-sent" role="status">
               {transfer === "sent" ? (
                 <>
-                  <Check size={17} aria-hidden="true" />
+                  <SuccessCheck size={21} />
                   {copy.sent}
                 </>
               ) : transfer === "sending" ? (

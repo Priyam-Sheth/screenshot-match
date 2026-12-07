@@ -617,18 +617,4 @@ export function FaceGlyph({ done }: { done: boolean }) {
   return done ? <SuccessCheck /> : <UserFocus size={32} aria-hidden="true" />;
 }
 
-export function SuccessCheck() {
-  return (
-    <svg className="fs-success-check" width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
-      <path
-        d="m6 16 7 7L27 8"
-        pathLength="1"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
+export { SuccessCheck } from "@/components/foundation/success-check";

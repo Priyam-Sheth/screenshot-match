@@ -4,9 +4,9 @@
 .landing-tile p { margin: .45rem 0; font-size: .95rem; }
 .landing-tile-language { display: grid; grid-template-columns: 1fr .85fr; align-items: center; gap: .4rem; min-block-size: 19rem; background: #111; color: #fff; }
 .landing-bento-lead { z-index: 1; }
-.landing-dirham-mark .uae-dirham { display: block; inline-size: min(4.5rem, 100%); block-size: auto; margin-block-end: 1rem; }
+.landing-dirham-mark .landing-dirham-glyph { display: block; inline-size: min(4.5rem, 100%); block-size: auto; aspect-ratio: 1032 / 902; margin-block-end: 1rem; }
 .landing-dirham-mark { position: relative; }
-.landing-dirham-mark > span { display: none; position: absolute; inset: 20% auto auto 0; font-size: 1.5rem; font-weight: 740; }
+.landing-dirham-mark .landing-dirham-word { display: none; position: absolute; inset-block-start: 20%; inset-inline-start: 0; font-size: 1.5rem; font-weight: 740; }
 .landing-pass-preview { display: inline-flex; align-items: center; padding: 0; min-block-size: 2.75rem; background: none; border: 0; border-radius: .6rem; }
 .landing-pass-preview img { inline-size: min(100%, 17.5rem); block-size: auto; }
 .landing-aani-brand { display: flex; align-items: center; gap: .7rem; }
@@ -53,8 +53,11 @@
   .landing-tile-eid { grid-column: span 4; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .landing-bento[data-visible="true"] .landing-dirham-mark > span { display: block; animation: landing-dirham-out .65s ease both; }
-  .landing-bento[data-visible="true"] .landing-dirham-mark .uae-dirham { animation: landing-symbol-in .65s ease both; }
+  .landing-bento[data-visible="true"] .landing-dirham-word { display: block; animation: landing-dirham-out .65s ease both; }
+  .landing-bento[data-visible="true"] .landing-dirham-mark .landing-dirham-glyph { animation: landing-symbol-in .65s ease both; }
+  .landing-bento[data-visible="true"] progress, .landing-bento[data-visible="true"] .landing-cheque-track::before { transform-origin: left center; animation: landing-goal-fill .7s ease-out both; }
+  [dir="rtl"] .landing-bento[data-visible="true"] progress, [dir="rtl"] .landing-bento[data-visible="true"] .landing-cheque-track::before { transform-origin: right center; }
   @keyframes landing-dirham-out { to { opacity: 0; translate: 0 -.5rem; } }
   @keyframes landing-symbol-in { from { opacity: 0; translate: 0 .45rem; } }
+  @keyframes landing-goal-fill { from { transform: scaleX(.24); } }
 }

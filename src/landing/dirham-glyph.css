@@ -1,0 +1,9 @@
+.landing-dirham-glyph {
+  display: inline-block;
+  flex: none;
+  inline-size: .79em;
+  block-size: .7em;
+  background: currentColor;
+  -webkit-mask: url("@/assets/uae-dirham.svg") center / contain no-repeat;
+  mask: url("@/assets/uae-dirham.svg") center / contain no-repeat;
+}

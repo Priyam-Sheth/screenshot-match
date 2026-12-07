@@ -94,6 +94,12 @@ Set `VITE_PUBLIC_ORIGIN` to the public deployment origin for absolute canonical,
 
 Mobile Lighthouse reported 69 performance in English and 72 in Arabic. Both received 100 accessibility and best practices, 54 SEO with the indexing hold and relative tags, and 0 CLS.
 
+## Landing rebuild · Part 10
+
+Both localized pages passed the five-size and 320px captures. The 22 app crops are all below 21 KB. The hero plate is 8,108 bytes, the largest landing photo is 96,366 bytes, and the final travertine plate is 58,238 bytes. The [image log](../src/assets/generated/prompts.md) includes the four-candidate plates, rejection reasons and licensed photograph credit.
+
+Mobile Lighthouse reported 69 performance in English and 68 in Arabic, 100 accessibility and best practices for both, 54 SEO with the indexing hold and relative tags, and 0 CLS.
+
 ## Before and after
 
 Each cell links to the baseline and final screen at the same viewport.

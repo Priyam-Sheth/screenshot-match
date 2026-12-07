@@ -80,6 +80,7 @@ UAE CONVENTIONS
 - Put the fee period beside the amount. Show the same period on every line that contributes to an estimated total.
 - Reserve the QR’s dimensions before its code loads. Give the caption the same link as the code.
 - Give each locale a pre-rendered document, and carry the reader’s section fragment between them. Set the deployed origin before enabling indexing.
+- The public landing can use generated material, light and abstract plates under Prompt 6. Keep people, logos, text, devices and product screens out of generated artwork. Use credited, licensed photography for real places.
 - Keep the official dirham vector physically before the Western digits in one left-to-right bidi isolate. Keep accounting exports available with the currency code.
 - Scope chart and control SVG sizing to their own artwork. A currency glyph inside a chart label or button needs to size against its digits.
 - Load IBM Plex Sans Arabic and the Arabic dictionary on selection. Test RTL swipe coordinates and CSS together, and keep navigation selectors independent of translated labels.

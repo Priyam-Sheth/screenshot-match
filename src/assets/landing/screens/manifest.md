@@ -12,6 +12,6 @@ Playwright captured the real prototype at a 390 × 844 viewport and 3× device s
 | `arjun-{en,ar}-home.webp` | `/app/home` | Seeded account before payday. |
 | `farah-{en,ar}-home.webp` | `/app/home` | Seeded Farah account before payday. |
 | `farah-{en,ar}-rent.webp` | `/app/payday/big-payments` | Farah’s scheduled rent and school fees. |
-| `arjun-{en,ar}-aani.webp` | `/app/payments/aani` | Seeded Aani entry state. |
+| `arjun-{en,ar}-aani.webp` | `/app/payments/aani?mode=send` | Confirmed demo transfer and visible “Sent instantly” state. |
 | `arjun-{en,ar}-gold.webp` | `/app/invest/gold/buy` | Gold order entry with the demo quote. |
 | `arjun-{en,ar}-pass.webp` | `/app/onboarding` | Welcome and UAE PASS entry. |

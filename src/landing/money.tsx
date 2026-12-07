@@ -1,4 +1,4 @@
-import { Dirham } from "@/components/ui/dirham";
+import { LandingDirham } from "./dirham-glyph";
 import { Roll } from "./kinetics";
 import type { LandingLocale } from "./copy";
 
@@ -30,7 +30,7 @@ export function LandingMoney({
   return (
     <span className="landing-money">
       <bdi dir="ltr" aria-hidden="true">
-        <Dirham weight={740} />
+        <LandingDirham />
         {roll ? (
           <Roll
             value={value / 100}
