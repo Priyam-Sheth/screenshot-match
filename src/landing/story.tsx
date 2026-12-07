@@ -7,7 +7,8 @@ import { Shield } from "@phosphor-icons/react/dist/csr/Shield";
 import { useEffect, useRef, useState } from "react";
 import type { LandingLocale } from "./copy";
 import { LandingMoney } from "./money";
-import { prefetchProductScreens, ProductScreen } from "./product-screen";
+import { ProductScreen } from "./product-screen";
+import { productPhoto } from "./product-photos";
 import { useVisible } from "./motion";
 import "./story.css";
 
@@ -113,7 +114,11 @@ export function PaydayStory({ locale }: { locale: LandingLocale }) {
   const [chapter, setChapter] = useState(0);
   const [section, near] = useVisible<HTMLElement>({ rootMargin: "250px", once: true });
   useEffect(() => {
-    if (near && matchMedia("(min-width: 59rem)").matches) prefetchProductScreens(locale, routes);
+    if (!near || !matchMedia("(min-width: 59rem)").matches) return;
+    for (const route of routes) {
+      const url = productPhoto(locale, route);
+      if (url) new Image().src = url;
+    }
   }, [near, locale]);
   useEffect(() => {
     if (!root.current || !("IntersectionObserver" in window)) return;

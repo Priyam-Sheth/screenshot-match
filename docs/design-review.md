@@ -106,6 +106,10 @@ Apple’s product imagery makes the rendered device distinct from the photograph
 
 Apple’s product transitions preserve the device as a visual reference. The opening sequence takes its starting geometry from the hero phone, moves to the silk springboard, and keeps the black wordmark through the handoff.
 
+## Landing rebuild · Part 12
+
+The review kept the source-backed estimates and full first paint while trimming browser work. The initial interaction opened a race between static fields and React. The final calculator lets the first edit happen after the controls are ready, and the language link keeps an explicitly selected section. The dirham tile now makes its short heading and explanatory caption separate.
+
 ## Part 1 · Device and typography
 
 | Screen | iPhone realism | Hierarchy | Spacing | Motion | Data and logos | Copy and visual audit | Accessibility | Biggest reference gap |

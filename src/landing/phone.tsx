@@ -8,12 +8,7 @@ import icon from "@/assets/generated/app-icon.webp";
 import { PaydayChart } from "@/components/foundation/payday-chart";
 import { LandingMoney } from "./money";
 import { resetTilt, tilt, useActiveLoop, useLandingReducedMotion, useVisible } from "./motion";
-import type { LandingLocale } from "./copy";
-
-export const planNames = {
-  en: ["Bills", "Family", "Safety", "Grow", "Spend"],
-  ar: ["الفواتير", "العائلة", "الأمان", "النمو", "الإنفاق"],
-} as const;
+import { planNames, type LandingLocale } from "./copy";
 
 export function PlanRing({
   locale,

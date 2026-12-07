@@ -1,10 +1,10 @@
 import { ArrowUpRight } from "@phosphor-icons/react/dist/csr/ArrowUpRight";
 import { Minus } from "@phosphor-icons/react/dist/csr/Minus";
 import { Plus } from "@phosphor-icons/react/dist/csr/Plus";
-import { useState, type MouseEvent } from "react";
-import type { LandingLocale } from "./copy";
+import { useEffect, useState, type MouseEvent } from "react";
+import { planNames, type LandingLocale } from "./copy";
 import { LandingMoney } from "./money";
-import { PlanRing, planNames } from "./phone";
+import { PlanRing } from "./phone";
 import {
   calculateMonth,
   defaultMonth,
@@ -140,11 +140,13 @@ function AmountControl({
 
 export function PlanBuilder({ locale }: { locale: LandingLocale }) {
   const text = builderCopy[locale];
+  const [ready, setReady] = useState(false);
   const [inputs, setInputs] = useState(defaultMonth);
   const [schoolEnabled, setSchoolEnabled] = useState(false);
   const activeInputs = { ...inputs, school: schoolEnabled ? inputs.school : 0 };
   const plan = calculateMonth(activeInputs);
   const distribution = Object.values(plan.parts);
+  useEffect(() => setReady(true), []);
   const update = <Key extends keyof MonthInputs>(key: Key, value: MonthInputs[Key]) =>
     setInputs((previous) => ({ ...previous, [key]: value }));
   const carry = (event: MouseEvent<HTMLAnchorElement>) => {
@@ -160,7 +162,8 @@ export function PlanBuilder({ locale }: { locale: LandingLocale }) {
     <div id="try-your-month" className="landing-builder">
       <h3>{text.title}</h3>
       <div className="landing-builder-grid">
-        <div className="landing-builder-controls" aria-label={text.controls}>
+        <fieldset className="landing-builder-controls" disabled={!ready}>
+          <legend className="sr-only">{text.controls}</legend>
           <AmountControl
             locale={locale}
             name="salary"
@@ -220,7 +223,7 @@ export function PlanBuilder({ locale }: { locale: LandingLocale }) {
               update={(value) => update("school", value)}
             />
           )}
-        </div>
+        </fieldset>
         <div className="landing-builder-plan">
           <h4>{text.plan}</h4>
           <PlanRing locale={locale} salary={inputs.salary} values={distribution} roll />

@@ -1,5 +1,24 @@
 export type LandingLocale = "en" | "ar";
 
+export function oppositeLanguage(locale: LandingLocale, hash: string) {
+  const isSection = /^#[a-z][a-z\d-]*$/.test(hash);
+  return (locale === "en" ? "/ar" : "/") + (isSection ? hash : "");
+}
+
+export const planNames = {
+  en: ["Bills", "Family", "Safety", "Grow", "Spend"],
+  ar: ["الفواتير", "العائلة", "الأمان", "النمو", "الإنفاق"],
+} as const;
+
+export const research = {
+  remittances: "https://centralbank.ae/media/t1jnfrc3/fsr-2025-en-3.pdf#page=34",
+  retirement: "https://www.blackrock.com/ae/intermediaries/read-on-retirement-gcc-2026-eloqua-form",
+  cash: "https://www.khaleejtimes.com/business/cash-gold-or-property-where-uae-residents-are-holding-their-savings",
+  survey:
+    "https://me.peoplemattersglobal.com/amp/news/compensation-benefits/only-6percent-of-uae-workers-expect-workplace-pension-schemes-to-fund-their-retirement-50264",
+  photo: "https://unsplash.com/photos/city-with-high-rise-buildings-during-night-time-gd3Qa4i6USo",
+} as const;
+
 export const sectionIds = [
   "landing-hero",
   "your-month",

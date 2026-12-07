@@ -2,14 +2,9 @@ import { ArrowUpRight } from "@phosphor-icons/react/dist/csr/ArrowUpRight";
 import { List as Menu } from "@phosphor-icons/react/dist/csr/List";
 import { X } from "@phosphor-icons/react/dist/csr/X";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
-import { landingCopy, navigation, sectionIds, type LandingLocale } from "./copy";
+import { landingCopy, navigation, oppositeLanguage, sectionIds, type LandingLocale } from "./copy";
 
 const riskDismissal = "tr-uae-landing-risk-dismissed";
-
-export function oppositeLanguage(locale: LandingLocale, hash: string) {
-  const isSection = /^#[a-z][a-z\d-]*$/.test(hash);
-  return (locale === "en" ? "/ar" : "/") + (isSection ? hash : "");
-}
 
 export function LanguageSwitch({ locale }: { locale: LandingLocale }) {
   const other = locale === "ar" ? "en" : "ar";
@@ -28,7 +23,8 @@ export function LanguageSwitch({ locale }: { locale: LandingLocale }) {
     });
     event.currentTarget.href = oppositeLanguage(
       locale,
-      currentSection && currentSection !== "landing-hero" ? "#" + currentSection : location.hash,
+      location.hash ||
+        (currentSection && currentSection !== "landing-hero" ? "#" + currentSection : ""),
     );
   }
   return (

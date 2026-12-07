@@ -1,5 +1,19 @@
 import { initialPlan } from "@/data/app-demo";
+import { calculateFees, exampleFeeRates } from "@/data/scenarios";
 import { planTransferFee } from "@/state/payday-plan";
+
+export const receiptInvestment = 100_000;
+
+export function receiptAmounts() {
+  const amounts = calculateFees(receiptInvestment);
+  return {
+    order: amounts.plan,
+    conversion: amounts.conversion,
+    monthlyFund: amounts.fund,
+    annualFund: Math.round(receiptInvestment * exampleFeeRates.annualFund),
+    total: amounts.total,
+  };
+}
 
 export type RentCheques = 1 | 2 | 4 | 12;
 

@@ -2,10 +2,9 @@ import { Plus } from "@phosphor-icons/react/dist/csr/Plus";
 import { lazy, Suspense, useEffect, useState } from "react";
 import stone from "@/assets/landing/travertine.webp";
 import { CardFront } from "@/components/foundation/card-front";
-import { landingCopy, navigation, type LandingLocale } from "./copy";
+import { landingCopy, navigation, research, type LandingLocale } from "./copy";
 import { faqCopy } from "./faq-copy";
 import { AppLink, LanguageSwitch } from "./header";
-import { research } from "./problem";
 import { useVisible } from "./motion";
 import "./closing.css";
 

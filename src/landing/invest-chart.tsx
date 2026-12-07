@@ -2,7 +2,8 @@ import { useState } from "react";
 import { chartGeometry } from "@/lib/chart-geometry";
 import { pointIndex, priceSeries } from "@/lib/chart-series";
 import type { LandingLocale } from "./copy";
-import { landingAmount, LandingMoney } from "./money";
+import { landingAmount } from "./format";
+import { LandingMoney } from "./money";
 
 const points = priceSeries({
   seed: "ISAC",

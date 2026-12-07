@@ -7,6 +7,8 @@ import interDisplayFont from "@fontsource-variable/inter/files/inter-latin-wght-
 // Supply the public deployment origin for absolute URLs in pre-rendered metadata.
 const publicOrigin =
   (import.meta.env["VITE_PUBLIC_ORIGIN"] as string | undefined)?.replace(/\/$/, "") ?? "";
+const localSeoAudit =
+  import.meta.env.MODE === "landing-seo-audit" && /^http:\/\/127\.0\.0\.1:\d+$/.test(publicOrigin);
 const url = (path: string) => publicOrigin + path;
 
 export function landingHead(locale: LandingLocale) {
@@ -36,7 +38,8 @@ export function landingHead(locale: LandingLocale) {
     meta: [
       { title },
       { name: "description", content: description },
-      { name: "robots", content: "noindex, nofollow" }, // Flip at launch
+      // Flip at launch. The dedicated loopback audit build omits this directive.
+      ...(localSeoAudit ? [] : [{ name: "robots", content: "noindex, nofollow" }]),
       { property: "og:title", content: title },
       { property: "og:description", content: description },
       { property: "og:locale", content: locale === "ar" ? "ar_AE" : "en_AE" },

@@ -82,6 +82,7 @@ UAE CONVENTIONS
 - Give each locale a pre-rendered document, and carry the reader’s section fragment between them. Set the deployed origin before enabling indexing.
 - The public landing can use generated material, light and abstract plates under Prompt 6. Keep people, logos, text, devices and product screens out of generated artwork. Use credited, licensed photography for real places.
 - Keep account providers in the app route, share viewport observers, and cache the official glyph on content-heavy pages. Leave public app links usable before the landing becomes interactive.
+- For pre-rendered calculators, enable inputs when their handlers are ready so the shopper keeps the first edit. Preserve explicit URL fragments when switching languages.
 - Keep the official dirham vector physically before the Western digits in one left-to-right bidi isolate. Keep accounting exports available with the currency code.
 - Scope chart and control SVG sizing to their own artwork. A currency glyph inside a chart label or button needs to size against its digits.
 - Load IBM Plex Sans Arabic and the Arabic dictionary on selection. Test RTL swipe coordinates and CSS together, and keep navigation selectors independent of translated labels.

@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
-
-export const paydayTones = ["#151515", "#535b62", "#7d776d", "#8d9a8b", "#b2b2b2", "#d0d0d0"];
+import { planPartTones } from "@/data/app-demo";
 const darkTones = ["#fff", "#d9d4ce", "#c5bab3", "#ac9e99", "#938782", "#777"];
 
 export function PaydayChart({
@@ -16,7 +15,7 @@ export function PaydayChart({
   description: string;
   children: ReactNode;
 }) {
-  const tones = inverse ? darkTones : paydayTones;
+  const tones = inverse ? darkTones : planPartTones;
   let offset = 0;
   return (
     <>

@@ -7,7 +7,7 @@ import * as motion from "framer-motion/m";
 import { FaceDialog } from "@/components/layouts/app-device";
 import { Outcomes } from "@/components/foundation/outcomes";
 import { TrustRows } from "@/components/foundation/trust-rows";
-import { PaydayChart, paydayTones } from "@/components/foundation/payday-chart";
+import { PaydayChart } from "@/components/foundation/payday-chart";
 import {
   AmountText,
   Button,
@@ -27,6 +27,7 @@ import {
   initialPlan,
   planPartIds,
   planPartNames,
+  planPartTones,
   planPartWhy,
   type PlanPartId,
 } from "@/data/app-demo";
@@ -284,7 +285,7 @@ export function Proposal({
               leading={
                 <span
                   className="fs-pot-dot"
-                  style={{ background: paydayTones[planPartIds.indexOf(pot)] }}
+                  style={{ background: planPartTones[planPartIds.indexOf(pot)] }}
                   aria-hidden="true"
                 />
               }

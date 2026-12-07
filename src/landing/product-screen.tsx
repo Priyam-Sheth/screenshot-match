@@ -1,18 +1,6 @@
 import type { LandingLocale } from "./copy";
 import { PhoneFrame } from "./phone";
-
-const screens = import.meta.glob<string>("../assets/landing/screens/*.webp", {
-  eager: true,
-  query: "?url",
-  import: "default",
-});
-
-export function prefetchProductScreens(locale: LandingLocale, names: readonly string[]) {
-  for (const name of names) {
-    const url = screens[`../assets/landing/screens/arjun-${locale}-${name}.webp`];
-    if (url) new Image().src = url;
-  }
-}
+import { productPhoto } from "./product-photos";
 
 export function ProductScreen({
   locale,
@@ -28,10 +16,8 @@ export function ProductScreen({
   fallback?: string;
 }) {
   const image =
-    screens[`../assets/landing/screens/${story}-${locale}-${screen}.webp`] ??
-    (fallback
-      ? screens[`../assets/landing/screens/${story}-${locale}-${fallback}.webp`]
-      : undefined);
+    productPhoto(locale, screen, story) ??
+    (fallback ? productPhoto(locale, fallback, story) : undefined);
   if (!image) return null;
   return (
     <PhoneFrame>

@@ -113,6 +113,25 @@ The landing uses a cached mask backed by the official dirham vector, shares obse
 
 Both LCP results were 1.3 seconds. Total blocking time was 1,070 ms in English and 2,130 ms in Arabic. The 95 performance gate remained open.
 
+## Landing rebuild · Part 12
+
+TypeScript and ESLint with zero allowed warnings passed. Vitest passed 144 tests in 22 files. New coverage checks the calculator’s budget, impossible inputs, fee arithmetic, number formatting, fragment switching, FAQ semantics and reduced-motion heading.
+
+The static calculator now enables its input group after hydration. The first handoff check reproduced a missing early edit, and the revised build carried the entered values into both localized app entry points. The language link preserves a selected fragment even when the sticky header moves during the switch.
+
+Playwright checked all header anchors, the English-to-Arabic Fees link, keyboard FAQ activation and exclusive expansion, and the decoded QR destination `/app?lang=ar`. It also verified Escape and focus return in the Arabic menu, persistent risk dismissal, and reduced-motion entry to UAE PASS from both calculators. A cold landing loaded shared chart geometry and demo data without requesting the app route, store, presenter or chart library bundles. The first click reached the new app document in 1.945 seconds. The animation ran once in the session, and a returning Arabic demo account saw Face ID.
+
+The production build contains an H1 and all seven landing sections in each pre-rendered document. Playwright found no horizontal overflow at 320 CSS pixels and at 200% zoom in either language. The rendered copy scan found no banned terms and no sentences over 14 words. The brief’s exact English final heading has nine words. The currency audit limits `AED` to fee and legal context. The calculator, receipt, market values, calendar and research figures use labeled examples or linked sources.
+
+| Route and device | Baseline performance | Final performance | Accessibility | Best practices | SEO in indexing test | Final CLS |
+|---|---:|---:|---:|---:|---:|---:|
+| `/` mobile | 66 | 66 | 100 | 100 | 100 | 0 |
+| `/` desktop | 97 | 79 | 100 | 100 | 100 | 0.0071 |
+| `/ar` mobile | — | 71 | 100 | 100 | 100 | 0 |
+| `/ar` desktop | — | 97 | 100 | 100 | 100 | 0.00005 |
+
+The English baseline was rebuilt from `c36abda`. Accessibility, best practices and SEO were 100 on mobile and desktop. Baseline CLS was 0 on mobile and 0.058 on desktop. The Arabic route is new. Final production-style builds scored 54 for SEO with `noindex, nofollow` and a relative canonical origin. The separate loopback-only SEO test supplied an absolute origin and temporarily lifted the indexing hold. Both shipping routes retain the hold. The mobile performance gate of 95 remains open in both languages.
+
 ## Before and after
 
 Each cell links to the baseline and final screen at the same viewport.

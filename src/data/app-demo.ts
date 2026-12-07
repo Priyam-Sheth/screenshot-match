@@ -85,6 +85,7 @@ export const aedPrice = (asset: Asset) => asset.price * (asset.currency === "USD
 export const potIds = ["bills", "safety"] as const;
 export type SetAsideId = (typeof potIds)[number];
 export const planPartIds = ["bills", "family", "safety", "grow"] as const;
+export const planPartTones = ["#151515", "#535b62", "#7d776d", "#8d9a8b", "#b2b2b2", "#d0d0d0"];
 export type PlanPartId = (typeof planPartIds)[number];
 export type PlanParts = Record<PlanPartId, number>;
 export const planPartNames: Record<PlanPartId, string> = {

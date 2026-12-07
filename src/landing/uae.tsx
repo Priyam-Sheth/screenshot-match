@@ -24,6 +24,7 @@ const localized = {
     intro: "Made for how life and money work in the Emirates.",
     example: "Example · UAE app prototype",
     home: "The app’s Home screen",
+    languageTitle: "Arabic and the dirham",
     language: "The new dirham sign. Full Arabic, right to left.",
     showEnglish: "Show English",
     showArabic: "Show Arabic",
@@ -61,6 +62,7 @@ const localized = {
     intro: "صمّمناه ليناسب حياتك وطريقة إدارة أموالك في الإمارات.",
     example: "مثال · النموذج التوضيحي للإمارات",
     home: "الصفحة الرئيسية للتطبيق",
+    languageTitle: "العربية ورمز الدرهم",
     language: "رمز الدرهم الجديد. وعربية كاملة من اليمين إلى اليسار.",
     showEnglish: "اعرض الإنجليزية",
     showArabic: "اعرض العربية",
@@ -207,7 +209,8 @@ export function UAEFeatures({ locale }: { locale: LandingLocale }) {
                 <span className="landing-dirham-word">{locale === "en" ? "Dirham" : "الدرهم"}</span>
                 <LandingDirham />
               </p>
-              <h3>{copy.language}</h3>
+              <h3>{copy.languageTitle}</h3>
+              <p>{copy.language}</p>
               <button
                 type="button"
                 className="landing-mini-action"

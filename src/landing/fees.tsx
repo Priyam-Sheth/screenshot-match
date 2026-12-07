@@ -2,25 +2,12 @@ import { Fingerprint } from "@phosphor-icons/react/dist/csr/Fingerprint";
 import { Bank as Landmark } from "@phosphor-icons/react/dist/csr/Bank";
 import { ListChecks } from "@phosphor-icons/react/dist/csr/ListChecks";
 import { ShieldCheck } from "@phosphor-icons/react/dist/csr/ShieldCheck";
-import { calculateFees, exampleFeeRates } from "@/data/scenarios";
 import { transferFee } from "@/state/payday-plan";
 import { goldSpread } from "@/lib/gold";
 import type { LandingLocale } from "./copy";
 import { LandingMoney } from "./money";
+import { receiptAmounts, receiptInvestment } from "./plan-math";
 import "./fees.css";
-
-export const receiptInvestment = 100_000;
-
-export function receiptAmounts() {
-  const amounts = calculateFees(receiptInvestment);
-  return {
-    order: amounts.plan,
-    conversion: amounts.conversion,
-    monthlyFund: amounts.fund,
-    annualFund: Math.round(receiptInvestment * exampleFeeRates.annualFund),
-    total: amounts.total,
-  };
-}
 
 const icons = [Landmark, ShieldCheck, Fingerprint, ListChecks];
 export const cmaRegister = "https://uaecma.gov.ae/en/open-data/licensed-companies";

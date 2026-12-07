@@ -24,6 +24,7 @@ import { haptic } from "@/lib/haptics";
 import { translateText, useCopy, useLanguage } from "@/i18n/language";
 import { uaeTime } from "@/lib/uae-dates";
 import { DirhamDigits } from "./dirham";
+import { SuccessCheck } from "@/components/foundation/success-check";
 export { Stepper } from "@/components/foundation/primitives";
 export { Button } from "./button";
 export { Switch } from "./switch";
@@ -617,4 +618,4 @@ export function FaceGlyph({ done }: { done: boolean }) {
   return done ? <SuccessCheck /> : <UserFocus size={32} aria-hidden="true" />;
 }
 
-export { SuccessCheck } from "@/components/foundation/success-check";
+export { SuccessCheck };
