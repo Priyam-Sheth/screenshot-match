@@ -3,6 +3,7 @@ import { demoDates, monthSpending, type DemoDate } from "@/data/demo-month";
 import type { Story } from "@/data/scenarios";
 import { shiftDay } from "@/lib/uae-dates";
 import { nextBigPaymentDate } from "@/lib/big-payments";
+import { applyPaydayPlan, type Preapproval } from "./payday-plan";
 import type { Notification, Wallet } from "./store";
 
 export type CalendarHistory = {
@@ -84,17 +85,26 @@ function clearDuePayments(wallet: Wallet, day: string) {
   return next;
 }
 
-export function replayMonth(story: Story, wallet: Wallet, from: DemoDate, to: DemoDate): Wallet {
+type ReplayOptions = { preapproval: Preapproval | undefined; lowerSalary: boolean };
+export function replayMonth(
+  story: Story,
+  wallet: Wallet,
+  from: DemoDate,
+  to: DemoDate,
+  options: ReplayOptions,
+): Wallet {
   let next = wallet;
   const spending = monthSpending(story);
   for (let day = shiftDay(from, 1); day <= to; day = shiftDay(day, 1)) {
     if (day === demoDates.payday && !next.salaryPosted) {
-      const salary = salaryTransaction(story, day);
-      const notice: Notification = {
+      const expected = salaryTransaction(story, day);
+      const actual = expected.amount - (options.lowerSalary ? 60_000 : 0);
+      const salary = { ...expected, amount: actual };
+      let notice: Notification = {
         id: salary.id,
         title: "Salary landed",
         body: "Your December plan is ready.",
-        path: "/app/payday/proposal",
+        path: "/app/payday/preview",
         amount: salary.amount,
         time: [9, 41],
         read: false,
@@ -103,12 +113,46 @@ export function replayMonth(story: Story, wallet: Wallet, from: DemoDate, to: De
         ...next,
         cash: next.cash + salary.amount,
         salaryPosted: true,
+        receivedSalary: actual,
         history: [salary, ...next.history],
-        notifications: [notice, ...next.notifications],
       };
+      const signed = options.preapproval;
+      if (actual < expected.amount) {
+        next = { ...next, planHeld: true };
+        notice = {
+          ...notice,
+          title: "Your salary was {amount} lower than expected.",
+          body: "Your plan is on hold. Review it.",
+          amount: expected.amount - actual,
+        };
+      } else if (signed && !next.approved) {
+        const applied =
+          !next.paused &&
+          signed.amount === actual &&
+          applyPaydayPlan(story, next, day, signed.draft, signed.signedOn);
+        if (applied) {
+          next = applied;
+          notice = {
+            ...notice,
+            title: "Salary landed · December plan done",
+            body: "{amount} split as approved.",
+            path: "/app/payday/done",
+          };
+        } else {
+          next = { ...next, planHeld: true };
+          notice = { ...notice, body: "Your plan is on hold. Review it." };
+        }
+      }
+      next = { ...next, notifications: [notice, ...next.notifications] };
     }
     for (const transfer of next.transfers) {
-      if (transfer.arrived || !transfer.arrivalDate || transfer.arrivalDate > day) continue;
+      if (
+        transfer.arrived ||
+        !transfer.arrivalDate ||
+        transfer.arrivalDate > day ||
+        (day === demoDates.payday && transfer.id === next.planTransferId)
+      )
+        continue;
       next = {
         ...next,
         transfers: next.transfers.map((item) =>
@@ -180,6 +224,7 @@ export function materialiseDemoDate(
   target: DemoDate,
   calendar: CalendarHistory,
   seed: () => Wallet,
+  options: ReplayOptions,
 ) {
   if (calendar.current === target) return { wallet: active, calendar };
   const snapshots = { ...calendar.snapshots, [calendar.current]: active };
@@ -193,6 +238,7 @@ export function materialiseDemoDate(
     withCurrentPreferences(source, active),
     prior ?? demoDates.preview,
     target,
+    options,
   );
   return { wallet, calendar: { current: target, snapshots: { ...snapshots, [target]: wallet } } };
 }

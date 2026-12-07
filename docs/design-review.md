@@ -239,3 +239,18 @@ The bilingual review exercised the scheduled payments from setup through clearin
 | Pot after payment | 4 / 5 / 4 / 4 / 5 / 4 / 4 / 5 / 5 / 5 | 4 / 5 / 4 / 4 / 5 / 4 / 4 / 5 / 5 / 5 |
 
 After clearing, the pot shows the next payment without retaining the cleared amount in its balance. The record includes the original payee and date. [Rent clearing](qa/uae/cheque-en.webm) · [School fees clearing](qa/uae/cheque-ar.webm)
+
+## Made for the UAE · Part 7
+
+The preview review captured eight states in English and Arabic at all three sizes. A date change can keep the same route open, so the final layout resets that screen to the top and clears the previous day's approval message.
+
+| Screen or state | English | Arabic |
+|---|---:|---:|
+| Preview | 4 / 5 / 4 / 4 / 5 / 4 / 4 / 5 / 5 / 5 | 4 / 5 / 4 / 4 / 5 / 4 / 4 / 5 / 5 / 5 |
+| Scheduled approval | 4 / 5 / 4 / 4 / 5 / 4 / 4 / 5 / 5 / 5 | 4 / 5 / 4 / 4 / 5 / 4 / 4 / 5 / 5 / 5 |
+| Home with scheduled approval | 5 / 4 / 4 / 4 / 5 / 4 / 4 / 5 / 5 / 5 | 5 / 4 / 4 / 4 / 5 / 4 / 4 / 5 / 5 / 5 |
+| Payday execution | 4 / 5 / 4 / 4 / 5 / 4 / 4 / 5 / 5 / 5 | 4 / 5 / 4 / 4 / 5 / 4 / 4 / 5 / 5 / 5 |
+| Cancelled schedule | 4 / 4 / 4 / 4 / 5 / 5 / 4 / 5 / 5 / 5 | 4 / 4 / 4 / 4 / 5 / 5 / 4 / 5 / 5 / 5 |
+| Advanced controls | 4 / 4 / 4 / 4 / 4 / 5 / 4 / 4 / 5 / 5 | 4 / 4 / 4 / 4 / 4 / 5 / 4 / 4 / 5 / 5 |
+| Salary hold | 4 / 5 / 4 / 4 / 5 / 4 / 4 / 5 / 5 / 5 | 4 / 5 / 4 / 4 / 5 / 4 / 4 / 5 / 5 / 5 |
+| Revised plan approved | 4 / 5 / 4 / 4 / 5 / 4 / 4 / 5 / 5 / 5 | 4 / 5 / 4 / 4 / 5 / 4 / 4 / 5 / 5 / 5 |

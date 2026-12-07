@@ -4,7 +4,16 @@ import type { UaePassVerification } from "@/data/uae-identity";
 import { transferDates } from "@/lib/uae-dates";
 import { demoDates, demoMoments, type DemoDate } from "@/data/demo-month";
 import { initialCalendar, materialiseDemoDate, rememberDemoDate } from "./demo-replay";
-import { allocateBigPayments, seedBigPayments, type BigPayment } from "@/lib/big-payments";
+import { seedBigPayments, type BigPayment } from "@/lib/big-payments";
+import {
+  applyPaydayPlan,
+  fitPlanToSalary,
+  planRemainder,
+  planWithinLimits,
+  salaryFor,
+  transferFee,
+  type Preapproval,
+} from "./payday-plan";
 import { createJSONStorage, persist } from "zustand/middleware";
 import {
   aedPrice,
@@ -14,7 +23,6 @@ import {
   demoRecipients,
   initialPlan,
   potIds,
-  planPartIds,
   type Asset,
   type Recipient,
   type PlanPartId,
@@ -84,6 +92,10 @@ export type Wallet = {
   skipped: boolean;
   connected: boolean;
   salaryPosted: boolean;
+  receivedSalary?: number;
+  approvedOn?: string;
+  appliedOn?: string;
+  planHeld?: boolean;
   planTransferId: string | null;
   managed: Managed | null;
   limits: Limits;
@@ -104,13 +116,7 @@ export const setAsideValue = (wallet: Wallet) =>
   potsValue(wallet.pots) + wallet.bigPayments.reduce((sum, payment) => sum + payment.balance, 0);
 export const walletTotal = (wallet: Wallet) =>
   wallet.cash + holdingsValue(wallet) + setAsideValue(wallet);
-export const transferFee = 827;
-export const planTransferFee = (draft: PlanParts) => (draft.family > 0 ? transferFee : 0);
-const planAllocations = (draft: PlanParts) =>
-  planPartIds.reduce((sum, part) => sum + draft[part], 0);
-export const planCost = (draft: PlanParts) => planAllocations(draft) + planTransferFee(draft);
-export const planRemainder = (story: Story, wallet: Wallet) =>
-  scenarios[story].salary - planAllocations(wallet.draft);
+export { transferFee, planCost, planRemainder, planTransferFee, salaryFor } from "./payday-plan";
 export const orderValue = stockValue;
 
 export function orderQuote(
@@ -213,9 +219,9 @@ function seedWallet(story: Story): Wallet {
     notifications: [
       {
         id: "plan-ready",
-        title: "Plan ready",
-        body: "Review your December payday plan.",
-        path: "/app/payday/proposal",
+        title: "Your December plan is ready.",
+        body: "Salary expected Mon 28 Dec. Review it calmly before it lands.",
+        path: "/app/payday/preview",
         read: false,
       },
       {
@@ -281,6 +287,8 @@ const fresh = () => ({
   wallets: { arjun: seedWallet("arjun"), farah: seedWallet("farah") },
   demoNow: demoDates.preview as DemoDate,
   calendar: initialCalendar(),
+  preapprovals: {} as Partial<Record<Story, Preapproval>>,
+  lowerSalary: { arjun: false, farah: false },
   reduceMotion: false,
   reduceTransparency: false,
   hiddenAmounts: false,
@@ -315,6 +323,9 @@ type AppStore = Snapshot & {
   dismissBanner: () => void;
   jumpToPayday: () => void;
   setDemoDate: (day: DemoDate) => void;
+  setLowerSalary: (lower: boolean) => void;
+  preapprovePlan: () => boolean;
+  cancelPreapproval: () => void;
   saveBigPayment: (payment: BigPayment) => boolean;
   moveBigPayment: (id: string, amount: number, fromCash: boolean) => boolean;
   updateWallet: (patch: Partial<Wallet>) => void;
@@ -465,6 +476,7 @@ export const useAppStore = create<AppStore>()(
           day,
           state.calendar[story],
           () => seedWallet(story),
+          { preapproval: state.preapprovals[story], lowerSalary: state.lowerSalary[story] },
         );
         const latest = wallet.notifications[0];
         set({
@@ -490,7 +502,56 @@ export const useAppStore = create<AppStore>()(
         dismissBanner: () => set({ banner: null }),
         jumpToPayday: () => showMoment(get().story, demoDates.payday),
         setDemoDate: (day) => showMoment(get().story, day),
+        setLowerSalary: (lower) => {
+          const state = get();
+          if (state.demoNow >= demoDates.payday) return;
+          set({
+            lowerSalary: { ...state.lowerSalary, [state.story]: lower },
+            calendar: {
+              ...state.calendar,
+              [state.story]: rememberDemoDate(state.calendar[state.story], active(), true),
+            },
+          });
+        },
+        preapprovePlan: () => {
+          const state = get();
+          const wallet = active();
+          const amount = scenarios[state.story].salary;
+          if (
+            state.demoNow >= demoDates.payday ||
+            wallet.approved ||
+            wallet.paused ||
+            state.preapprovals[state.story] ||
+            !planWithinLimits(wallet, wallet.draft, amount)
+          )
+            return false;
+          set({
+            preapprovals: {
+              ...state.preapprovals,
+              [state.story]: { draft: { ...wallet.draft }, amount, signedOn: state.demoNow },
+            },
+            calendar: {
+              ...state.calendar,
+              [state.story]: rememberDemoDate(state.calendar[state.story], wallet, true),
+            },
+          });
+          return true;
+        },
+        cancelPreapproval: () => {
+          const state = get();
+          if (state.demoNow >= demoDates.payday) return;
+          const preapprovals = { ...state.preapprovals };
+          delete preapprovals[state.story];
+          set({
+            preapprovals,
+            calendar: {
+              ...state.calendar,
+              [state.story]: rememberDemoDate(state.calendar[state.story], active(), true),
+            },
+          });
+        },
         saveBigPayment: (payment) => {
+          if (get().preapprovals[get().story] && get().demoNow < demoDates.payday) return false;
           const wallet = active();
           const previous = wallet.bigPayments.find(({ id }) => id === payment.id);
           const share = (entry?: BigPayment) => (entry && !entry.paused ? entry.monthly : 0);
@@ -569,7 +630,11 @@ export const useAppStore = create<AppStore>()(
         updatePart: (part, amount) => {
           if (!moneyIsValid(amount)) return;
           const wallet = active();
-          if (wallet.approved) return;
+          if (
+            wallet.approved ||
+            (get().preapprovals[get().story] && get().demoNow < demoDates.payday)
+          )
+            return;
           const story = get().story;
           const cap = planRemainder(story, wallet) + wallet.draft[part];
           const floor =
@@ -621,75 +686,13 @@ export const useAppStore = create<AppStore>()(
         },
         approvePlan: () => {
           const wallet = active();
-          const story = get().story;
-          const total = planCost(wallet.draft);
-          if (
-            wallet.approved ||
-            wallet.draft.grow > wallet.limits.adviserAbove ||
-            planAllocations(wallet.draft) > scenarios[story].salary ||
-            wallet.cash < total
-          )
-            return false;
-          const sendAmount = wallet.draft.family;
-          const recipient = wallet.recipients[0];
-          if (sendAmount && !recipient) return false;
-          const pots = { ...wallet.pots };
-          const history = [...wallet.history];
-          const transfers = [...wallet.transfers];
-          const big = allocateBigPayments(wallet.bigPayments, wallet.draft.bills);
-          for (const payment of big.payments) {
-            const amount = big.funding[payment.id];
-            if (amount)
-              history.unshift({
-                ...row(payment.name, amount, "Set aside", "Pots"),
-                paymentPot: payment.id,
-              });
-          }
-          for (const pot of potIds) {
-            const amount = pot === "bills" ? big.remaining : wallet.draft[pot];
-            pots[pot] += amount;
-            if (amount)
-              history.unshift({ ...row("December payday", amount, "Set aside", "Pots"), pot });
-          }
-          const grow = wallet.draft.grow;
-          if (grow) history.unshift(row("Grow contribution", -grow, "Managed portfolio", "Orders"));
-          let planTransferId: string | null = null;
-          if (sendAmount && recipient) {
-            const { transfer, transaction } = prepareTransfer(
-              recipient,
-              sendAmount,
-              currencyRates[recipient.currency],
-              false,
-              false,
-            );
-            transfers.unshift(transfer);
-            history.unshift(transaction);
-            planTransferId = transfer.id;
-          }
-          replace(
-            {
-              ...wallet,
-              history,
-              pots,
-              bigPayments: big.payments,
-              transfers,
-              managed:
-                wallet.managed ??
-                (grow ? { risk: "Balanced", halal: wallet.halal === "yes" } : null),
-              managedBalance: wallet.managedBalance + grow,
-              planTransferId,
-              approved: true,
-              skipped: false,
-              recipients:
-                recipient && sendAmount
-                  ? wallet.recipients.map((item) =>
-                      item.id === recipient.id ? { ...item, last: sendAmount } : item,
-                    )
-                  : wallet.recipients,
-              cash: wallet.cash - total,
-            },
-            revision(),
-          );
+          const { story, demoNow } = get();
+          const draft = wallet.planHeld
+            ? fitPlanToSalary(wallet.draft, salaryFor(story, wallet))
+            : wallet.draft;
+          const applied = applyPaydayPlan(story, wallet, demoNow, draft, demoNow);
+          if (!applied) return false;
+          replace(applied, revision());
           return true;
         },
         placeOrder: (ticker, side, amount, entry) => {
@@ -842,6 +845,8 @@ export const useAppStore = create<AppStore>()(
         wallets,
         demoNow,
         calendar,
+        preapprovals,
+        lowerSalary,
         reduceMotion,
         reduceTransparency,
         hiddenAmounts,
@@ -854,6 +859,8 @@ export const useAppStore = create<AppStore>()(
         wallets,
         demoNow,
         calendar,
+        preapprovals,
+        lowerSalary,
         reduceMotion,
         reduceTransparency,
         hiddenAmounts,

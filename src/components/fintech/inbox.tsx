@@ -2,7 +2,7 @@ import { useCopy, useLanguage } from "@/i18n/language";
 import { uaeTime } from "@/lib/uae-dates";
 import { Bell } from "@phosphor-icons/react/dist/csr/Bell";
 import { Check } from "@phosphor-icons/react/dist/csr/Check";
-import { AmountText, Group, IconButton, ListRow, NavBar } from "@/components/ui/app-kit";
+import { Group, IconButton, ListRow, NavBar, NotificationCopy } from "@/components/ui/app-kit";
 import { useAppStore, useWallet } from "@/state/store";
 
 export function Inbox() {
@@ -18,25 +18,23 @@ export function Inbox() {
           <ListRow
             key={item.id}
             title={
-              item.amount === undefined ? (
-                item.title
-              ) : (
-                <>
-                  {t(item.title)} · <AmountText value={item.amount} />
-                </>
-              )
+              <NotificationCopy
+                message={item.title}
+                amount={item.body.includes("{amount}") ? undefined : item.amount}
+                values={item.data}
+              />
             }
             subtitle={
               <>
-                {item.body.startsWith("Paid out to ") && item.body.endsWith(".")
-                  ? t("Paid out to {name}.", { name: t(item.body.slice(12, -1)) })
-                  : t(
-                      item.body,
-                      item.data &&
-                        Object.fromEntries(
-                          Object.entries(item.data).map(([field, value]) => [field, t(value)]),
-                        ),
-                    )}
+                {item.body.startsWith("Paid out to ") && item.body.endsWith(".") ? (
+                  t("Paid out to {name}.", { name: t(item.body.slice(12, -1)) })
+                ) : (
+                  <NotificationCopy
+                    message={item.body}
+                    amount={item.body.includes("{amount}") ? item.amount : undefined}
+                    values={item.data}
+                  />
+                )}
                 {" · "}
                 <bdi>{uaeTime(...(item.time ?? [14, 41]), language)}</bdi>
               </>

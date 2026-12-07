@@ -367,6 +367,31 @@ export function NavBar({
     </>
   );
 }
+export function NotificationCopy({
+  message,
+  amount,
+  values,
+}: {
+  message: string;
+  amount?: number | undefined;
+  values?: Readonly<Record<string, string>> | undefined;
+}) {
+  const t = useCopy();
+  const translated =
+    values && Object.fromEntries(Object.entries(values).map(([field, value]) => [field, t(value)]));
+  if (amount === undefined) return t(message, translated);
+  const marker = "\u0000";
+  const [before, after] = t(message, { ...translated, amount: marker }).split(marker);
+  return (
+    <>
+      {before}
+      {after === undefined ? " · " : ""}
+      <AmountText value={amount} />
+      {after}
+    </>
+  );
+}
+
 export function Banner({
   title,
   body,
@@ -394,15 +419,19 @@ export function Banner({
           <small>{time ? uaeTime(...time, language) : t("now")}</small>
         </span>
         <strong>
-          {t(title)}
-          {amount !== undefined && (
-            <>
-              {" "}
-              · <AmountText value={amount} />
-            </>
-          )}
+          <NotificationCopy
+            message={title}
+            amount={body.includes("{amount}") ? undefined : amount}
+            values={data}
+          />
         </strong>
-        <span>{t(body, data)}</span>
+        <span>
+          <NotificationCopy
+            message={body}
+            amount={body.includes("{amount}") ? amount : undefined}
+            values={data}
+          />
+        </span>
       </Link>
       {onDismiss && (
         <IconButton label="Dismiss notification" onClick={onDismiss}>

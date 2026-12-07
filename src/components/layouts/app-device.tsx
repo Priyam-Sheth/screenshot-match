@@ -219,6 +219,7 @@ function DemoOptions({ onAction }: { onAction?: () => void }) {
   const language = useLanguage();
   const story = useAppStore((state) => state.story);
   const demoNow = useAppStore((state) => state.demoNow);
+  const lowerSalary = useAppStore((state) => state.lowerSalary[state.story]);
   const reducedMotion = useAppStore((state) => state.reduceMotion);
   const reducedTransparency = useAppStore((state) => state.reduceTransparency);
   const setPreferences = useAppStore((state) => state.setPreferences);
@@ -274,7 +275,19 @@ function DemoOptions({ onAction }: { onAction?: () => void }) {
                 onClick={() =>
                   action(() => {
                     useAppStore.getState().setDemoDate(day);
-                    void navigate({ to: day <= demoDates.payday ? "/app/payday" : "/app/home" });
+                    const wallet = useAppStore.getState().wallets[story];
+                    void navigate({
+                      to:
+                        day === demoDates.preview
+                          ? "/app/payday/preview"
+                          : day === demoDates.payday
+                            ? wallet.approved
+                              ? "/app/payday/done"
+                              : wallet.planHeld
+                                ? "/app/payday/preview"
+                                : "/app/payday"
+                            : "/app/home",
+                    });
                   })
                 }
               >
@@ -294,6 +307,17 @@ function DemoOptions({ onAction }: { onAction?: () => void }) {
       >
         {t("Simulate transfer arrival")}
       </Button>
+      <details className="fs-disclosure">
+        <summary>{t("Advanced")}</summary>
+        <label className="fs-control-switch">
+          <span>{t("Salary arrives lower")}</span>
+          <Switch
+            checked={lowerSalary}
+            disabled={demoNow >= demoDates.payday}
+            onCheckedChange={(lower) => useAppStore.getState().setLowerSalary(lower)}
+          />
+        </label>
+      </details>
       <label className="fs-control-switch">
         <span>{t("Reduce motion")}</span>
         <Switch

@@ -1,4 +1,4 @@
-import { useCopy } from "@/i18n/language";
+import { useCopy, useLanguage } from "@/i18n/language";
 import { useCallback, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowDownLeft } from "@phosphor-icons/react/dist/csr/ArrowDownLeft";
@@ -24,18 +24,22 @@ import { potIds, potWhy, profiles, type SetAsideId } from "@/data/app-demo";
 import { potNames, scenarios } from "@/data/scenarios";
 import { holdingsValue, setAsideValue, useAppStore, useWallet, walletTotal } from "@/state/store";
 import { demoDates } from "@/data/demo-month";
+import { gregorianDate } from "@/lib/uae-dates";
 import { AccountChart } from "./chart";
 import { Action, DetailLine, Empty, Screen, TransactionRow } from "./shared";
 
 export function Home() {
   const t = useCopy();
+  const language = useLanguage();
   const story = useAppStore((state) => state.story);
   const demoNow = useAppStore((state) => state.demoNow);
+  const signed = useAppStore((state) => state.preapprovals[state.story]);
   const hidden = useAppStore((state) => state.hiddenAmounts);
   const reduced = useAppStore((state) => state.reduceMotion);
   const systemReduced = useReducedMotion();
   const hide = useAppStore((state) => state.setPreferences);
   const wallet = useWallet();
+  const queued = demoNow < demoDates.payday && Boolean(signed);
   const total = walletTotal(wallet);
   const daysUntilPayday = (Date.parse(demoDates.payday) - Date.parse(demoNow)) / 86_400_000;
   const [live, setLive] = useState<{ source: number; value: number }>();
@@ -161,23 +165,37 @@ export function Home() {
           title={
             wallet.approved
               ? "December plan approved"
-              : wallet.salaryPosted
-                ? "Salary is available to spend"
-                : t("Payday in {days} days", { days: Math.max(0, daysUntilPayday) })
+              : wallet.planHeld
+                ? "Plan on hold"
+                : queued
+                  ? t("Approved · runs {date}", {
+                      date: gregorianDate(demoDates.payday, language, {
+                        weekday: "short",
+                        year: undefined,
+                      }),
+                    })
+                  : wallet.salaryPosted
+                    ? "Salary is available to spend"
+                    : t("Payday in {days} days", { days: Math.max(0, daysUntilPayday) })
           }
           subtitle={
             wallet.approved ? (
               <>
                 <AmountText value={scenarios[story].salary} /> {t("split")}
               </>
+            ) : queued ? (
+              "Nothing moves until your salary arrives."
             ) : wallet.salaryPosted ? (
               "Your plan is waiting for approval"
             ) : (
               "Plan ready to review"
             )
           }
-          to="/app/payday/proposal"
+          to={wallet.approved ? "/app/payday/done" : "/app/payday/preview"}
         />
+        {queued && (
+          <ListRow title="Cancel" onClick={() => useAppStore.getState().cancelPreapproval()} />
+        )}
       </Group>
       <Group title="Recent">
         {wallet.history

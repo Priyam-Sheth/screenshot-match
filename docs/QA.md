@@ -207,6 +207,7 @@ Playwright checked the Friday scheduled transfer estimate in English and Arabic,
 - [x] A replayable month with an explicit demo clock. Open Prototype controls or tap Demo on a phone.
 - [x] Rent cheques, term school fees and other scheduled commitments. Open Payday → Big payments, or open a pot from Home.
 - [x] Eid budgeting with a moon-sighting caveat and a neutral purpose. Open Big payments → Add a big payment → Eid and family celebrations.
+- [x] One approval before WPS salary arrives. Open Preview, approve, and choose Payday. Use Prototype controls → Advanced → Salary arrives lower to see the hold.
 
 ## Demo dates
 
@@ -226,3 +227,9 @@ Part 5 verified forward and backward jumps for both personas in both languages o
 `/app/payday/big-payments` lists the pots. `/app/payday/big-payments/$payment` opens the timeline, payment history and actions. `/app/payday/big-payments/add` opens the four-step setup and supports `kind=eid` and an edit query. The payday proposal expands its Bills allocation into the actual pot shares.
 
 Arjun starts with 9,000.00 dirhams in Rent, funds the remaining 4,500.00 on approval and clears the 13,500.00 cheque on 15 Jan. Farah starts with 21,000.00 in School fees, funds the remaining 7,000.00 and clears 28,000.00 on 4 Jan. The recordings show an approved split, each clearance, and the transaction's source pot. Unfunded pots retain their balance and show the shortfall. [Arjun cheque](qa/uae/cheque-en.webm) · [Farah school fees](qa/uae/cheque-ar.webm)
+
+## Payday preview and pre-approval
+
+The Preview date opens `/app/payday/preview`. Hold to approve and confirm with Face ID. The Home row shows the scheduled date and the cancel action while the balance stays the same. The Payday date posts the salary, applies the signed split once and opens `/app/payday/done`.
+
+The lower-salary option is available before payday. It reduces the simulated credit by 600.00 dirhams, leaves the original approval on hold, protects rent and school fees, and requires fresh approval of the revised split. Both personas and both languages passed the UI flows at all three viewport sizes. Vitest also checked cancellation, idempotent execution, and the order in which the revised split reduces Spend and Grow. [English payday recording](qa/uae/payday-en.webm) · [Arabic payday recording](qa/uae/payday-ar.webm)

@@ -29,6 +29,7 @@ describe("Full app journeys", () => {
     expect(app().locked).toBe(true);
     app().setLocked(false);
     expect(app().locked).toBe(false);
+    app().jumpToPayday();
     const before = balance();
     const previousCash = wallet().cash;
     const previousGrow = wallet().managedBalance;
@@ -163,14 +164,17 @@ describe("Accounting and amount presentation", () => {
 
   it("keeps the adviser threshold for Grow out of other user-approved parts", () => {
     app().setStory("farah");
+    app().jumpToPayday();
     expect(wallet().draft.bills).toBeGreaterThan(wallet().limits.adviserAbove);
     expect(app().approvePlan()).toBe(true);
     app().reset();
+    app().jumpToPayday();
     app().updateWallet({ limits: { ...wallet().limits, adviserAbove: 10000 } });
     expect(app().approvePlan()).toBe(false);
   });
 
   it("does not reserve a fee or create a transfer for a zero Family part", () => {
+    app().jumpToPayday();
     const before = balance();
     const transfers = wallet().transfers.length;
     app().updatePart("family", 0);
@@ -181,6 +185,7 @@ describe("Accounting and amount presentation", () => {
   });
 
   it("leaves cash and investments untouched when there is no saved recipient", () => {
+    app().jumpToPayday();
     app().updateWallet({ recipients: [] });
     const before = structuredClone(wallet());
     expect(app().approvePlan()).toBe(false);

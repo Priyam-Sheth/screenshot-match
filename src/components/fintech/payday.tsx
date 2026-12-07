@@ -30,18 +30,27 @@ import {
   type PlanPartId,
 } from "@/data/app-demo";
 import { calculateFees, fundFor, scenarios, type HalalChoice, type Story } from "@/data/scenarios";
-import { planCost, planRemainder, transferFee, useAppStore, useWallet } from "@/state/store";
+import {
+  planCost,
+  planRemainder,
+  salaryFor,
+  transferFee,
+  useAppStore,
+  useWallet,
+} from "@/state/store";
 import { Action, DetailLine, DualDate, RecipientFlag, Screen } from "./shared";
 import { AmountSlider } from "./amount-slider";
 import { gregorianDate, hijriDate } from "@/lib/uae-dates";
 import { BrandLogo } from "./brand-logo";
 import { PaymentStatus } from "./big-payment-status";
 import { allocateBigPayments } from "@/lib/big-payments";
+import { demoDates } from "@/data/demo-month";
+import { fitPlanToSalary } from "@/state/payday-plan";
 
 const partTones = ["#151515", "#535b62", "#7d776d", "#8d9a8b", "#b2b2b2", "#d0d0d0"];
 const ringLabels = [...planPartIds.map((part) => planPartNames[part]), "Spend"];
 const paidDates = ["2026-11-28", "2026-10-28", "2026-09-28"] as const;
-function PaydayRing({
+export function PaydayRing({
   title,
   salary,
   values,
@@ -108,26 +117,33 @@ export function Payday() {
   const language = useLanguage();
   const wallet = useWallet();
   const story = useAppStore((state) => state.story);
+  const salary = salaryFor(story, wallet);
   return (
     <Screen title="Payday">
       <PaydayRing
         title="Salary"
-        salary={scenarios[story].salary}
+        salary={salary}
         values={[...planPartIds.map((part) => wallet.draft[part]), planRemainder(story, wallet)]}
       />
       <Group title="December">
         <ListRow
-          title={wallet.approved ? "December plan approved" : "Plan ready"}
+          title={
+            wallet.approved
+              ? "December plan approved"
+              : wallet.planHeld
+                ? "Plan on hold"
+                : "Plan ready"
+          }
           subtitle={wallet.skipped ? "January skipped" : gregorianDate("2026-12-28", language)}
-          trailing={<AmountText value={scenarios[story].salary} />}
-          to="/app/payday/proposal"
+          trailing={<AmountText value={salary} />}
+          to={wallet.approved ? "/app/payday/done" : "/app/payday/preview"}
         />
         {story === "farah" && !wallet.connected && (
           <ListRow title="Connect salary account" to="/app/farah/connect" />
         )}
         {story === "arjun" && <ListRow title="Set up your starter plan" to="/app/arjun/trust" />}
       </Group>
-      {!wallet.approved && <Action to="/app/payday/proposal">{t("Review plan")}</Action>}
+      {!wallet.approved && <Action to="/app/payday/preview">{t("Review plan")}</Action>}
       <Group>
         <ListRow title="Big payments" to="/app/payday/big-payments" />
       </Group>
@@ -147,7 +163,15 @@ export function Payday() {
     </Screen>
   );
 }
-function PlanFees({ grow, send }: { grow: number; send: boolean }) {
+export function PlanFees({
+  grow,
+  send,
+  early = false,
+}: {
+  grow: number;
+  send: boolean;
+  early?: boolean;
+}) {
   const fees = calculateFees(grow);
   return (
     <dl className="fs-block">
@@ -162,7 +186,7 @@ function PlanFees({ grow, send }: { grow: number; send: boolean }) {
           <AmountText value={transferFee} />
         </DetailLine>
       )}
-      <DetailLine label="Total paid at approval">
+      <DetailLine label={early ? "Total charged on payday" : "Total paid at approval"}>
         <strong>
           <AmountText value={send ? transferFee : 0} />
         </strong>
@@ -179,19 +203,22 @@ export function Proposal({
   const story = useAppStore((state) => state.story);
   const wallet = useWallet();
   const demoNow = useAppStore((state) => state.demoNow);
-  const scenario = scenarios[story];
-  const remainder = planRemainder(story, wallet);
-  const send = wallet.draft.family;
+  const signed = useAppStore((state) => state.preapprovals[state.story]);
+  const salary = salaryFor(story, wallet);
+  const draft = wallet.planHeld ? fitPlanToSalary(wallet.draft, salary) : wallet.draft;
+  const remainder = planRemainder(story, { ...wallet, draft });
+  const send = draft.family;
   const planTransfer = wallet.transfers.find((transfer) => transfer.id === wallet.planTransferId);
   const recipient = planTransfer?.recipient ?? wallet.recipients[0];
   const [edit, setEdit] = useState<PlanPartId | null>(null);
   const [face, setFace] = useState(false);
   const [error, setError] = useState("");
   const navigate = useNavigate();
-  const values = [...planPartIds.map((id) => wallet.draft[id]), remainder];
-  const allocation = allocateBigPayments(wallet.bigPayments, wallet.draft.bills);
-  const limit = wallet.draft.grow > wallet.limits.adviserAbove;
-  const insufficient = wallet.cash < planCost(wallet.draft);
+  const values = [...planPartIds.map((id) => draft[id]), remainder];
+  const allocation = allocateBigPayments(wallet.bigPayments, draft.bills);
+  const limit = draft.grow > wallet.limits.adviserAbove;
+  const early = demoNow < demoDates.payday;
+  const insufficient = !early && wallet.cash < planCost(draft);
   const open = view === "proposal";
   const review = view === "review";
   const trial = view === "trial";
@@ -208,9 +235,10 @@ export function Proposal({
     "Your payday plan"
   );
   const target = () => {
-    if (useAppStore.getState().approvePlan()) {
+    const app = useAppStore.getState();
+    if (early ? app.preapprovePlan() : app.approvePlan()) {
       setFace(false);
-      void navigate({ to: "/app/payday/done" });
+      void navigate({ to: early ? "/app/payday/preview" : "/app/payday/done" });
     } else {
       setFace(false);
       setError("The plan was not approved. Review the cash balance and limits.");
@@ -219,11 +247,7 @@ export function Proposal({
   return (
     <Screen title={heading} back={open ? "/app/payday" : "/app/payday/proposal"}>
       {approved && <SuccessCheck />}
-      <PaydayRing
-        title={approved ? "Approved" : "Salary"}
-        salary={scenario.salary}
-        values={values}
-      />
+      <PaydayRing title={approved ? "Approved" : "Salary"} salary={salary} values={values} />
       <Group>
         {planPartIds.map((pot) => (
           <ListRow
@@ -232,11 +256,11 @@ export function Proposal({
             subtitle={
               pot === "grow" && wallet.managed
                 ? t("Grow · {risk} portfolio", { risk: t(wallet.managed.risk) })
-                : pot === "grow" && !wallet.draft.grow
+                : pot === "grow" && !draft.grow
                   ? "Keep as cash"
                   : planPartWhy[pot]
             }
-            trailing={<AmountText value={wallet.draft[pot]} roll />}
+            trailing={<AmountText value={draft[pot]} roll />}
             leading={
               <span
                 className="fs-pot-dot"
@@ -244,8 +268,8 @@ export function Proposal({
                 aria-hidden="true"
               />
             }
-            onClick={open && !approved ? () => setEdit(pot) : undefined}
-            arrow={open && !approved}
+            onClick={open && !approved && !(early && signed) ? () => setEdit(pot) : undefined}
+            arrow={open && !approved && !(early && signed)}
           />
         ))}
         <ListRow title="Spend" trailing={<AmountText value={remainder} roll />} />
@@ -310,7 +334,7 @@ export function Proposal({
       )}
       {review && !approved && (
         <>
-          <PlanFees grow={wallet.draft.grow} send={send > 0} />
+          <PlanFees grow={draft.grow} send={send > 0} />
           <p className={limit ? "fs-error" : "fs-muted"}>
             {t(limit ? "Above your limits: this goes to your adviser" : "Within your limits")}
           </p>
@@ -331,9 +355,21 @@ export function Proposal({
             </p>
           )}
           <HoldToConfirm
-            label="Approve plan"
+            label={
+              early
+                ? "Approve now · runs when salary lands"
+                : wallet.planHeld
+                  ? "Approve revised plan"
+                  : "Approve plan"
+            }
             onConfirm={() => setFace(true)}
-            disabled={limit || insufficient || remainder < 0 || (send > 0 && !recipient)}
+            disabled={
+              limit ||
+              insufficient ||
+              remainder < 0 ||
+              (send > 0 && !recipient) ||
+              (early && Boolean(signed))
+            }
           />
           {face && <FaceDialog onCancel={() => setFace(false)} onConfirm={target} />}
         </>
