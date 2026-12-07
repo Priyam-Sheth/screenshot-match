@@ -110,6 +110,22 @@ Apple’s product transitions preserve the device as a visual reference. The ope
 
 The review kept the source-backed estimates and full first paint while trimming browser work. The initial interaction opened a race between static fields and React. The final calculator lets the first edit happen after the controls are ready, and the language link keeps an explicitly selected section. The dirham tile now makes its short heading and explanatory caption separate.
 
+## Landing rebuild · Final section scores
+
+The seven rows summarize the bilingual Part 12 captures. Scores are internal judgments on a 1–5 scale. The speed score reflects the unresolved mobile performance gate. See the [final Lighthouse results](QA.md#landing-rebuild--part-12) for measured values.
+
+| Section | Clarity | Wow | Type | Rhythm | Motion | UAE | Honesty | Images | Access | Speed | Reference comparison and change |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| Hero and header | 5 | 4 | 4 | 4 | 4 | 4 | 5 | 4 | 5 | 3 | Apple puts copy and product in the same viewport. The dedicated phone column keeps the full headline visible on desktop. Linear pairs its main claim with a short supporting sentence and product views. Here, the masked motion leaves the accessible heading intact. |
+| Problem and calculator | 5 | 4 | 4 | 4 | 4 | 5 | 5 | 4 | 4 | 3 | Wise keeps the quote close to the inputs. The desktop calculator mirrors that proximity, and numeric fields and step buttons accompany the sliders. |
+| Payday story | 5 | 4 | 4 | 4 | 4 | 5 | 5 | 4 | 4 | 3 | Apple maintains the same device position during its chapter changes. This story warms the five frames before switching the pinned image and gives each chapter its own frame on mobile. |
+| UAE feature tiles | 5 | 4 | 4 | 4 | 4 | 5 | 5 | 4 | 4 | 3 | Revolut varies the space each feature receives. The wide language tile leads, with compact quote and identity cards beside the calendar. |
+| Investing and cards | 4 | 5 | 4 | 4 | 4 | 4 | 5 | 5 | 4 | 3 | Apple Card gives materials room to read. The three finishes use app card faces. Trade Republic’s chart treatment informs the shared price curve and readable scrub position. |
+| Fees and trust | 5 | 4 | 4 | 4 | 4 | 5 | 5 | — | 5 | 3 | Wise presents the fee next to the transfer quote. The sample receipt separates conversion and the monthly fund cost and shows the annual fund cost underneath. Stripe groups distinct services under short headings. The landing groups the receipt and trust terms under separate labels. |
+| FAQ and final call | 5 | 4 | 4 | 4 | 4 | 4 | 5 | 4 | 5 | 3 | Apple Card pairs the last invitation with a single product view. The final call uses the card face over travertine, with a fixed QR and an equivalent text link. |
+
+The final browser pass loaded Wise, Stripe and Linear after the first attempts timed out, and refreshed Apple’s iPhone page. The earlier pass reached Apple Card and Revolut’s security page. Trade Republic returned its risk banner and a regional error page, so the chart comparison draws on its documented App Store gallery. The [existing reference notes](reference-patterns.md) also document the finance app layouts. The [image log](../src/assets/generated/prompts.md#landing-rebuild-materials) captures the 200% material inspection and Unsplash credit. Mobile Lighthouse remains below the speed target, and the internal Arabic review has no native editorial sign-off. [Apple iPhone](https://www.apple.com/iphone/) · [Apple Card](https://www.apple.com/apple-card/) · [Wise](https://wise.com/gb/) · [Stripe](https://stripe.com/) · [Linear](https://linear.app/)
+
 ## Part 1 · Device and typography
 
 | Screen | iPhone realism | Hierarchy | Spacing | Motion | Data and logos | Copy and visual audit | Accessibility | Biggest reference gap |

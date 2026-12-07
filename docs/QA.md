@@ -132,6 +132,66 @@ The production build contains an H1 and all seven landing sections in each pre-r
 
 The English baseline was rebuilt from `c36abda`. Accessibility, best practices and SEO were 100 on mobile and desktop. Baseline CLS was 0 on mobile and 0.058 on desktop. The Arabic route is new. Final production-style builds scored 54 for SEO with `noindex, nofollow` and a relative canonical origin. The separate loopback-only SEO test supplied an absolute origin and temporarily lifted the indexing hold. Both shipping routes retain the hold. The mobile performance gate of 95 remains open in both languages.
 
+## Landing rebuild · Part 13 report
+
+The [archived brief](prompts/prompt-6-landing.md) describes the seven sections below. The [design review](design-review.md#landing-rebuild--final-section-scores) records the section scores and reference comparisons. The [image log](../src/assets/generated/prompts.md#landing-rebuild-materials) records the art direction, chosen and rejected variants, and the photograph credit. The [product capture manifest](../src/assets/landing/screens/manifest.md) records the app states used in the page.
+
+| Section | Anchor | Reviewed content |
+|---|---|---|
+| Hero | `#landing-hero` | Risk banner, responsive header, animated headline, app preview, and opening sequence. |
+| Your month | `#your-month` | Dubai photograph, sourced figures, public research quotes, and the calculator. Its handoff is at `#try-your-month`. |
+| How it works | `#how-it-works` | Five dated chapters from Arjun’s December draft to his January recap. |
+| Made for the UAE | `#made-for-the-uae` | Language, rent and school, dirham, Aani, gold, and UAE PASS tiles. |
+| Invest and spend | `#invest-and-spend` | Interactive demo chart with the bad year first and three app card finishes. |
+| Fees and trust | `#fees` | Example receipt, fee notes, four trust lines, and the CMA register link. |
+| FAQ and final call | `#faq` | Six keyboard-operable answers, app link, language-aware QR, and footer. |
+
+### Screenshot and recording manifest
+
+Local Playwright screenshots are in `.gstack/landing-review/{0..12}/{en,ar}-{1440,1920,1280,768,390}.png`. The filenames map to 1440 × 900, 1920 × 1080, 1280 × 800, 768 × 1024, and 390 × 844. The old English baseline is in `.gstack/landing-baseline-{1440,1920,1280,768,390}.png`. Part 13 is a documentation change and uses the final Part 12 build for visual evidence.
+
+A final native Chromium check set browser zoom to 200% in both languages. The effective width was 309 CSS pixels with zero horizontal overflow. The two captures are `.gstack/landing-review/12/{en,ar}-zoom-200.png`.
+
+The 12 local recordings are in `.gstack/landing-review/videos/{hero,calculator,story,bento,cards,launch}-{en,ar}.webm`. The full set was recorded during the integrated review. The Part 12 scores come from `.gstack/landing-review/12`, `production-desktop`, `baseline`, and `index-audit`. The final copy scan is `release-copy.json` in the same folder.
+
+### 60-second landing demo
+
+| Time | Show and say |
+|---|---|
+| 0–10s | Open on the hero. “Your salary lands. The app shows what it can cover, and you decide.” |
+| 10–22s | In the calculator, set 18,000 dirhams, annual rent of 60,000, and two cheques. “Here’s what I set aside each month.” |
+| 22–35s | Scroll from the December preview through payday to the January rent cheque. “Arjun approved his plan before payday. The app later shows how much he can spend.” |
+| 35–45s | Switch to Arabic at the UAE section. Open the Aani preview. “Same section, in Arabic. Here’s a sample local transfer.” |
+| 45–55s | Show Desert Gold and the fee receipt. “The example receipt totals 2.67 dirhams for the order, conversion and one month of fund cost.” |
+| 55–60s | Select the app CTA. Let the launch lead to the UAE PASS welcome. “This is the prototype you can try.” |
+
+### Assumptions and open items
+
+- The calculator starts at 12,000 dirhams salary, 54,000 annual rent across four cheques, and 1,000 monthly family support. It treats school fees as three terms per year, and uses Arjun’s existing Safety and Grow defaults. The five parts include the transfer fee in Spend. The app receives the calculator values only as an unsigned pre-payday draft.
+- The 2.67-dirham example includes the first month of the 0.20% annual fund cost. The annual 2.00-dirham cost is shown separately. The research labels use the populations and scope stated in the sources. The public comments remain unattributed, and the response copy describes demo features or states their consent requirements.
+- The month story follows Arjun. The product captures include both Arjun and Farah. The cover images use the existing demo app states. The shipping origin was unspecified, so absolute metadata requires `VITE_PUBLIC_ORIGIN` at deployment.
+- Mobile performance missed 95 on both routes. English desktop performance also fell against the rebuilt baseline. The final mobile runs measured 3,330 ms of total blocking time in English and 1,280 ms in Arabic. The scores are from local Chromium with Lighthouse 13.7.0.
+- Native Arabic editorial review, real-device assistive technology review, and a frame-rate measurement remain open. Certain product scenes use app captures and shared renderers. The optional hero film slot accepts a video, and no video was supplied or created. Generated materials retain their native grain without an independently measured 2–3% grain pass. The exact nine-word English closing headline is the one exception to the short-heading check.
+
+### Implementation commits
+
+| Part | Commit | Work |
+|---|---|---|
+| Brief | `c36abda` | Archive the source brief. |
+| 0 | `1b823a8` | Replace the legacy landing. |
+| 1 | `07433f4` | Add motion primitives and isolate styles. |
+| 2 | `7fc9c91` | Build the bilingual hero and header. |
+| 3 | `fc7b51e` | Add sourced figures, calculator and unsigned handoff. |
+| 4 | `7f38680` | Show the five-chapter month story. |
+| 5 | `7c1e667` | Add the six UAE feature previews. |
+| 6 | `535883d` | Share the app chart and card renderer. |
+| 7 | `c8e825c` | Add the fee receipt and trust terms. |
+| 8 | `fc12c46` | Add the FAQ, final invitation, QR and footer. |
+| 9 | `9c56911` | Pre-render both languages and supply search and share metadata. |
+| 10 | `124ffde` | Finish photography, material plates and product crops. |
+| 11 | `0839d3e` | Add app opening and slim the landing entry. |
+| 12 | `67fc85e` | Verify and harden the bilingual landing. |
+
 ## Before and after
 
 Each cell links to the baseline and final screen at the same viewport.
