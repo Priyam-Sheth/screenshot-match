@@ -77,6 +77,15 @@ The receipt shows an order fee of 0.00, conversion of 2.50 and one month of fund
 
 Both localized pages passed the five-size capture and 320px reflow check. Mobile Lighthouse reported English 64 and Arabic 69 performance, 100 accessibility and best practices in both, 54 SEO with the indexing hold, and 0 CLS.
 
+## Landing rebuild · Part 8
+
+Both localized pages render the final seven-section inventory. The five responsive captures and 320px reflow check passed. The six native FAQ controls are in the initial document. The final QR reserves its dimensions and encodes the current host and the selected app language.
+
+| Mobile route | Performance | Accessibility | Best practices | SEO with indexing hold | CLS |
+|---|---:|---:|---:|---:|---:|
+| / | 65 | 100 | 100 | 54 | 0 |
+| /ar | 64 | 100 | 100 | 54 | 0 |
+
 ## Before and after
 
 Each cell links to the baseline and final screen at the same viewport.

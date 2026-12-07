@@ -70,6 +70,14 @@ Apple Card keeps product art visible without explaining the render. The landing 
 
 Wise puts each charge on its own line. The receipt gives the monthly cost included in the estimate and shows the annual fund cost directly beneath it. The trust list pairs each brief lead with its next step.
 
+## Landing rebuild · Part 8
+
+| Section | Clarity | Wow | Type | Rhythm | Motion | UAE | Honesty | Images | Access | Speed |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| FAQ and final call | 5 | 4 | 4 | 4 | 4 | 4 | 5 | 4 | 5 | 3 |
+
+Apple Card’s last invitation pairs the product and the next step. The final invitation uses the app card face over a material plate. The QR occupies a fixed space and its label is also an app link.
+
 ## Part 1 · Device and typography
 
 | Screen | iPhone realism | Hierarchy | Spacing | Motion | Data and logos | Copy and visual audit | Accessibility | Biggest reference gap |

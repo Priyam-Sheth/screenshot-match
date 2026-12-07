@@ -3,6 +3,7 @@ import { LandingHeader } from "./header";
 import { Hero } from "./hero";
 import { Invest } from "./invest";
 import { Fees } from "./fees";
+import { CloseLanding, LandingFooter } from "./closing";
 import { Problem } from "./problem";
 import { PaydayStory } from "./story";
 import { UAEFeatures } from "./uae";
@@ -23,12 +24,9 @@ export function Landing({ locale }: { locale: LandingLocale }) {
         <UAEFeatures locale={locale} />
         <Invest locale={locale} />
         <Fees locale={locale} />
+        <CloseLanding locale={locale} />
       </main>
-      <footer className="landing-footer">
-        <div className="landing-wrap">
-          <p>{copy.prototype}</p>
-        </div>
-      </footer>
+      <LandingFooter locale={locale} />
     </div>
   );
 }
