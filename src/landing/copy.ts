@@ -16,7 +16,6 @@ export const research = {
   cash: "https://www.khaleejtimes.com/business/cash-gold-or-property-where-uae-residents-are-holding-their-savings",
   survey:
     "https://me.peoplemattersglobal.com/amp/news/compensation-benefits/only-6percent-of-uae-workers-expect-workplace-pension-schemes-to-fund-their-retirement-50264",
-  photo: "https://unsplash.com/photos/city-with-high-rise-buildings-during-night-time-gd3Qa4i6USo",
 } as const;
 
 export const sectionIds = ["landing-hero", "your-month", "how-it-works", "fees", "faq"] as const;

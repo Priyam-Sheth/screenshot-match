@@ -8,6 +8,8 @@ import { Headline } from "./kinetics";
 import { HeroPhone } from "./phone";
 import { useActiveLoop, useLandingReducedMotion, useVisible } from "./motion";
 import { landingCopy, type LandingLocale } from "./copy";
+import { Photograph } from "./photograph";
+import { productCapture } from "./product-photos";
 import "./hero.css";
 
 const salary = scenarios.arjun.salary;
@@ -56,7 +58,20 @@ export function Hero({ locale, heroMedia }: { locale: LandingLocale; heroMedia?:
           {heroMedia ? (
             <HeroFilm locale={locale} src={heroMedia} />
           ) : (
-            <HeroPhone locale={locale} salary={salary} values={values} />
+            <Photograph
+              slot="hero-person"
+              alt={
+                locale === "en"
+                  ? "A man checking his phone at a Dubai café"
+                  : "رجل يتفقّد هاتفه في مقهى بدبي"
+              }
+              priority
+              overlay={
+                <div className="landing-photo-inset" aria-hidden="true">
+                  <img src={productCapture(locale, "preview")} width={390} height={844} alt="" />
+                </div>
+              }
+            />
           )}
         </div>
       </div>

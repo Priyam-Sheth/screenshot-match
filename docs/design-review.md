@@ -23,6 +23,16 @@ The publisher still shows the wordmark floating directly over the media and the 
 
 Playwright checked dark and light logo rendering, the pinned desktop QR, the mobile menu and its Escape focus return, and the post-hero app bar in both languages. The production build and 18 responsive checks passed.
 
+## Landing v3 · Part 3
+
+The reference spends a full side of the hero on one candid shot. Our interim photograph establishes the human subject and keeps the separate phone preview clear of his face. It still needs the larger media column and two-line heading in Part 4. [Desktop comparison](tr-vs-ours/part-03-desktop.webp) · [Mobile comparison](tr-vs-ours/part-03-mobile.webp)
+
+| Area | Visual family | Clarity | Media | Warmth | Restraint | Type | Mobile | Honesty | Speed |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Hero photograph and preview | 3 | 4 | 4 | 4 | 4 | 4 | 4 | 5 | — |
+
+The photographer’s location places the man in a Dubai café. The stock phone shows its back, so the app is shown as a separate preview. The other photo slots use a real old Dubai street, hands with a visible phone or card surface, and a candid Dubai café portrait. The two AVIF sizes for each slot stay under 160 KB. The 12 app captures were inspected with the presenter controls hidden. [Photo licence](https://www.pexels.com/license/) · [Capture manifest](../src/assets/landing/screens/v3/README.md)
+
 Scores use a 1–5 scale. The columns track the brief's seven criteria. Intermediate captures compare the visible changes for each part; the final captures belong in [QA](QA.md).
 
 ## Landing rebuild · Part 0

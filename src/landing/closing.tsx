@@ -6,6 +6,7 @@ import { landingCopy, navigation, research, type LandingLocale } from "./copy";
 import { faqCopy } from "./faq-copy";
 import { AppLink, LanguageSwitch } from "./header";
 import { useVisible } from "./motion";
+import { photoCredits, teamPhoto, type PhotoSlot } from "./photography";
 import "./closing.css";
 
 const QRCode = lazy(() => import("./qr"));
@@ -21,7 +22,6 @@ const closing = {
     risk: "Capital at risk. You may get back less than you invest.",
     trademark: "Trade Republic and the product marks belong to their respective owners.",
     credits: "Image credits",
-    photo: "Dubai Canal · Shahbaz Khan / Unsplash",
     materials: "Bokeh, silk, travertine and card textures · Generated materials",
     fixtures: "Demo values",
     currency: "Official dirham symbol",
@@ -37,7 +37,6 @@ const closing = {
     risk: "رأس مالك معرّض للخطر. قد تستردّ أقل مما استثمرت.",
     trademark: "تعود تريد ريبابليك والعلامات التجارية إلى أصحابها.",
     credits: "مصادر الصور",
-    photo: "قناة دبي · شهباز خان / Unsplash",
     materials: "أضواء الغروب والحرير والحجر وخامات البطاقات · صور مولّدة",
     fixtures: "الأرقام التوضيحية",
     currency: "رمز الدرهم الرسمي",
@@ -179,9 +178,15 @@ export function LandingFooter({ locale }: { locale: LandingLocale }) {
           <div>
             <h2>{text.credits}</h2>
             <ul>
-              <li>
-                <a href={research.photo}>{text.photo}</a>
-              </li>
+              {(Object.entries(photoCredits) as [PhotoSlot, (typeof photoCredits)[PhotoSlot]][])
+                .filter(([slot]) => !teamPhoto(slot))
+                .map(([slot, credit]) => (
+                  <li key={slot}>
+                    <a href={credit.source} lang="en">
+                      {credit.photographer} / Pexels
+                    </a>
+                  </li>
+                ))}
               <li>{text.materials}</li>
             </ul>
           </div>
