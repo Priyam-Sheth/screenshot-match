@@ -2,6 +2,16 @@
 
 Scores use a 1–5 scale. The columns track the brief's seven criteria. Intermediate captures compare the visible changes for each part; the final captures belong in [QA](QA.md).
 
+## Landing rebuild · Part 0
+
+The old page is archived in local Playwright captures at the five requested sizes. The new foundation makes the payday story the first heading in both languages and keeps the first app link above the fold at 390px.
+
+| Section | Clarity | Wow | Type | Rhythm | Motion | UAE | Honesty | Images | Access | Speed |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Hero foundation | 5 | 2 | 4 | 3 | 2 | 4 | 5 | — | 4 | — |
+
+Apple’s iPhone page pairs the headline with the product within the first screen. The next hero pass fills the reserved space with the app preview. Motion and imagery are scored again when those parts are present.
+
 ## Part 1 · Device and typography
 
 | Screen | iPhone realism | Hierarchy | Spacing | Motion | Data and logos | Copy and visual audit | Accessibility | Biggest reference gap |

@@ -4,6 +4,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useLocation,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
@@ -101,8 +102,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 });
 
 function RootShell({ children }: { children: ReactNode }) {
+  const arabicLanding = useLocation({ select: (location) => /^\/ar\/?$/.test(location.pathname) });
   return (
-    <html lang="en">
+    <html lang={arabicLanding ? "ar" : "en"} dir={arabicLanding ? "rtl" : undefined}>
       <head>
         <HeadContent />
       </head>

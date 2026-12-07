@@ -2,6 +2,12 @@
 
 The [Craft and Motion brief](prompts/prompt-4-craft-motion.md) supersedes the earlier app shell. [Design review scores and fixes](design-review.md) and [logo sources](logo-sources.md) are recorded separately.
 
+## Landing rebuild · Part 0
+
+The old English landing returned HTTP 200 at 1440 × 900, 1920 × 1080, 1280 × 800, 768 × 1024 and 390 × 844. Local captures are in `.gstack/landing-baseline-*.png`. The old landing had no Arabic route. The initial local mobile audit reported 65 performance, 100 accessibility, 100 best practices, 100 SEO and 0.008 CLS. It overlapped the new build and is provisional.
+
+The rebuilt foundation removes the old page and adds server-rendered English and Arabic entry points. Playwright captured both languages at all five sizes and checked 320px with no horizontal overflow. The production build and TypeScript check passed. The English mobile audit reported 69 performance, 100 accessibility, 100 best practices, 60 SEO and 0.003 CLS. The SEO run included the indexing hold.
+
 ## Before and after
 
 Each cell links to the baseline and final screen at the same viewport.

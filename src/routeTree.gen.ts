@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppRouteImport } from './routes/app'
+import { Route as ArRouteImport } from './routes/ar'
 import { Route as AppIndexRouteImport } from './routes/app.index'
 import { Route as AppActivityRouteImport } from './routes/app.activity'
 import { Route as AppHomeRouteImport } from './routes/app.home'
@@ -83,6 +84,11 @@ const IndexRoute = IndexRouteImport.update({
 const AppRoute = AppRouteImport.update({
   id: '/app',
   path: '/app',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ArRoute = ArRouteImport.update({
+  id: '/ar',
+  path: '/ar',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppIndexRoute = AppIndexRouteImport.update({
@@ -409,6 +415,7 @@ const AppInvestOrderTickerSideRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/app': typeof AppRouteWithChildren
+  '/ar': typeof ArRoute
   '/app/activity': typeof AppActivityRoute
   '/app/home': typeof AppHomeRouteWithChildren
   '/app/notifications': typeof AppNotificationsRoute
@@ -475,6 +482,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/ar': typeof ArRoute
   '/app/activity': typeof AppActivityRoute
   '/app/home': typeof AppHomeRouteWithChildren
   '/app/notifications': typeof AppNotificationsRoute
@@ -542,6 +550,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/app': typeof AppRouteWithChildren
+  '/ar': typeof ArRoute
   '/app/activity': typeof AppActivityRoute
   '/app/home': typeof AppHomeRouteWithChildren
   '/app/notifications': typeof AppNotificationsRoute
@@ -611,6 +620,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/app'
+    | '/ar'
     | '/app/activity'
     | '/app/home'
     | '/app/notifications'
@@ -677,6 +687,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/ar'
     | '/app/activity'
     | '/app/home'
     | '/app/notifications'
@@ -743,6 +754,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/app'
+    | '/ar'
     | '/app/activity'
     | '/app/home'
     | '/app/notifications'
@@ -811,6 +823,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AppRoute: typeof AppRouteWithChildren
+  ArRoute: typeof ArRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -827,6 +840,13 @@ declare module '@tanstack/react-router' {
       path: '/app'
       fullPath: '/app'
       preLoaderRoute: typeof AppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ar': {
+      id: '/ar'
+      path: '/ar'
+      fullPath: '/ar'
+      preLoaderRoute: typeof ArRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/app/': {
@@ -1429,6 +1449,7 @@ const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AppRoute: AppRouteWithChildren,
+  ArRoute: ArRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
