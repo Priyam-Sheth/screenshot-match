@@ -316,3 +316,13 @@ The Dubai reference table uses one 24-karat example price for all four karats. T
 | Fee review and purchase receipt | 5 / 5 / 5 / 5 / 5 / 5 / 4 / 5 / 5 / 5 | 5 / 5 / 5 / 5 / 5 / 5 / 4 / 5 / 5 / 5 |
 | Gold allocation and Payday | 5 / 5 / 4 / 4 / 5 / 5 / 4 / 5 / 5 / 5 | 5 / 5 / 4 / 4 / 5 / 5 / 4 / 5 / 5 / 5 |
 | Gold weight in recap | 5 / 5 / 4 / 5 / 5 / 5 / 4 / 5 / 5 / 5 | 5 / 5 / 4 / 5 / 5 / 5 / 4 / 5 / 5 / 5 |
+
+## Made for the UAE · Part 13
+
+The carousel uses the same card face as Payments and Card settings. The Pearl finish uses black lettering. Desert Gold uses the warm source texture beneath a darker layer to keep white lettering readable. The carousel mirrors arrows and swipe direction while card graphics retain their usual reading order.
+
+| Screen or state | English | Arabic |
+|---|---:|---:|
+| Payments and card settings | 5 / 5 / 5 / 4 / 5 / 5 / 4 / 5 / 5 / 5 | 5 / 5 / 5 / 4 / 5 / 5 / 4 / 5 / 5 / 5 |
+| Black, Desert Gold, and Pearl previews | 5 / 5 / 5 / 5 / 4 / 5 / 4 / 5 / 5 / 5 | 5 / 5 / 5 / 5 / 4 / 5 / 4 / 5 / 5 / 5 |
+| Style confirmed after the flip | 5 / 5 / 5 / 5 / 5 / 5 / 4 / 5 / 5 / 5 | 5 / 5 / 5 / 5 / 5 / 5 / 4 / 5 / 5 / 5 |

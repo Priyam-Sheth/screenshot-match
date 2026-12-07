@@ -715,4 +715,16 @@ export const arabic = makeTranslator({
   gold: "للذهب",
   "{shares} shares": "{shares} سهم",
   "{grams} g of gold bought": "اشتريت {grams} غ من الذهب",
+  "Card style": "تصميم البطاقة",
+  "Card styles": "تصاميم البطاقة",
+  Black: "أسود",
+  "Desert Gold": "ذهبي صحراوي",
+  Pearl: "لؤلؤي",
+  "Previous style": "التصميم السابق",
+  "Next style": "التصميم التالي",
+  "Current style": "التصميم الحالي",
+  "Choose {style}": "اختر {style}",
+  "{style} card ending in {lastFour}": "بطاقة بتصميم {style} تنتهي بـ{lastFour}",
+  "Your new card ships in 3–5 working days · free (Example)":
+    "تُشحن بطاقتك الجديدة خلال 3 إلى 5 أيام عمل · مجاناً (مثال)",
 });

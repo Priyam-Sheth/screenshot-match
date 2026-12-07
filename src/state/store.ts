@@ -5,6 +5,7 @@ import { transferDates } from "@/lib/uae-dates";
 import { demoDates, demoMoments, type DemoDate } from "@/data/demo-month";
 import { initialCalendar, materialiseDemoDate, rememberDemoDate } from "./demo-replay";
 import { januaryDraft, januaryStarts, skippableParts, type SkippedParts } from "./plan-skip";
+import type { CardStyle } from "@/data/card-style";
 import { requestAani, resolveAani, sendAani } from "./aani";
 import { aaniTransaction, seedAani, type AaniShare, type AaniTransfer } from "@/data/aani";
 import {
@@ -96,6 +97,7 @@ export type Wallet = {
   aani?: AaniTransfer[];
   notifications: Notification[];
   card: {
+    style?: CardStyle;
     frozen: boolean;
     online: boolean;
     contactless: boolean;

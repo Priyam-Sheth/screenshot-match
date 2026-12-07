@@ -24,6 +24,7 @@ import {
 } from "@/components/ui/app-kit";
 import { banks, currencyRates, profiles, type Recipient, type Transaction } from "@/data/app-demo";
 import { aaniTransaction, seedAani } from "@/data/aani";
+import { defaultCardStyle } from "@/data/card-style";
 import { appMoney, dateLabel } from "@/lib/app-money";
 import { gregorianDate, transferDates, uaeTime } from "@/lib/uae-dates";
 import { transferFee, useAppStore, useWallet, type Transfer } from "@/state/store";
@@ -106,7 +107,13 @@ function CardPanel({ compact = false }: { compact?: boolean }) {
   const flip = () => (flipped ? setFlipped(false) : setAuth(true));
   return (
     <>
-      <PaymentCard lastFour={profile.card} frozen={card.frozen} flipped={flipped} onFlip={flip} />
+      <PaymentCard
+        appearance={card.style ?? defaultCardStyle(story)}
+        lastFour={profile.card}
+        frozen={card.frozen}
+        flipped={flipped}
+        onFlip={flip}
+      />
       {compact && (
         <div className="fs-card-shortcuts" role="group" aria-label={t("Card controls")}>
           <button
@@ -167,6 +174,11 @@ function CardPanel({ compact = false }: { compact?: boolean }) {
       )}
       {!compact && (
         <Group title="Card controls">
+          <ListRow
+            title="Card style"
+            subtitle={card.style ?? defaultCardStyle(story)}
+            to="/app/payments/card-style"
+          />
           <ListRow
             title="Freeze card"
             trailing={

@@ -82,6 +82,7 @@ UAE CONVENTIONS
 - Keep a skipped contribution with its approved month and restore it only in the following draft. Reserve drawer heading space on the logical end so Arabic titles clear the close button.
 - Keep Aani requests separate from settled transaction history. Allocate odd fils deterministically, and resolve demo QR data only against the seeded contact list.
 - Keep gold quotes stable during approval. Store weight precisely, round it for display, and record spread separately from the investment so balances and Payday allocations reconcile.
+- Keep metal textures separate from card lettering. Give the preview a keyboard and swipe path, and keep each account’s active finish and masked number consistent after reload.
 
 - Give the desktop iPhone a fixed 393 × 852 logical screen. Scale the bezel and screen together with a transform, and give the browser layout a footprint to match.
 - Style the Prototype controls separately so their type and spacing do not compete with the phone.

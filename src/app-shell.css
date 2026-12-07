@@ -356,6 +356,22 @@ body:has(.fs-drawer[data-state="open"]) .fs-device > :is(.fs-scroll,.fs-nav-slot
 .fs-card-metal, .fs-card-face::after { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; pointer-events: none; }
 .fs-card-metal { object-fit: cover; opacity: 0.7; }
 .fs-card-face::after { content: ""; background: radial-gradient(ellipse at var(--card-light, 50% 50%), #fff2, transparent 70%); }
+.fs-card-object[data-card-style="Desert Gold"] .fs-card-face { background: #3b2b1f; border-color: #795a3f; }
+.fs-card-object[data-card-style="Desert Gold"] .fs-card-metal { opacity: 0.39; }
+.fs-card-object[data-card-style="Desert Gold"] .fs-card-face::after { background: radial-gradient(ellipse at var(--card-light, 50% 50%), #ffe2aa15, transparent 66%); }
+.fs-card-object[data-card-style="Pearl"] .fs-card-face { color: #000; background: #f5f5f5; border-color: #b2b2b2; }
+.fs-card-object[data-card-style="Pearl"] .fs-card-metal { opacity: 0.90; }
+.fs-card-object[data-card-style="Pearl"] .fs-card-wordmark img { filter: none; }
+.fs-card-carousel-view { touch-action: pan-y; }
+.fs-card-carousel-view .fs-card-object { margin-inline: auto; }
+.fs-card-carousel-actions { display: grid; grid-template-columns: 2.75rem minmax(0, 1fr) 2.75rem; align-items: center; text-align: center; margin-block: 0.75rem 0.25rem; }
+.fs-card-carousel-actions p { margin: 0; font-weight: 600; }
+.fs-card-style-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.3rem; }
+.fs-card-style-chips .fs-chip { background: var(--fs-panel); color: var(--fs-ink); }
+.fs-card-style-chips .fs-chip[aria-pressed="true"] { background: var(--fs-ink); color: var(--fs-surface); }
+.fs-card-style-chosen { animation: fs-card-style-flip 350ms cubic-bezier(.22,.75,.28,1) both; }
+@keyframes fs-card-style-flip { from { transform: perspective(700px) rotateY(-100deg); } to { transform: perspective(700px) rotateY(0); } }
+@media (prefers-reduced-motion: reduce) { .fs-card-style-chosen { animation: none; } }
 .fs-card-face > :not(.fs-card-metal) { position: relative; z-index: 1; }
 .fs-card-object[data-frozen="true"] .fs-card-face { filter: grayscale(1); }
 .fs-card-object[data-frozen="true"] .fs-card-face::after { background: repeating-linear-gradient(125deg,#dce5ed56 0 1px,transparent 1px 5px), #d6e0e92b; }

@@ -44,6 +44,7 @@ import { Route as AppPaymentsAaniRouteImport } from './routes/app.payments.aani'
 import { Route as AppPaymentsAddRouteImport } from './routes/app.payments.add'
 import { Route as AppPaymentsBreakdownRouteImport } from './routes/app.payments.breakdown'
 import { Route as AppPaymentsCardRouteImport } from './routes/app.payments.card'
+import { Route as AppPaymentsCardStyleRouteImport } from './routes/app.payments.card-style'
 import { Route as AppPaymentsSendRouteImport } from './routes/app.payments.send'
 import { Route as AppPaymentsSendAbroadRouteImport } from './routes/app.payments.send-abroad'
 import { Route as AppPaymentsTransactionsRouteImport } from './routes/app.payments.transactions'
@@ -248,6 +249,11 @@ const AppPaymentsCardRoute = AppPaymentsCardRouteImport.update({
   path: '/payments/card',
   getParentRoute: () => AppRoute,
 } as any)
+const AppPaymentsCardStyleRoute = AppPaymentsCardStyleRouteImport.update({
+  id: '/payments/card-style',
+  path: '/payments/card-style',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppPaymentsSendRoute = AppPaymentsSendRouteImport.update({
   id: '/payments/send',
   path: '/payments/send',
@@ -427,6 +433,7 @@ export interface FileRoutesByFullPath {
   '/app/payments/add': typeof AppPaymentsAddRoute
   '/app/payments/breakdown': typeof AppPaymentsBreakdownRoute
   '/app/payments/card': typeof AppPaymentsCardRoute
+  '/app/payments/card-style': typeof AppPaymentsCardStyleRoute
   '/app/payments/send': typeof AppPaymentsSendRoute
   '/app/payments/send-abroad': typeof AppPaymentsSendAbroadRoute
   '/app/payments/transactions': typeof AppPaymentsTransactionsRoute
@@ -490,6 +497,7 @@ export interface FileRoutesByTo {
   '/app/payments/add': typeof AppPaymentsAddRoute
   '/app/payments/breakdown': typeof AppPaymentsBreakdownRoute
   '/app/payments/card': typeof AppPaymentsCardRoute
+  '/app/payments/card-style': typeof AppPaymentsCardStyleRoute
   '/app/payments/send': typeof AppPaymentsSendRoute
   '/app/payments/send-abroad': typeof AppPaymentsSendAbroadRoute
   '/app/payments/transactions': typeof AppPaymentsTransactionsRoute
@@ -556,6 +564,7 @@ export interface FileRoutesById {
   '/app/payments/add': typeof AppPaymentsAddRoute
   '/app/payments/breakdown': typeof AppPaymentsBreakdownRoute
   '/app/payments/card': typeof AppPaymentsCardRoute
+  '/app/payments/card-style': typeof AppPaymentsCardStyleRoute
   '/app/payments/send': typeof AppPaymentsSendRoute
   '/app/payments/send-abroad': typeof AppPaymentsSendAbroadRoute
   '/app/payments/transactions': typeof AppPaymentsTransactionsRoute
@@ -623,6 +632,7 @@ export interface FileRouteTypes {
     | '/app/payments/add'
     | '/app/payments/breakdown'
     | '/app/payments/card'
+    | '/app/payments/card-style'
     | '/app/payments/send'
     | '/app/payments/send-abroad'
     | '/app/payments/transactions'
@@ -686,6 +696,7 @@ export interface FileRouteTypes {
     | '/app/payments/add'
     | '/app/payments/breakdown'
     | '/app/payments/card'
+    | '/app/payments/card-style'
     | '/app/payments/send'
     | '/app/payments/send-abroad'
     | '/app/payments/transactions'
@@ -751,6 +762,7 @@ export interface FileRouteTypes {
     | '/app/payments/add'
     | '/app/payments/breakdown'
     | '/app/payments/card'
+    | '/app/payments/card-style'
     | '/app/payments/send'
     | '/app/payments/send-abroad'
     | '/app/payments/transactions'
@@ -1036,6 +1048,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppPaymentsCardRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/payments/card-style': {
+      id: '/app/payments/card-style'
+      path: '/payments/card-style'
+      fullPath: '/app/payments/card-style'
+      preLoaderRoute: typeof AppPaymentsCardStyleRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/payments/send': {
       id: '/app/payments/send'
       path: '/payments/send'
@@ -1293,6 +1312,7 @@ interface AppRouteChildren {
   AppPaymentsAddRoute: typeof AppPaymentsAddRoute
   AppPaymentsBreakdownRoute: typeof AppPaymentsBreakdownRoute
   AppPaymentsCardRoute: typeof AppPaymentsCardRoute
+  AppPaymentsCardStyleRoute: typeof AppPaymentsCardStyleRoute
   AppPaymentsSendRoute: typeof AppPaymentsSendRoute
   AppPaymentsSendAbroadRoute: typeof AppPaymentsSendAbroadRoute
   AppPaymentsTransactionsRoute: typeof AppPaymentsTransactionsRoute
@@ -1353,6 +1373,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppPaymentsAddRoute: AppPaymentsAddRoute,
   AppPaymentsBreakdownRoute: AppPaymentsBreakdownRoute,
   AppPaymentsCardRoute: AppPaymentsCardRoute,
+  AppPaymentsCardStyleRoute: AppPaymentsCardStyleRoute,
   AppPaymentsSendRoute: AppPaymentsSendRoute,
   AppPaymentsSendAbroadRoute: AppPaymentsSendAbroadRoute,
   AppPaymentsTransactionsRoute: AppPaymentsTransactionsRoute,
