@@ -46,6 +46,14 @@ Wise puts inputs beside the result and ties each control to a quote. Here, equal
 
 Apple’s iPhone presentation keeps the product visible through each transition. The story pins one frame on wide screens and gives each chapter its own frame on mobile. The initial capture exposed a blank frame while the next screenshot loaded. The near-viewport preload now warms all five frames for the desktop story.
 
+## Landing rebuild · Part 5
+
+| Section | Clarity | Wow | Type | Rhythm | Motion | UAE | Honesty | Images | Access | Speed |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| UAE feature tiles | 5 | 4 | 4 | 4 | 4 | 5 | 5 | 4 | 4 | 3 |
+
+The reference library records Revolut’s varied product-card sizes. This section uses a wide language tile, a separate calendar and compact quote and identity tiles. Visual review replaced the temporarily blurred Home crop, and the contrast audit led to black source text on the gold tile.
+
 ## Part 1 · Device and typography
 
 | Screen | iPhone realism | Hierarchy | Spacing | Motion | Data and logos | Copy and visual audit | Accessibility | Biggest reference gap |

@@ -54,6 +54,12 @@ Viewport captures cover both routes at the five requested sizes. The first stick
 | / | 61 | 100 | 100 | 54 | 0 |
 | /ar | 69 | 100 | 100 | 54 | 0.0002 |
 
+## Landing rebuild · Part 5
+
+The first Part 5 snapshot returned a React hydration error. The subsequent consistent build passed both languages at every requested size and at 320px. The rendered UAE PASS button uses the same localized SVG as onboarding. The directory includes the two personas’ Home views and the rent and school-fee crop.
+
+The immediately following audit measured 64 performance in English and 68 in Arabic. The English contrast warning identified gray text on the pale-gold tile. The fix uses black for that source line. The final audit repeats the check.
+
 ## Before and after
 
 Each cell links to the baseline and final screen at the same viewport.

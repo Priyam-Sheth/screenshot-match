@@ -3,6 +3,7 @@ import { LandingHeader } from "./header";
 import { Hero } from "./hero";
 import { Problem } from "./problem";
 import { PaydayStory } from "./story";
+import { UAEFeatures } from "./uae";
 import "./landing.css";
 
 export function Landing({ locale }: { locale: LandingLocale }) {
@@ -17,6 +18,7 @@ export function Landing({ locale }: { locale: LandingLocale }) {
         <Hero locale={locale} />
         <Problem locale={locale} />
         <PaydayStory locale={locale} />
+        <UAEFeatures locale={locale} />
       </main>
       <footer className="landing-footer">
         <div className="landing-wrap">
