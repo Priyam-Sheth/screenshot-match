@@ -77,6 +77,7 @@ UAE CONVENTIONS
 - Capture app states through the dated demo controls. Warm the story crops near the viewport so the pinned phone does not flash on its chapter change.
 - Check the destination screen itself before capturing. A route change can finish while the previous screen or Face ID still covers the new view. Recheck source-text contrast on tinted panels.
 - Share the chart geometry and the card face between the app and landing. Load chart code near the chart, and keep the three card materials independent of the lettering.
+- Put the fee period beside the amount. Show the same period on every line that contributes to an estimated total.
 - Keep the official dirham vector physically before the Western digits in one left-to-right bidi isolate. Keep accounting exports available with the currency code.
 - Scope chart and control SVG sizing to their own artwork. A currency glyph inside a chart label or button needs to size against its digits.
 - Load IBM Plex Sans Arabic and the Arabic dictionary on selection. Test RTL swipe coordinates and CSS together, and keep navigation selectors independent of translated labels.

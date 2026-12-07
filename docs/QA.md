@@ -71,6 +71,12 @@ The five responsive captures and 320px reflow check passed in English and Arabic
 
 The English accessibility finding was the gold source text documented in Part 5. The fix is on the gold tile.
 
+## Landing rebuild · Part 7
+
+The receipt shows an order fee of 0.00, conversion of 2.50 and one month of fund cost of 0.17. Those lines total 2.67 dirhams. The receipt also identifies the annual fund cost of 2.00 separately. The regulator link points to the CMA public register.
+
+Both localized pages passed the five-size capture and 320px reflow check. Mobile Lighthouse reported English 64 and Arabic 69 performance, 100 accessibility and best practices in both, 54 SEO with the indexing hold, and 0 CLS.
+
 ## Before and after
 
 Each cell links to the baseline and final screen at the same viewport.

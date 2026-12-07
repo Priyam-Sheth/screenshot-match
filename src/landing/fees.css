@@ -1,0 +1,22 @@
+.landing-fees h2 { max-inline-size: 15ch; }
+.landing-fees-grid { display: grid; gap: 2rem; margin-block-start: 2rem; }
+.landing-receipt { background: #f5f5f5; border-radius: 1.25rem; padding: clamp(1.05rem, 3vw, 2rem); }
+.landing-receipt h3 { margin: 0 0 .75rem; font-size: clamp(1.25rem, 3vw, 1.85rem); }
+.landing-receipt p { margin: .4rem 0; }
+.landing-receipt small, .landing-fee-table small { display: block; font-size: .875rem; }
+.landing-receipt-total { font-weight: 740; align-items: center; }
+.landing-receipt-total dd { font-size: 1.4rem; }
+.landing-receipt-total small { font-weight: 500; color: var(--landing-secondary); }
+.landing-fee-table { inline-size: 100%; margin-block-start: 1.3rem; border-collapse: collapse; text-align: start; font-size: .95rem; }
+.landing-fee-table caption { color: #000; text-align: start; padding-block-end: .4rem; font-weight: 700; }
+.landing-fee-table :is(th,td) { text-align: start; border-block-end: 1px solid #e6e6e6; padding: .55rem 0; }
+.landing-fee-table :is(th,td):last-child { text-align: end; }
+.landing-fee-table th[scope="row"] { font-weight: 500; }
+.landing-trust-rows { list-style: none; padding: 0; margin: 0; }
+.landing-trust-rows li { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: .75rem; padding: 1rem 0; border-block-start: 1px solid #ddd; }
+.landing-trust-rows p { margin: 0; color: var(--landing-secondary); }
+.landing-trust-rows strong { color: #000; }
+.landing-trust-rows a { display: inline-flex; align-items: center; min-block-size: 2.75rem; text-decoration: underline; text-underline-offset: .2em; }
+@media (min-width: 46rem) {
+  .landing-fees-grid { grid-template-columns: 1fr 1fr; gap: clamp(2.5rem, 7vw, 6rem); }
+}

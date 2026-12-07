@@ -62,6 +62,14 @@ The reference library records Revolut’s varied product-card sizes. This sectio
 
 Apple Card keeps product art visible without explaining the render. The landing uses the app’s actual card front and textures. The stock preview uses the same price series and curve as the app and gives the scrubber a keyboard path.
 
+## Landing rebuild · Part 7
+
+| Section | Clarity | Wow | Type | Rhythm | Motion | UAE | Honesty | Images | Access | Speed |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Fees and trust | 5 | 4 | 4 | 4 | 4 | 5 | 5 | — | 5 | 3 |
+
+Wise puts each charge on its own line. The receipt gives the monthly cost included in the estimate and shows the annual fund cost directly beneath it. The trust list pairs each brief lead with its next step.
+
 ## Part 1 · Device and typography
 
 | Screen | iPhone realism | Hierarchy | Spacing | Motion | Data and logos | Copy and visual audit | Accessibility | Biggest reference gap |
