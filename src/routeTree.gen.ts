@@ -62,6 +62,7 @@ import { Route as AppSettingsHalalRouteImport } from './routes/app.settings.hala
 import { Route as AppSettingsLimitsRouteImport } from './routes/app.settings.limits'
 import { Route as AppHomePotPotRouteImport } from './routes/app.home.pot.$pot'
 import { Route as AppInvestAssetTickerRouteImport } from './routes/app.invest.asset.$ticker'
+import { Route as AppInvestGoldBuyRouteImport } from './routes/app.invest.gold.buy'
 import { Route as AppInvestSavingsTickerRouteImport } from './routes/app.invest.savings.$ticker'
 import { Route as AppPaydayBigPaymentsIndexRouteImport } from './routes/app.payday.big-payments.index'
 import { Route as AppPaydayBigPaymentsPaymentRouteImport } from './routes/app.payday.big-payments.$payment'
@@ -337,6 +338,11 @@ const AppInvestAssetTickerRoute = AppInvestAssetTickerRouteImport.update({
   path: '/invest/asset/$ticker',
   getParentRoute: () => AppRoute,
 } as any)
+const AppInvestGoldBuyRoute = AppInvestGoldBuyRouteImport.update({
+  id: '/invest/gold/buy',
+  path: '/invest/gold/buy',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppInvestSavingsTickerRoute = AppInvestSavingsTickerRouteImport.update({
   id: '/invest/savings/$ticker',
   path: '/invest/savings/$ticker',
@@ -442,6 +448,7 @@ export interface FileRoutesByFullPath {
   '/app/settings/': typeof AppSettingsIndexRoute
   '/app/home/pot/$pot': typeof AppHomePotPotRoute
   '/app/invest/asset/$ticker': typeof AppInvestAssetTickerRoute
+  '/app/invest/gold/buy': typeof AppInvestGoldBuyRoute
   '/app/invest/savings/$ticker': typeof AppInvestSavingsTickerRoute
   '/app/payday/big-payments/$payment': typeof AppPaydayBigPaymentsPaymentRoute
   '/app/payday/big-payments/add': typeof AppPaydayBigPaymentsAddRoute
@@ -504,6 +511,7 @@ export interface FileRoutesByTo {
   '/app/settings': typeof AppSettingsIndexRoute
   '/app/home/pot/$pot': typeof AppHomePotPotRoute
   '/app/invest/asset/$ticker': typeof AppInvestAssetTickerRoute
+  '/app/invest/gold/buy': typeof AppInvestGoldBuyRoute
   '/app/invest/savings/$ticker': typeof AppInvestSavingsTickerRoute
   '/app/payday/big-payments/$payment': typeof AppPaydayBigPaymentsPaymentRoute
   '/app/payday/big-payments/add': typeof AppPaydayBigPaymentsAddRoute
@@ -569,6 +577,7 @@ export interface FileRoutesById {
   '/app/settings/': typeof AppSettingsIndexRoute
   '/app/home/pot/$pot': typeof AppHomePotPotRoute
   '/app/invest/asset/$ticker': typeof AppInvestAssetTickerRoute
+  '/app/invest/gold/buy': typeof AppInvestGoldBuyRoute
   '/app/invest/savings/$ticker': typeof AppInvestSavingsTickerRoute
   '/app/payday/big-payments/$payment': typeof AppPaydayBigPaymentsPaymentRoute
   '/app/payday/big-payments/add': typeof AppPaydayBigPaymentsAddRoute
@@ -635,6 +644,7 @@ export interface FileRouteTypes {
     | '/app/settings/'
     | '/app/home/pot/$pot'
     | '/app/invest/asset/$ticker'
+    | '/app/invest/gold/buy'
     | '/app/invest/savings/$ticker'
     | '/app/payday/big-payments/$payment'
     | '/app/payday/big-payments/add'
@@ -697,6 +707,7 @@ export interface FileRouteTypes {
     | '/app/settings'
     | '/app/home/pot/$pot'
     | '/app/invest/asset/$ticker'
+    | '/app/invest/gold/buy'
     | '/app/invest/savings/$ticker'
     | '/app/payday/big-payments/$payment'
     | '/app/payday/big-payments/add'
@@ -761,6 +772,7 @@ export interface FileRouteTypes {
     | '/app/settings/'
     | '/app/home/pot/$pot'
     | '/app/invest/asset/$ticker'
+    | '/app/invest/gold/buy'
     | '/app/invest/savings/$ticker'
     | '/app/payday/big-payments/$payment'
     | '/app/payday/big-payments/add'
@@ -1150,6 +1162,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppInvestAssetTickerRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/invest/gold/buy': {
+      id: '/app/invest/gold/buy'
+      path: '/invest/gold/buy'
+      fullPath: '/app/invest/gold/buy'
+      preLoaderRoute: typeof AppInvestGoldBuyRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/invest/savings/$ticker': {
       id: '/app/invest/savings/$ticker'
       path: '/invest/savings/$ticker'
@@ -1291,6 +1310,7 @@ interface AppRouteChildren {
   AppPaymentsIndexRoute: typeof AppPaymentsIndexRoute
   AppProfileIndexRoute: typeof AppProfileIndexRoute
   AppInvestAssetTickerRoute: typeof AppInvestAssetTickerRoute
+  AppInvestGoldBuyRoute: typeof AppInvestGoldBuyRoute
   AppInvestSavingsTickerRoute: typeof AppInvestSavingsTickerRoute
   AppPaydayBigPaymentsPaymentRoute: typeof AppPaydayBigPaymentsPaymentRoute
   AppPaydayBigPaymentsAddRoute: typeof AppPaydayBigPaymentsAddRoute
@@ -1350,6 +1370,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppPaymentsIndexRoute: AppPaymentsIndexRoute,
   AppProfileIndexRoute: AppProfileIndexRoute,
   AppInvestAssetTickerRoute: AppInvestAssetTickerRoute,
+  AppInvestGoldBuyRoute: AppInvestGoldBuyRoute,
   AppInvestSavingsTickerRoute: AppInvestSavingsTickerRoute,
   AppPaydayBigPaymentsPaymentRoute: AppPaydayBigPaymentsPaymentRoute,
   AppPaydayBigPaymentsAddRoute: AppPaydayBigPaymentsAddRoute,

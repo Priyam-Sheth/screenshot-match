@@ -47,6 +47,7 @@ import { allocateBigPayments } from "@/lib/big-payments";
 import { demoDates } from "@/data/demo-month";
 import { fitPlanToSalary } from "@/state/payday-plan";
 import { januaryStarts } from "@/state/plan-skip";
+import { goldShareOf, goldSpread } from "@/lib/gold";
 import { PlanPartOptions } from "./plan-skip";
 
 const partTones = ["#151515", "#535b62", "#7d776d", "#8d9a8b", "#b2b2b2", "#d0d0d0"];
@@ -180,14 +181,16 @@ export function Payday() {
 }
 export function PlanFees({
   grow,
+  gold = 0,
   send,
   early = false,
 }: {
   grow: number;
+  gold?: number;
   send: boolean;
   early?: boolean;
 }) {
-  const fees = calculateFees(grow);
+  const fees = calculateFees(grow - gold);
   return (
     <dl className="fs-block">
       <DetailLine label="Plan fee">
@@ -201,12 +204,30 @@ export function PlanFees({
           <AmountText value={transferFee} />
         </DetailLine>
       )}
+      {gold > 0 && (
+        <>
+          <DetailLine label="Gold spread · Example">
+            <AmountText value={goldSpread(gold)} />
+          </DetailLine>
+          <DetailLine label="Gold storage · Example">
+            <AmountText value={0} />
+          </DetailLine>
+        </>
+      )}
       <DetailLine label={early ? "Total charged on payday" : "Total paid at approval"}>
         <strong>
-          <AmountText value={send ? transferFee : 0} />
+          <AmountText value={(send ? transferFee : 0) + goldSpread(gold)} />
         </strong>
       </DetailLine>
     </dl>
+  );
+}
+export function GrowBreakdown({ grow, gold }: { grow: number; gold: number }) {
+  const t = useCopy();
+  return (
+    <>
+      <AmountText value={grow - gold} /> {t("portfolio")} · <AmountText value={gold} /> {t("gold")}
+    </>
   );
 }
 export function Proposal({
@@ -233,7 +254,13 @@ export function Proposal({
   const allocation = allocateBigPayments(wallet.bigPayments, draft.bills);
   const limit = draft.grow > wallet.limits.adviserAbove;
   const early = demoNow < demoDates.payday;
-  const insufficient = !early && wallet.cash < planCost(draft);
+  const goldAllocation = wallet.approved
+    ? (wallet.appliedGoldAllocation ?? 0)
+    : early && signed
+      ? (signed.goldAllocation ?? 0)
+      : (wallet.goldAllocation ?? 0);
+  const gold = goldShareOf(draft.grow, goldAllocation);
+  const insufficient = !early && wallet.cash < planCost(draft, goldAllocation);
   const open = view === "proposal";
   const review = view === "review";
   const trial = view === "trial";
@@ -275,6 +302,8 @@ export function Proposal({
               subtitle={
                 skipped ? (
                   <span className="fs-skip-chip">{t("Skipped · Dec")}</span>
+                ) : pot === "grow" && gold > 0 ? (
+                  <GrowBreakdown grow={draft.grow} gold={gold} />
                 ) : pot === "grow" && wallet.managed ? (
                   t("Grow · {risk} portfolio", { risk: t(wallet.managed.risk) })
                 ) : pot === "grow" && !draft.grow ? (
@@ -371,7 +400,7 @@ export function Proposal({
       )}
       {review && !approved && (
         <>
-          <PlanFees grow={draft.grow} send={send > 0} />
+          <PlanFees grow={draft.grow} gold={gold} send={send > 0} />
           <p className={limit ? "fs-error" : "fs-muted"}>
             {t(limit ? "Above your limits: this goes to your adviser" : "Within your limits")}
           </p>

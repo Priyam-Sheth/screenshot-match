@@ -2,6 +2,7 @@ import { scenarios, type PotId, type Story } from "./scenarios";
 import { demoIdentities } from "./uae-identity";
 import { shiftDay } from "@/lib/uae-dates";
 import { seedBigPayments } from "@/lib/big-payments";
+import { goldPrice } from "@/lib/gold";
 
 export type AssetKind = "Stocks" | "ETFs" | "Gold";
 type Instrument = readonly [
@@ -17,7 +18,7 @@ const instruments: readonly Instrument[] = [
   ["ISWD", "Sharia-screened global ETF", "ETFs", "USD", 5743, true],
   ["AAPL", "Apple", "Stocks", "USD", 27431, true],
   ["EMAAR", "Emaar Properties", "Stocks", "AED", 942, true],
-  ["XAU", "Gold per gram", "Gold", "AED", 48629, true],
+  ["XAU", "Gold per gram", "Gold", "AED", goldPrice, true],
   ["VOO", "Vanguard S&P 500", "ETFs", "USD", 61873],
   ["MSFT", "Microsoft", "Stocks", "USD", 48621],
   ["NVDA", "NVIDIA", "Stocks", "USD", 18642],
@@ -138,6 +139,7 @@ export type Transaction = {
   paymentDue?: string;
   rate?: number;
   fee?: number;
+  goldGrams?: number;
   note?: string;
 };
 export const demoStart = "2026-12-24";

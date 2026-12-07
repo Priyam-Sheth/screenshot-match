@@ -20,6 +20,8 @@ import {
 } from "@/components/ui/app-kit";
 import { aedPrice, assetByTicker, assets, type Asset, type Transaction } from "@/data/app-demo";
 import { percentage } from "@/lib/app-money";
+import { useCopy } from "@/i18n/language";
+import { goldTicker, gramLabel } from "@/lib/gold";
 import { holdingsValue, orderQuote, orderValue, useAppStore, useWallet } from "@/state/store";
 import { AccountChart, Sparkline } from "./chart";
 import { BrandLogo } from "./brand-logo";
@@ -78,6 +80,7 @@ function MarketChange({ value }: { value: number }) {
   );
 }
 function Allocation() {
+  const t = useCopy();
   const wallet = useWallet();
   const kinds = ["Stocks", "ETFs", "Gold", "Managed"] as const;
   const colors = ["#191919", "#4d555e", "#8a7047", "#839082"];
@@ -91,7 +94,7 @@ function Allocation() {
   const total = values.reduce((sum, value) => sum + value, 0);
   if (!total) return null;
   const description = kinds.map(
-    (kind, index) => `${kind} ${Math.round((values[index]! * 100) / total)}%`,
+    (kind, index) => `${t(kind)} ${Math.round((values[index]! * 100) / total)}%`,
   );
   return (
     <div className="fs-block">
@@ -112,7 +115,9 @@ function Allocation() {
   );
 }
 export function Invest() {
+  const t = useCopy();
   const wallet = useWallet();
+  const hidden = useAppStore((state) => state.hiddenAmounts);
   const reduce = useAppStore((state) => state.reduceMotion);
   const systemReduced = useReducedMotion();
   const animateShared = !reduce && !systemReduced;
@@ -180,10 +185,16 @@ export function Invest() {
                   <motion.span
                     {...(animateShared ? { layoutId: `asset-${asset.ticker}-name` } : {})}
                   >
-                    {asset.name}
+                    {t(asset.name)}
                   </motion.span>
                 }
-                subtitle={`${units.toFixed(4)} shares`}
+                subtitle={
+                  asset.ticker === goldTicker ? (
+                    <bdi>{hidden ? "••••" : t("{grams} g", { grams: gramLabel(units) })}</bdi>
+                  ) : (
+                    t("{shares} shares", { shares: units.toFixed(4) })
+                  )
+                }
                 leading={<BrandLogo brand={asset.ticker} stock shared={animateShared} />}
                 trailing={
                   <div className="fs-market-row">
@@ -191,6 +202,7 @@ export function Invest() {
                       seed={asset.ticker}
                       value={value}
                       movement={Math.round((value * asset.change) / 100)}
+                      {...(asset.ticker === goldTicker ? { tone: "gold" as const } : {})}
                     />
                     <div className="fs-market-amounts">
                       <motion.span
@@ -207,6 +219,11 @@ export function Invest() {
               />
             ))}
           </Group>
+          {!positions.some(({ ticker }) => ticker === goldTicker) && (
+            <Action to="/app/invest/asset/XAU" secondary>
+              {t("See gold")}
+            </Action>
+          )}
           {!positions.length && (
             <Empty text="No holdings yet." action="Find an investment" to="/app/invest/search" />
           )}

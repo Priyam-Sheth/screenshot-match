@@ -7,6 +7,15 @@ import { initialCalendar, materialiseDemoDate, rememberDemoDate } from "./demo-r
 import { januaryDraft, januaryStarts, skippableParts, type SkippedParts } from "./plan-skip";
 import { requestAani, resolveAani, sendAani } from "./aani";
 import { aaniTransaction, seedAani, type AaniShare, type AaniTransfer } from "@/data/aani";
+import {
+  addGoldHolding,
+  goldAllocationOptions,
+  goldGrams,
+  goldMinimum,
+  goldSpread,
+  goldTicker,
+  type GoldAllocation,
+} from "@/lib/gold";
 import { seedBigPayments, type BigPayment } from "@/lib/big-payments";
 import {
   applyPaydayPlan,
@@ -72,6 +81,8 @@ export type Wallet = {
   cash: number;
   holdings: Holding[];
   managedBalance: number;
+  goldAllocation?: GoldAllocation;
+  appliedGoldAllocation?: GoldAllocation;
   pots: Record<SetAsideId, number>;
   bigPayments: BigPayment[];
   targets: Record<SetAsideId, number>;
@@ -364,6 +375,8 @@ type AppStore = Snapshot & {
   sendAani: (share: AaniShare) => boolean;
   requestAani: (shares: AaniShare[], source?: string) => boolean;
   resolveAani: (id: string, accept: boolean) => boolean;
+  buyGold: (amount: number) => boolean;
+  setGoldAllocation: (percent: GoldAllocation) => boolean;
 };
 
 export const appSessionKey = "trade-republic-app-v2";
@@ -413,6 +426,7 @@ export const useAppStore = create<AppStore>()(
           wallet.cash !== previous.cash ||
           wallet.approved !== previous.approved ||
           wallet.draft !== previous.draft ||
+          wallet.holdings !== previous.holdings ||
           wallet.history !== previous.history ||
           wallet.transfers !== previous.transfers ||
           wallet.aani !== previous.aani ||
@@ -545,7 +559,12 @@ export const useAppStore = create<AppStore>()(
           set({
             preapprovals: {
               ...state.preapprovals,
-              [state.story]: { draft: { ...wallet.draft }, amount, signedOn: state.demoNow },
+              [state.story]: {
+                draft: { ...wallet.draft },
+                amount,
+                signedOn: state.demoNow,
+                goldAllocation: wallet.goldAllocation ?? 0,
+              },
             },
             calendar: {
               ...state.calendar,
@@ -769,7 +788,13 @@ export const useAppStore = create<AppStore>()(
         },
         placeOrder: (ticker, side, amount, entry) => {
           const asset = assetByTicker(ticker);
-          if (!asset || !Number.isFinite(amount) || amount <= 0) return null;
+          if (
+            !asset ||
+            (ticker === goldTicker && side === "buy") ||
+            !Number.isFinite(amount) ||
+            amount <= 0
+          )
+            return null;
           const wallet = active();
           const quote = orderQuote(asset, side, amount, entry);
           const existing = wallet.holdings.find((holding) => holding.ticker === ticker);
@@ -816,6 +841,39 @@ export const useAppStore = create<AppStore>()(
             revision(),
           );
           return transaction;
+        },
+        buyGold: (amount) => {
+          const wallet = active();
+          const spread = goldSpread(amount);
+          const total = amount + spread;
+          if (!moneyIsValid(amount) || amount < goldMinimum || total > wallet.cash) return false;
+          replace(
+            {
+              ...wallet,
+              cash: wallet.cash - total,
+              holdings: addGoldHolding(wallet.holdings, amount),
+              history: [
+                {
+                  ...row("Gold purchase", -total, "Buy order", "Orders"),
+                  fee: spread,
+                  goldGrams: goldGrams(amount),
+                },
+                ...wallet.history,
+              ],
+            },
+            revision(),
+          );
+          return true;
+        },
+        setGoldAllocation: (percent) => {
+          const state = get();
+          if (
+            !goldAllocationOptions.includes(percent) ||
+            (state.demoNow < demoDates.payday && state.preapprovals[state.story])
+          )
+            return false;
+          replace({ ...active(), goldAllocation: percent }, revision());
+          return true;
         },
         send: (recipient, amount, rate, monthly, scheduled) => {
           const wallet = active();

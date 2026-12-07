@@ -131,7 +131,14 @@ export function replayMonth(
         const applied =
           !next.paused &&
           signed.amount === actual &&
-          applyPaydayPlan(story, next, day, signed.draft, signed.signedOn);
+          applyPaydayPlan(
+            story,
+            next,
+            day,
+            signed.draft,
+            signed.signedOn,
+            signed.goldAllocation ?? 0,
+          );
         if (applied) {
           next = applied;
           notice = {
@@ -248,6 +255,7 @@ function withCurrentPreferences(snapshot: Wallet, active: Wallet): Wallet {
     halal: active.halal,
     ...("halalInvesting" in active ? { halalInvesting: active.halalInvesting } : {}),
     ...("halfwayDismissed" in active ? { halfwayDismissed: active.halfwayDismissed } : {}),
+    ...("goldAllocation" in active ? { goldAllocation: active.goldAllocation } : {}),
     paused: active.paused,
     draft: snapshot.approved ? snapshot.draft : active.draft,
     ...(!snapshot.approved && active.skippedParts ? { skippedParts: active.skippedParts } : {}),

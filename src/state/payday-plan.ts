@@ -8,14 +8,29 @@ import {
 import { scenarios, type Story } from "@/data/scenarios";
 import { allocateBigPayments } from "@/lib/big-payments";
 import { transferDates } from "@/lib/uae-dates";
+import {
+  addGoldHolding,
+  goldGrams,
+  goldShareOf,
+  goldSpread,
+  type GoldAllocation,
+} from "@/lib/gold";
 import type { Transfer, Wallet } from "./store";
 
-export type Preapproval = { draft: PlanParts; amount: number; signedOn: string };
+export type Preapproval = {
+  draft: PlanParts;
+  amount: number;
+  signedOn: string;
+  goldAllocation?: GoldAllocation;
+};
 export const transferFee = 827;
 export const planTransferFee = (draft: PlanParts) => (draft.family > 0 ? transferFee : 0);
 const planAllocations = (draft: PlanParts) =>
   planPartIds.reduce((total, part) => total + draft[part], 0);
-export const planCost = (draft: PlanParts) => planAllocations(draft) + planTransferFee(draft);
+export const planCost = (draft: PlanParts, goldAllocation: GoldAllocation = 0) =>
+  planAllocations(draft) +
+  planTransferFee(draft) +
+  goldSpread(goldShareOf(draft.grow, goldAllocation));
 
 export function salaryFor(story: Story, wallet: Wallet) {
   return wallet.receivedSalary ?? scenarios[story].salary;
@@ -44,8 +59,9 @@ export function applyPaydayPlan(
   day: string,
   draft: PlanParts,
   signedOn: string,
+  goldAllocation = wallet.goldAllocation ?? 0,
 ): Wallet | null {
-  const cost = planCost(draft);
+  const cost = planCost(draft, goldAllocation);
   if (
     !wallet.salaryPosted ||
     wallet.approved ||
@@ -93,9 +109,16 @@ export function applyPaydayPlan(
         pot,
       });
   }
-  const grow = draft.grow;
+  const gold = goldShareOf(draft.grow, goldAllocation);
+  const grow = draft.grow - gold;
   if (grow)
     history.unshift(entry("plan-grow", "Grow contribution", -grow, "Managed portfolio", "Orders"));
+  if (gold)
+    history.unshift({
+      ...entry("plan-gold", "Gold from Grow", -(gold + goldSpread(gold)), "Buy order", "Orders"),
+      goldGrams: goldGrams(gold),
+      fee: goldSpread(gold),
+    });
   const recipient = wallet.recipients[0];
   const sent = draft.family;
   let planTransferId: string | null = null;
@@ -126,6 +149,7 @@ export function applyPaydayPlan(
   return {
     ...wallet,
     draft,
+    ...(goldAllocation ? { appliedGoldAllocation: goldAllocation } : {}),
     history,
     pots,
     transfers,
@@ -139,6 +163,7 @@ export function applyPaydayPlan(
     skipped: false,
     managed: wallet.managed ?? (grow ? { risk: "Balanced", halal: wallet.halal === "yes" } : null),
     managedBalance: wallet.managedBalance + grow,
+    holdings: gold ? addGoldHolding(wallet.holdings, gold) : wallet.holdings,
     recipients:
       recipient && sent
         ? wallet.recipients.map((item) =>

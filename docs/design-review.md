@@ -304,3 +304,15 @@ The official Aani mark anchors the domestic choice. Recipient names translate in
 | Amount, fee, confirmation and receipt | 5 / 5 / 4 / 5 / 5 / 5 / 4 / 5 / 5 / 5 | 5 / 5 / 4 / 5 / 5 / 5 / 4 / 5 / 5 / 5 |
 | Transfers and requests | 5 / 4 / 4 / 4 / 5 / 5 / 4 / 5 / 5 / 5 | 5 / 4 / 4 / 4 / 5 / 5 / 4 / 5 / 5 / 5 |
 | Equal and custom splits | 5 / 5 / 4 / 4 / 5 / 5 / 4 / 5 / 5 / 5 | 5 / 5 / 4 / 4 / 5 / 5 / 4 / 5 / 5 / 5 |
+
+## Made for the UAE · Part 12
+
+The Dubai reference table uses one 24-karat example price for all four karats. The gold confirmation separates gold value and spread before Face ID. The final detail copy keeps the asset and vault description in one text block so it wraps together.
+
+| Screen or state | English | Arabic |
+|---|---:|---:|
+| Dubai rate and held gold | 5 / 5 / 4 / 5 / 5 / 5 / 4 / 5 / 5 / 5 | 5 / 5 / 4 / 5 / 5 / 5 / 4 / 5 / 5 / 5 |
+| Buy and minimum | 5 / 5 / 4 / 5 / 5 / 5 / 4 / 5 / 5 / 5 | 5 / 5 / 4 / 5 / 5 / 5 / 4 / 5 / 5 / 5 |
+| Fee review and purchase receipt | 5 / 5 / 5 / 5 / 5 / 5 / 4 / 5 / 5 / 5 | 5 / 5 / 5 / 5 / 5 / 5 / 4 / 5 / 5 / 5 |
+| Gold allocation and Payday | 5 / 5 / 4 / 4 / 5 / 5 / 4 / 5 / 5 / 5 | 5 / 5 / 4 / 4 / 5 / 5 / 4 / 5 / 5 / 5 |
+| Gold weight in recap | 5 / 5 / 4 / 5 / 5 / 5 / 4 / 5 / 5 / 5 | 5 / 5 / 4 / 5 / 5 / 5 / 4 / 5 / 5 / 5 |

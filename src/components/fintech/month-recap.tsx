@@ -13,6 +13,7 @@ import { useCopy, useLanguage } from "@/i18n/language";
 import { gregorianDate } from "@/lib/uae-dates";
 import { planRemainder, salaryFor, useAppStore, useWallet } from "@/state/store";
 import { BrandLogo } from "./brand-logo";
+import { gramLabel } from "@/lib/gold";
 import { Sparkline } from "./chart";
 import { PaydayRing } from "./payday";
 import { DetailLine, DualDate, Screen } from "./shared";
@@ -23,6 +24,7 @@ import "./month-recap.css";
 const slideCount = 5;
 
 export function MonthRecap() {
+  const hideWalletAmounts = useAppStore((state) => state.hiddenAmounts);
   const t = useCopy();
   const language = useLanguage();
   const wallet = useWallet();
@@ -81,6 +83,9 @@ export function MonthRecap() {
   );
   const clearedPot = wallet.bigPayments.find(({ id }) => id === cleared?.paymentPot);
   const grow = wallet.approved ? wallet.draft.grow : 0;
+  const goldGrams = wallet.history
+    .filter((entry) => entry.date >= demoDates.preview && entry.date <= demoDates.recap)
+    .reduce((sum, entry) => sum + (entry.goldGrams ?? 0), 0);
   const spend = planRemainder(story, wallet);
   const card = wallet.history.filter(
     (entry) =>
@@ -229,27 +234,33 @@ export function MonthRecap() {
           ) : (
             <p>{t("No scheduled payment cleared from your pots this month.")}</p>
           ))}
-        {slide === 3 &&
-          (grow ? (
-            <>
-              <p className="fs-recap-value">
-                <AmountText value={grow} />
-              </p>
-              <p>
-                {t("Invested · portfolio")} <bdi dir="ltr">+1.94%</bdi> {example}
-              </p>
-              <div className="fs-recap-chart">
-                <Sparkline
-                  seed={`recap-${story}`}
-                  label="Illustrative change"
-                  value={grow + Math.round(grow * 0.0194)}
-                  movement={Math.round(grow * 0.0194)}
-                />
-              </div>
-            </>
-          ) : (
-            <p>{t("No Grow contribution was invested this month.")}</p>
-          ))}
+        {slide === 3 && (
+          <>
+            {grow ? (
+              <>
+                <p className="fs-recap-value">
+                  <AmountText value={grow} />
+                </p>
+                <p>
+                  {t("Invested · portfolio")} <bdi dir="ltr">+1.94%</bdi> {example}
+                </p>
+                <div className="fs-recap-chart">
+                  <Sparkline
+                    seed={`recap-${story}`}
+                    label="Illustrative change"
+                    value={grow + Math.round(grow * 0.0194)}
+                    movement={Math.round(grow * 0.0194)}
+                  />
+                </div>
+              </>
+            ) : (
+              <p>{t("No Grow contribution was invested this month.")}</p>
+            )}
+            {!hideWalletAmounts && goldGrams > 0 && (
+              <p>{t("{grams} g of gold bought", { grams: gramLabel(goldGrams) })}</p>
+            )}
+          </>
+        )}
         {slide === 4 && (
           <>
             <p className="fs-recap-value">

@@ -362,11 +362,13 @@ export function Sparkline({
   value,
   movement,
   label = "Today",
+  tone,
 }: {
   seed: string;
   value: number;
   movement: number;
   label?: string;
+  tone?: "gold";
 }) {
   const t = useCopy();
   const masked = useAppStore((state) => state.hiddenAmounts);
@@ -387,7 +389,9 @@ export function Sparkline({
         d={chart.stroke}
         pathLength="1"
         fill="none"
-        stroke={movement > 0 ? "#00843D" : movement < 0 ? "#C5221F" : "#000"}
+        stroke={
+          tone === "gold" ? "#8a7047" : movement > 0 ? "#00843D" : movement < 0 ? "#C5221F" : "#000"
+        }
         strokeWidth="1.25"
       />
     </svg>
