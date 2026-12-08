@@ -50,7 +50,7 @@ export const landingCopy = {
     risk: "Grow your money responsibly.",
     risks: "Explore all benefits and risks",
     prototype:
-      "Prototype by EMLV Group 6 with demo data. Not an offer of financial services. Not affiliated with Trade Republic Bank GmbH.",
+      "Prototype by EMLV Group 6 with demo data. Not an offer of financial services. Not affiliated with Trade Republic Bank GmbH. Numbers in the app are illustrative.",
     title: "Trade Republic UAE · One payday. One approval.",
     description:
       "Your salary lands. See a plan for rent, family, savings and investing. Check every fee in dirhams. Approve once. Try the UAE prototype.",
@@ -67,7 +67,7 @@ export const landingCopy = {
     risk: "نمِّ مالك بمسؤولية.",
     risks: "اطّلع على جميع المزايا والمخاطر",
     prototype:
-      "نموذج تجريبي من المجموعة 6 في EMLV ببيانات توضيحية. ليس عرضًا لخدمات مالية. لا يتبع Trade Republic Bank GmbH.",
+      "نموذج تجريبي من المجموعة 6 في EMLV ببيانات توضيحية. ليس عرضًا لخدمات مالية. لا يتبع Trade Republic Bank GmbH. الأرقام في التطبيق للتوضيح.",
     title: "تريد ريبابليك الإمارات · يوم راتب واحد. موافقة واحدة.",
     description:
       "يصل راتبك. شاهد خطتك للإيجار والعائلة والادخار والاستثمار. راجع كل رسم بالدرهم. وافق مرة واحدة. جرّب النموذج الإماراتي.",

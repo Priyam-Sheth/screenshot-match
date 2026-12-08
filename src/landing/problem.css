@@ -41,7 +41,7 @@
 .landing-plan-warning { color: #000; font-size: 1rem; font-weight: 700; }
 .landing-plan-warning:empty { display: none; }
 .landing-builder-plan > a { margin-block-start: .85rem; }
-.landing-builder-plan .landing-source { margin-block: .65rem; }
+.landing-builder-disclosure { color: #585f66; margin-block: 1.25rem 0; }
 @media (min-width: 46rem) {
   .landing-builder-grid { grid-template-columns: minmax(0, .95fr) minmax(0, 1fr); }
 }

@@ -2,7 +2,7 @@ import { ArrowUpRight } from "@phosphor-icons/react/dist/csr/ArrowUpRight";
 import { Minus } from "@phosphor-icons/react/dist/csr/Minus";
 import { Plus } from "@phosphor-icons/react/dist/csr/Plus";
 import { useEffect, useState, type CSSProperties, type MouseEvent } from "react";
-import { planNames, type LandingLocale } from "./copy";
+import { landingCopy, planNames, type LandingLocale } from "./copy";
 import { LandingMoney } from "./money";
 import { PlanRing } from "./plan-ring";
 import {
@@ -27,7 +27,6 @@ const builderCopy = {
     rentPot: "Rent pot per payday",
     spend: "Left to spend",
     impossible: "Your fixed costs are higher than your salary. Start with what fits.",
-    help: "Illustrative. Your real plan uses your salary and bills, with your consent.",
     try: "Open the app with this plan",
     decrease: "Decrease",
     increase: "Increase",
@@ -45,7 +44,6 @@ const builderCopy = {
     rentPot: "مخصّص الإيجار كل يوم راتب",
     spend: "المتبقي للإنفاق",
     impossible: "تكاليفك الثابتة أعلى من راتبك. ابدأ بما يسمح به راتبك.",
-    help: "بموافقتك، تستخدم خطتك الفعلية راتبك وفواتيرك.",
     try: "افتح التطبيق بهذه الخطة",
     decrease: "خفض",
     increase: "زيادة",
@@ -209,9 +207,9 @@ export function PlanBuilder({ locale }: { locale: LandingLocale }) {
             {text.try}
             <ArrowUpRight size={17} aria-hidden="true" />
           </a>
-          <p className="landing-source">{text.help}</p>
         </div>
       </div>
+      <p className="landing-builder-disclosure landing-source">{landingCopy[locale].prototype}</p>
     </div>
   );
 }

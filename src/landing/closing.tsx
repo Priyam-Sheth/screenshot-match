@@ -20,8 +20,7 @@ const closing = {
     risk: "Capital at risk. You may get back less than you invest.",
     trademark: "Trade Republic and the product marks belong to their respective owners.",
     credits: "Image credits",
-    materials: "Bokeh, silk, travertine and card textures · Generated materials",
-    fixtures: "Demo values",
+    materials: "Generated silk wallpaper and card textures",
     currency: "Official dirham symbol",
     privacy: "Risk, costs and licence",
   },
@@ -35,8 +34,7 @@ const closing = {
     risk: "رأس مالك معرّض للخطر. قد تستردّ أقل مما استثمرت.",
     trademark: "تعود تريد ريبابليك والعلامات التجارية إلى أصحابها.",
     credits: "مصادر الصور",
-    materials: "أضواء الغروب والحرير والحجر وخامات البطاقات · صور مولّدة",
-    fixtures: "الأرقام التوضيحية",
+    materials: "خلفية حريرية وخامات بطاقات مولّدة",
     currency: "رمز الدرهم الرسمي",
     privacy: "المخاطر والتكاليف والترخيص",
   },
@@ -162,9 +160,6 @@ export function LandingFooter({ locale }: { locale: LandingLocale }) {
                 <a href="https://centralbank.ae/en/our-operations/currency-and-coins/">
                   {text.currency}
                 </a>
-              </li>
-              <li>
-                <a href="/app/payday/preview">{text.fixtures}</a>
               </li>
             </ul>
           </div>

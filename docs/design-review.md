@@ -66,6 +66,14 @@ The paired copy review kept a short lead and a gray explanation on the same line
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | Bilingual feature and FAQ copy | 4 | 5 | 4 | 4 | 4 | 5 | 4 | 5 | — |
 
+## Landing v3 · Part 7
+
+The calculator and footer share one bilingual disclosure. The two statistics keep their source links beneath the figures. Photo credits remain in the footer and identify photographers only. Both pre-rendered routes passed the copy and responsive checks with the indexing hold intact. The close-band comparison exposed oversized footer labels, which are corrected in the responsive pass. [Section comparisons](tr-vs-ours/README.md#desktop-section-comparisons)
+
+| Area | Visual family | Clarity | Media | Warmth | Restraint | Type | Mobile | Honesty | Speed |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Calculator disclosure and footer | 4 | 5 | 4 | 4 | 4 | 3 | 4 | 5 | — |
+
 Scores use a 1–5 scale. The columns track the brief's seven criteria. Intermediate captures compare the visible changes for each part; the final captures belong in [QA](QA.md).
 
 ## Landing rebuild · Part 0

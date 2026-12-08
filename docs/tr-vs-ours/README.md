@@ -10,6 +10,7 @@ Each pair places the Trade Republic reference on the left and the UAE prototype 
 | 4 · Six product sections | [Compare](part-04-desktop.webp) | [Compare](part-04-mobile.webp) |
 | 5 · Motion and final poses | [Compare](part-05-desktop.webp) | [Compare](part-05-mobile.webp) |
 | 6 · Bilingual copy | [Compare](part-06-desktop.webp) | [Compare](part-06-mobile.webp) |
+| 7 · Disclosures and credits | [Compare](part-07-desktop.webp) | [Compare](part-07-mobile.webp) |
 
 ## Desktop section comparisons
 
@@ -18,5 +19,6 @@ Each pair places the Trade Republic reference on the left and the UAE prototype 
 | 4 · Section layout | [Hero](part-04-section-1-desktop.webp) | [Monthly salary](part-04-section-2-desktop.webp) | [Plan](part-04-section-3-desktop.webp) | [Send](part-04-section-4-desktop.webp) | [Grow](part-04-section-5-desktop.webp) | [UAE](part-04-section-6-desktop.webp) | [FAQ](part-04-section-7-desktop.webp) | [Final](part-04-section-8-desktop.webp) |
 | 5 · Motion | [Hero](part-05-section-1-desktop.webp) | [Monthly salary](part-05-section-2-desktop.webp) | [Plan](part-05-section-3-desktop.webp) | [Send](part-05-section-4-desktop.webp) | [Grow](part-05-section-5-desktop.webp) | [UAE](part-05-section-6-desktop.webp) | [FAQ](part-05-section-7-desktop.webp) | [Final](part-05-section-8-desktop.webp) |
 | 6 · Copy | [Hero](part-06-section-1-desktop.webp) | [Monthly salary](part-06-section-2-desktop.webp) | [Plan](part-06-section-3-desktop.webp) | [Send](part-06-section-4-desktop.webp) | [Grow](part-06-section-5-desktop.webp) | [UAE](part-06-section-6-desktop.webp) | [FAQ](part-06-section-7-desktop.webp) | [Final](part-06-section-8-desktop.webp) |
+| 7 · Disclosures | [Hero](part-07-section-1-desktop.webp) | [Monthly salary](part-07-section-2-desktop.webp) | [Plan](part-07-section-3-desktop.webp) | [Send](part-07-section-4-desktop.webp) | [Grow](part-07-section-5-desktop.webp) | [UAE](part-07-section-6-desktop.webp) | [FAQ](part-07-section-7-desktop.webp) | [Final](part-07-section-8-desktop.webp) |
 
 Full bilingual viewport captures and scroll recordings remain local in `.gstack/tr-v3-review/`. Ratings and the changes made after review are in [design review](../design-review.md).
