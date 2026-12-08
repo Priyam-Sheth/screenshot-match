@@ -52,7 +52,6 @@
 .fs-recap-merchants .fs-brand-logo { inline-size: 1.75rem; block-size: 1.75rem; flex-basis: 1.75rem; }
 .fs-recap-chart svg.fs-sparkline { display: block; inline-size: 100%; block-size: 6rem; }
 .fs-recap-chart path { stroke: #fff; stroke-dasharray: 1; animation: fs-recap-line 650ms ease-out both; }
-.fs-recap-example { display: inline-flex; border: 1px solid currentColor; padding-inline: 0.5rem; border-radius: 1rem; font-size: 0.8125rem; }
 .fs-recap-eid { display: grid; gap: 0.18rem; padding-block-start: 0.25rem; }
 .fs-recap-eid a { display: inline-flex; align-items: center; min-block-size: 2.75rem; font-weight: 650; text-decoration: underline; }
 .fs-recap-share.tr-button { background: white; color: black; }

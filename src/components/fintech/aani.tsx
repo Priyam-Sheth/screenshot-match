@@ -407,7 +407,7 @@ function AaniFlow({
             <AmountText value={amount} />
           </p>
           <dl className="fs-block">
-            <DetailLine label="Fee · Example">
+            <DetailLine label="Fee">
               <AmountText value={0} />
             </DetailLine>
           </dl>

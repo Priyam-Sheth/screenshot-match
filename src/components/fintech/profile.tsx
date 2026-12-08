@@ -91,7 +91,7 @@ export function Profile({ view }: { view?: string }) {
     );
   if (view === "documents")
     return (
-      <Screen title="Documents and statements" back="/app/profile">
+      <Screen title="Statements" back="/app/profile">
         <Group title="Monthly statements">
           {documents.map((document) => (
             <ListRow
@@ -121,7 +121,7 @@ export function Profile({ view }: { view?: string }) {
                 profile.name,
                 `IBAN ${profile.iban.slice(0, 4)} XXXX XXXX XXXX XXXX ${profile.iban.slice(-3)}`,
                 "Account currency AED",
-                "Example statement",
+                "Account statement",
               ]}
             />
           )}
@@ -300,11 +300,7 @@ export function Profile({ view }: { view?: string }) {
       <Screen title="About" back="/app/profile">
         <p>{t("Prototype with illustrative data. Not an offer of financial services.")}</p>
         <p className="fs-muted">{t("Full legal and licence details are published at launch.")}</p>
-        <p>
-          {t(
-            "Built for residents of the UAE · regulated by the Capital Market Authority (licence pending, prototype)",
-          )}
-        </p>
+        <p>{t("A UAE launch would require Capital Market Authority approval.")}</p>
         <p>{t("The dirham sign: introduced by the Central Bank of the UAE, March 2025.")}</p>
         <p className="fs-muted">
           {t(
@@ -341,11 +337,7 @@ export function Profile({ view }: { view?: string }) {
           onClick={() => setDetail("iban")}
           arrow
         />
-        <ListRow
-          title="Documents and statements"
-          leading={<FileText size={20} />}
-          to="/app/profile/documents"
-        />
+        <ListRow title="Statements" leading={<FileText size={20} />} to="/app/profile/documents" />
         <ListRow title="Tax and residency" to="/app/profile/tax" />
       </Group>
       <Group title="Security">

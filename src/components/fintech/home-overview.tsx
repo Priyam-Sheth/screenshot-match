@@ -220,7 +220,7 @@ export function Home() {
               </IconButton>
             </div>
             <p className="fs-home-movement">
-              {t("Today")} · <AmountText value={todayChange} signed roll />
+              {t("Market change today")} · <AmountText value={todayChange} signed roll />
             </p>
             <div className="fs-home-account">
               <div>
@@ -283,6 +283,13 @@ export function Home() {
         <Group title="Where your money is">
           <ListRow
             title="Available to spend"
+            subtitle={
+              wallet.halalInvesting
+                ? t("Illustrative Islamic cash profit · {rate} expected", {
+                    rate: "\u20663.10%\u2069",
+                  })
+                : undefined
+            }
             leading={<Wallet aria-hidden="true" />}
             trailing={<AmountText value={wallet.cash} roll />}
           />

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { ExampleTag, Money } from "@/components/foundation/primitives";
+import { Money } from "@/components/foundation/primitives";
 import type { PlanAmounts } from "@/context/demo-state";
 import { calculateFees, potNames, type Fils } from "@/data/scenarios";
 import { potOrder } from "@/lib/plan";
@@ -60,7 +60,6 @@ export function FeeBlock({ grow }: { grow: number }) {
         <h2 id="fees-heading" className="tr-h3">
           What this costs you
         </h2>
-        <ExampleTag />
       </div>
       <ul className="tr-rows">
         <Row label="Plan fee" value={<Money amount={fees.plan} />} />
@@ -76,6 +75,7 @@ export function FeeBlock({ grow }: { grow: number }) {
         />
         <Row label={<strong>Total this month</strong>} value={<Money amount={fees.total} />} />
       </ul>
+      <p className="tr-caption-secondary">Rates and fees are illustrative.</p>
     </section>
   );
 }

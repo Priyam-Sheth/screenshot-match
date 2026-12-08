@@ -70,6 +70,7 @@ UAE CONVENTIONS
 
 ## Lessons learned
 
+- Wait for persisted preferences before selecting a persona on direct app routes. Keep a single illustrative note with each set of example figures and reserve per-number markers for the FX rate and quoted gold price.
 - Use Prompt 7’s six photo-led landing sections, calculator, settled amounts and independent prototype disclosures with the revisions in Prompt 8. Preserve existing approval rules.
 - Measure each route in the restored session language. Prewarm the Arabic resources and keep the default-language shell hidden until the Arabic shell is ready.
 - Keep presenter controls and transfer forms off the app tab startup path. Give the first-screen card texture high fetch priority.

@@ -1,6 +1,6 @@
 import { calculateOutcomes, type Fils } from "@/data/scenarios";
 import { cn } from "@/lib/utils";
-import { ExampleTag, Money } from "./primitives";
+import { Money } from "./primitives";
 
 export function Outcomes({ monthlyGrow }: { monthlyGrow: Fils }) {
   const outcomes = calculateOutcomes(monthlyGrow);
@@ -27,7 +27,7 @@ export function Outcomes({ monthlyGrow }: { monthlyGrow: Fils }) {
         ))}
       </ul>
       <p className="tr-footnote">
-        <span>Illustrative. Past ranges, not a forecast.</span> <ExampleTag />
+        <span>Illustrative past ranges.</span>
       </p>
     </div>
   );

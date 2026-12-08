@@ -53,9 +53,6 @@ export function GlassBar({
     </div>
   );
 }
-export function ExampleTag() {
-  return <span className="tr-example">Example</span>;
-}
 export function SkipLink({ target = "main-content" }: { target?: string }) {
   return (
     <a className="tr-skip" href={`#${target}`}>

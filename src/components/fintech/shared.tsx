@@ -78,6 +78,14 @@ export function DetailLine({ label, children }: { label: ReactNode; children: Re
     </div>
   );
 }
+export function IllustrativeNote({
+  message = "Rates and prices are illustrative.",
+}: {
+  message?: string;
+}) {
+  const t = useCopy();
+  return <p className="fs-muted">{t(message)}</p>;
+}
 export function Empty({ text, action, to }: { text: string; action?: string; to?: string }) {
   const t = useCopy();
   return (

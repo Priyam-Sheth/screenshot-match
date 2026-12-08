@@ -26,7 +26,16 @@ import { holdingsValue, orderQuote, orderValue, useAppStore, useWallet } from "@
 import { AccountChart } from "./chart";
 import { Sparkline } from "./sparkline";
 import { BrandLogo } from "./brand-logo";
-import { Action, DetailLine, Empty, Info, Keypad, NumberField, Screen } from "./shared";
+import {
+  Action,
+  DetailLine,
+  Empty,
+  IllustrativeNote,
+  Info,
+  Keypad,
+  NumberField,
+  Screen,
+} from "./shared";
 
 const holdingsTabs = ["Holdings", "Savings plans", "Watchlist"] as const;
 const searchFilters = ["All", "Stocks", "ETFs", "Halal", "Gold"] as const;
@@ -273,6 +282,7 @@ export function Invest() {
   );
 }
 export function Search() {
+  const t = useCopy();
   const [query, setQuery] = useState("");
   const [selectedFilter, setFilter] = useState<(typeof searchFilters)[number] | null>(null);
   const wallet = useWallet();
@@ -313,16 +323,16 @@ export function Search() {
       >
         <form className="fs-search" role="search" onSubmit={(event) => event.preventDefault()}>
           <label className="fs-field">
-            Search investments
+            {t("Search investments")}
             <input
               type="search"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Name or ticker"
+              placeholder={t("Name or ticker")}
             />
           </label>
         </form>
-        <div className="fs-chips" role="group" aria-label="Asset filters">
+        <div className="fs-chips" role="group" aria-label={t("Asset filters")}>
           {searchFilters.map((item) => (
             <Chip key={item} selected={filter === item} onClick={() => setFilter(item)}>
               {item}
@@ -352,7 +362,7 @@ export function Search() {
           </>
         )}
         <p className="fs-muted" role="status">
-          {results.length} example assets
+          {t("{count} results", { count: results.length })}
         </p>
         <Group title="Results">
           {results.map((asset) => (
@@ -365,6 +375,7 @@ export function Search() {
   );
 }
 export function AssetDetail({ ticker }: { ticker: string }) {
+  const t = useCopy();
   const asset = assetByTicker(ticker);
   const wallet = useWallet();
   const reduced = useAppStore((state) => state.reduceMotion);
@@ -404,7 +415,7 @@ export function AssetDetail({ ticker }: { ticker: string }) {
       <div className="fs-asset-identity">
         <BrandLogo brand={asset.ticker} stock shared={animateShared} />
         <p className="fs-muted">
-          {asset.ticker} · {asset.exchange} · Example
+          {asset.ticker} · {asset.exchange}
         </p>
       </div>
       <AccountChart
@@ -416,6 +427,7 @@ export function AssetDetail({ ticker }: { ticker: string }) {
         volatility={assetVolatility(asset)}
         headlineLayout={`asset-${ticker}-price`}
       />
+      <IllustrativeNote message="Prices, costs and fund details are illustrative." />
       {holding && (
         <Group title="Your position">
           <ListRow
@@ -435,19 +447,17 @@ export function AssetDetail({ ticker }: { ticker: string }) {
               : "A listed share. Its value depends on the company and the market."}
         </p>
       </details>
+      <h2 className="fs-section-title">{t("Key facts")}</h2>
       <dl className="fs-block">
-        <DetailLine label="Key facts">
-          <span className="fs-muted">Example</span>
-        </DetailLine>
         {asset.kind === "ETFs" ? (
           <>
-            <DetailLine label="TER">{asset.annualCost.toFixed(2)}%</DetailLine>
+            <DetailLine label="Annual fund cost">{asset.annualCost.toFixed(2)}%</DetailLine>
             <DetailLine label="Holdings">{asset.halal ? "448" : "1,412"}</DetailLine>
             <DetailLine label="Halal status">
-              {asset.halal ? "Sharia-screened example" : "Screening unconfirmed"}
+              {asset.halal ? "Sharia-screened" : "Screening unconfirmed"}
             </DetailLine>
-            <DetailLine label="Issuer">Example index provider</DetailLine>
-            <DetailLine label="Domicile">Ireland (Example)</DetailLine>
+            <DetailLine label="Issuer">Sample index provider</DetailLine>
+            <DetailLine label="Fund registered in">Ireland</DetailLine>
           </>
         ) : asset.kind === "Stocks" ? (
           <>
@@ -466,14 +476,13 @@ export function AssetDetail({ ticker }: { ticker: string }) {
           Costs in AED
           <br />
           <small>
-            Buying <AmountText value={100000} /> costs about <AmountText value={exampleCost} /> in
-            total (Example)
+            Investing <AmountText value={100000} /> costs about <AmountText value={exampleCost} />.
           </small>
         </span>
         <Info title="Costs in AED">
           <p>
-            The example includes one month of fund costs. Review the order fee, currency conversion
-            and yearly fund cost before placing an order.
+            This estimate includes one month of fund costs. Review the order fee, currency
+            conversion and yearly fund cost before placing an order.
           </p>
         </Info>
       </div>
@@ -601,7 +610,7 @@ export function Order({ ticker, side }: { ticker: string; side: "buy" | "sell" }
           <DetailLine label="Order fee">
             <AmountText value={quote.execution} />
           </DetailLine>
-          <DetailLine label="FX conversion">
+          <DetailLine label="Currency conversion">
             <AmountText value={quote.conversion} />
           </DetailLine>
           <DetailLine label="Fund running cost per year">
@@ -613,6 +622,7 @@ export function Order({ ticker, side }: { ticker: string; side: "buy" | "sell" }
             </strong>
           </DetailLine>
         </dl>
+        <IllustrativeNote />
         {errors}
         <SwipeToConfirm
           label="Swipe to confirm"

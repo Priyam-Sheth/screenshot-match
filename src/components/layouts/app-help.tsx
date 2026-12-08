@@ -30,8 +30,8 @@ export function AppHelp({ defaultOpen = false }: { defaultOpen?: boolean }) {
             <li>
               The plan fee is <Money amount={0} />.
             </li>
-            <li>Currency conversion costs 0.25% of the amount you convert in this example.</li>
-            <li>The example fund costs 0.20% a year. You see this month's share in your plan.</li>
+            <li>Currency conversion costs 0.25% of the amount you convert in this prototype.</li>
+            <li>The fund costs 0.20% a year in this prototype.</li>
           </ul>
         </details>
         <details className="tr-faq-item">

@@ -76,7 +76,7 @@ export function PlanPartOptions({
             {part === "grow" && (
               <p className="fs-muted">
                 <NotificationCopy
-                  message="5-year bad-year outcome: about {amount} lower (Example)"
+                  message="A bad year leaves this five-year estimate about {amount} lower."
                   amount={lower}
                 />
               </p>

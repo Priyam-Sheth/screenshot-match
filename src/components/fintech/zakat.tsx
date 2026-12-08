@@ -145,7 +145,7 @@ export function ZakatEstimate() {
         </p>
       </div>
       <dl className="fs-block">
-        <DetailLine label="Nisab · Example">
+        <DetailLine label="Nisab estimate">
           <bdi>{t("85 g")}</bdi> × <AmountText value={price} /> ={" "}
           <AmountText value={estimate.nisab} />
         </DetailLine>

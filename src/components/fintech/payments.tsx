@@ -51,6 +51,7 @@ const categories = [
 ] as const;
 const filters = ["All", "In", "Out", "Card", "Transfers"] as const;
 export function Transactions({ breakdown = false }: { breakdown?: boolean }) {
+  const t = useCopy();
   const wallet = useWallet();
   const date = useAppStore((state) => state.demoNow);
   const [query, setQuery] = useState("");
@@ -108,7 +109,7 @@ export function Transactions({ breakdown = false }: { breakdown?: boolean }) {
       back={breakdown ? "/app/payments/transactions" : "/app/payments"}
     >
       <Group title="December spending">
-        <ListRow title={<AmountText value={spent} />} subtitle="Card spending" />
+        <ListRow title="Card spending" trailing={<AmountText value={spent} />} />
       </Group>
       {summary.length > 0 && (
         <div className="fs-allocation" role="img" aria-label={summary.join(", ")}>
@@ -136,18 +137,18 @@ export function Transactions({ breakdown = false }: { breakdown?: boolean }) {
             <ListRow title="See breakdown" to="/app/payments/breakdown" />
           </Group>
           <label className="fs-field">
-            Search transactions
+            {t("Search transactions")}
             <input
               type="search"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Merchant or category"
+              placeholder={t("Merchant or category")}
             />
           </label>
-          <div className="fs-chips" role="group" aria-label="Transaction filters">
+          <div className="fs-chips" role="group" aria-label={t("Transaction filters")}>
             {filters.map((item) => (
               <Chip key={item} selected={filter === item} onClick={() => setFilter(item)}>
-                {item}
+                {item === "In" ? "Money in" : item === "Out" ? "Money out" : item}
               </Chip>
             ))}
           </div>
@@ -228,7 +229,7 @@ export function TransactionDetail({ id }: { id: string }) {
           <ListRow title="Card used" trailing={`•••• ${profiles[story].card}`} />
         )}
         {transaction.rate && (
-          <ListRow title="Exchange rate · Example" trailing={transaction.rate.toFixed(4)} />
+          <ListRow title="Exchange rate" trailing={transaction.rate.toFixed(4)} />
         )}
         {transaction.fee !== undefined && (
           <ListRow title="Fee" trailing={<AmountText value={transaction.fee} />} />
@@ -711,7 +712,7 @@ export function Tracking({ id }: { id?: string }) {
             })}
           </DetailLine>
         )}
-        <DetailLine label="Exchange rate · Example">{transfer.rate.toFixed(4)}</DetailLine>
+        <DetailLine label="Exchange rate">{transfer.rate.toFixed(4)}</DetailLine>
         <DetailLine label="Fee">
           <AmountText value={transfer.fee} />
         </DetailLine>

@@ -1,14 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Outcomes } from "@/components/foundation/outcomes";
-import {
-  Button,
-  ExampleTag,
-  Money,
-  Sheet,
-  SkipLink,
-  Stepper,
-} from "@/components/foundation/primitives";
+import { Button, Money, Sheet, SkipLink, Stepper } from "@/components/foundation/primitives";
 import { TrustRows } from "@/components/foundation/trust-rows";
 import { AppHelp } from "@/components/layouts/app-help";
 import { AppShell } from "@/components/layouts/app-shell";
@@ -288,7 +281,7 @@ export function StarterScreen() {
             </>
           ) : (
             <p>
-              <Money amount={grow} /> a month into {fundFor(settings.halal)} <ExampleTag />
+              <Money amount={grow} /> a month into {fundFor(settings.halal)}
             </p>
           )}
         </div>

@@ -1,5 +1,17 @@
 # Craft and motion design review
 
+## Final polish · Part 6
+
+The banking labels identify the balance, its available and set-aside portions, market movement, and cash flows. Stock details explain annual fund cost and fund registration. The quote price and exchange rate keep their single illustrative marker. Other price and fee views use a short disclosure at the bottom of the relevant section.
+
+| State | Clarity | Life | Realism | Labels | RTL | Mobile | Accessibility | Performance |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Balance, activity and statements | 5 | 4 | 4 | 5 | 5 | 4 | 4 | 4 |
+| Quotes and investment details | 5 | 4 | 4 | 5 | 4 | 4 | 4 | 4 |
+| Payday, starter and related settings | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 4 |
+
+Direct persona routes now wait for persisted state before selecting a persona. The first Arabic review found that writing the persona at mount could replace a saved language with the default. [Label and quote checks](QA.md#final-polish--labels-and-disclosures)
+
 ## Final polish · Part 5
 
 The shared rows keep merchant and asset marks. Their fallback uses a neutral icon, with tighter matches for the plan parts and common account actions. Family uses the saved recipient’s flag, and the dated rent and school payments use housing and education icons. Inbox rows use event icons. Banners keep the app mark in the header and the category beside the title. The second pass keeps notification titles and their amounts in one wrapping text flow.

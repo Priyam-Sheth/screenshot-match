@@ -2,6 +2,13 @@
 
 The [Craft and Motion brief](prompts/prompt-4-craft-motion.md) supersedes the earlier app shell. [Design review scores and fixes](design-review.md) and [logo sources](logo-sources.md) are recorded separately.
 
+## Final polish · Labels and disclosures
+
+- Home gives market movement its own label and preserves the indicative cash profit row when Halal investing is enabled. Transactions use Money in and Money out. Payments and Profile use Statements.
+- Investment details use Annual fund cost and Fund registered in. Gold, stock details and orders, Payday fees and the recap use a single illustrative note in their relevant section. The fund-cost disclosure and date behaviour are checked separately in the Payday review.
+- The two remaining per-number Example markers in the app source belong to the quoted gold price per gram and the FX rate. The About screen and landing footer carry the independent-prototype disclosures.
+- The label pass checks text and accessible names on direct screen URLs plus 360 px reflow. The bilingual visual pass covers Home, quotes, transfer history, Payday, About and settings. The full translation pass and final phone matrix are separate checks in the brief.
+
 ## Landing v3 · 8 Dec 2026
 
 The [Prompt 7 brief](prompts/prompt-7-landing-v3.md) covers the public English and Arabic pages. Both show the payday hero, monthly salary figures and calendar, payday plan, Send and spend, Grow, and Made for the UAE. The calculator sits below the payday plan. The six-question FAQ, final app entry, and footer follow. The fixed frame includes the risk link, language switch, desktop QR and mobile app action.

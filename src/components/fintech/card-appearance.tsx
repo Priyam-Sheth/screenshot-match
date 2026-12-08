@@ -100,7 +100,7 @@ export function CardAppearance() {
       )}
       {chosen && (
         <p className="fs-muted" role="status">
-          {t("Your new card ships in 3–5 working days · free (Example)")}
+          {t("Illustrative delivery takes 3–5 working days and costs 0 dirhams.")}
         </p>
       )}
     </Screen>

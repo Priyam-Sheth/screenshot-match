@@ -16,7 +16,7 @@ import { BrandLogo } from "./brand-logo";
 import { gramLabel } from "@/lib/gold";
 import { Sparkline } from "./sparkline";
 import { PaydayRing } from "./payday";
-import { DetailLine, DualDate, Screen } from "./shared";
+import { DetailLine, DualDate, IllustrativeNote, Screen } from "./shared";
 import { RecapExport } from "./recap-export";
 import dusk from "@/assets/generated/recap-dusk.webp";
 import evening from "@/assets/generated/recap-evening.webp";
@@ -101,7 +101,6 @@ export function MonthRecap() {
     merchants.set(entry.title, (merchants.get(entry.title) ?? 0) - entry.amount);
   const top = [...merchants].sort((a, b) => b[1] - a[1]).slice(0, 3);
   const spendPercent = spend > 0 ? Math.round((spent * 100) / spend) : 0;
-  const example = <span className="fs-recap-example">{t("Example")}</span>;
   const titles = [
     wallet.approved ? "January, sorted." : "January in review",
     "Family",
@@ -209,7 +208,7 @@ export function MonthRecap() {
                 {t(transfer.arrived ? "1 transfer · arrived in 4 hours" : "Transfer in progress")}
               </p>
               <p>
-                {t("Transfer fee")} <AmountText value={transfer.fee} /> {example}
+                {t("Transfer fee")} <AmountText value={transfer.fee} />
               </p>
             </>
           ) : (
@@ -245,7 +244,7 @@ export function MonthRecap() {
                   <AmountText value={grow} />
                 </p>
                 <p>
-                  {t("Invested · portfolio")} <bdi dir="ltr">+1.94%</bdi> {example}
+                  {t("Invested · portfolio")} <bdi dir="ltr">+1.94%</bdi>
                 </p>
                 <div className="fs-recap-chart">
                   <Sparkline
@@ -304,6 +303,7 @@ export function MonthRecap() {
           </>
         )}
       </article>
+      <IllustrativeNote message="The recap uses illustrative figures." />
       <nav
         className="fs-recap-controls"
         aria-label={t("Recap slides")}

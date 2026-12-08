@@ -6,7 +6,7 @@ import { CaretUp as ChevronUp } from "@phosphor-icons/react/dist/csr/CaretUp";
 import { WarningCircle as CircleAlert } from "@phosphor-icons/react/dist/csr/WarningCircle";
 import { AppShell } from "@/components/layouts/app-shell";
 import { PaydaySplit } from "@/components/foundation/payday-split";
-import { Button, ExampleTag, Money, Sheet, Stepper } from "@/components/foundation/primitives";
+import { Button, Money, Sheet, Stepper } from "@/components/foundation/primitives";
 import { useDemo } from "@/context/demo-context";
 import type { PlanAmounts } from "@/context/demo-state";
 import { fundFor, potNames, scenarios, type PotId, type Story } from "@/data/scenarios";
@@ -139,13 +139,7 @@ export function ProposalScreen({ story }: { story: Story }) {
                               : "Keep Grow as cash (no investing)"
                             : b.name
                         }
-                        caption={
-                          pot === "grow" && plan.pots.grow ? (
-                            <ExampleTag />
-                          ) : "note" in b && b.note ? (
-                            b.note
-                          ) : undefined
-                        }
+                        caption={"note" in b ? b.note : undefined}
                         value={<Money amount={pot === "grow" ? plan.pots.grow : b.amount} />}
                       />
                     ))}
@@ -281,7 +275,7 @@ export function ReviewContent({ story }: { story: Story }) {
               caption={
                 plan.pots.grow ? (
                   <>
-                    <span>{fundFor(settings.halal)}</span> <ExampleTag />
+                    <span>{fundFor(settings.halal)}</span>
                   </>
                 ) : (
                   "Keep Grow as cash (no investing)"

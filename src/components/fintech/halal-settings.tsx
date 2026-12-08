@@ -8,7 +8,7 @@ export function HalalSettings() {
   const enabled = useWallet().halalInvesting === true;
   return (
     <Screen title="Halal investing" back="/app/profile">
-      <p>{t("See Sharia-screened investments and an example of Islamic profit on cash.")}</p>
+      <p>{t("See Sharia-screened investments and illustrative Islamic cash profit.")}</p>
       <Group>
         <ListRow
           title="Halal only"

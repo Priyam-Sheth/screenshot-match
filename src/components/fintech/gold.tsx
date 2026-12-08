@@ -27,7 +27,7 @@ import {
 import { useAppStore, useWallet } from "@/state/store";
 import { AccountChart } from "./chart";
 import { Sparkline } from "./sparkline";
-import { Action, DetailLine, Keypad, NumberField, Screen } from "./shared";
+import { Action, DetailLine, IllustrativeNote, Keypad, NumberField, Screen } from "./shared";
 
 const goldPath = "/app/invest/asset/XAU";
 const WeightAnimation = lazy(async () => ({
@@ -73,8 +73,8 @@ export function GoldDetail() {
     <Screen title="Gold" back="/app/invest">
       <p>
         <strong>{t("Gold · 24 karat")}</strong>
-        <span className="fs-muted"> · {t("Held in a UAE vault (Example)")}</span>
       </p>
+      <IllustrativeNote message="Prices and storage terms are illustrative." />
       <div className="fs-block">
         <AccountChart
           value={goldPrice}
@@ -89,7 +89,7 @@ export function GoldDetail() {
       </div>
       <section className="fs-block">
         <h2 className="fs-section-title fs-gold-table-title">{t("Dubai gold rate")}</h2>
-        <p className="fs-muted">{t("Per gram · Example")}</p>
+        <p className="fs-muted">{t("Price per gram")}</p>
         <dl>
           {[24, 22, 21, 18].map((karat) => (
             <DetailLine key={karat} label={t("{karat} karat", { karat })}>
@@ -109,13 +109,7 @@ export function GoldDetail() {
               <AmountText value={Math.round(holding.units * live)} />
             </DetailLine>
           </dl>
-          <Sparkline
-            seed="uae-gold"
-            value={live}
-            movement={187}
-            label="Gold price · Example"
-            tone="gold"
-          />
+          <Sparkline seed="uae-gold" value={live} movement={187} label="Gold price" tone="gold" />
         </section>
       )}
       <Action to="/app/invest/gold/buy" secondary className="fs-gold-buy">
@@ -222,10 +216,10 @@ export function GoldBuy() {
             <DetailLine label="Gold value">
               <AmountText value={amount} />
             </DetailLine>
-            <DetailLine label="Spread · Example">
+            <DetailLine label="Spread">
               <AmountText value={spread} />
             </DetailLine>
-            <DetailLine label="Storage · Example">
+            <DetailLine label="Storage">
               <AmountText value={0} />
             </DetailLine>
             <DetailLine label="Total charged">
@@ -273,7 +267,7 @@ export function GoldBuy() {
             <AmountText value={amount} roll />
           </p>
           <p className="fs-muted" role="status">
-            ≈ <bdi>{t("{grams} g", { grams: gramLabel(grams) })}</bdi> · {t("Example")}
+            ≈ <bdi>{t("{grams} g", { grams: gramLabel(grams) })}</bdi>
           </p>
           <p className="fs-muted">
             {t("Minimum purchase")} {minimum}

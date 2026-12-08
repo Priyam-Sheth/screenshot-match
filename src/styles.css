@@ -272,17 +272,6 @@
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-.tr-example {
-  display: inline-flex;
-  align-items: center;
-  font-size: var(--type-caption);
-  line-height: var(--line-caption);
-  padding: var(--space-unit) calc(var(--space-unit) * 3);
-  border-radius: var(--radius-pill);
-  background: var(--panel);
-  color: var(--secondary-text);
-  border: 1px solid var(--divider);
-}
 .tr-glass {
   background: var(--glass-light);
   backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));

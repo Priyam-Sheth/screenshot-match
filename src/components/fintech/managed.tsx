@@ -191,7 +191,7 @@ export function RiskCheck() {
           I understand. Higher risk means bigger swings, both ways.
         </label>
       )}
-      <Group title="Five-year outcomes · Example">
+      <Group title="Five-year outcomes">
         <ListRow title="Monthly contribution" trailing={<AmountText value={100000} />} />
         {fiveYearOutcomes(risk).map((value) => (
           <ListRow
@@ -207,7 +207,7 @@ export function RiskCheck() {
         ))}
       </Group>
       <dl>
-        <DetailLine label="Yearly cost · Example">
+        <DetailLine label="Yearly cost">
           <AmountText value={9542} />
         </DetailLine>
       </dl>

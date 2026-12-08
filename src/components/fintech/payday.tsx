@@ -40,7 +40,7 @@ import {
   useAppStore,
   useWallet,
 } from "@/state/store";
-import { Action, DetailLine, DualDate, RecipientFlag, Screen } from "./shared";
+import { Action, DetailLine, DualDate, IllustrativeNote, RecipientFlag, Screen } from "./shared";
 import { AmountSlider } from "./amount-slider";
 import { gregorianDate, hijriDate } from "@/lib/uae-dates";
 import { BrandLogo } from "./brand-logo";
@@ -54,6 +54,21 @@ import { PlanPartOptions } from "./plan-skip";
 
 const ringLabels = [...planPartIds.map((part) => planPartNames[part]), "Spend"];
 const paidDates = ["2026-11-28", "2026-10-28", "2026-09-28"] as const;
+
+function useRouteStory(story: string) {
+  useEffect(() => {
+    if (story !== "arjun" && story !== "farah") return;
+    const selectStory = () => {
+      const state = useAppStore.getState();
+      if (state.story !== story) state.setStory(story);
+    };
+    if (!useAppStore.persist.hasHydrated())
+      return useAppStore.persist.onFinishHydration(selectStory);
+    selectStory();
+    return undefined;
+  }, [story]);
+}
+
 export function PaydayRing({
   title,
   salary,
@@ -161,34 +176,37 @@ export function PlanFees({
 }) {
   const fees = calculateFees(grow - gold);
   return (
-    <dl className="fs-block">
-      <DetailLine label="Plan fee">
-        <AmountText value={fees.plan} />
-      </DetailLine>
-      <DetailLine label="Fund cost this month · Example">
-        <AmountText value={fees.fund} />
-      </DetailLine>
-      {send && (
-        <DetailLine label="Transfer fee">
-          <AmountText value={transferFee} />
+    <>
+      <dl className="fs-block">
+        <DetailLine label="Plan fee">
+          <AmountText value={fees.plan} />
         </DetailLine>
-      )}
-      {gold > 0 && (
-        <>
-          <DetailLine label="Gold spread · Example">
-            <AmountText value={goldSpread(gold)} />
+        <DetailLine label="Fund cost this month">
+          <AmountText value={fees.fund} />
+        </DetailLine>
+        {send && (
+          <DetailLine label="Transfer fee">
+            <AmountText value={transferFee} />
           </DetailLine>
-          <DetailLine label="Gold storage · Example">
-            <AmountText value={0} />
-          </DetailLine>
-        </>
-      )}
-      <DetailLine label={early ? "Total charged on payday" : "Total paid at approval"}>
-        <strong>
-          <AmountText value={(send ? transferFee : 0) + goldSpread(gold)} />
-        </strong>
-      </DetailLine>
-    </dl>
+        )}
+        {gold > 0 && (
+          <>
+            <DetailLine label="Gold spread">
+              <AmountText value={goldSpread(gold)} />
+            </DetailLine>
+            <DetailLine label="Gold storage">
+              <AmountText value={0} />
+            </DetailLine>
+          </>
+        )}
+        <DetailLine label={early ? "Total charged on payday" : "Total paid at approval"}>
+          <strong>
+            <AmountText value={(send ? transferFee : 0) + goldSpread(gold)} />
+          </strong>
+        </DetailLine>
+      </dl>
+      <IllustrativeNote message="Rates and fees are illustrative." />
+    </>
   );
 }
 export function GrowBreakdown({ grow, gold }: { grow: number; gold: number }) {
@@ -341,7 +359,7 @@ export function Proposal({
             <DetailLine label="You send">
               <AmountText value={send} />
             </DetailLine>
-            <DetailLine label={`${recipient.relationship} receives · Example rate`}>
+            <DetailLine label={`${recipient.relationship} receives`}>
               <AmountText
                 value={
                   planTransfer?.received ?? Math.round(send * currencyRates[recipient.currency])
@@ -479,9 +497,7 @@ export function StoryProposal({
   story: string;
   view: "proposal" | "review" | "trial";
 }) {
-  useEffect(() => {
-    if (story === "arjun" || story === "farah") useAppStore.getState().setStory(story);
-  }, [story]);
+  useRouteStory(story);
   return story === "arjun" || story === "farah" ? (
     <Proposal view={view} />
   ) : (
@@ -589,9 +605,7 @@ export function FarahConnect({ stage }: { stage: "connect" | "payday" | "protect
   const [bank, setBank] = useState<(typeof banks)[number]>(banks[0]);
   const [connecting, setConnecting] = useState(false);
   const navigate = useNavigate();
-  useEffect(() => {
-    useAppStore.getState().setStory("farah");
-  }, []);
+  useRouteStory("farah");
   if (stage === "payday")
     return (
       <Screen title="Salary landed" back="/app/payday">
@@ -656,6 +670,7 @@ export function FarahConnect({ stage }: { stage: "connect" | "payday" | "protect
   );
 }
 export function ArjunStart({ stage }: { stage: "trust" | "questions" | "starter" }) {
+  const t = useCopy();
   const wallet = useWallet();
   const [step, setStep] = useState(0);
   const [goal, setGoal] = useState("");
@@ -664,9 +679,7 @@ export function ArjunStart({ stage }: { stage: "trust" | "questions" | "starter"
   const [options, setOptions] = useState(false);
   const [notice, setNotice] = useState("");
   const navigate = useNavigate();
-  useEffect(() => {
-    useAppStore.getState().setStory("arjun");
-  }, []);
+  useRouteStory("arjun");
   if (stage === "trust")
     return (
       <Screen title="Check us before you trust us" back="/app/payday">
@@ -689,8 +702,7 @@ export function ArjunStart({ stage }: { stage: "trust" | "questions" | "starter"
         {wallet.draft.grow > 0 ? (
           <>
             <p>
-              <AmountText value={wallet.draft.grow} /> a month into {fundFor(wallet.halal)} ·
-              Example
+              <AmountText value={wallet.draft.grow} /> a month into {fundFor(wallet.halal)}
             </p>
             <Stepper
               label="Grow in dirhams"
@@ -701,7 +713,7 @@ export function ArjunStart({ stage }: { stage: "trust" | "questions" | "starter"
               onChange={(amount) => useAppStore.getState().updatePart("grow", amount * 100)}
             />
             <label className="fs-field">
-              Monthly Grow amount
+              {t("Monthly Grow amount")}
               <input
                 type="range"
                 min={100}
