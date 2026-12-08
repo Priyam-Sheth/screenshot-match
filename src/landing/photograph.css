@@ -18,6 +18,7 @@
   aspect-ratio: var(--photo-aspect);
 }
 .landing-photo-image { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
+.landing-photograph:not([data-photo="hero-person"]) { content-visibility: auto; }
 .landing-photograph[data-team-photo] .landing-photo-plane { inset: 0; inline-size: 100%; block-size: 100%; translate: none; }
 .landing-photo-inset {
   position: absolute;

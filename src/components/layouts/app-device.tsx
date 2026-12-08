@@ -1,14 +1,22 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import {
+  lazy,
+  Suspense,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 import { BatteryHigh } from "@phosphor-icons/react/dist/csr/BatteryHigh";
 import { CellSignalFull } from "@phosphor-icons/react/dist/csr/CellSignalFull";
 import { WifiHigh } from "@phosphor-icons/react/dist/csr/WifiHigh";
 import { useNavigate } from "@tanstack/react-router";
-import { Button, FaceGlyph, SegmentedControl, Sheet, Switch } from "@/components/ui/app-kit";
+import { Button, FaceGlyph, Sheet } from "@/components/ui/app-kit";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { useAppStore } from "@/state/store";
 import { haptic } from "@/lib/haptics";
-import { demoDates, demoMoments } from "@/data/demo-month";
-import { gregorianDate } from "@/lib/uae-dates";
+import { loadArabic } from "@/i18n/arabic-resources";
 import {
   CopyContext,
   english,
@@ -23,6 +31,16 @@ type Authorization = "face" | "checked" | "code";
 const deviceWidth = 405;
 const deviceHeight = 864;
 const panelWidth = 280;
+const panelQuery = "(min-width: 800px)";
+const DemoOptions = lazy(() => import("./demo-options"));
+const panelVisible = () => window.matchMedia(panelQuery).matches;
+const noPanelOnServer = () => false;
+
+function subscribeToPanel(callback: () => void) {
+  const query = window.matchMedia(panelQuery);
+  query.addEventListener("change", callback);
+  return () => query.removeEventListener("change", callback);
+}
 
 function useDeviceScale() {
   const [scale, setScale] = useState(1);
@@ -214,153 +232,6 @@ function LockScreen() {
     </div>
   );
 }
-function DemoOptions({ onAction }: { onAction?: () => void }) {
-  const t = useCopy();
-  const language = useLanguage();
-  const story = useAppStore((state) => state.story);
-  const demoNow = useAppStore((state) => state.demoNow);
-  const lowerSalary = useAppStore((state) => state.lowerSalary[state.story]);
-  const reducedMotion = useAppStore((state) => state.reduceMotion);
-  const reducedTransparency = useAppStore((state) => state.reduceTransparency);
-  const setPreferences = useAppStore((state) => state.setPreferences);
-  const navigate = useNavigate();
-  const [notice, setNotice] = useState("");
-  const action = (run: () => void) => {
-    run();
-    onAction?.();
-  };
-  const home = () => {
-    void navigate({ to: "/app" });
-  };
-  return (
-    <div className="fs-controls-fields">
-      <SegmentedControl
-        label="Persona"
-        options={["Arjun", "Farah"] as const}
-        value={story === "arjun" ? "Arjun" : "Farah"}
-        onChange={(value) =>
-          action(() => {
-            useAppStore.getState().setStory(value === "Arjun" ? "arjun" : "farah");
-            home();
-          })
-        }
-      />
-      <Button
-        variant="secondary"
-        onClick={() => action(() => void navigate({ to: "/app/onboarding" }))}
-      >
-        {t("Replay onboarding")}
-      </Button>
-      <SegmentedControl
-        label="Language"
-        options={["en", "ar"] as const}
-        value={language}
-        getLabel={(value) =>
-          value === "ar" ? <span lang="ar">العربية</span> : <span lang="en">English</span>
-        }
-        onChange={(value) => action(() => setPreferences({ language: value }))}
-      />
-      <fieldset className="fs-demo-dates">
-        <legend>{t("Demo date")}</legend>
-        <div>
-          {demoMoments
-            .filter(({ day }) => story === "farah" || day !== demoDates.schoolFees)
-            .map(({ label, day }) => (
-              <Button
-                key={day}
-                variant="secondary"
-                type="button"
-                data-demo-date={day}
-                aria-pressed={day === demoNow}
-                onClick={() =>
-                  action(() => {
-                    useAppStore.getState().setDemoDate(day);
-                    const wallet = useAppStore.getState().wallets[story];
-                    void navigate({
-                      to:
-                        day === demoDates.preview
-                          ? "/app/payday/preview"
-                          : day === demoDates.payday
-                            ? wallet.approved
-                              ? "/app/payday/done"
-                              : wallet.planHeld
-                                ? "/app/payday/preview"
-                                : "/app/payday"
-                            : day === demoDates.recap
-                              ? "/app/payday/recap"
-                              : "/app/home",
-                    });
-                  })
-                }
-              >
-                <span>{t(label)}</span>
-                <small>{gregorianDate(day, language, { weekday: "short" })}</small>
-              </Button>
-            ))}
-        </div>
-      </fieldset>
-      <Button
-        variant="secondary"
-        onClick={() => {
-          const arrived = useAppStore.getState().arrive();
-          setNotice(arrived ? "Transfer arrived" : "No transfer in progress");
-          if (arrived) onAction?.();
-        }}
-      >
-        {t("Simulate transfer arrival")}
-      </Button>
-      <details className="fs-disclosure">
-        <summary>{t("Advanced")}</summary>
-        <label className="fs-control-switch">
-          <span>{t("Salary arrives lower")}</span>
-          <Switch
-            checked={lowerSalary}
-            disabled={demoNow >= demoDates.payday}
-            onCheckedChange={(lower) => useAppStore.getState().setLowerSalary(lower)}
-          />
-        </label>
-      </details>
-      <label className="fs-control-switch">
-        <span>{t("Reduce motion")}</span>
-        <Switch
-          checked={reducedMotion}
-          onCheckedChange={(reduceMotion) => setPreferences({ reduceMotion })}
-        />
-      </label>
-      <label className="fs-control-switch">
-        <span>{t("Reduce transparency")}</span>
-        <Switch
-          checked={reducedTransparency}
-          onCheckedChange={(reduceTransparency) => setPreferences({ reduceTransparency })}
-        />
-      </label>
-      <Button
-        variant="text"
-        onClick={() =>
-          action(() => {
-            useAppStore.getState().reset();
-            home();
-          })
-        }
-      >
-        {t("Reset demo")}
-      </Button>
-      <span className="sr-only" role="status">
-        {t(notice)}
-      </span>
-    </div>
-  );
-}
-
-let arabicResources: Promise<Translate> | undefined;
-const loadArabic = () =>
-  (arabicResources ??= Promise.all([import("@/i18n/ar"), import("@/i18n/arabic-font.css")])
-    .then(([copy]) => copy.arabic)
-    .catch((error: unknown) => {
-      arabicResources = undefined;
-      throw error;
-    }));
-
 export function DeviceFrame({
   children,
   navigation,
@@ -390,6 +261,7 @@ export function DeviceFrame({
   const stage = useRef<HTMLDivElement>(null);
   const previousLanguage = useRef<"en" | "ar" | undefined>(undefined);
   const [controls, setControls] = useState(false);
+  const desktopControls = useSyncExternalStore(subscribeToPanel, panelVisible, noPanelOnServer);
   const [pull, setPull] = useState(0);
   const [refreshing, setRefreshing] = useState(false);
   const touch = useRef<{
@@ -414,6 +286,7 @@ export function DeviceFrame({
   }, [selectedLanguage, arabic]);
   useEffect(() => {
     if (!ready || selectedLanguage !== language) return;
+    document.documentElement.removeAttribute("data-app-arabic-startup");
     if (stage.current && previousLanguage.current && previousLanguage.current !== language)
       stage.current.dataset["languageChange"] = language;
     previousLanguage.current = language;
@@ -535,11 +408,15 @@ export function DeviceFrame({
             </div>
             <div id="app-drawer-layer" className="fs-drawer-host" />
           </div>
-          <aside className="fs-controls" aria-label={t("Prototype controls")}>
-            <h2 className="fs-controls-title">{t("Prototype controls")}</h2>
-            <DemoOptions />
-            <p>{t("Prototype with demo data. Not an offer of financial services.")}</p>
-          </aside>
+          {desktopControls && (
+            <Suspense fallback={null}>
+              <aside className="fs-controls" aria-label={t("Prototype controls")}>
+                <h2 className="fs-controls-title">{t("Prototype controls")}</h2>
+                <DemoOptions />
+                <p>{t("Prototype with demo data. Not an offer of financial services.")}</p>
+              </aside>
+            </Suspense>
+          )}
           <Sheet
             title="Prototype controls"
             open={controls}
@@ -550,7 +427,11 @@ export function DeviceFrame({
               </button>
             }
           >
-            <DemoOptions onAction={() => setControls(false)} />
+            {controls && (
+              <Suspense fallback={null}>
+                <DemoOptions onAction={() => setControls(false)} />
+              </Suspense>
+            )}
             <p className="fs-muted">
               {t("Prototype with demo data. Not an offer of financial services.")}
             </p>

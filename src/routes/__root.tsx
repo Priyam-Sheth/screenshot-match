@@ -15,6 +15,21 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Button } from "@/components/ui/button";
 import appIcon from "@/assets/generated/app-icon.webp";
+import { appSessionKey } from "@/state/session-key";
+
+// Set the locale guard before the app's server-rendered, default-language content paints.
+const prepareAppLanguage = `try {
+  const entry = /^\\/app\\/?$/.test(location.pathname);
+  const explicit = entry && new URLSearchParams(location.search).get("lang");
+  const language = explicit === "ar" || explicit === "en"
+    ? explicit
+    : JSON.parse(sessionStorage.getItem(${JSON.stringify(appSessionKey)}) || "null")?.state?.language;
+  if (language === "ar") {
+    const root = document.documentElement;
+    root.setAttribute("data-app-arabic-startup", "");
+    setTimeout(() => root.removeAttribute("data-app-arabic-startup"), 8000);
+  }
+} catch {}`;
 
 function NotFoundComponent() {
   return (
@@ -100,10 +115,20 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 });
 
 function RootShell({ children }: { children: ReactNode }) {
-  const arabicLanding = useLocation({ select: (location) => /^\/ar\/?$/.test(location.pathname) });
+  const surface = useLocation({
+    select: ({ pathname }) =>
+      /^\/app(?:\/|$)/.test(pathname) ? "app" : /^\/ar\/?$/.test(pathname) ? "ar" : "en",
+  });
+  const arabicLanding = surface === "ar";
+  const app = surface === "app";
   return (
-    <html lang={arabicLanding ? "ar" : "en"} dir={arabicLanding ? "rtl" : undefined}>
+    <html
+      lang={arabicLanding ? "ar" : "en"}
+      dir={arabicLanding ? "rtl" : undefined}
+      suppressHydrationWarning={app}
+    >
       <head>
+        {app && <script dangerouslySetInnerHTML={{ __html: prepareAppLanguage }} />}
         <HeadContent />
       </head>
       <body>

@@ -48,6 +48,7 @@ export function AccountChart({
   const [period, setPeriod] = useState(0);
   const [cursor, setCursor] = useState<number | null>(null);
   const previousBoundary = useRef<number | null>(null);
+  const chartBlock = useRef<HTMLElement>(null);
   const gradient = useId();
   const intraday = range === "1D";
   const base = useMemo(
@@ -63,7 +64,7 @@ export function AccountChart({
       }),
     [seed, date, range, value, movement, currency, volatility],
   );
-  const prices = useLivePrice(base.at(-1)!, intraday && !still);
+  const prices = useLivePrice(base.at(-1)!, intraday && !still, chartBlock);
   const points = intraday && prices ? [...base, ...prices] : base;
   const last = points.at(-1)!;
   useEffect(() => onLiveValue?.(value, last.value), [onLiveValue, value, last.value]);
@@ -120,7 +121,7 @@ export function AccountChart({
       );
   };
   return (
-    <section className="fs-chart-block" aria-label={label}>
+    <section ref={chartBlock} className="fs-chart-block" aria-label={t(label)}>
       <div className="fs-balance-line">
         <motion.p
           className="fs-price-title"

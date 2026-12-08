@@ -5,6 +5,7 @@ WHO WE ARE
 You are working with the Trade Republic UAE launch team (product, design, engineering). We are building a high-fidelity, clickable pre-launch prototype of Trade Republic for UAE residents. It will be used in moderated usability tests and a leadership review. Bar: looks shippable, fully accessible, honest about money.
 
 WORKING AGREEMENT
+- Follow docs/prompts/prompt-8-final-polish.md for the presentation polish, visual checks and performance gates.
 - Follow docs/prompts/prompt-5-made-for-uae.md for UAE localisation and the month demo. Use docs/prompts/prompt-4-craft-motion.md for the underlying craft and motion system. Record decisions in docs/design-review.md.
 - Make one commit per numbered part and push it to main after verification.
 - After each change, report: what you built, what you skipped, and any rule below you could not meet.
@@ -69,7 +70,10 @@ UAE CONVENTIONS
 
 ## Lessons learned
 
-- Prompt 7 owns the public landing at / and /ar and overrides Prompt 6. Use six photo-led product sections, one calculator band, static visible amounts, and the independent prototype disclosures. Keep the existing app design and approval rules.
+- Use Prompt 7’s six photo-led landing sections, calculator, settled amounts and independent prototype disclosures with the revisions in Prompt 8. Preserve existing approval rules.
+- Measure each route in the restored session language. Prewarm the Arabic resources and keep the default-language shell hidden until the Arabic shell is ready.
+- Keep presenter controls and transfer forms off the app tab startup path. Give the first-screen card texture high fetch priority.
+- Start simulated price updates after the first paint in idle time. Suspend chart ticks off screen and with Reduce Motion.
 - Keep the bilingual landing server-rendered. Use anchor and app links with real destinations so navigation works before the page hydrates.
 - Give the landing its own hydration entry. Verify both the landing request list and the production app handoff after splitting client bundles.
 - Reserve the phone screen’s geometry in CSS, preload the responsive hero AVIF, and keep later photos at low fetch priority. Measure layout shift again after changing off-screen rendering.

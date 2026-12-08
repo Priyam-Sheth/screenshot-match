@@ -1,5 +1,20 @@
 # Craft and motion design review
 
+## Final polish · Part 1
+
+Captured the five unlocked tabs and the landing in English and Arabic at 1440 × 900, 1920 × 1080 and 390 × 844. App content and the landing had no horizontal overflow in those captures. The landing comparison uses the supplied Trade Republic hero still. Captures, the comparison and layout checks are in `.gstack/polish-review/1/`.
+
+| Screen | Clarity | Life | Realism | Labels | RTL | Mobile | Accessibility | Performance |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Home | 4 | 4 | 3 | 3 | 4 | 4 | 5 | 5 |
+| Invest | 4 | 4 | 4 | 3 | 3 | 4 | 5 | 5 |
+| Payday | 4 | 4 | 4 | 4 | 4 | 4 | 5 | 5 |
+| Payments | 4 | 4 | 4 | 4 | 4 | 4 | 5 | 5 |
+| Profile | 4 | 4 | 4 | 4 | 4 | 4 | 5 | 5 |
+| Landing | 5 | 4 | 4 | 5 | 4 | 4 | 5 | 4 |
+
+The initial app capture caught Face ID before the view cleared. The final round waits for the destination heading, presenter controls and desktop QR. Home still presents a market chart in place of its new account header. Invest still has English sort and allocation labels on Arabic. The next design parts cover the presenter controls, Home and Invest copy. Performance results and measurement settings are in [the diagnosis](perf-diagnosis.md).
+
 ## Landing v3 · Part 1
 
 The removed controls, labels, and repeated sections leave four interim content areas. Amounts render at their settled values and the calculator still hands off a draft. The desktop reference puts a full human image beside one call to action. That gap remains visible in the [Part 1 comparison](tr-vs-ours/part-01-desktop.webp); Parts 3 and 4 supply the photo and new two-line compositions. The [mobile comparison](tr-vs-ours/part-01-mobile.webp) uses the accessible reference frame.

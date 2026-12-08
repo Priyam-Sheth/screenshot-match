@@ -7,7 +7,15 @@ import { logoFiles } from "@/data/logo-files";
 
 const textures = { Black: metal, "Desert Gold": desertGold, Pearl: pearl };
 
-export function CardTexture({ appearance, lazy }: { appearance: CardStyle; lazy?: boolean }) {
+export function CardTexture({
+  appearance,
+  lazy,
+  priority,
+}: {
+  appearance: CardStyle;
+  lazy?: boolean;
+  priority?: boolean;
+}) {
   return (
     <img
       className="fs-card-metal"
@@ -16,6 +24,7 @@ export function CardTexture({ appearance, lazy }: { appearance: CardStyle; lazy?
       width={768}
       height={512}
       loading={lazy ? "lazy" : undefined}
+      fetchPriority={priority ? "high" : undefined}
     />
   );
 }
@@ -24,14 +33,16 @@ export function CardFront({
   appearance,
   lastFour,
   lazy,
+  priority,
 }: {
   appearance: CardStyle;
   lastFour?: string;
   lazy?: boolean;
+  priority?: boolean;
 }) {
   return (
     <span className="fs-card-face fs-card-face-front" dir="ltr" aria-hidden="true">
-      <CardTexture appearance={appearance} lazy={Boolean(lazy)} />
+      <CardTexture appearance={appearance} lazy={Boolean(lazy)} priority={Boolean(priority)} />
       <span className="fs-card-wordmark">
         <img
           src="/logos/trade-republic.png"

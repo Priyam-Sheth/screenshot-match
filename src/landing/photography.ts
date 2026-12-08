@@ -36,7 +36,7 @@ export type PhotoSlot = keyof typeof photoCredits;
 
 const stock = import.meta.glob<string>("../assets/landing/photography/*.avif", {
   eager: true,
-  query: "?url",
+  query: "?url&no-inline",
   import: "default",
 });
 

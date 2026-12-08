@@ -4,6 +4,7 @@ import type { UaePassVerification } from "@/data/uae-identity";
 import { transferDates } from "@/lib/uae-dates";
 import { demoDates, demoMoments, type DemoDate } from "@/data/demo-month";
 import { initialCalendar, materialiseDemoDate, rememberDemoDate } from "./demo-replay";
+import { appSessionKey } from "./session-key";
 import { januaryDraft, januaryStarts, skippableParts, type SkippedParts } from "./plan-skip";
 import type { CardStyle } from "@/data/card-style";
 import type { ZakatPot } from "@/lib/zakat";
@@ -387,7 +388,7 @@ type AppStore = Snapshot & {
   saveZakatPot: (amount: number, due: string) => boolean;
 };
 
-export const appSessionKey = "trade-republic-app-v2";
+export { appSessionKey } from "./session-key";
 
 type LegacyWallet = Omit<
   Wallet,
