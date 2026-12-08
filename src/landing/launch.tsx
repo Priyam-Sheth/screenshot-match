@@ -70,7 +70,7 @@ export function LaunchExperience({
       /* use the current document */
     }
     const frame = event.currentTarget
-      .querySelector(".landing-phone-visual .landing-phone")
+      .querySelector(".landing-hero-capture")
       ?.getBoundingClientRect();
     const centeredHeight = Math.min(innerHeight - 36, 670);
     const canGlide =

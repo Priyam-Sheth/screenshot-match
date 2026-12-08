@@ -1,41 +1,47 @@
-.landing-section { padding-block: var(--landing-section); }
 .landing a.landing-source, .landing-source a { text-decoration: underline; text-underline-offset: .22em; }
-.landing a.landing-source { color: var(--landing-secondary); }
-.landing-stats { display: grid; gap: 1.25rem; list-style: none; padding: 0; margin-block: 3.25rem; }
-.landing-stats li { border-block-start: 1px solid #dcdcdc; padding-block-start: 1rem; }
-.landing-stats p { margin-block: 0 .45rem; }
-.landing-stat { display: flex; flex-wrap: wrap; align-items: baseline; gap: .45rem; font-size: clamp(2.5rem, 8vw, 4.375rem); font-weight: 740; line-height: 1; letter-spacing: -.03em; }
-.landing-stat > span { font-size: 1.1rem; letter-spacing: 0; }
-.landing-builder { margin-block-start: 4rem; padding: clamp(1.25rem, 5vw, 3.5rem); background: #f5f5f5; border-radius: 1.25rem; }
-.landing-builder h3 { font-size: clamp(1.75rem, 4.2vw, 2.625rem); line-height: 1.12; letter-spacing: -.02em; margin: 0 0 1.5rem; }
-.landing-builder-grid { display: grid; gap: 1.75rem; }
+.landing-builder { margin-block-start: clamp(2.5rem, 6vw, 6rem); padding: clamp(1.1rem, 5vw, 3.75rem); background: #f5f5f4; border-radius: 1.5rem; }
+.landing-builder h3 { font-size: clamp(1.75rem, 4.2vw, 3rem); line-height: 1.1; letter-spacing: -.025em; margin: 0 0 1.6rem; }
+.landing-builder-grid { display: grid; gap: clamp(1.2rem, 4vw, 3rem); }
 .landing-builder-controls { min-inline-size: 0; align-self: start; border: 0; padding: 0; margin: 0; }
 .landing-builder-controls fieldset { border: 0; padding: 0; margin: 0 0 1rem; min-inline-size: 0; }
-.landing-amount-control { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .45rem; padding-block-end: 1.1rem; }
+.landing-amount-control { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .45rem; padding-block-end: 1rem; }
 .landing-amount-control > label, .landing-builder legend { font-size: 1rem; font-weight: 700; }
 .landing-amount-control > output { text-align: end; font-size: 1rem; font-weight: 740; }
-.landing-amount-control input[type="range"] { inline-size: 100%; grid-column: 1 / -1; min-block-size: 2.75rem; accent-color: #000; margin: 0; }
-.landing-stepper { grid-column: 1 / -1; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: .35rem; }
-.landing-stepper :is(button,input), .landing-detents label { min-block-size: 2.75rem; background: #fff; color: #000; border: 1px solid #b2b2b2; border-radius: .65rem; }
-.landing-stepper button { display: grid; place-items: center; min-inline-size: 2.75rem; }
-.landing-stepper button:disabled { opacity: .48; }
-.landing-stepper input { inline-size: 100%; padding-inline: .5rem; text-align: center; font-size: 1rem; }
+.landing-range-controls { grid-column: 1 / -1; display: grid; grid-template-columns: 2.75rem minmax(0, 1fr) 2.75rem; align-items: center; gap: .55rem; }
+.landing-range-controls input {
+  --range-dir: to right;
+  appearance: none;
+  inline-size: 100%;
+  min-inline-size: 0;
+  block-size: 2.75rem;
+  border: 0;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.landing:lang(ar) .landing-range-controls input { --range-dir: to left; }
+.landing-range-controls input::-webkit-slider-runnable-track { height: .42rem; border-radius: 99rem; background: linear-gradient(var(--range-dir), #060606 var(--range-progress), #9a9a96 var(--range-progress)); }
+.landing-range-controls input::-moz-range-track { height: .42rem; border-radius: 99rem; background: linear-gradient(var(--range-dir), #060606 var(--range-progress), #9a9a96 var(--range-progress)); }
+.landing-range-controls input::-webkit-slider-thumb { appearance: none; inline-size: 1.35rem; block-size: 1.35rem; margin-block-start: -.465rem; border-radius: 50%; border: 1px solid #6b7079; background: #fff; box-shadow: 0 .11rem .25rem #0003; }
+.landing-range-controls input::-moz-range-thumb { inline-size: 1.35rem; block-size: 1.35rem; border-radius: 50%; border: 1px solid #6b7079; background: #fff; box-shadow: 0 .11rem .25rem #0003; }
+.landing-range-controls button, .landing-detents label { min-block-size: 2.75rem; background: #fff; color: #000; border: 1px solid #9a9a96; border-radius: 99rem; }
+.landing-range-controls button { display: grid; place-items: center; min-inline-size: 2.75rem; }
+.landing-range-controls button:disabled { opacity: .48; }
 .landing-detents { display: flex; flex-wrap: wrap; gap: .45rem; margin-block-start: .45rem; }
 .landing-detents label { position: relative; display: inline-grid; place-items: center; min-inline-size: 2.75rem; cursor: pointer; font-size: 1rem; }
 .landing-detents input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
 .landing-detents label:has(input:checked) { background: #000; color: #fff; }
 .landing-detents label:has(input:focus-visible) { outline: 2px solid #000; outline-offset: 3px; }
-.landing-builder-plan { min-inline-size: 0; background: #fff; padding: clamp(.85rem, 3vw, 1.75rem); border-radius: 1rem; }
+.landing-builder-plan { min-inline-size: 0; background: #fff; padding: clamp(.85rem, 3vw, 1.75rem); border-radius: 1.1rem; }
 .landing-builder-plan h4 { margin: 0; font-size: 1.125rem; }
-.landing-plan-values { margin: 0; font-size: .95rem; }
+.landing-plan-values { margin: 0; font-size: 1rem; }
 .landing-plan-values div { display: flex; justify-content: space-between; gap: .5rem; padding-block: .55rem; border-block-end: 1px solid #e6e6e6; }
 .landing-plan-values dd { margin: 0; font-weight: 740; }
 .landing-builder-detail { margin-block-start: 1rem; }
 .landing-plan-warning { color: #000; font-size: 1rem; font-weight: 700; }
 .landing-plan-warning:empty { display: none; }
-.landing-builder-plan > a { margin-block-start: .75rem; }
+.landing-builder-plan > a { margin-block-start: .85rem; }
 .landing-builder-plan .landing-source { margin-block: .65rem; }
 @media (min-width: 46rem) {
-  .landing-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .landing-builder-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .landing-builder-grid { grid-template-columns: minmax(0, .95fr) minmax(0, 1fr); }
 }

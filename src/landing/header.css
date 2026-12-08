@@ -73,7 +73,7 @@
 }
 .landing-mobile-app .landing-pill { inline-size: min(100%, 28rem); }
 @media (max-width: 63.999rem) {
-  .landing-footer { padding-block-end: calc(7rem + env(safe-area-inset-bottom)); }
+  .landing .landing-footer { padding-block-end: calc(7rem + env(safe-area-inset-bottom)); }
   html:has(.landing) { scroll-padding-block-end: calc(5rem + env(safe-area-inset-bottom)); }
 }
 @media (min-width: 64rem) {

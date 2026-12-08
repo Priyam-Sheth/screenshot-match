@@ -1,8 +1,9 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { Faq } from "@/landing/closing";
-import { landingCopy, oppositeLanguage } from "@/landing/copy";
-import { Headline } from "@/landing/kinetics";
+import { oppositeLanguage } from "@/landing/copy";
+import { FeatureTitle } from "@/landing/feature-sections";
+import { features } from "@/landing/features-copy";
 import { landingAmount } from "@/landing/format";
 import { calculateMonth, defaultMonth, readMonthInputs, receiptAmounts } from "@/landing/plan-math";
 
@@ -78,12 +79,8 @@ it("renders the full bilingual heading with reduced motion", () => {
     .fn()
     .mockReturnValue({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() });
   try {
-    const ar = landingCopy.ar;
-    render(<Headline id="reduced-title" lines={ar.headline} words={ar.words} />);
-    expect(
-      screen.getByRole("heading", { name: "يوم راتب واحد. موافقة واحدة. شهرك مرتّب." }),
-    ).toBeVisible();
-    expect(screen.getByText("مرتّب.")).toBeVisible();
+    render(<FeatureTitle id="reduced-title" lines={features.ar.hero.title} primary />);
+    expect(screen.getByRole("heading", { name: "يوم راتب واحد. موافقة واحدة." })).toBeVisible();
   } finally {
     window.matchMedia = original;
   }

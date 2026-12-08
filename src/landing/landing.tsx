@@ -1,32 +1,21 @@
 import { landingCopy, type LandingLocale } from "./copy";
 import { LandingHeader } from "./header";
-import { Hero } from "./hero";
-import { Fees } from "./fees";
+import { FeatureSections } from "./feature-sections";
 import { CloseLanding, LandingFooter } from "./closing";
 import { LaunchExperience } from "./launch";
-import { popEase } from "./motion";
-import type { CSSProperties } from "react";
-import { Problem } from "./problem";
 import "./landing.css";
 
-export function Landing({ locale }: { locale: LandingLocale }) {
+export function Landing({ locale, heroMedia }: { locale: LandingLocale; heroMedia?: string }) {
   const copy = landingCopy[locale];
   return (
-    <div
-      className="landing"
-      lang={locale}
-      dir={locale === "ar" ? "rtl" : "ltr"}
-      style={{ "--pop-ease": popEase } as CSSProperties}
-    >
+    <div className="landing" lang={locale} dir={locale === "ar" ? "rtl" : "ltr"}>
       <a className="landing-skip" href="#landing-content">
         {copy.skip}
       </a>
       <LaunchExperience locale={locale}>
         <LandingHeader locale={locale} />
         <main id="landing-content" tabIndex={-1}>
-          <Hero locale={locale} />
-          <Problem locale={locale} />
-          <Fees locale={locale} />
+          <FeatureSections locale={locale} heroMedia={heroMedia} />
           <CloseLanding locale={locale} />
         </main>
         <LandingFooter locale={locale} />

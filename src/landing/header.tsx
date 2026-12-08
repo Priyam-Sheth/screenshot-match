@@ -89,7 +89,7 @@ function DesktopQr({ locale }: { locale: LandingLocale }) {
 
 export function LandingHeader({ locale }: { locale: LandingLocale }) {
   const copy = landingCopy[locale];
-  const [theme, setTheme] = useState<"light" | "dark">("dark");
+  const [theme, setTheme] = useState<"light" | "dark">("light");
   const [pastHero, setPastHero] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
 
@@ -105,7 +105,7 @@ export function LandingHeader({ locale }: { locale: LandingLocale }) {
         return top <= y && bottom > y;
       });
       const current = panel ?? panels[0];
-      setTheme(current?.dataset.theme === "dark" ? "dark" : "light");
+      setTheme(current?.dataset["theme"] === "dark" ? "dark" : "light");
       setPastHero((hero?.getBoundingClientRect().bottom ?? Infinity) <= y);
     };
     const observe = () => {
@@ -116,12 +116,13 @@ export function LandingHeader({ locale }: { locale: LandingLocale }) {
       for (const panel of panels) observer.observe(panel);
       update();
     };
-    if ("IntersectionObserver" in window) observe();
+    const supported = typeof IntersectionObserver === "function";
+    if (supported) observe();
     else {
       update();
       window.addEventListener("scroll", update, { passive: true });
     }
-    window.addEventListener("resize", "IntersectionObserver" in window ? observe : update);
+    window.addEventListener("resize", supported ? observe : update);
     return () => {
       observer?.disconnect();
       window.removeEventListener("resize", observe);

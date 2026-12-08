@@ -83,6 +83,7 @@ UAE CONVENTIONS
 - Give each locale a pre-rendered document, and carry the reader’s section fragment between them. Set the deployed origin before enabling indexing.
 - Use credited, licensed photography for people, hands and places. Present people only as lifestyle subjects. Generated images are limited to backgrounds and materials.
 - Match screen or card geometry to the source photograph. Give team replacements a separate preview until their display corners are measured. Remove presenter controls at capture time.
+- Fit the longest heading at the smallest two-column viewport as well as on desktop. Keep the hero and product photography directional without mirroring the photographed subjects.
 - Keep account providers in the app route, share viewport observers, and cache the official glyph on content-heavy pages. Leave public app links usable before the landing becomes interactive.
 - For pre-rendered calculators, enable inputs when their handlers are ready so the shopper keeps the first edit. Preserve explicit URL fragments when switching languages.
 - Keep the official dirham vector physically before the Western digits in one left-to-right bidi isolate. Keep accounting exports available with the currency code.

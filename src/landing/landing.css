@@ -43,7 +43,6 @@ body:has(.landing) { margin: 0; }
 .landing [lang="en"] { font-family: "Landing Inter", Arial, sans-serif; }
 .landing-dark { --landing-fg: #fff; --landing-bg: #000; --landing-secondary: #9aa0a8; background: var(--landing-bg); color: var(--landing-fg); }
 .landing-wrap { inline-size: min(calc(100% - var(--landing-gutter) * 2), 75rem); margin-inline: auto; }
-.landing-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 1rem; }
 .landing :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 .landing-skip { position: fixed; inset-block-start: 1rem; inset-inline-start: 1rem; z-index: 20; background: white; color: black; padding: 0.75rem; }
 .landing-skip:not(:focus) { clip-path: inset(50%); }
@@ -52,15 +51,9 @@ html:has(.landing) { scroll-padding-block-start: 4.5rem; }
 .landing-pill { display: inline-flex; align-items: center; min-block-size: 2.75rem; }
 .landing a.landing-pill { justify-content: center; gap: 0.5rem; border-radius: 999px; padding: 0.625rem 1.125rem; background: var(--landing-fg); color: var(--landing-bg); font-size: 1rem; font-weight: 700; text-align: center; }
 .landing-pill:focus-visible { outline-color: var(--landing-fg); }
-.landing-hero { padding-block: 4rem var(--landing-section); min-block-size: clamp(34rem, 77svh, 52rem); }
-.landing-hero-copy { grid-column: 1 / -1; align-self: center; }
 .landing h1, .landing h2 { font-weight: 740; letter-spacing: -0.015em; margin: 0; }
-.landing h1 { font-size: clamp(2.5rem, 13.35vw, 3.25rem); line-height: 1; }
-.landing h1 > span { display: block; }
 .landing h2 { font-size: 2.375rem; line-height: 1.05263; }
 .landing:lang(ar) :is(h1, h2) { letter-spacing: normal; line-height: 1.15; }
-.landing-eyebrow { font-weight: 700; font-size: 0.875rem; margin-block: 0 1.25rem; }
-.landing-lead { max-inline-size: 32rem; margin-block: 1.5rem 1.75rem; color: var(--landing-secondary); }
 .landing-footer { background: #000; color: #fff; padding-block: 3rem; font-size: 0.875rem; }
 .landing-footer p { max-inline-size: 56rem; color: #9aa0a8; }
 @media (max-width: 22rem) {
@@ -68,10 +61,7 @@ html:has(.landing) { scroll-padding-block-start: 4.5rem; }
 }
 @media (min-width: 64rem) {
   .landing { --landing-section: 7.5rem; }
-  .landing h1 { font-size: clamp(4.5rem, 6.6667vw, 6rem); line-height: 0.95833; }
   .landing h2 { font-size: 3.75rem; line-height: 1; }
-  .landing-grid { gap: 1.5rem; }
-  .landing-hero { display: grid; align-items: center; }
 }
 .landing-tilt { transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)); transition: transform 230ms ease-out; }
 @media (prefers-reduced-motion: reduce) {

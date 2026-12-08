@@ -1,7 +1,5 @@
 import { Plus } from "@phosphor-icons/react/dist/csr/Plus";
 import { lazy, Suspense, useEffect, useState } from "react";
-import stone from "@/assets/landing/travertine.webp";
-import { CardFront } from "@/components/foundation/card-front";
 import { landingCopy, navigation, research, type LandingLocale } from "./copy";
 import { faqCopy } from "./faq-copy";
 import { AppLink, LanguageSwitch } from "./header";
@@ -13,7 +11,7 @@ const QRCode = lazy(() => import("./qr"));
 
 const closing = {
   en: {
-    faq: "A few things you might ask.",
+    faq: "FAQ",
     final: "Your next payday could be your first sorted one.",
     scan: "Open on your phone",
     sources: "Sources",
@@ -28,7 +26,7 @@ const closing = {
     privacy: "Risk, costs and licence",
   },
   ar: {
-    faq: "أسئلة قد تطرحها.",
+    faq: "أسئلة شائعة",
     final: "قد يبدأ ترتيب شهرك من يوم راتبك المقبل.",
     scan: "افتح على هاتفك",
     sources: "المصادر",
@@ -46,7 +44,7 @@ const closing = {
 
 export function Faq({ locale }: { locale: LandingLocale }) {
   return (
-    <div id="faq" className="landing-wrap landing-faq">
+    <div className="landing-wrap landing-faq">
       <h2 id="landing-faq-title">{closing[locale].faq}</h2>
       <div className="landing-faq-items">
         {faqCopy[locale].map(([question, answer]) => (
@@ -87,37 +85,32 @@ function PhoneQr({ locale }: { locale: LandingLocale }) {
 
 export function CloseLanding({ locale }: { locale: LandingLocale }) {
   return (
-    <section
-      className="landing-dark landing-section landing-close"
-      data-landing-theme
-      data-theme="dark"
-      aria-labelledby="landing-faq-title"
-    >
-      <Faq locale={locale} />
-      <div className="landing-final">
-        <img
-          className="landing-final-stone"
-          src={stone}
-          alt=""
-          width={1120}
-          height={630}
-          loading="lazy"
-          decoding="async"
-        />
+    <>
+      <section
+        id="faq"
+        className="landing-close"
+        data-landing-theme
+        data-theme="light"
+        aria-labelledby="landing-faq-title"
+      >
+        <Faq locale={locale} />
+      </section>
+      <section
+        id="final"
+        className="landing-dark landing-final"
+        data-landing-theme
+        data-theme="dark"
+        aria-labelledby="landing-final-title"
+      >
         <div className="landing-wrap landing-final-layout">
           <div className="landing-final-copy">
-            <h2>{closing[locale].final}</h2>
-            <div className="landing-final-actions">
-              <AppLink locale={locale} />
-              <PhoneQr locale={locale} />
-            </div>
+            <h2 id="landing-final-title">{closing[locale].final}</h2>
+            <AppLink locale={locale} />
           </div>
-          <div className="landing-final-card landing-metal-card" aria-hidden="true" dir="ltr">
-            <CardFront appearance="Desert Gold" lazy />
-          </div>
+          <PhoneQr locale={locale} />
         </div>
-      </div>
-    </section>
+      </section>
+    </>
   );
 }
 
@@ -191,7 +184,8 @@ export function LandingFooter({ locale }: { locale: LandingLocale }) {
             </ul>
           </div>
         </div>
-        <div className="landing-footer-bottom">
+        <div id="fees" className="landing-footer-bottom">
+          <h2>{text.privacy}</h2>
           <p>{text.risk}</p>
           <p>{landingCopy[locale].prototype}</p>
           <p>{text.trademark}</p>

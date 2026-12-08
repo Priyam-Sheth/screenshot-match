@@ -26,7 +26,7 @@ export default function LaunchVisual({ x, y, scale }: { x: number; y: number; sc
           <img src={icon} width={144} height={144} alt="" />
         </div>
         <div className="landing-launch-open">
-          <img src="/logos/trade-republic.png" width={140} height={14} alt="" />
+          <img src="/brand/trade-republic.svg" width={211} height={19} alt="" />
         </div>
       </div>
     </div>

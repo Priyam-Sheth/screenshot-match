@@ -1,10 +1,10 @@
 import { ArrowUpRight } from "@phosphor-icons/react/dist/csr/ArrowUpRight";
 import { Minus } from "@phosphor-icons/react/dist/csr/Minus";
 import { Plus } from "@phosphor-icons/react/dist/csr/Plus";
-import { useEffect, useState, type MouseEvent } from "react";
+import { useEffect, useState, type CSSProperties, type MouseEvent } from "react";
 import { planNames, type LandingLocale } from "./copy";
 import { LandingMoney } from "./money";
-import { PlanRing } from "./phone";
+import { PlanRing } from "./plan-ring";
 import {
   calculateMonth,
   defaultMonth,
@@ -24,16 +24,14 @@ const builderCopy = {
     school: "School fees per term",
     cheques: "Rent cheques per year",
     plan: "Your plan",
-    rentPot: "Rent set aside each payday",
-    cheque: "Each rent cheque",
+    rentPot: "Rent pot per payday",
     spend: "Left to spend",
     impossible: "Your fixed costs are higher than your salary. Start with what fits.",
-    fees: "The transfer fee comes out of Spend.",
     help: "Illustrative. Your real plan uses your salary and bills, with your consent.",
     try: "Open the app with this plan",
     decrease: "Decrease",
     increase: "Increase",
-    dirhams: "in dirhams",
+    dirhams: "dirhams",
   },
   ar: {
     title: "شاهد خطة شهرك في 10 ثوانٍ.",
@@ -44,90 +42,70 @@ const builderCopy = {
     school: "رسوم الفصل الدراسي",
     cheques: "شيكات الإيجار سنويًا",
     plan: "خطتك",
-    rentPot: "ما تدّخره للإيجار كل يوم راتب",
-    cheque: "مبلغ كل شيك إيجار",
+    rentPot: "مخصّص الإيجار كل يوم راتب",
     spend: "المتبقي للإنفاق",
     impossible: "تكاليفك الثابتة أعلى من راتبك. ابدأ بما يسمح به راتبك.",
-    fees: "يُخصم رسم التحويل من مبلغ الإنفاق.",
-    help: "مثال توضيحي. بموافقتك، تستخدم خطتك الفعلية راتبك وفواتيرك.",
+    help: "بموافقتك، تستخدم خطتك الفعلية راتبك وفواتيرك.",
     try: "افتح التطبيق بهذه الخطة",
     decrease: "خفض",
     increase: "زيادة",
-    dirhams: "بالدرهم",
+    dirhams: "درهمًا",
   },
 } as const;
+
 const chequeOptions = [1, 2, 4, 12] satisfies RentCheques[];
+const steps = { salary: 25_000, rent: 100_000, family: 10_000, school: 25_000 } as const;
+type AmountKey = keyof typeof steps;
 
 function AmountControl({
   name,
-  label,
   value,
-  step,
   update,
   locale,
 }: {
-  name: keyof typeof monthBounds;
-  label: string;
+  name: AmountKey;
   value: number;
-  step: number;
   update: (value: number) => void;
   locale: LandingLocale;
 }) {
   const copy = builderCopy[locale];
+  const label = copy[name];
   const [min, max] = monthBounds[name];
-  const [editing, setEditing] = useState<string | null>(null);
-  const apply = (amount: number) => update(Math.max(min, Math.min(max, Math.round(amount))));
+  const step = steps[name];
+  const id = `landing-${name}-range`;
   return (
     <div className="landing-amount-control">
-      <label htmlFor={`landing-${name}-range`}>{label}</label>
-      <output htmlFor={`landing-${name}-range landing-${name}-number`}>
+      <label htmlFor={id}>{label}</label>
+      <output htmlFor={id}>
         <LandingMoney locale={locale} value={value} />
       </output>
-      <input
-        id={`landing-${name}-range`}
-        type="range"
-        min={min / 100}
-        max={max / 100}
-        step={step / 100}
-        value={value / 100}
-        aria-valuetext={`${value / 100} ${copy.dirhams}`}
-        onChange={(event) => apply(Number(event.target.value) * 100)}
-      />
-      <div className="landing-stepper">
+      <div className="landing-range-controls">
         <button
           type="button"
           disabled={value <= min}
           aria-label={`${copy.decrease} ${label}`}
-          onClick={() => apply(value - step)}
+          onClick={() => update(Math.max(min, value - step))}
         >
-          <Minus size={17} />
+          <Minus size={17} aria-hidden="true" />
         </button>
         <input
-          id={`landing-${name}-number`}
-          type="number"
-          dir="ltr"
-          aria-label={`${label} ${copy.dirhams}`}
-          inputMode="decimal"
+          id={id}
+          type="range"
           min={min / 100}
           max={max / 100}
-          step=".01"
-          value={editing ?? value / 100}
-          onChange={(event) => {
-            setEditing(event.target.value);
-            if (event.target.value.length) apply(Number(event.target.value) * 100);
-          }}
-          onBlur={() => setEditing(null)}
-          onKeyDown={(event) => {
-            if (event.key === "Enter") event.currentTarget.blur();
-          }}
+          step={step / 100}
+          value={value / 100}
+          aria-valuetext={`${value / 100} ${copy.dirhams}`}
+          onChange={(event) => update(Number(event.target.value) * 100)}
+          style={{ "--range-progress": `${((value - min) * 100) / (max - min)}%` } as CSSProperties}
         />
         <button
           type="button"
           disabled={value >= max}
           aria-label={`${copy.increase} ${label}`}
-          onClick={() => apply(value + step)}
+          onClick={() => update(Math.min(max, value + step))}
         >
-          <Plus size={17} />
+          <Plus size={17} aria-hidden="true" />
         </button>
       </div>
     </div>
@@ -143,7 +121,7 @@ export function PlanBuilder({ locale }: { locale: LandingLocale }) {
   useEffect(() => setReady(true), []);
   const update = <Key extends keyof MonthInputs>(key: Key, value: MonthInputs[Key]) =>
     setInputs((previous) => ({ ...previous, [key]: value }));
-  const carry = (event: MouseEvent<HTMLAnchorElement>) => {
+  function carry(event: MouseEvent<HTMLAnchorElement>) {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
       return;
     try {
@@ -151,7 +129,7 @@ export function PlanBuilder({ locale }: { locale: LandingLocale }) {
     } catch {
       /* use the app defaults */
     }
-  };
+  }
   return (
     <div id="try-your-month" className="landing-builder">
       <h3>{text.title}</h3>
@@ -161,17 +139,13 @@ export function PlanBuilder({ locale }: { locale: LandingLocale }) {
           <AmountControl
             locale={locale}
             name="salary"
-            label={text.salary}
             value={inputs.salary}
-            step={25_000}
             update={(value) => update("salary", value)}
           />
           <AmountControl
             locale={locale}
             name="rent"
-            label={text.rent}
             value={inputs.rent}
-            step={100_000}
             update={(value) => update("rent", value)}
           />
           <fieldset>
@@ -193,17 +167,13 @@ export function PlanBuilder({ locale }: { locale: LandingLocale }) {
           <AmountControl
             locale={locale}
             name="family"
-            label={text.family}
             value={inputs.family}
-            step={10_000}
             update={(value) => update("family", value)}
           />
           <AmountControl
             locale={locale}
             name="school"
-            label={text.school}
             value={inputs.school}
-            step={25_000}
             update={(value) => update("school", value)}
           />
         </fieldset>
@@ -226,12 +196,6 @@ export function PlanBuilder({ locale }: { locale: LandingLocale }) {
               </dd>
             </div>
             <div>
-              <dt>{text.cheque}</dt>
-              <dd>
-                <LandingMoney locale={locale} value={plan.chequeAmount} />
-              </dd>
-            </div>
-            <div>
               <dt>{text.spend}</dt>
               <dd>
                 <LandingMoney locale={locale} value={plan.parts.spend} />
@@ -241,7 +205,6 @@ export function PlanBuilder({ locale }: { locale: LandingLocale }) {
           <p role="status" className="landing-plan-warning">
             {plan.impossible ? text.impossible : ""}
           </p>
-          {plan.transferFee > 0 && <p className="landing-source">{text.fees}</p>}
           <a data-app-launch className="landing-pill" href={`/app?lang=${locale}`} onClick={carry}>
             {text.try}
             <ArrowUpRight size={17} aria-hidden="true" />

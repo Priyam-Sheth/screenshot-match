@@ -33,6 +33,22 @@ The reference spends a full side of the hero on one candid shot. Our interim pho
 
 The photographer’s location places the man in a Dubai café. The stock phone shows its back, so the app is shown as a separate preview. The other photo slots use a real old Dubai street, hands with a visible phone or card surface, and a candid Dubai café portrait. The two AVIF sizes for each slot stay under 160 KB. The 12 app captures were inspected with the presenter controls hidden. [Photo licence](https://www.pexels.com/license/) · [Capture manifest](../src/assets/landing/screens/v3/README.md)
 
+## Landing v3 · Part 4
+
+The section captures compare the hero, period chart, phone and card layouts, trust portrait, and FAQ to the supplied stills. The new page gives each subject a separate media plate, and the Arabic version mirrors the columns while leaving real photos and card artwork intact. The first review exposed long English headings falling onto a third line and two cards covering the gold card. The revision reduces the display size for the longest headings and places the gold render above the fan. [Section comparisons](tr-vs-ours/README.md#desktop-section-comparisons)
+
+| Area | Visual family | Clarity | Media | Warmth | Restraint | Type | Mobile | Honesty | Speed |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Hero | 4 | 5 | 4 | 4 | 4 | 5 | 4 | 5 | — |
+| Monthly salary | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 5 | — |
+| Payday and calculator | 4 | 5 | 5 | 4 | 4 | 5 | 4 | 5 | — |
+| Send and spend | 4 | 5 | 4 | 4 | 4 | 4 | 4 | 4 | — |
+| Grow | 4 | 5 | 5 | 4 | 4 | 5 | 4 | 4 | — |
+| Made for the UAE | 4 | 5 | 4 | 5 | 4 | 5 | 4 | 4 | — |
+| FAQ and final band | 4 | 5 | — | — | 5 | 4 | 5 | 5 | — |
+
+The calculator preserves the pots, cheque frequency and unsigned handoff. Both English and Arabic flows carried an 18,000-dirham salary, 60,000-dirham annual rent in two cheques and 1,600 dirhams for family into the demo app. Desktop and mobile Playwright captures show the projected app screens beside the readable content. Part 5 adds motion to the static media.
+
 Scores use a 1–5 scale. The columns track the brief's seven criteria. Intermediate captures compare the visible changes for each part; the final captures belong in [QA](QA.md).
 
 ## Landing rebuild · Part 0
