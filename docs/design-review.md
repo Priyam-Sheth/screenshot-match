@@ -84,7 +84,22 @@ The first production audit scored 73 in English and 85 in Arabic for mobile perf
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | Mobile and calculator controls | 4 | 5 | 4 | 4 | 4 | 5 | 5 | 5 | 5 |
 
-Scores use a 1–5 scale. The columns track the brief's seven criteria. Intermediate captures compare the visible changes for each part; the final captures belong in [QA](QA.md).
+## Landing v3 · Part 9
+
+The final paired review checks the product sections at the settled states. The frame switches colour as each section reaches the logo. The phone inset stays clear of the face in the hero and trust scenes. On narrow screens the headings and text reflow above each image. The calculator, app entry and footer keep a clear reading order in both languages. [Final desktop and mobile pairs](tr-vs-ours/README.md)
+
+Scores use a 1–5 scale. Dashes indicate criteria without a corresponding feature. Speed is measured for each route. The scores reflect the English and Arabic views together. [Mobile Lighthouse and QA](QA.md#mobile-lighthouse)
+
+| Area | Visual family | Clarity | Media | Warmth | Restraint | Type | Mobile | Honesty |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Hero | 4 | 5 | 4 | 4 | 4 | 5 | 4 | 5 |
+| Monthly salary | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 5 |
+| Payday and calculator | 4 | 5 | 5 | 4 | 4 | 5 | 5 | 5 |
+| Send and spend | 4 | 5 | 4 | 4 | 4 | 4 | 4 | 5 |
+| Grow | 4 | 5 | 5 | 4 | 4 | 5 | 4 | 5 |
+| Made for the UAE | 4 | 5 | 4 | 5 | 4 | 5 | 4 | 5 |
+| FAQ | 4 | 5 | — | — | 5 | 4 | 5 | 5 |
+| Final band and footer | 4 | 5 | — | — | 5 | 4 | 5 | 5 |
 
 ## Landing rebuild · Part 0
 

@@ -2,6 +2,55 @@
 
 The [Craft and Motion brief](prompts/prompt-4-craft-motion.md) supersedes the earlier app shell. [Design review scores and fixes](design-review.md) and [logo sources](logo-sources.md) are recorded separately.
 
+## Landing v3 · 8 Dec 2026
+
+The [Prompt 7 brief](prompts/prompt-7-landing-v3.md) covers the public English and Arabic pages. Both show the payday hero, monthly salary figures and calendar, payday plan, Send and spend, Grow, and Made for the UAE. The calculator sits below the payday plan. The six-question FAQ, final app entry, and footer follow. The fixed frame includes the risk link, language switch, desktop QR and mobile app action.
+
+### Browser and release checks
+
+- Captures cover both languages at 1440 × 900, 1920 × 1080, 1280 × 800, 390 × 844 and 360 × 740. The normal-motion recordings and full captures are in `.gstack/tr-v3-review/9/`. The section pairs use the supplied Trade Republic desktop crops and the live mobile frame. Trade Republic served a regional error in the browser, and the stills have no original viewport sizes. [Anatomy](tr-landing-anatomy.md) · [Section pairs](tr-vs-ours/README.md) · [Scores](design-review.md#landing-v3--part-9)
+- English and Arabic passed reflow at 320, 360, 390, 430, 768 and 1024 px. Checks cover horizontal overflow, 44 px controls, wordmark contrast, menu focus return and bottom-bar clearance. The reduced-motion pass shows the final state. Normal motion plays the ring once, crossfades on screen and pauses the screen sequence off screen.
+- The desktop QR decodes to the locale-specific app URL. Clicking it plays the launch sequence and opens Welcome. Both calculator handoffs preserve an 18,000-dirham salary, 30,000-dirham rent cheque and 1,600-dirham family allocation as an unsigned draft. The Arabic entry opens Arabic Welcome in a right-to-left app shell. The public page requests the app client after navigation.
+- Both pre-rendered documents include the localized H1, canonical links, hreflang, Open Graph and `noindex, nofollow`. The shipped robots file disallows crawling. The sitemap serves both public routes. Set `VITE_PUBLIC_ORIGIN` to the deployment origin for absolute metadata.
+- Build, TypeScript, ESLint and all 149 tests passed. Landing tests cover per-section contrast, desktop QR and the mobile action, calculator maths and keyboard entry, the two statements of prototype status, the absence of “Example” labels, and reduced motion. Playwright covers overflow and the final visual states.
+
+### Mobile Lighthouse
+
+Measured on the production candidate in headless Chromium with Lighthouse’s simulated mobile throttling. The loopback audit build uses absolute metadata and temporarily allows indexing for the SEO check.
+
+| Route | Performance | Accessibility | Best practices | SEO | LCP | CLS |
+|---|---:|---:|---:|---:|---:|---:|
+| `/` | 99 | 100 | 100 | 100 | 1.4 s | 0 |
+| `/ar` | 100 | 100 | 100 | 100 | 1.4 s | 0 |
+
+Stock photography ships as responsive AVIF. The largest file is 157,424 bytes. The browser preloads the hero and loads the other media near their sections. App screen layers use a separate delivery path from the interactive app.
+
+### Photography and capture credits
+
+| Section | Photographer and source |
+|---|---|
+| Hero | [The Lazy Artist Gallery, Dubai café portrait](https://www.pexels.com/photo/man-sitting-while-holding-mobile-phone-1432487/) |
+| Monthly salary | [Eslam Mohammed Abdelmaksoud, Old Dubai at dusk](https://www.pexels.com/photo/traditional-architecture-in-old-dubai-at-dusk-28528458/) |
+| Payday | [Artem Podrez, phone in hand](https://www.pexels.com/photo/person-holding-mobile-phone-with-blank-screen-6278749/) |
+| Send and spend | [Towfiqu barbhuiya, card in hand](https://www.pexels.com/photo/person-holding-credit-card-and-payment-terminal-9810169/) |
+| Grow | [Tima Miroshnichenko, hands and phone](https://www.pexels.com/photo/a-person-holding-a-smartphone-with-a-blank-screen-6611933/) |
+| Made for the UAE | [Chinar Minar, Dubai café portrait](https://www.pexels.com/photo/contemplative-moment-in-dubai-cafe-36223961/) |
+
+The five replacement slots are `hero-person`, `plan-hands`, `send-hands`, `grow-hands` and `trust-person`. The code recognises team files by basename at build time. Replacement photos use a separate app preview until their screen or card geometry is measured. [Photo licence](https://www.pexels.com/license/) · [Replacement instructions](../src/assets/landing/people/README.md) · [App screen capture manifest](../src/assets/landing/screens/v3/README.md)
+
+The available hero is a Dubai café portrait. The hero and trust photos use app screen insets because the screen glass is absent. The send scene uses a light wood surface. No hero film was supplied. The English and Arabic copy pass used the internal glossary and editorial checks. Independent native Arabic sign-off remains open.
+
+### 45-second landing demo
+
+| Time | Show | Say |
+|---|---|---|
+| 0–7 s | English hero and salary preview | “One payday. One approval. See where your salary goes before you decide.” |
+| 7–14 s | Salary figures, then the Payday ring and rent pot | “Set a little aside each month for the bills that arrive in bigger amounts.” |
+| 14–25 s | Calculator. Set salary to 18,000 dirhams and rent to 60,000 in two cheques. | “The calculator shows what goes to rent and what’s left to spend.” |
+| 25–33 s | Scroll past the card, investing and Built here panels. | “See what family receives, check investing fees and risk, and switch to Arabic.” |
+| 33–40 s | Switch language from the UAE section. Use its Arabic app link. | “You can open the same prototype in Arabic.” |
+| 40–45 s | Arabic Welcome screen | “This is an independent prototype with demo data. You decide if anything moves.” |
+
 ## Landing rebuild · Part 0
 
 The old English landing returned HTTP 200 at 1440 × 900, 1920 × 1080, 1280 × 800, 768 × 1024 and 390 × 844. Local captures are in `.gstack/landing-baseline-*.png`. The old landing had no Arabic route. The initial local mobile audit reported 65 performance, 100 accessibility, 100 best practices, 100 SEO and 0.008 CLS. It overlapped the new build and is provisional.
