@@ -23,7 +23,7 @@ React + Vite + TypeScript, Tailwind, shadcn/Radix, Phosphor at Regular 24px, Fra
 Money: AmountText and Money show the official dirham sign with two decimals, tabular figures and a screen-reader amount. Keep AED for legal and fee copy, statements and PDFs. Use NumberFlow for user-caused changes and render final values immediately with Reduce Motion.
 
 DESIGN SYSTEM
-- Self-hosted Inter. Balance 40/48 and large title 34/41 at 740. Inline title 17, body 17/22, secondary 15/20, caption 13/18 and tab labels 10 at 500. Use tnum and cv11 for numbers.
+- Self-hosted Inter. Balance 40/48 and large title 34/41 at 740. Inline title 17, body 17/22, secondary 15/20, caption 13/18 and tab labels at weight 500. Captions and tab labels render at 11 px or above inside the scaled device. Use tnum and cv11 for numbers.
 - Black, white, #F5F5F5 panels, #E6E6E6 dividers, #6B7079 secondary text. Green #00843D and red #C5221F are reserved for market movement. Incoming payments keep the default text colour and add a plus sign. Use local, attributed company marks and neutral user initials. Use a monogram only when an original company mark is unavailable.
 - 20px margins, 8px spacing scale, 56px list rows, 12px list radius, 16px buttons and sheets. At least 44px per target.
 - Use iOS-style push transitions (350ms, spring 380/38), spring-up sheets, and 0.97 button press scale. Glass is reserved for the scrolled navbar, tab bar, sheets, and Face ID. The iPhone 15 Pro frame disappears below 500px.
@@ -76,6 +76,7 @@ UAE CONVENTIONS
 - Start simulated price updates after the first paint in idle time. Suspend chart ticks off screen and with Reduce Motion.
 - Keep the presenter handle's physical position in RTL and mirror the sheet's content. Give the 6 px tab a 44 px hit area and use the same accessible drawer for a tap or an inward swipe.
 - Filter date chips by the active persona. Preserve the full replay calendar for ledger and history checks.
+- Size the desktop phone from the viewport before hydration. Keep the 393 × 852 inner screen, cap the scale at 1.3, and keep stage panels out of the phone's scroll area.
 - Keep the bilingual landing server-rendered. Use anchor and app links with real destinations so navigation works before the page hydrates.
 - Give the landing its own hydration entry. Verify both the landing request list and the production app handoff after splitting client bundles.
 - Reserve the phone screen’s geometry in CSS, preload the responsive hero AVIF, and keep later photos at low fetch priority. Measure layout shift again after changing off-screen rendering.

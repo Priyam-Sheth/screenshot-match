@@ -1,5 +1,16 @@
 # Craft and motion design review
 
+## Final polish · Part 3
+
+The desktop phone fills 92% of the viewport height and stays centred through tab changes. The guide stays physically left across languages, and the presenter panel stays right. The first review exposed a hanging word on the English persona line and tight tab text near the Arabic bezel. The second pass widened the guide and padded the tab row.
+
+| State | Clarity | Life | Realism | Labels | RTL | Mobile | Accessibility | Performance |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Desktop stage and guide | 5 | 4 | 4 | 5 | 5 | — | 5 | 4 |
+| Device and tab bar | 5 | 4 | 5 | 5 | 5 | 5 | 5 | 4 |
+
+Playwright checked all five tabs in both languages at 1280 × 720, 1440 × 900 and 1920 × 1080. The bezel stayed fully visible, the document stayed fixed, and the tab labels rendered at 11 px or larger. The guide hides below 1100 px. The bilingual captures include the requested phone view at 390 × 844. Evidence is in `.gstack/polish-review/3/` and `.gstack/polish-review/3-final/`. The landing comparison is recorded in Part 1.
+
 ## Final polish · Part 2
 
 The desktop Presenter controls use a 280 px panel with internal scrolling. The first captures showed the longer dates wrapping to a third line. The next pass uses weekday, day and month on the chip and keeps the neighbouring controls compact. The Arabic review also caught the visible tab aligning to the inside of its hit area. Its visual alignment is now physical right in both languages. The 6 × 48 px tab has a 44 × 48 px target. The side sheet opens with touch or keyboard and preserves the app’s reading direction.

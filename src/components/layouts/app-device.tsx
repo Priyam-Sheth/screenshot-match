@@ -18,6 +18,7 @@ import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/
 import { useAppStore } from "@/state/store";
 import { haptic } from "@/lib/haptics";
 import { loadArabic } from "@/i18n/arabic-resources";
+import { StageGuide } from "./stage-guide";
 import {
   CopyContext,
   english,
@@ -46,6 +47,7 @@ function subscribeToPanel(callback: () => void) {
 function useDeviceScale() {
   const [scale, setScale] = useState(1);
   useEffect(() => {
+    if (globalThis.CSS?.supports("opacity", "calc(1px / 1px)")) return;
     const update = () => {
       const { clientWidth, clientHeight } = document.documentElement;
       if (clientWidth < 500) return;
@@ -55,7 +57,7 @@ function useDeviceScale() {
           0.01,
           Math.min(
             1.3,
-            (clientHeight - 48) / deviceHeight,
+            (clientHeight * 0.92) / deviceHeight,
             (clientWidth - reservedWidth - 96) / deviceWidth,
           ),
         ),
@@ -309,11 +311,12 @@ export function DeviceFrame({
           ref={stage}
           lang={language}
           dir={rtl ? "rtl" : "ltr"}
-          style={{ "--fs-device-scale": scale } as CSSProperties}
+          style={{ "--fs-device-scale-fallback": scale } as CSSProperties}
         >
           <a className="tr-skip" href="#app-content">
             {t("Skip to content")}
           </a>
+          <StageGuide path={path} />
           <div className="fs-device-footprint">
             <div className="fs-device">
               <div className="fs-status-bar" dir="ltr" aria-hidden="true">
