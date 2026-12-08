@@ -23,7 +23,8 @@ import { percentage } from "@/lib/app-money";
 import { useCopy } from "@/i18n/language";
 import { goldTicker, gramLabel } from "@/lib/gold";
 import { holdingsValue, orderQuote, orderValue, useAppStore, useWallet } from "@/state/store";
-import { AccountChart, Sparkline } from "./chart";
+import { AccountChart } from "./chart";
+import { Sparkline } from "./sparkline";
 import { BrandLogo } from "./brand-logo";
 import { Action, DetailLine, Empty, Info, Keypad, NumberField, Screen } from "./shared";
 

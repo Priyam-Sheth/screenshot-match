@@ -14,7 +14,7 @@ import { gregorianDate, hijriDate } from "@/lib/uae-dates";
 import { planRemainder, salaryFor, useAppStore, useWallet } from "@/state/store";
 import { BrandLogo } from "./brand-logo";
 import { gramLabel } from "@/lib/gold";
-import { Sparkline } from "./chart";
+import { Sparkline } from "./sparkline";
 import { PaydayRing } from "./payday";
 import { DetailLine, DualDate, Screen } from "./shared";
 import { RecapExport } from "./recap-export";

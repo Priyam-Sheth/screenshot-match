@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { demoDates, demoMoments, monthSpending, presenterMoments } from "@/data/demo-month";
 import { scenarios } from "@/data/scenarios";
 import { appMoney } from "@/lib/app-money";
+import { homeContext } from "@/lib/home-context";
 import {
   holdingsValue,
   planTransferFee,
@@ -30,6 +31,37 @@ it("offers the dates for the active persona in presentation order", () => {
     "Mid-month",
     "Recap",
   ]);
+});
+
+it.each([
+  ["arjun", demoDates.rent, "rent", 1_350_000],
+  ["farah", demoDates.schoolFees, "school", 2_800_000],
+] as const)(
+  "shows each %s status from the settled month",
+  (story, paymentDate, paymentState, amount) => {
+    app().setStory(story);
+    const context = (day: string) =>
+      homeContext(story, active(), day, Boolean(app().preapprovals[story]));
+    expect(context("2026-12-24")).toEqual({ state: "countdown", days: 4 });
+    expect(context(demoDates.preview)).toEqual({ state: "preview", days: 3 });
+    expect(app().preapprovePlan()).toBe(true);
+    expect(context(demoDates.preview)).toEqual({ state: "signed" });
+    app().setDemoDate(demoDates.payday);
+    expect(context(demoDates.payday)).toEqual({ state: "paid" });
+    app().setDemoDate(paymentDate);
+    expect(context(paymentDate)).toEqual({ state: paymentState, amount });
+    app().setDemoDate(demoDates.midMonth);
+    expect(context(demoDates.midMonth)).toMatchObject({ state: "mid-month" });
+    app().setDemoDate(demoDates.recap);
+    expect(context(demoDates.recap)).toEqual({ state: "recap" });
+  },
+);
+
+it("keeps a held plan or an unfunded cheque out of the paid Home states", () => {
+  expect(homeContext("arjun", { ...active(), planHeld: true }, demoDates.payday, true)).toEqual({
+    state: "held",
+  });
+  expect(homeContext("arjun", active(), demoDates.rent, false)).toEqual({ state: "rent" });
 });
 
 describe("replaying the demo month", () => {

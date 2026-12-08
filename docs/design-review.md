@@ -1,5 +1,19 @@
 # Craft and motion design review
 
+## Final polish · Part 4
+
+Home uses the selected card texture over its balance and account details. The first review exposed too much space between the quick actions and the status. The next pass centred the status in the remaining space and reserved the inline feedback line for copying the masked IBAN. The fold ends before the three balance rows. The market chart is on Invest, and Home loads a separate sparkline beneath the fold.
+
+| State | Clarity | Life | Realism | Labels | RTL | Mobile | Accessibility | Performance |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Balance header and actions | 5 | 4 | 4 | 5 | 5 | 4 | 5 | 3 |
+| Dated plan and payment status | 5 | 4 | 5 | 5 | 5 | 4 | 5 | 3 |
+| Balance rows, pots and activity | 5 | 4 | 4 | 5 | 5 | 4 | 5 | 3 |
+
+Both personas passed the Home browser flow from preview to approval, payday, their scheduled payment and mid-month. Copy yielded the masked IBAN, and More reached the existing screens. Tests cover each persona’s dated state, a held plan and an unfunded cheque. Arjun’s synthetic account ends in 4417 so the Home and Profile details agree. The two-language captures and interaction states are in `.gstack/polish-review/4-final/` and `.gstack/polish-review/4-states/`.
+
+The final review deferred the mid-month panel and switched the pointer sweep off under Reduce Motion. The host scored below its Part 1 CPU benchmark on both the unchanged control and the new Home. The new Home scored 61 EN and 71 AR for performance, with 100 for accessibility and best practices. The Home performance recheck remains open for release. [Control and candidate](perf-diagnosis.md#part-4-home-recheck)
+
 ## Final polish · Part 3
 
 The desktop phone fills 92% of the viewport height and stays centred through tab changes. The guide stays physically left across languages, and the presenter panel stays right. The first review exposed a hanging word on the English persona line and tight tab text near the Arabic bezel. The second pass widened the guide and padded the tab row.

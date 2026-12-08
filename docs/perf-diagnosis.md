@@ -73,3 +73,14 @@ The full pass measured all five tabs and both landing pages after the startup, p
 The final production build was also measured with Face ID already cleared. Home, Invest, Payday, Payments and Profile scored 100, 99, 99, 99 and 99 in English, and 97, 100, 98, 98 and 99 in Arabic. All ten scored 100 for accessibility and best practices.
 
 Part 1 meets the score gates. The run-to-run TBT variation is still material, especially on the public landing. Compare the trace, LCP and CLS alongside the score when measuring later parts. The exact results are retained in `.gstack/polish-perf/{before,arabic-first,presenter-lazy,payments-split,part1,landing-assets,card-priority,part1-final,part1-unlocked}`.
+
+## Part 4 Home recheck
+
+The new Home first scored 61 EN and 69 AR. The trace attributed the longest English task to browser work without a script URL. I kept the chart scrubber off Home, deferred the mid-month panel, and ran the unlocked Part 1 build as a control alongside the redesigned Home. The host benchmark was 697–791 in this pass, compared with 1,563–1,886 for the two Part 1 unlocked Home audits.
+
+| Unlocked Home | EN performance | AR performance | EN blocking time | AR blocking time |
+|---|---:|---:|---:|---:|
+| Part 1 control | 64 | 69 | 3,452 ms | 2,275 ms |
+| Part 4 redesign | 61 | 71 | 4,942 ms | 1,998 ms |
+
+Accessibility and best practices scored 100. The candidate's LCP was 1.56 s EN and 1.35 s AR. Total blocking time still prevents a passing score on this host. The baseline regression on the same host makes the code impact inconclusive. The raw traces are in `.gstack/polish-perf/{part4-unlocked,part4-control-unlocked,part4-review-unlocked}`. Recheck the gate in the final build.

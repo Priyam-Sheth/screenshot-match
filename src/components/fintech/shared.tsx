@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { AmountText, Button, ListRow, NavBar, Sheet } from "@/components/ui/app-kit";
+import { AmountText, Button, IconButton, ListRow, NavBar, Sheet } from "@/components/ui/app-kit";
 import { dateLabel } from "@/lib/app-money";
 import type { Recipient, Transaction } from "@/data/app-demo";
 import { useAppStore } from "@/state/store";
@@ -264,25 +264,36 @@ export function Info({ title, children }: { title: string; children: ReactNode }
     </Sheet>
   );
 }
-export function CopyValue({ value, label }: { value: string; label: string }) {
+export function CopyValue({
+  value,
+  label,
+  icon,
+}: {
+  value: string;
+  label: string;
+  icon?: ReactNode;
+}) {
   const t = useCopy();
   const [notice, setNotice] = useState("");
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(value);
+      setNotice("Copied");
+    } catch {
+      setNotice("Copy unavailable. Select the value to copy it.");
+    }
+  }
   return (
     <>
-      <Button
-        type="button"
-        variant="text"
-        onClick={async () => {
-          try {
-            await navigator.clipboard.writeText(value);
-            setNotice("Copied");
-          } catch {
-            setNotice("Copy unavailable. Select the value to copy it.");
-          }
-        }}
-      >
-        {t(label)}
-      </Button>
+      {icon ? (
+        <IconButton label={label} onClick={copy}>
+          {icon}
+        </IconButton>
+      ) : (
+        <Button type="button" variant="text" onClick={copy}>
+          {t(label)}
+        </Button>
+      )}
       <span role="status" className="fs-muted">
         {t(notice)}
       </span>

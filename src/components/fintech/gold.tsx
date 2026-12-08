@@ -26,7 +26,8 @@ import {
   type GoldAllocation,
 } from "@/lib/gold";
 import { useAppStore, useWallet } from "@/state/store";
-import { AccountChart, Sparkline } from "./chart";
+import { AccountChart } from "./chart";
+import { Sparkline } from "./sparkline";
 import { Action, DetailLine, Keypad, NumberField, Screen } from "./shared";
 
 const goldPath = "/app/invest/asset/XAU";
