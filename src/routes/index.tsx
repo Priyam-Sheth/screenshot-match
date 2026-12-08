@@ -4,5 +4,9 @@ import { landingHead } from "@/landing/head";
 
 export const Route = createFileRoute("/")({
   head: () => landingHead("en"),
-  component: () => <Landing locale="en" />,
+  component: () => (
+    <div id="public-landing">
+      <Landing locale="en" />
+    </div>
+  ),
 });

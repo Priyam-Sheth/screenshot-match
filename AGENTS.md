@@ -71,6 +71,8 @@ UAE CONVENTIONS
 
 - Prompt 7 owns the public landing at / and /ar and overrides Prompt 6. Use six photo-led product sections, one calculator band, static visible amounts, and the independent prototype disclosures. Keep the existing app design and approval rules.
 - Keep the bilingual landing server-rendered. Use anchor and app links with real destinations so navigation works before the page hydrates.
+- Give the landing its own hydration entry. Verify both the landing request list and the production app handoff after splitting client bundles.
+- Reserve the phone screen’s geometry in CSS, preload the responsive hero AVIF, and keep later photos at low fetch priority. Measure layout shift again after changing off-screen rendering.
 - Render public landing amounts at their settled value. Keep the displayed number and its accessible equivalent in sync when calculator inputs change.
 - Keep the initial phone still in the page markup. Load the alternate near the viewport and wait for it to load before changing opacity. Suspend the loop when the display leaves the viewport or the document hides.
 - Sample section contrast at the fixed frame’s reading line. Keep each QR destination on a genuine link and reserve its dimensions before loading the code.

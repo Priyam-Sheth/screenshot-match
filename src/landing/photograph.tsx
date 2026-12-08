@@ -39,7 +39,7 @@ export function Photograph({
           height={height}
           alt={team ? "" : alt}
           loading={priority ? "eager" : "lazy"}
-          fetchPriority={priority ? "high" : undefined}
+          fetchPriority={priority ? "high" : "low"}
           decoding="async"
         />
         {!team && children}

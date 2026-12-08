@@ -3,6 +3,8 @@ import { Minus } from "@phosphor-icons/react/dist/csr/Minus";
 import { Plus } from "@phosphor-icons/react/dist/csr/Plus";
 import { useEffect, useState, type CSSProperties, type MouseEvent } from "react";
 import { landingCopy, planNames, type LandingLocale } from "./copy";
+import { LandingDirham } from "./dirham-glyph";
+import { landingAmount } from "./format";
 import { LandingMoney } from "./money";
 import { PlanRing } from "./plan-ring";
 import {
@@ -31,6 +33,8 @@ const builderCopy = {
     decrease: "Decrease",
     increase: "Increase",
     dirhams: "dirhams",
+    amountRange: (min: string, max: string) =>
+      `Enter a whole amount from ${min} to ${max} dirhams.`,
   },
   ar: {
     title: "شاهد خطة شهرك في 10 ثوانٍ.",
@@ -48,6 +52,7 @@ const builderCopy = {
     decrease: "خفض",
     increase: "زيادة",
     dirhams: "درهمًا",
+    amountRange: (min: string, max: string) => `أدخل مبلغًا صحيحًا من ${min} إلى ${max} درهمًا.`,
   },
 } as const;
 
@@ -71,18 +76,68 @@ function AmountControl({
   const [min, max] = monthBounds[name];
   const step = steps[name];
   const id = `landing-${name}-range`;
+  const [entry, setEntry] = useState<string | null>(null);
+  const [invalidEntry, setInvalidEntry] = useState(false);
+
+  function applyAmount(amount: number) {
+    setEntry(null);
+    setInvalidEntry(false);
+    update(amount);
+  }
+
+  function commitEntry() {
+    if (entry === null) return;
+    const digits = entry
+      .trim()
+      .replace(/[,،٬]/g, "")
+      .replace(/[٠-٩]/g, (digit) => String(digit.charCodeAt(0) - 0x660))
+      .replace(/[۰-۹]/g, (digit) => String(digit.charCodeAt(0) - 0x6f0));
+    const amount = Number(digits) * 100;
+    if (!/^\d+$/.test(digits) || !Number.isSafeInteger(amount) || amount < min || amount > max) {
+      setInvalidEntry(true);
+      return;
+    }
+    applyAmount(amount);
+  }
+
   return (
     <div className="landing-amount-control">
       <label htmlFor={id}>{label}</label>
-      <output htmlFor={id}>
-        <LandingMoney locale={locale} value={value} />
-      </output>
+      <div className="landing-amount-entry" dir="ltr">
+        <LandingDirham />
+        <input
+          type="text"
+          inputMode="numeric"
+          aria-label={`${label} (${copy.dirhams})`}
+          aria-invalid={invalidEntry || undefined}
+          aria-describedby={invalidEntry ? `${id}-error` : undefined}
+          value={entry ?? landingAmount(value, locale)}
+          onFocus={() => setEntry((current) => current ?? String(value / 100))}
+          onChange={(event) => {
+            setEntry(event.target.value);
+            setInvalidEntry(false);
+          }}
+          onBlur={commitEntry}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") commitEntry();
+            if (event.key === "Escape") {
+              setEntry(null);
+              setInvalidEntry(false);
+            }
+          }}
+        />
+      </div>
+      {invalidEntry && (
+        <p id={`${id}-error`} className="landing-amount-error" role="alert">
+          {copy.amountRange(landingAmount(min, locale), landingAmount(max, locale))}
+        </p>
+      )}
       <div className="landing-range-controls">
         <button
           type="button"
           disabled={value <= min}
           aria-label={`${copy.decrease} ${label}`}
-          onClick={() => update(Math.max(min, value - step))}
+          onClick={() => applyAmount(Math.max(min, value - step))}
         >
           <Minus size={17} aria-hidden="true" />
         </button>
@@ -91,17 +146,17 @@ function AmountControl({
           type="range"
           min={min / 100}
           max={max / 100}
-          step={step / 100}
+          step={1}
           value={value / 100}
           aria-valuetext={`${value / 100} ${copy.dirhams}`}
-          onChange={(event) => update(Number(event.target.value) * 100)}
+          onChange={(event) => applyAmount(Number(event.target.value) * 100)}
           style={{ "--range-progress": `${((value - min) * 100) / (max - min)}%` } as CSSProperties}
         />
         <button
           type="button"
           disabled={value >= max}
           aria-label={`${copy.increase} ${label}`}
-          onClick={() => update(Math.min(max, value + step))}
+          onClick={() => applyAmount(Math.min(max, value + step))}
         >
           <Plus size={17} aria-hidden="true" />
         </button>
@@ -195,8 +250,8 @@ export function PlanBuilder({ locale }: { locale: LandingLocale }) {
             </div>
             <div>
               <dt>{text.spend}</dt>
-              <dd>
-                <LandingMoney locale={locale} value={plan.parts.spend} />
+              <dd aria-live="polite">
+                <LandingMoney locale={locale} value={plan.parts.spend - plan.transferFee} />
               </dd>
             </div>
           </dl>

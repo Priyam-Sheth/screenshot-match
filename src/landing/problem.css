@@ -6,7 +6,10 @@
 .landing-builder-controls fieldset { border: 0; padding: 0; margin: 0 0 1rem; min-inline-size: 0; }
 .landing-amount-control { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .45rem; padding-block-end: 1rem; }
 .landing-amount-control > label, .landing-builder legend { font-size: 1rem; font-weight: 700; }
-.landing-amount-control > output { text-align: end; font-size: 1rem; font-weight: 740; }
+.landing-amount-entry { display: flex; align-items: baseline; gap: .2rem; inline-size: 7rem; font-size: 1rem; font-weight: 740; }
+.landing-amount-entry input { inline-size: 100%; min-inline-size: 0; min-block-size: 2.75rem; border: 0; border-radius: .45rem; padding-inline: .35rem; background: #fff; color: #000; text-align: end; font-variant-numeric: tabular-nums; }
+.landing-amount-entry input[aria-invalid="true"] { outline: 2px solid currentColor; }
+.landing-amount-error { grid-column: 1 / -1; margin: 0; font-size: .875rem; }
 .landing-range-controls { grid-column: 1 / -1; display: grid; grid-template-columns: 2.75rem minmax(0, 1fr) 2.75rem; align-items: center; gap: .55rem; }
 .landing-range-controls input {
   --range-dir: to right;

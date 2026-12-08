@@ -1,4 +1,5 @@
-.landing-screen-sequence { position: relative; overflow: clip; border-radius: 2rem; background: #fff; }
+.landing-screen-sequence { position: relative; aspect-ratio: 390 / 844; overflow: clip; border-radius: 2rem; background: #fff; }
+.landing-screen-front { position: absolute; inset: 0; }
 .landing-photo-inset .landing-screen-sequence { border-radius: .67rem; }
 .landing-screen-alternate { position: absolute; inset: 0; opacity: 0; transition: opacity 420ms ease; }
 .landing-screen-sequence[data-alternate="true"] .landing-screen-alternate { opacity: 1; }
@@ -10,6 +11,8 @@
 @media (prefers-reduced-motion: no-preference) {
   .landing[data-reduced-motion="false"] .landing-feature-title[data-entered="true"] { animation: landing-sharpen 500ms ease-out both; }
   .landing[data-reduced-motion="false"] .landing-feature-media[data-entered="true"] { animation: landing-rise 480ms ease-out both; }
+  .landing[data-reduced-motion="false"] [data-feature="hero"] .landing-feature-title { animation: landing-sharpen 500ms ease-out both; }
+  .landing[data-reduced-motion="false"] [data-feature="hero"] .landing-feature-media { animation: landing-rise 480ms ease-out both; }
   .landing[data-reduced-motion="false"] .landing-calendar[data-entered="true"] { animation: landing-calendar-in 440ms ease-out both; }
   .landing[data-reduced-motion="false"] .landing-feature-media[data-entered="true"] .landing-salary-ticket { animation: landing-ticket-in 380ms ease-out 280ms both; }
   .landing[data-reduced-motion="false"] .landing-plan-media[data-split="false"] :is(.landing-rent-ticket, .landing-fee-ticket) { opacity: 0; }

@@ -74,6 +74,16 @@ The calculator and footer share one bilingual disclosure. The two statistics kee
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | Calculator disclosure and footer | 4 | 5 | 4 | 4 | 4 | 3 | 4 | 5 | — |
 
+## Landing v3 · Part 8
+
+The mobile pass corrected the footer’s heading scale, gave the app bar clear space below the last link, and checked interactive sizes at 320, 360, 390, 430, 768 and 1024 px in both languages. Calculator amounts can be typed, with Eastern Arabic digits accepted in the same field. The range and step buttons remain available. [Desktop comparison](tr-vs-ours/part-08-desktop.webp) · [Mobile comparison](tr-vs-ours/part-08-mobile.webp)
+
+The first production audit scored 73 in English and 85 in Arabic for mobile performance. The next iterations reduced startup work and removed a below-the-fold layout estimate that caused English layout shift. The final candidate scored 99 in English and 100 in Arabic, with 1.4 s LCP and zero CLS in each. Accessibility, best practices, and SEO were 100. SEO used the loopback indexing test. Playwright confirmed the app code stays off the landing network path, and the QR, calculator and Arabic app entry still work.
+
+| Area | Visual family | Clarity | Media | Warmth | Restraint | Type | Mobile | Honesty | Speed |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Mobile and calculator controls | 4 | 5 | 4 | 4 | 4 | 5 | 5 | 5 | 5 |
+
 Scores use a 1–5 scale. The columns track the brief's seven criteria. Intermediate captures compare the visible changes for each part; the final captures belong in [QA](QA.md).
 
 ## Landing rebuild · Part 0

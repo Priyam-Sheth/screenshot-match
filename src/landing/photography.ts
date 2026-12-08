@@ -58,9 +58,11 @@ export function photoSources(slot: PhotoSlot) {
   const prefix = `../assets/landing/photography/${slot}`;
   const full = stock[`${prefix}-1200.avif`];
   const mobile = stock[`${prefix}-480.avif`];
+  const medium = stock[`${prefix}-840.avif`];
+  const candidates = [`${mobile} 480w`, ...(medium ? [`${medium} 840w`] : []), `${full} 1200w`];
   return {
     src: replacement ?? full,
-    srcSet: replacement ? undefined : `${mobile} 480w, ${full} 1200w`,
+    srcSet: replacement ? undefined : candidates.join(", "),
     size: [width, height] as const,
     team: Boolean(replacement),
     sizes: "(min-width: 90rem) 46rem, (min-width: 48rem) 50vw, 100vw",
