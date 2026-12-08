@@ -58,6 +58,14 @@ The paired captures show the final poses of the rings, cards and phone screens. 
 | Hero and payday motion | 4 | 5 | 5 | 4 | 4 | 5 | 4 | 5 | — |
 | Card reveal and screen crossfades | 4 | 5 | 4 | 4 | 4 | 5 | 4 | 5 | — |
 
+## Landing v3 · Part 6
+
+The paired copy review kept a short lead and a gray explanation on the same line where space allowed. Aani, UAE PASS, AlTareq and Eid are explained at their first substantive mention. The Arabic pass checked reading direction, local terminology and the matching FAQ. The rendered sentence audit found zero over-length sentences, “Example” labels, exclamation marks or emoji in either language. An independent native-editor sign-off remains open. The licensing and 2027 lines distinguish the prototype’s requirements and roadmap from actual application or launch status. [Section comparisons](tr-vs-ours/README.md#desktop-section-comparisons)
+
+| Area | Visual family | Clarity | Media | Warmth | Restraint | Type | Mobile | Honesty | Speed |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Bilingual feature and FAQ copy | 4 | 5 | 4 | 4 | 4 | 5 | 4 | 5 | — |
+
 Scores use a 1–5 scale. The columns track the brief's seven criteria. Intermediate captures compare the visible changes for each part; the final captures belong in [QA](QA.md).
 
 ## Landing rebuild · Part 0

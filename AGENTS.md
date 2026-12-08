@@ -76,6 +76,7 @@ UAE CONVENTIONS
 - Sample section contrast at the fixed frame’s reading line. Keep each QR destination on a genuine link and reserve its dimensions before loading the code.
 - Check the responsive hero on a full screenshot. Give its text and phone explicit columns so shared CSS cannot silently move the phone below the fold.
 - Carry calculator input into an unsigned demo draft. Preserve posted or signed plans, and verify a cited figure against the source population before publishing it.
+- Label roadmap features and required approvals as such. Avoid implying that an independent prototype has applied for a licence, arranged custody or announced a release date.
 - Capture app states through the dated demo controls. Warm the story crops near the viewport so the pinned phone does not flash on its chapter change.
 - Check the destination screen itself before capturing. A route change can finish while the previous screen or Face ID still covers the new view. Recheck source-text contrast on tinted panels.
 - Share the chart geometry and the card face between the app and landing. Load chart code near the chart, and keep the three card materials independent of the lettering.

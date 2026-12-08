@@ -12,7 +12,7 @@ export const features = {
     hero: {
       title: ["One payday.", "One approval."],
       lines: [
-        ["Your month, sorted.", "Your salary lands, we plan rent, family, savings and investing."],
+        ["Your month, sorted.", "Your salary lands. We plan rent, family, savings and investing."],
         ["You approve once.", "One Face ID. Nothing moves without you."],
         ["Every fee in dirhams.", "Shown before you pay, always."],
       ],
@@ -45,7 +45,7 @@ export const features = {
         ],
         [
           "Pay anyone in the UAE in seconds.",
-          "With Aani, the Central Bank’s instant payments: just a phone number.",
+          "Use Aani, the Central Bank’s instant payment service. Just a phone number.",
         ],
         ["A metal card that feels like it.", "Black, Desert Gold or Pearl. Freeze it in one tap."],
       ],
@@ -68,9 +68,12 @@ export const features = {
         ["Full Arabic, right to left.", "And the new dirham sign everywhere."],
         [
           "Your salary, seen the moment it lands.",
-          "Through AlTareq open finance, only with your consent.",
+          "AlTareq is the UAE’s Open Finance network. It only connects with your consent.",
         ],
-        ["Eid, school terms and rent cheques.", "Planned like the UAE actually lives."],
+        [
+          "Eid, school terms and rent cheques.",
+          "Plan for the holiday after Ramadan, alongside your other bills.",
+        ],
         ["An optional Halal mode.", "Sharia-screened investing, when you want it."],
       ],
     },
@@ -79,7 +82,7 @@ export const features = {
     hero: {
       title: ["يوم راتب واحد.", "موافقة واحدة."],
       lines: [
-        ["شهرٌ مرتّب.", "يصل راتبك، فنخطّط للإيجار والعائلة والادخار والاستثمار."],
+        ["شهرٌ مرتّب.", "يصل راتبك. فنخطّط للإيجار والعائلة والادخار والاستثمار."],
         ["توافق مرة واحدة.", "بصمة وجه واحدة. لا يتحرّك مالك دون موافقتك."],
         ["كل الرسوم بالدرهم.", "تراها دائمًا قبل أن تدفع."],
       ],
@@ -122,10 +125,16 @@ export const features = {
     trust: {
       title: ["صُمّم هنا.", "لأهل الإمارات."],
       lines: [
-        ["سجّل مع UAE PASS.", "هويتك الوطنية الرقمية. دون استمارات أو زيارة فرع."],
+        [
+          "سجّل بالهوية الرقمية UAE PASS.",
+          "هويتك الرقمية الوطنية في الإمارات. دون استمارات أو زيارة فرع.",
+        ],
         ["عربية بالكامل، من اليمين إلى اليسار.", "ورمز الدرهم الجديد في كل مكان."],
-        ["يرى التطبيق راتبك فور وصوله.", "عبر شبكة الطريق للتمويل المفتوح، وبموافقتك فقط."],
-        ["العيد، وفصول الدراسة، وشيكات الإيجار.", "خطة تراعي مواعيد الحياة في الإمارات."],
+        [
+          "يرى التطبيق راتبك فور وصوله.",
+          "شبكة الطريق هي شبكة التمويل المفتوح في الإمارات. الربط بموافقتك فقط.",
+        ],
+        ["العيد، وفصول الدراسة، وشيكات الإيجار.", "خطّط لعيد الفطر بعد رمضان مع بقية فواتيرك."],
         ["خيار للاستثمار الحلال.", "استثمارات تُفحص وفق الشريعة، إذا اخترت ذلك."],
       ],
     },
@@ -135,9 +144,9 @@ export const features = {
 export const featureDetails = {
   en: {
     see: "See your month",
-    home: "Saving for your own flat? Property slices are coming in 2027.",
-    licence: "CMA licence pending",
-    custody: "Investments held in your name by a regulated custodian",
+    home: "Saving for your own flat? The prototype roadmap includes property slices for 2027.",
+    licence: "UAE launch would require CMA approval",
+    custody: "Proposed custody in your name with a regulated custodian",
     limits: "Face ID and limits you set",
     salary: "Salary received",
     rent: "Rent cheque",
@@ -160,9 +169,9 @@ export const featureDetails = {
   },
   ar: {
     see: "شاهد خطة شهرك",
-    home: "تدّخر لشراء شقّتك؟ حصص عقارية في 2027.",
-    licence: "ترخيص هيئة سوق المال قيد الإصدار",
-    custody: "تُحفظ استثماراتك باسمك لدى أمين حفظ مرخّص",
+    home: "تدّخر لشراء شقّتك؟ تشمل خطّة النموذج حصصًا عقارية في 2027.",
+    licence: "يتطلّب الإطلاق في الإمارات موافقة هيئة سوق المال",
+    custody: "الحفظ المقترح للاستثمارات باسمك لدى أمين حفظ مرخّص",
     limits: "بصمة الوجه وحدود تضبطها بنفسك",
     salary: "وصل راتبك",
     rent: "شيك الإيجار",
