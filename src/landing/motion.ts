@@ -1,17 +1,4 @@
 import { useEffect, useRef, useState, type PointerEvent } from "react";
-import { spring } from "framer-motion";
-
-export const popSpring = { type: "spring", stiffness: 260, damping: 18 } as const;
-export const wordInterval = 2_500;
-const overshoot = spring({
-  keyframes: [0, 1],
-  stiffness: popSpring.stiffness,
-  damping: popSpring.damping,
-});
-const popSamples = Array.from({ length: 14 }, (_, frame) =>
-  overshoot.next(frame * 50).value.toFixed(3),
-);
-export const popEase = `linear(${popSamples.join(", ")}, 1)`;
 const observers = new Map<
   string,
   {
@@ -33,7 +20,19 @@ export function useMedia(query: string) {
 }
 
 export function useLandingReducedMotion() {
-  return useMedia("(prefers-reduced-motion: reduce)");
+  const system = useMedia("(prefers-reduced-motion: reduce)");
+  const [stored, setStored] = useState(false);
+  useEffect(() => setStored(readReducedMotion()), []);
+  return system || stored;
+}
+
+export function readReducedMotion() {
+  try {
+    const saved = sessionStorage.getItem("trade-republic-app-v2");
+    return saved ? JSON.parse(saved)?.state?.reduceMotion === true : false;
+  } catch {
+    return false;
+  }
 }
 
 export function useVisible<T extends HTMLElement>(
@@ -94,19 +93,22 @@ export function useDocumentVisible() {
   return visible;
 }
 
+export function useViewportCenter<T extends HTMLElement>() {
+  const [offset, setOffset] = useState<number>();
+  useEffect(() => {
+    function measure() {
+      setOffset(Math.floor(window.innerHeight * 0.46));
+    }
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, []);
+  return useVisible<T>({ rootMargin: `-${offset ?? 9999}px 0px`, once: true });
+}
+
 export function useActiveLoop(visible: boolean, reduced: boolean) {
   const documentVisible = useDocumentVisible();
   return visible && documentVisible && !reduced;
-}
-
-export function useHeroWord(running: boolean) {
-  const [tick, setTick] = useState(0);
-  useEffect(() => {
-    if (!running || tick >= 9) return;
-    const timer = window.setTimeout(() => setTick(tick + 1), wordInterval);
-    return () => window.clearTimeout(timer);
-  }, [running, tick]);
-  return tick % 3;
 }
 
 export function tilt(event: PointerEvent<HTMLElement>) {

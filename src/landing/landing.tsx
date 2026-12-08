@@ -3,12 +3,19 @@ import { LandingHeader } from "./header";
 import { FeatureSections } from "./feature-sections";
 import { CloseLanding, LandingFooter } from "./closing";
 import { LaunchExperience } from "./launch";
+import { useLandingReducedMotion } from "./motion";
 import "./landing.css";
 
 export function Landing({ locale, heroMedia }: { locale: LandingLocale; heroMedia?: string }) {
   const copy = landingCopy[locale];
+  const reduced = useLandingReducedMotion();
   return (
-    <div className="landing" lang={locale} dir={locale === "ar" ? "rtl" : "ltr"}>
+    <div
+      className="landing"
+      lang={locale}
+      dir={locale === "ar" ? "rtl" : "ltr"}
+      data-reduced-motion={reduced}
+    >
       <a className="landing-skip" href="#landing-content">
         {copy.skip}
       </a>

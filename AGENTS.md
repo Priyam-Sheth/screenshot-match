@@ -72,6 +72,7 @@ UAE CONVENTIONS
 - Prompt 7 owns the public landing at / and /ar and overrides Prompt 6. Use six photo-led product sections, one calculator band, static visible amounts, and the independent prototype disclosures. Keep the existing app design and approval rules.
 - Keep the bilingual landing server-rendered. Use anchor and app links with real destinations so navigation works before the page hydrates.
 - Render public landing amounts at their settled value. Keep the displayed number and its accessible equivalent in sync when calculator inputs change.
+- Keep the initial phone still in the page markup. Load the alternate near the viewport and wait for it to load before changing opacity. Suspend the loop when the display leaves the viewport or the document hides.
 - Sample section contrast at the fixed frame’s reading line. Keep each QR destination on a genuine link and reserve its dimensions before loading the code.
 - Check the responsive hero on a full screenshot. Give its text and phone explicit columns so shared CSS cannot silently move the phone below the fold.
 - Carry calculator input into an unsigned demo draft. Preserve posted or signed plans, and verify a cited figure against the source population before publishing it.

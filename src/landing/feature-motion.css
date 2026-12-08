@@ -1,0 +1,51 @@
+.landing-screen-sequence { position: relative; overflow: clip; border-radius: 2rem; background: #fff; }
+.landing-photo-inset .landing-screen-sequence { border-radius: .67rem; }
+.landing-screen-alternate { position: absolute; inset: 0; opacity: 0; transition: opacity 420ms ease; }
+.landing-screen-sequence[data-alternate="true"] .landing-screen-alternate { opacity: 1; }
+.landing-hero-film-frame { position: absolute; inset: 0; visibility: hidden; }
+.landing-hero-film-frame[data-playing="true"] { visibility: visible; }
+.landing-hero-film-frame[data-playing="true"] ~ :is(.landing-photo-inset, .landing-salary-ticket) { visibility: hidden; }
+.landing-signature-ring { display: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .landing[data-reduced-motion="false"] .landing-feature-title[data-entered="true"] { animation: landing-sharpen 500ms ease-out both; }
+  .landing[data-reduced-motion="false"] .landing-feature-media[data-entered="true"] { animation: landing-rise 480ms ease-out both; }
+  .landing[data-reduced-motion="false"] .landing-calendar[data-entered="true"] { animation: landing-calendar-in 440ms ease-out both; }
+  .landing[data-reduced-motion="false"] .landing-feature-media[data-entered="true"] .landing-salary-ticket { animation: landing-ticket-in 380ms ease-out 280ms both; }
+  .landing[data-reduced-motion="false"] .landing-plan-media[data-split="false"] :is(.landing-rent-ticket, .landing-fee-ticket) { opacity: 0; }
+  .landing[data-reduced-motion="false"] .landing-plan-media[data-split="true"] .landing-rent-ticket { animation: landing-ticket-in 440ms cubic-bezier(.15, 1.28, .4, 1) 660ms both; }
+  .landing[data-reduced-motion="false"] .landing-plan-media[data-split="true"] .landing-fee-ticket { animation: landing-ticket-in 440ms cubic-bezier(.15, 1.28, .4, 1) 790ms both; }
+  .landing[data-reduced-motion="false"] .landing-signature-ring {
+    display: block;
+    position: absolute;
+    top: 16%;
+    left: 26.5%;
+    width: 47%;
+    background: #fff;
+    animation: landing-ring-overlay 960ms linear both;
+  }
+  .landing[data-reduced-motion="false"] .landing-signature-ring .landing-ring { width: 100%; }
+  .landing[data-reduced-motion="false"] .landing-signature-ring .landing-ring svg circle { animation: landing-ring-split 610ms ease-out both; }
+  .landing[data-reduced-motion="false"] .landing-signature-ring .landing-ring > span { font-size: .88rem; }
+  .landing[data-reduced-motion="false"] .landing-card-scene .landing-spending-cards { transform: perspective(35rem) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)); transition: transform 230ms ease-out; }
+  .landing[data-reduced-motion="false"] .landing-card-scene .landing-card-render { transition: translate 480ms ease-out, rotate 480ms ease-out, opacity 300ms ease-out; }
+  .landing[data-reduced-motion="false"] .landing-card-scene[data-fanned="false"] .landing-spending-cards :is([data-finish="Black"], [data-finish="Pearl"]) { translate: 10% 40%; rotate: 66deg; opacity: 0; }
+  @supports (animation-timeline: view()) {
+    .landing[data-reduced-motion="false"] .landing-feature-title > span {
+      animation: landing-top-soften linear forwards;
+      animation-timeline: view();
+      animation-range: exit 0% exit 90%;
+    }
+  }
+}
+
+.landing[data-reduced-motion="true"] .landing-screen-alternate { transition: none; }
+@media (prefers-reduced-motion: reduce) { .landing-screen-alternate { transition: none; } }
+
+@keyframes landing-sharpen { from { filter: blur(12px); opacity: .6; } to { filter: blur(0); opacity: 1; } }
+@keyframes landing-top-soften { from { filter: blur(0); } to { filter: blur(3px); } }
+@keyframes landing-rise { from { opacity: .55; translate: 0 24px; } to { opacity: 1; translate: 0 0; } }
+@keyframes landing-calendar-in { from { opacity: .55; clip-path: inset(0 100% 0 0); } to { opacity: 1; clip-path: inset(0); } }
+@keyframes landing-ticket-in { from { opacity: 0; transform: translateY(12px) scale(.93); } to { opacity: 1; transform: none; } }
+@keyframes landing-ring-split { from { stroke-dasharray: 100 0; stroke-dashoffset: 0; opacity: .35; } to { opacity: 1; } }
+@keyframes landing-ring-overlay { 0%, 74% { opacity: 1; } 100% { opacity: 0; } }

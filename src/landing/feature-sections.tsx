@@ -12,7 +12,9 @@ import {
   TrustMedia,
 } from "./feature-media";
 import { PlanBuilder } from "./plan-builder";
+import { useVisible } from "./motion";
 import "./features.css";
+import "./feature-motion.css";
 import "./problem.css";
 
 type FeatureKey = keyof typeof features.en;
@@ -28,8 +30,9 @@ export function FeatureTitle({
   primary?: boolean;
 }) {
   const Heading = primary ? "h1" : "h2";
+  const [titleRef, near] = useVisible<HTMLHeadingElement>({ once: true });
   return (
-    <Heading id={id} className="landing-feature-title">
+    <Heading id={id} ref={titleRef} className="landing-feature-title" data-entered={near}>
       <span>{lines[0]}</span> <span>{lines[1]}</span>
     </Heading>
   );
@@ -59,6 +62,7 @@ function FeatureSection({
   const text = features[locale][feature];
   const details = featureDetails[locale];
   const titleId = feature === "hero" ? "landing-title" : `${id}-title`;
+  const [mediaRef, mediaVisible] = useVisible<HTMLDivElement>({ once: true });
   return (
     <section
       id={id}
@@ -89,7 +93,9 @@ function FeatureSection({
           {note}
           {action && <div className="landing-feature-action">{action}</div>}
         </div>
-        <div className="landing-feature-media">{media}</div>
+        <div className="landing-feature-media" ref={mediaRef} data-entered={mediaVisible}>
+          {media}
+        </div>
       </div>
       {children}
     </section>

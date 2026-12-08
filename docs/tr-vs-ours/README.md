@@ -8,11 +8,13 @@ Each pair places the Trade Republic reference on the left and the UAE prototype 
 | 2 · Floating frame | [Compare](part-02-desktop.webp) | [Compare](part-02-mobile.webp) |
 | 3 · Licensed hero photograph | [Compare](part-03-desktop.webp) | [Compare](part-03-mobile.webp) |
 | 4 · Six product sections | [Compare](part-04-desktop.webp) | [Compare](part-04-mobile.webp) |
+| 5 · Motion and final poses | [Compare](part-05-desktop.webp) | [Compare](part-05-mobile.webp) |
 
 ## Desktop section comparisons
 
 | Checkpoint | Hero | Monthly salary | Plan | Send | Grow | UAE trust | FAQ | Final |
 |---|---|---|---|---|---|---|---|---|
 | 4 · Section layout | [Hero](part-04-section-1-desktop.webp) | [Monthly salary](part-04-section-2-desktop.webp) | [Plan](part-04-section-3-desktop.webp) | [Send](part-04-section-4-desktop.webp) | [Grow](part-04-section-5-desktop.webp) | [UAE](part-04-section-6-desktop.webp) | [FAQ](part-04-section-7-desktop.webp) | [Final](part-04-section-8-desktop.webp) |
+| 5 · Motion | [Hero](part-05-section-1-desktop.webp) | [Monthly salary](part-05-section-2-desktop.webp) | [Plan](part-05-section-3-desktop.webp) | [Send](part-05-section-4-desktop.webp) | [Grow](part-05-section-5-desktop.webp) | [UAE](part-05-section-6-desktop.webp) | [FAQ](part-05-section-7-desktop.webp) | [Final](part-05-section-8-desktop.webp) |
 
 Full bilingual viewport captures and scroll recordings remain local in `.gstack/tr-v3-review/`. Ratings and the changes made after review are in [design review](../design-review.md).

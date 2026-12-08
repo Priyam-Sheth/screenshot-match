@@ -49,6 +49,15 @@ The section captures compare the hero, period chart, phone and card layouts, tru
 
 The calculator preserves the pots, cheque frequency and unsigned handoff. Both English and Arabic flows carried an 18,000-dirham salary, 60,000-dirham annual rent in two cheques and 1,600 dirhams for family into the demo app. Desktop and mobile Playwright captures show the projected app screens beside the readable content. Part 5 adds motion to the static media.
 
+## Landing v3 · Part 5
+
+The paired captures show the final poses of the rings, cards and phone screens. Normal-motion scroll recordings cover the 500 ms headline reveal, one-time calendar reveal, centre-triggered ring and staggered fee and rent labels. The ring animation played once. The plan screen changed while visible and kept its last frame off-screen. Reduced Motion exposed the settled screens and hid the animated ring. The reference reproduces the lighter approach to small movements within one large media plate. [Desktop section comparisons](tr-vs-ours/README.md#desktop-section-comparisons)
+
+| Area | Visual family | Clarity | Media | Warmth | Restraint | Type | Mobile | Honesty | Speed |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Hero and payday motion | 4 | 5 | 5 | 4 | 4 | 5 | 4 | 5 | — |
+| Card reveal and screen crossfades | 4 | 5 | 4 | 4 | 4 | 5 | 4 | 5 | — |
+
 Scores use a 1–5 scale. The columns track the brief's seven criteria. Intermediate captures compare the visible changes for each part; the final captures belong in [QA](QA.md).
 
 ## Landing rebuild · Part 0

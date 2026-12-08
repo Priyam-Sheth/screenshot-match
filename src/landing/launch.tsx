@@ -8,10 +8,10 @@ import {
   type ReactNode,
 } from "react";
 import type { LandingLocale } from "./copy";
+import { readReducedMotion } from "./motion";
 
 const LaunchVisual = lazy(() => import("./launch-visual"));
 const playedKey = "tr-uae-landing-launch-played";
-const appPreferencesKey = "trade-republic-app-v2";
 
 type Launch = { x: number; y: number; scale: number };
 let playedInDocument = false;
@@ -19,10 +19,7 @@ let playedInDocument = false;
 function skipAnimation() {
   if (playedInDocument || matchMedia("(prefers-reduced-motion: reduce)").matches) return true;
   try {
-    const saved = sessionStorage.getItem(appPreferencesKey);
-    const reduced =
-      saved && (JSON.parse(saved) as { state?: { reduceMotion?: boolean } }).state?.reduceMotion;
-    return sessionStorage.getItem(playedKey) === "true" || reduced === true;
+    return sessionStorage.getItem(playedKey) === "true" || readReducedMotion();
   } catch {
     return false;
   }
