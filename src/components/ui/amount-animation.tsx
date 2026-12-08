@@ -51,3 +51,17 @@ export default function AmountAnimation({
     </bdi>
   );
 }
+
+export function WeightAnimation({ from, value }: { from: number; value: number }) {
+  const [animatedValue, setAnimatedValue] = useState(from);
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => setAnimatedValue(value));
+    return () => cancelAnimationFrame(frame);
+  }, [value]);
+  return (
+    <NumberFlow
+      value={animatedValue}
+      format={{ minimumFractionDigits: 4, maximumFractionDigits: 4, numberingSystem: "latn" }}
+    />
+  );
+}

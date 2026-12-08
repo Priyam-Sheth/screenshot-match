@@ -1,5 +1,4 @@
-import { useEffect, useState } from "react";
-import NumberFlow from "@number-flow/react";
+import { lazy, Suspense, useState } from "react";
 import { useReducedMotion } from "framer-motion";
 import { FaceDialog } from "@/components/layouts/app-device";
 import {
@@ -31,28 +30,28 @@ import { Sparkline } from "./sparkline";
 import { Action, DetailLine, Keypad, NumberField, Screen } from "./shared";
 
 const goldPath = "/app/invest/asset/XAU";
+const WeightAnimation = lazy(async () => ({
+  default: (await import("@/components/ui/amount-animation")).WeightAnimation,
+}));
 
 function GoldOwned({ units, from }: { units: number; from: number }) {
   const t = useCopy();
   const reduced = useAppStore((state) => state.reduceMotion);
   const still = useReducedMotion();
-  const [animated, setAnimated] = useState(from);
   const [before, after] = t("You own {grams} g of gold", { grams: "\uE002" }).split("\uE002");
-  useEffect(() => {
-    if (reduced || still) return;
-    const frame = requestAnimationFrame(() => setAnimated(units));
-    return () => cancelAnimationFrame(frame);
-  }, [units, reduced, still]);
   return (
     <p role="status" className="fs-price-title">
       <span className="sr-only">{t("You own {grams} g of gold", { grams: gramLabel(units) })}</span>
       <span aria-hidden="true">
         {before}
         <bdi dir="ltr">
-          <NumberFlow
-            value={reduced || still ? units : animated}
-            format={{ minimumFractionDigits: 4, maximumFractionDigits: 4, numberingSystem: "latn" }}
-          />
+          {reduced || still ? (
+            gramLabel(units)
+          ) : (
+            <Suspense fallback={gramLabel(units)}>
+              <WeightAnimation from={from} value={units} />
+            </Suspense>
+          )}
         </bdi>
         {after}
       </span>
@@ -82,13 +81,14 @@ export function GoldDetail() {
           movement={187}
           label="Dubai gold rate"
           seed="XAU"
+          tone="gold"
           volatility={0.28}
           onLiveValue={(_, value) => setLive(value)}
           roll
         />
       </div>
       <section className="fs-block">
-        <h2 className="fs-section-title">{t("Dubai gold rate")}</h2>
+        <h2 className="fs-section-title fs-gold-table-title">{t("Dubai gold rate")}</h2>
         <p className="fs-muted">{t("Per gram · Example")}</p>
         <dl>
           {[24, 22, 21, 18].map((karat) => (
@@ -118,7 +118,9 @@ export function GoldDetail() {
           />
         </section>
       )}
-      <Action to="/app/invest/gold/buy">{t("Buy gold")}</Action>
+      <Action to="/app/invest/gold/buy" secondary className="fs-gold-buy">
+        {t("Buy gold")}
+      </Action>
       <Sheet
         title="Add gold to Grow"
         trigger={<Button variant="secondary">{t("Add gold to Grow")}</Button>}

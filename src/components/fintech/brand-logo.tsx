@@ -1,4 +1,5 @@
 import { Monogram } from "@/components/ui/app-kit";
+import { RowIcon } from "@/components/ui/row-icon";
 import { logoFiles } from "@/data/logo-files";
 import type { Transaction } from "@/data/app-demo";
 import * as motion from "framer-motion/m";
@@ -77,6 +78,15 @@ export function BrandLogo({
 }
 
 export function TransactionLogo({ transaction }: { transaction: Transaction }) {
+  if (transaction.paymentPot) {
+    const title =
+      transaction.paymentPot === "rent"
+        ? "Rent"
+        : transaction.paymentPot === "school-fees"
+          ? "School fees"
+          : "Big payments";
+    return <RowIcon title={title} />;
+  }
   return (
     <BrandLogo brand={transaction.title} fallback={transaction.monogram} hue={transaction.hue} />
   );

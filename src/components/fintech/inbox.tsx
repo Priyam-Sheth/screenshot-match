@@ -1,8 +1,8 @@
 import { useCopy, useLanguage } from "@/i18n/language";
 import { uaeTime } from "@/lib/uae-dates";
-import { Bell } from "@phosphor-icons/react/dist/csr/Bell";
 import { Check } from "@phosphor-icons/react/dist/csr/Check";
 import { Group, IconButton, ListRow, NavBar, NotificationCopy } from "@/components/ui/app-kit";
+import { NotificationIcon } from "@/components/ui/row-icon";
 import { useAppStore, useWallet } from "@/state/store";
 
 export function Inbox() {
@@ -45,7 +45,7 @@ export function Inbox() {
             swipe={() => markRead(item.id)}
             leading={
               <span className="fs-inbox-mark">
-                <Bell size={20} aria-hidden="true" />
+                <NotificationIcon item={item} />
                 {!item.read && (
                   <>
                     <span className="fs-unread" aria-hidden="true" />

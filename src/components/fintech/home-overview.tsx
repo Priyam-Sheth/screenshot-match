@@ -333,13 +333,17 @@ export function Home() {
                   ? House
                   : payment.kind === "school"
                     ? GraduationCap
-                    : /eid/i.test(payment.name)
+                    : payment.kind === "eid"
                       ? Moon
                       : Receipt;
               return (
                 <li key={payment.id}>
                   <Link to="/app/payday/big-payments/$payment" params={{ payment: payment.id }}>
-                    <Icon size={20} aria-hidden="true" />
+                    <Icon
+                      className={payment.kind === "eid" ? "fs-eid-icon" : undefined}
+                      size={20}
+                      aria-hidden="true"
+                    />
                     <strong>{t(payment.name)}</strong>
                     <AmountText value={payment.balance} roll />
                     <PotProgress

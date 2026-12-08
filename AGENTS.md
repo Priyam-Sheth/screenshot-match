@@ -79,6 +79,7 @@ UAE CONVENTIONS
 - Size the desktop phone from the viewport before hydration. Keep the 393 × 852 inner screen, cap the scale at 1.3, and keep stage panels out of the phone's scroll area.
 - Derive the Home status from the dated ledger. Show a scheduled payment as paid only after settlement, and copy only the debit account's masked IBAN from Home.
 - Keep the market chart and its scrub controls on Invest. Give Home a separate sparkline and keep its headline balance equal to spending cash, all pots and investments.
+- Reuse a row icon when there is no company mark. Use the saved Family recipient’s flag, and derive notification icons from ledger and route identifiers before translating their text.
 - Keep the bilingual landing server-rendered. Use anchor and app links with real destinations so navigation works before the page hydrates.
 - Give the landing its own hydration entry. Verify both the landing request list and the production app handoff after splitting client bundles.
 - Reserve the phone screen’s geometry in CSS, preload the responsive hero AVIF, and keep later photos at low fetch priority. Measure layout shift again after changing off-screen rendering.

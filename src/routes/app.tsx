@@ -127,6 +127,7 @@ function AppChrome() {
               notice={
                 !locked && !onboarding && !recap && banner ? (
                   <Banner
+                    id={banner.id}
                     title={banner.title}
                     body={banner.body}
                     {...(banner.amount === undefined ? {} : { amount: banner.amount })}

@@ -23,6 +23,7 @@ export function AccountChart({
   action,
   seed = label,
   volatility,
+  tone,
   headlineLayout,
   onLiveValue,
 }: {
@@ -34,6 +35,7 @@ export function AccountChart({
   action?: React.ReactNode;
   seed?: string;
   volatility?: number;
+  tone?: "gold";
   headlineLayout?: string;
   onLiveValue?: (source: number, current: number) => void;
 }) {
@@ -81,7 +83,8 @@ export function AccountChart({
   const net = current - displayedStart;
   const percent = displayedStart ? (net / displayedStart) * 100 : 0;
   const direction = last.value - periodStart;
-  const colour = direction > 0 ? "#00843D" : direction < 0 ? "#C5221F" : "#000";
+  const movementColour = direction > 0 ? "#00843D" : direction < 0 ? "#C5221F" : "#000";
+  const colour = tone === "gold" ? "#8a7047" : movementColour;
   const geometry = chartGeometry(points, width, height, intraday ? previousClose : undefined);
   const formattedDate = new Intl.DateTimeFormat(localeFor(language), {
     day: "numeric",

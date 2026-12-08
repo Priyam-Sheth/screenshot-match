@@ -2,7 +2,8 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { AmountText, Button, IconButton, ListRow, NavBar, Sheet } from "@/components/ui/app-kit";
 import { dateLabel } from "@/lib/app-money";
-import type { Recipient, Transaction } from "@/data/app-demo";
+import type { Transaction } from "@/data/app-demo";
+import { Tray } from "@phosphor-icons/react/dist/csr/Tray";
 import { useAppStore } from "@/state/store";
 import { TransactionLogo } from "./brand-logo";
 import { haptic } from "@/lib/haptics";
@@ -19,15 +20,7 @@ export function DualDate({ day }: { day: string }) {
     </span>
   );
 }
-export function RecipientFlag({ currency }: { currency: Recipient["currency"] }) {
-  return (
-    <span aria-hidden="true" className={`fs-country fs-country-${currency.toLowerCase()}`}>
-      <i />
-      <i />
-      <i />
-    </span>
-  );
-}
+export { RecipientFlag } from "@/components/foundation/recipient-flag";
 
 export function Screen({
   title,
@@ -62,14 +55,16 @@ export function Action({
   to,
   children,
   secondary = false,
+  className,
 }: {
   to: string;
   children: ReactNode;
   secondary?: boolean;
+  className?: string;
 }) {
   const t = useCopy();
   return (
-    <Button asChild variant={secondary ? "secondary" : "primary"}>
+    <Button asChild variant={secondary ? "secondary" : "primary"} className={className}>
       <Link to={to}>{translateText(t, children)}</Link>
     </Button>
   );
@@ -87,6 +82,9 @@ export function Empty({ text, action, to }: { text: string; action?: string; to?
   const t = useCopy();
   return (
     <div className="fs-empty">
+      <span className="fs-empty-visual" aria-hidden="true">
+        <Tray size={26} />
+      </span>
       <p className="fs-muted">{t(text)}</p>
       {action && to && (
         <Action to={to} secondary>

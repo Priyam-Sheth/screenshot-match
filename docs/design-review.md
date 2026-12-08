@@ -1,5 +1,18 @@
 # Craft and motion design review
 
+## Final polish · Part 5
+
+The shared rows keep merchant and asset marks. Their fallback uses a neutral icon, with tighter matches for the plan parts and common account actions. Family uses the saved recipient’s flag, and the dated rent and school payments use housing and education icons. Inbox rows use event icons. Banners keep the app mark in the header and the category beside the title. The second pass keeps notification titles and their amounts in one wrapping text flow.
+
+| State | Clarity | Life | Realism | Labels | RTL | Mobile | Accessibility | Performance |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| App rows and plan parts | 5 | 4 | 4 | 4 | 4 | 4 | 5 | 4 |
+| Inbox and banners | 5 | 4 | 5 | 4 | 5 | 4 | 5 | 4 |
+| Empty and success states | 5 | 4 | 4 | 5 | 5 | 5 | 5 | 4 |
+| Gold detail | 5 | 4 | 5 | 4 | 5 | 5 | 5 | 4 |
+
+Gold uses its accent on the chart, table heading and buy outline. The empty Search state uses the existing copy and a single tray illustration. The 0.97 button press, check drawing and pot transitions settle immediately with Reduce Motion. Gold purchase weight animation loads when the receipt uses it. The bilingual captures and contact sheets are in `.gstack/polish-review/5/`, with the last pass in `.gstack/polish-review/5-final/`.
+
 ## Final polish · Part 4
 
 Home uses the selected card texture over its balance and account details. The first review exposed too much space between the quick actions and the status. The next pass centred the status in the remaining space and reserved the inline feedback line for copying the masked IBAN. The fold ends before the three balance rows. The market chart is on Invest, and Home loads a separate sparkline beneath the fold.

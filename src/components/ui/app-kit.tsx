@@ -24,6 +24,7 @@ import { haptic } from "@/lib/haptics";
 import { translateText, useCopy, useLanguage } from "@/i18n/language";
 import { uaeTime } from "@/lib/uae-dates";
 import { DirhamDigits } from "./dirham";
+import { NotificationIcon, RowIcon } from "./row-icon";
 import { SuccessCheck } from "@/components/foundation/success-check";
 export { Stepper } from "@/components/foundation/primitives";
 export { Button } from "./button";
@@ -160,7 +161,7 @@ export function ListRow({
   const swiped = useRef(false);
   const contents = (
     <>
-      {leading}
+      {leading ?? <RowIcon title={typeof title === "string" ? title : undefined} />}
       <span className="fs-row-copy">
         <span>{translateText(t, title)}</span>
         {subtitle && <span className="fs-muted">{translateText(t, subtitle)}</span>}
@@ -423,6 +424,7 @@ export function NotificationCopy({
 }
 
 export function Banner({
+  id,
   title,
   body,
   to,
@@ -432,6 +434,7 @@ export function Banner({
   data,
   onDismiss,
 }: {
+  id: string;
   title: string;
   body: string;
   to: string;
@@ -450,12 +453,15 @@ export function Banner({
           <img className="fs-app-icon" src={appIcon} alt="" width={24} height={24} /> Trade Republic{" "}
           <small>{time ? uaeTime(...time, language) : t("now")}</small>
         </span>
-        <strong>
-          <NotificationCopy
-            message={title}
-            amount={body.includes("{amount}") ? undefined : amount}
-            values={data}
-          />
+        <strong className="fs-banner-title">
+          <NotificationIcon item={{ id, path: to }} />
+          <span>
+            <NotificationCopy
+              message={title}
+              amount={body.includes("{amount}") ? undefined : amount}
+              values={data}
+            />
+          </span>
         </strong>
         <span>
           <NotificationCopy

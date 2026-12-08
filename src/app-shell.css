@@ -159,6 +159,9 @@ html:has(.fs-stage) { overflow: hidden; }
 .fs-row { inline-size: 100%; min-block-size: 3.5rem; display: flex; gap: 0.65rem; align-items: center; padding: 0.4rem 0.2rem; text-align: start; font-size: 1.0625rem; line-height: 1.375rem; font-weight: 500; text-decoration: none; overflow-wrap: anywhere; }
 .fs-row .fs-muted { font-size: 0.8125rem; line-height: 1.125rem; }
 .fs-row-copy { flex: 1; display: grid; gap: 0.1rem; }
+.fs-row-icon { display: grid; place-items: center; flex: 0 0 2.125rem; inline-size: 2.125rem; block-size: 2.125rem; border-radius: 0.65rem; background: var(--fs-panel); color: var(--fs-ink); }
+.fs-row-icon[data-accent="true"] { color: #74542e; }
+.fs-eid-icon { color: #74542e; }
 .fs-row-trailing { display: grid; gap: 0.15rem; text-align: end; flex: 0 1 auto; }
 .fs-row svg:not(.fs-monogram svg), .fs-icon-button svg, .fs-tabs svg { flex: none; }
 .fs-row:is(a,button):hover { background: var(--fs-panel); }
@@ -203,7 +206,9 @@ html:has(.fs-stage) { overflow: hidden; }
 .fs-actions > .tr-button, .fs-actions > .fs-confirm-gesture { flex: 1 1 6rem; }
 .fs-stage .tr-button, .fs-sheet .tr-button, .fs-auth-dialog .tr-button { box-shadow: none; white-space: normal; }
 .fs-device .tr-button-primary, .fs-sheet .tr-button-primary { min-block-size: 3.125rem; font-size: 1.0625rem; line-height: 1.375rem; font-weight: 600; }
-.fs-stage :is(.tr-button,.fs-icon-button,.fs-chip):active, .fs-sheet .tr-button:active { scale: 0.97; transition: scale 0.12s; }
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-shell-motion="reduced"]) :is(.fs-stage,.fs-sheet,.fs-auth-dialog,.fs-presenter-sheet) :is(button:enabled,a.tr-button,.fs-home-actions > a):active { scale: 0.97; transition: scale 0.12s; }
+}
 .fs-controls-fields, .fs-fields, .fs-form { display: grid; gap: 0.75rem; align-content: start; }
 .fs-controls-fields .tr-button { position: relative; min-block-size: 2.25rem; padding-block: 0; font-size: 0.8125rem; line-height: 1.125rem; font-weight: 600; border-radius: 0.6rem; }
 .fs-controls-fields .tr-button::after { content: ""; position: absolute; inset: -4px 0; }
@@ -225,7 +230,6 @@ html:has(.fs-stage) { overflow: hidden; }
 .fs-checks input { inline-size: 1.25rem; block-size: 1.25rem; accent-color: #000; }
 .fs-keypad { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 0.4rem; }
 .fs-keypad button { min-block-size: 3.25rem; border-radius: 0.75rem; background: var(--fs-panel); font-size: 1.125rem; color: #000; }
-.fs-keypad button:active { scale: 0.97; }
 .fs-sticky-actions { position: sticky; inset-block-end: 0; background: var(--fs-surface); padding-block: 0.5rem; z-index: 4; }
 .fs-sheet { border-start-start-radius: 1rem; border-start-end-radius: 1rem; padding: 0.5rem 1.25rem 1.25rem; max-block-size: 94dvh; animation: fs-rise 0.35s cubic-bezier(0.2,0.8,0.2,1); }
 .fs-sheet-full { min-block-size: 90dvh; align-content: start; }
@@ -280,6 +284,11 @@ body:has(.fs-drawer[data-state="open"]) .fs-device > :is(.fs-scroll,.fs-nav-slot
 .fs-detail-line dd { margin: 0; text-align: end; overflow-wrap: anywhere; }
 .fs-detail-line dt, .fs-cost small { color: var(--fs-muted); font-size: 0.875rem; }
 .fs-empty { display: grid; align-content: start; gap: 0.65rem; }
+.fs-empty-visual { display: grid; place-items: center; inline-size: 3.25rem; block-size: 3.25rem; border-radius: 0.875rem; background: var(--fs-panel); color: var(--fs-muted); }
+.fs-banner-title { display: flex; align-items: flex-start; gap: 0.4rem; }
+.fs-banner-title > svg { flex: none; }
+.fs-gold-table-title { color: #74542e; }
+.fs-gold-buy.tr-button { border: 1px solid #8a7047; background: #fff; color: var(--fs-ink); }
 .fs-info { font-weight: 740; color: var(--fs-ink); background: var(--fs-panel); }
 .fs-chart-block { display: grid; gap: 0.35rem; }
 .fs-chart-block > p { min-block-size: 1.15rem; font-size: 0.875rem; }
