@@ -136,7 +136,7 @@ export function Profile({ view }: { view?: string }) {
       <Screen title="Tax and residency" back="/app/profile">
         <dl>
           <DetailLine label="Country of residence">{t("United Arab Emirates")}</DetailLine>
-          <DetailLine label="Tax residency">{t("United Arab Emirates · Demo")}</DetailLine>
+          <DetailLine label="Tax residency">{t("United Arab Emirates · Illustrative")}</DetailLine>
         </dl>
       </Screen>
     );
@@ -298,7 +298,7 @@ export function Profile({ view }: { view?: string }) {
   if (view === "legal")
     return (
       <Screen title="About" back="/app/profile">
-        <p>{t("Prototype with demo data. Not an offer of financial services.")}</p>
+        <p>{t("Prototype with illustrative data. Not an offer of financial services.")}</p>
         <p className="fs-muted">{t("Full legal and licence details are published at launch.")}</p>
         <p>
           {t(
@@ -446,7 +446,7 @@ export function Profile({ view }: { view?: string }) {
               disabled={passcode.length !== 6}
               onClick={() => {
                 change({ passcodeConfigured: true });
-                setNotice("Demo passcode changed");
+                setNotice("Passcode changed");
                 setDetail(null);
                 setPasscode("");
               }}

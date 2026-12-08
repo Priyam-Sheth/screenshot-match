@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { Button, SegmentedControl, Switch } from "@/components/ui/app-kit";
 import { useAppStore } from "@/state/store";
-import { demoDates, demoMoments } from "@/data/demo-month";
+import { demoDates, presenterMoments } from "@/data/demo-month";
 import { gregorianDate } from "@/lib/uae-dates";
 import { useCopy, useLanguage } from "@/i18n/language";
 
@@ -53,42 +53,40 @@ export default function DemoOptions({ onAction }: { onAction?: () => void }) {
         onChange={(value) => action(() => setPreferences({ language: value }))}
       />
       <fieldset className="fs-demo-dates">
-        <legend>{t("Demo date")}</legend>
+        <legend>{t("Presentation date")}</legend>
         <div>
-          {demoMoments
-            .filter(({ day }) => story === "farah" || day !== demoDates.schoolFees)
-            .map(({ label, day }) => (
-              <Button
-                key={day}
-                variant="secondary"
-                type="button"
-                data-demo-date={day}
-                aria-pressed={day === demoNow}
-                onClick={() =>
-                  action(() => {
-                    useAppStore.getState().setDemoDate(day);
-                    const wallet = useAppStore.getState().wallets[story];
-                    void navigate({
-                      to:
-                        day === demoDates.preview
-                          ? "/app/payday/preview"
-                          : day === demoDates.payday
-                            ? wallet.approved
-                              ? "/app/payday/done"
-                              : wallet.planHeld
-                                ? "/app/payday/preview"
-                                : "/app/payday"
-                            : day === demoDates.recap
-                              ? "/app/payday/recap"
-                              : "/app/home",
-                    });
-                  })
-                }
-              >
-                <span>{t(label)}</span>
-                <small>{gregorianDate(day, language, { weekday: "short" })}</small>
-              </Button>
-            ))}
+          {presenterMoments(story).map(({ label, day }) => (
+            <Button
+              key={day}
+              variant="secondary"
+              type="button"
+              data-demo-date={day}
+              aria-pressed={day === demoNow}
+              onClick={() =>
+                action(() => {
+                  useAppStore.getState().setDemoDate(day);
+                  const wallet = useAppStore.getState().wallets[story];
+                  void navigate({
+                    to:
+                      day === demoDates.preview
+                        ? "/app/payday/preview"
+                        : day === demoDates.payday
+                          ? wallet.approved
+                            ? "/app/payday/done"
+                            : wallet.planHeld
+                              ? "/app/payday/preview"
+                              : "/app/payday"
+                          : day === demoDates.recap
+                            ? "/app/payday/recap"
+                            : "/app/home",
+                  });
+                })
+              }
+            >
+              <span>{t(label)}</span>
+              <small>{gregorianDate(day, language, { weekday: "short", year: undefined })}</small>
+            </Button>
+          ))}
         </div>
       </fieldset>
       <Button
@@ -135,7 +133,7 @@ export default function DemoOptions({ onAction }: { onAction?: () => void }) {
           })
         }
       >
-        {t("Reset demo")}
+        {t("Reset prototype")}
       </Button>
       <span className="sr-only" role="status">
         {t(notice)}

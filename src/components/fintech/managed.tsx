@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { AmountText, Button, Group, ListRow, SegmentedControl } from "@/components/ui/app-kit";
+import { useCopy } from "@/i18n/language";
 import { useAppStore, useWallet } from "@/state/store";
 import {
   fiveYearOutcomes,
@@ -25,6 +26,7 @@ const questions = [
 ] as const;
 
 export function RiskCheck() {
+  const t = useCopy();
   const halalInvesting = useWallet().halalInvesting === true;
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<RiskAnswers>(initialRisk);
@@ -209,11 +211,7 @@ export function RiskCheck() {
           <AmountText value={9542} />
         </DetailLine>
       </dl>
-      <p className="fs-muted">
-        Managed by Trade Republic UAE Investment Team (demo)
-        <br />
-        Lina Rahman and Omar Nasser
-      </p>
+      <p className="fs-muted">{t("Illustrative managed portfolio")}</p>
       <div className="fs-actions">
         <Button variant="text" onClick={() => setDone(false)}>
           Edit answers

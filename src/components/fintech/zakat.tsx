@@ -78,7 +78,7 @@ export function ZakatEstimate() {
       key: "gold",
       label: "Gold",
       amount: goldValue,
-      hint: t("{grams} g valued at the demo 24-karat price.", {
+      hint: t("{grams} g valued at the illustrative 24-karat price.", {
         grams: gramLabel(gold?.units ?? 0),
       }),
     },

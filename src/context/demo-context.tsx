@@ -46,7 +46,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
     updateSettings,
     resetDemo: () => {
       setSettings(freshDemoSettings());
-      setAnnouncement("Demo reset");
+      setAnnouncement("Prototype reset");
     },
     announce: setAnnouncement,
   };

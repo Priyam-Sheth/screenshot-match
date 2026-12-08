@@ -9,11 +9,12 @@ import {
   type ReactNode,
 } from "react";
 import { BatteryHigh } from "@phosphor-icons/react/dist/csr/BatteryHigh";
+import { CaretLeft } from "@phosphor-icons/react/dist/csr/CaretLeft";
 import { CellSignalFull } from "@phosphor-icons/react/dist/csr/CellSignalFull";
 import { WifiHigh } from "@phosphor-icons/react/dist/csr/WifiHigh";
 import { useNavigate } from "@tanstack/react-router";
-import { Button, FaceGlyph, Sheet } from "@/components/ui/app-kit";
-import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { Button, FaceGlyph } from "@/components/ui/app-kit";
+import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useAppStore } from "@/state/store";
 import { haptic } from "@/lib/haptics";
 import { loadArabic } from "@/i18n/arabic-resources";
@@ -262,6 +263,8 @@ export function DeviceFrame({
   const previousLanguage = useRef<"en" | "ar" | undefined>(undefined);
   const [controls, setControls] = useState(false);
   const desktopControls = useSyncExternalStore(subscribeToPanel, panelVisible, noPanelOnServer);
+  const edgeStart = useRef<number | null>(null);
+  const edgeSwiped = useRef(false);
   const [pull, setPull] = useState(0);
   const [refreshing, setRefreshing] = useState(false);
   const touch = useRef<{
@@ -295,6 +298,9 @@ export function DeviceFrame({
     document.documentElement.dataset["shellMotion"] = reduceMotion ? "reduced" : "full";
     document.documentElement.dataset["shellTransparency"] = reduceTransparency ? "reduced" : "full";
   }, [reduceMotion, reduceTransparency]);
+  useEffect(() => {
+    if (desktopControls) setControls(false);
+  }, [desktopControls]);
   return (
     <LanguageContext.Provider value={language}>
       <CopyContext.Provider value={t}>
@@ -410,32 +416,59 @@ export function DeviceFrame({
           </div>
           {desktopControls && (
             <Suspense fallback={null}>
-              <aside className="fs-controls" aria-label={t("Prototype controls")}>
-                <h2 className="fs-controls-title">{t("Prototype controls")}</h2>
+              <aside className="fs-controls" aria-label={t("Presenter controls")}>
+                <h2 className="fs-controls-title">{t("Presenter controls")}</h2>
                 <DemoOptions />
-                <p>{t("Prototype with demo data. Not an offer of financial services.")}</p>
+                <p>{t("Prototype with illustrative data. Not an offer of financial services.")}</p>
               </aside>
             </Suspense>
           )}
-          <Sheet
-            title="Prototype controls"
-            open={controls}
-            onOpenChange={setControls}
-            trigger={
-              <button type="button" className="fs-demo-button">
-                {t("Demo")}
+          <Dialog open={controls} onOpenChange={setControls}>
+            <DialogTrigger asChild>
+              <button
+                type="button"
+                className="fs-presenter-handle"
+                aria-label={t("Presenter controls")}
+                onClick={(event) => {
+                  if (edgeSwiped.current && event.detail > 0) event.preventDefault();
+                  edgeSwiped.current = false;
+                }}
+                onPointerDown={(event) => {
+                  edgeSwiped.current = false;
+                  if (event.pointerType !== "touch") return;
+                  edgeStart.current = event.clientX;
+                  event.currentTarget.setPointerCapture(event.pointerId);
+                }}
+                onPointerUp={(event) => {
+                  if (edgeStart.current !== null && edgeStart.current - event.clientX > 18) {
+                    edgeSwiped.current = true;
+                    setControls(true);
+                  }
+                  edgeStart.current = null;
+                }}
+                onPointerCancel={() => {
+                  edgeStart.current = null;
+                }}
+              >
+                <span aria-hidden="true">
+                  <CaretLeft weight="bold" size={9} />
+                </span>
               </button>
-            }
-          >
-            {controls && (
+            </DialogTrigger>
+            <DialogContent
+              variant="side"
+              className="fs-presenter-sheet"
+              lang={language}
+              dir={rtl ? "rtl" : "ltr"}
+              aria-describedby={undefined}
+            >
+              <DialogTitle>{t("Presenter controls")}</DialogTitle>
               <Suspense fallback={null}>
                 <DemoOptions onAction={() => setControls(false)} />
               </Suspense>
-            )}
-            <p className="fs-muted">
-              {t("Prototype with demo data. Not an offer of financial services.")}
-            </p>
-          </Sheet>
+              <p>{t("Prototype with illustrative data. Not an offer of financial services.")}</p>
+            </DialogContent>
+          </Dialog>
         </div>
       </CopyContext.Provider>
     </LanguageContext.Provider>

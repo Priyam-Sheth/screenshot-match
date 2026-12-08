@@ -37,7 +37,7 @@ export const arabic = makeTranslator({
   Card: "البطاقة",
   "Card controls": "التحكم بالبطاقة",
   "Card ending in {lastFour}. {status}.": "البطاقة المنتهية بالأرقام {lastFour}. {status}.",
-  "Card added to demo wallet": "تمت إضافة البطاقة إلى المحفظة التجريبية",
+  "Card added to the wallet preview": "تمت إضافة البطاقة إلى المحفظة التجريبية",
   "Card frozen. Card payments are paused.": "البطاقة مجمّدة. مدفوعات البطاقة متوقفة مؤقتاً.",
   "Card payment": "دفعة بالبطاقة",
   "Card settings": "إعدادات البطاقة",
@@ -68,9 +68,8 @@ export const arabic = makeTranslator({
   "Decimal point": "فاصلة عشرية",
   Delete: "حذف",
   "Delete digit": "احذف رقماً",
-  Demo: "تجربة",
-  "Demo passcode changed": "تم تغيير رمز الدخول التجريبي",
-  "Demo wallet": "محفظة تجريبية",
+  "Passcode changed": "تم تغيير رمز الدخول",
+  "Wallet preview": "محفظة تجريبية",
   Destination: "الوجهة",
   Details: "التفاصيل",
   Disconnect: "ألغِ الربط",
@@ -167,8 +166,8 @@ export const arabic = makeTranslator({
   "Previous close": "الإغلاق السابق",
   Profile: "الملف الشخصي",
   "Protected expenses": "المصاريف المحمية",
-  "Prototype controls": "أدوات التجربة",
-  "Prototype with demo data. Not an offer of financial services.":
+  "Presenter controls": "أدوات العرض",
+  "Prototype with illustrative data. Not an offer of financial services.":
     "نموذج تجريبي ببيانات افتراضية. لا يُعدّ عرضاً لخدمات مالية.",
   "Pull to refresh": "اسحب للتحديث",
   Recent: "أحدث العمليات",
@@ -181,7 +180,7 @@ export const arabic = makeTranslator({
   Rent: "الإيجار",
   "Rent cheque": "شيك الإيجار",
   "Repeat monthly": "التكرار شهرياً",
-  "Reset demo": "أعد ضبط التجربة",
+  "Reset prototype": "أعد ضبط التجربة",
   Review: "مراجعة",
   "Review plan": "راجع الخطة",
   "Review transfer": "راجع الحوالة",
@@ -256,7 +255,7 @@ export const arabic = makeTranslator({
   Unchanged: "بلا تغيير",
   Unfreeze: "إلغاء التجميد",
   "United Arab Emirates": "الإمارات العربية المتحدة",
-  "United Arab Emirates · Demo": "الإمارات العربية المتحدة · بيانات تجريبية",
+  "United Arab Emirates · Illustrative": "الإمارات العربية المتحدة · بيانات تجريبية",
   Unread: "غير مقروء",
   "Upcoming bills": "الفواتير القادمة",
   "Use Face ID": "استخدم بصمة الوجه",
@@ -365,8 +364,7 @@ export const arabic = makeTranslator({
   "Continue with UAE PASS": "تابع باستخدام الهوية الرقمية",
   "Date of birth": "تاريخ الميلاد",
   Decline: "رفض",
-  "Demo email address": "عنوان البريد الإلكتروني التجريبي",
-  "Demo request": "طلب تجريبي",
+  "Email address for this prototype": "عنوان البريد الإلكتروني التجريبي",
   "Email address": "البريد الإلكتروني",
   "Emirates ID number": "رقم الهوية الإماراتية",
   Employer: "جهة العمل",
@@ -392,7 +390,7 @@ export const arabic = makeTranslator({
   "Trade Republic UAE wants to verify your identity.": "يطلب Trade Republic UAE التحقق من هويتك.",
   "Try again": "حاول مرة أخرى",
   "UAE PASS biometrics": "التحقق بالبصمة في الهوية الرقمية",
-  "Use demo details": "استخدم بيانات تجريبية.",
+  "Use the supplied details": "استخدم بيانات تجريبية.",
   "Use email instead": "استخدم البريد الإلكتروني بدلاً من ذلك",
   "Use Face ID instead": "استخدم بصمة الوجه بدلاً من ذلك",
   "Verified with UAE PASS": "تم التحقق عبر الهوية الرقمية",
@@ -411,7 +409,9 @@ export const arabic = makeTranslator({
   "Expected {date}, by {time}": "متوقع في {date} بحلول {time}",
   Halal: "متوافق مع الشريعة",
   "Halal investing": "الاستثمار المتوافق مع الشريعة",
-  "Demo date": "تاريخ التجربة",
+  "Presentation date": "تاريخ العرض",
+  "Illustrative managed portfolio": "محفظة مُدارة توضيحية",
+  "Report saved": "تم حفظ البلاغ",
   Preview: "المعاينة",
   "Mid-month": "منتصف الشهر",
   Recap: "ملخّص الشهر",
@@ -625,11 +625,11 @@ export const arabic = makeTranslator({
   "Scan QR": "امسح رمز QR",
   "Scan an Aani QR": "امسح رمز آني",
   "QR image": "صورة رمز QR",
-  "Take a picture or choose an image of a demo Aani QR.":
+  "Take a picture or choose an image of a sample Aani QR.":
     "التقط صورة لرمز آني تجريبي أو اختر صورة.",
-  "Use a clear QR image for one of the demo contacts.":
+  "Use a clear QR image for a contact from the list.":
     "اختر صورة واضحة لرمز إحدى جهات الاتصال التجريبية.",
-  "Use a demo UAE mobile number from the contact list.":
+  "Use a UAE mobile number from the contact list.":
     "استخدم رقماً إماراتياً تجريبياً من قائمة جهات الاتصال.",
   "Split equally": "تقسيم بالتساوي",
   "Custom amounts": "تحديد المبالغ",
@@ -740,7 +740,7 @@ export const arabic = makeTranslator({
     "استبعد المبالغ المستحقّة قريباً إذا احتسبتها ضمن التزاماتك.",
   "The current value of your investments, excluding your gold holding.":
     "قيمة استثماراتك الحالية دون رصيد الذهب.",
-  "{grams} g valued at the demo 24-karat price.":
+  "{grams} g valued at the illustrative 24-karat price.":
     "{grams} غ محسوبة على سعر الذهب التجريبي لعيار 24.",
   "Include {name}": "أدرج {name}",
   "Other assets in dirhams": "الأصول الأخرى بالدرهم",

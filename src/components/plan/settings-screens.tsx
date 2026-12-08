@@ -118,10 +118,10 @@ export function SettingsScreen() {
         </section>
         <section className="tr-card" aria-labelledby="demo-settings">
           <h2 id="demo-settings" className="tr-h3">
-            Demo
+            Prototype
           </h2>
           <Button variant="text" className="tr-self-start" onClick={resetDemo}>
-            Reset demo
+            Reset prototype
           </Button>
         </section>
       </div>

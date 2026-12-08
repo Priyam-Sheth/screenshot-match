@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { demoDates, demoMoments, monthSpending } from "@/data/demo-month";
+import { demoDates, demoMoments, monthSpending, presenterMoments } from "@/data/demo-month";
 import { scenarios } from "@/data/scenarios";
 import { appMoney } from "@/lib/app-money";
 import {
@@ -14,6 +14,23 @@ const app = () => useAppStore.getState();
 const active = () => app().wallets[app().story];
 
 beforeEach(() => app().reset());
+
+it("offers the dates for the active persona in presentation order", () => {
+  expect(presenterMoments("arjun").map(({ label }) => label)).toEqual([
+    "Preview",
+    "Payday",
+    "Mid-month",
+    "Rent cheque",
+    "Recap",
+  ]);
+  expect(presenterMoments("farah").map(({ label }) => label)).toEqual([
+    "Preview",
+    "Payday",
+    "School fees",
+    "Mid-month",
+    "Recap",
+  ]);
+});
 
 describe("replaying the demo month", () => {
   for (const story of ["arjun", "farah"] as const) {

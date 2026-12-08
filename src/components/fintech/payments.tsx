@@ -295,7 +295,7 @@ export function TransactionDetail({ id }: { id: string }) {
               disabled={!note.trim()}
               onClick={() => {
                 change({ note: `Reported: ${note.trim()}` });
-                setNotice("Report saved in the demo");
+                setNotice("Report saved");
                 setSheet(null);
               }}
             >

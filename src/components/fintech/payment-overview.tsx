@@ -228,12 +228,12 @@ function CardPanel({ compact = false }: { compact?: boolean }) {
         ) : dialog === "wallet" ? (
           <>
             <p className="fs-muted">
-              {t("Demo wallet")} · <bdi dir="ltr">•••• {profile.card}</bdi>
+              {t("Wallet preview")} · <bdi dir="ltr">•••• {profile.card}</bdi>
             </p>
             <Button
               onClick={() => {
                 write({ wallet: true });
-                setNotice("Card added to demo wallet");
+                setNotice("Card added to the wallet preview");
                 setDialog(null);
               }}
             >

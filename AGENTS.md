@@ -27,7 +27,7 @@ DESIGN SYSTEM
 - Black, white, #F5F5F5 panels, #E6E6E6 dividers, #6B7079 secondary text. Green #00843D and red #C5221F are reserved for market movement. Incoming payments keep the default text colour and add a plus sign. Use local, attributed company marks and neutral user initials. Use a monogram only when an original company mark is unavailable.
 - 20px margins, 8px spacing scale, 56px list rows, 12px list radius, 16px buttons and sheets. At least 44px per target.
 - Use iOS-style push transitions (350ms, spring 380/38), spring-up sheets, and 0.97 button press scale. Glass is reserved for the scrolled navbar, tab bar, sheets, and Face ID. The iPhone 15 Pro frame disappears below 500px.
-- The persona switch and simulation controls stay outside the phone or behind the separate mobile Demo button. Tabs are Home, Invest, Payday, Payments, Profile.
+- Presenter controls stay beside the phone on desktop and behind the right-edge handle on mobile. Tabs are Home, Invest, Payday, Payments, Profile.
 
 WRITING (every string)
 - Trade Republic's voice: short, plain, second person, sentence case, one idea per sentence.
@@ -74,6 +74,8 @@ UAE CONVENTIONS
 - Measure each route in the restored session language. Prewarm the Arabic resources and keep the default-language shell hidden until the Arabic shell is ready.
 - Keep presenter controls and transfer forms off the app tab startup path. Give the first-screen card texture high fetch priority.
 - Start simulated price updates after the first paint in idle time. Suspend chart ticks off screen and with Reduce Motion.
+- Keep the presenter handle's physical position in RTL and mirror the sheet's content. Give the 6 px tab a 44 px hit area and use the same accessible drawer for a tap or an inward swipe.
+- Filter date chips by the active persona. Preserve the full replay calendar for ledger and history checks.
 - Keep the bilingual landing server-rendered. Use anchor and app links with real destinations so navigation works before the page hydrates.
 - Give the landing its own hydration entry. Verify both the landing request list and the production app handoff after splitting client bundles.
 - Reserve the phone screen’s geometry in CSS, preload the responsive hero AVIF, and keep later photos at low fetch priority. Measure layout shift again after changing off-screen rendering.

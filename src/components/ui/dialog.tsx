@@ -26,7 +26,9 @@ DialogOverlay.displayName = DialogPrimitive.Overlay.displayName;
 
 const DialogContent = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Content>,
-  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> & { variant?: "center" | "bottom" }
+  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> & {
+    variant?: "center" | "bottom" | "side";
+  }
 >(({ className, children, variant = "center", ...props }, ref) => {
   const t = useCopy();
   return (
@@ -34,11 +36,7 @@ const DialogContent = React.forwardRef<
       <DialogOverlay />
       <DialogPrimitive.Content
         ref={ref}
-        className={cn(
-          "tr-dialog",
-          variant === "bottom" ? "tr-dialog-bottom" : "tr-dialog-center",
-          className,
-        )}
+        className={cn("tr-dialog", `tr-dialog-${variant}`, className)}
         {...props}
       >
         {children}

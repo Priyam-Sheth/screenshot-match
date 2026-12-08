@@ -56,7 +56,7 @@ export function ScenarioScreen({ helpOpen }: { helpOpen: boolean }) {
         <main id="main-content" tabIndex={-1} className="tr-app-main tr-stack tr-scenario-main">
           <h1 className="tr-app-title">Choose a test scenario</h1>
           <p className="tr-caption-secondary">
-            Prototype with demo data. Not an offer of financial services.
+            Prototype with illustrative data. Not an offer of financial services.
           </p>
           {storyCards.map(({ story, title, details, to }) => (
             <Button
@@ -74,7 +74,7 @@ export function ScenarioScreen({ helpOpen }: { helpOpen: boolean }) {
             </Button>
           ))}
           <Button variant="text" className="tr-self-start" onClick={resetDemo}>
-            Reset demo
+            Reset prototype
           </Button>
         </main>
       </div>

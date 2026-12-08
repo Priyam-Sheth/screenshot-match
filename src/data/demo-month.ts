@@ -20,6 +20,11 @@ export const demoMoments = [
   { label: "Recap", day: demoDates.recap },
 ] as const;
 
+export function presenterMoments(story: Story) {
+  const otherPersonaDate = story === "arjun" ? demoDates.schoolFees : demoDates.rent;
+  return demoMoments.filter(({ day }) => day !== otherPersonaDate);
+}
+
 type SpendFixture = readonly [merchant: string, category: string, day: string, fils: number];
 const spending: Record<Story, readonly SpendFixture[]> = {
   arjun: [

@@ -1,5 +1,17 @@
 # Craft and motion design review
 
+## Final polish · Part 2
+
+The desktop Presenter controls use a 280 px panel with internal scrolling. The first captures showed the longer dates wrapping to a third line. The next pass uses weekday, day and month on the chip and keeps the neighbouring controls compact. The Arabic review also caught the visible tab aligning to the inside of its hit area. Its visual alignment is now physical right in both languages. The 6 × 48 px tab has a 44 × 48 px target. The side sheet opens with touch or keyboard and preserves the app’s reading direction.
+
+| State | Clarity | Life | Realism | Labels | RTL | Mobile | Accessibility | Performance |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Desktop controls | 5 | 4 | 4 | 5 | 5 | — | 5 | 5 |
+| Mobile edge and controls | 4 | 4 | 4 | 4 | 5 | 4 | 5 | 5 |
+| App screens and disclosures | 4 | 4 | 4 | 4 | 4 | 5 | 5 | 5 |
+
+The browser checked the control panel at 1280 × 720, the mobile tap and touch swipe, Escape and focus return, and five correctly ordered dates for each persona. Visual checks at 1440 × 900, 1920 × 1080 and 390 × 844 include the tabs, onboarding and the renamed disclosures. The app uses “illustrative data” in the disclosure and the word “Prototype” remains visible where context is needed. The landing reference from Part 1 still applies. [Part 1 performance](perf-diagnosis.md)
+
 ## Final polish · Part 1
 
 Captured the five unlocked tabs and the landing in English and Arabic at 1440 × 900, 1920 × 1080 and 390 × 844. App content and the landing had no horizontal overflow in those captures. The landing comparison uses the supplied Trade Republic hero still. Captures, the comparison and layout checks are in `.gstack/polish-review/1/`.

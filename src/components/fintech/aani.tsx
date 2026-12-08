@@ -238,7 +238,7 @@ function AaniFlow({
                 event.preventDefault();
                 const found = findAaniContact(phone);
                 if (found) select(found.id);
-                else setError("Use a demo UAE mobile number from the contact list.");
+                else setError("Use a UAE mobile number from the contact list.");
               }}
             >
               <label className="fs-field">
@@ -265,7 +265,7 @@ function AaniFlow({
               if (!open) setError("");
             }}
           >
-            <p>{t("Take a picture or choose an image of a demo Aani QR.")}</p>
+            <p>{t("Take a picture or choose an image of a sample Aani QR.")}</p>
             <label className="fs-field">
               {t("QR image")}
               <input
@@ -286,7 +286,7 @@ function AaniFlow({
                   if (found) {
                     select(found.id);
                     setQr(false);
-                  } else setError("Use a clear QR image for one of the demo contacts.");
+                  } else setError("Use a clear QR image for a contact from the list.");
                 }}
               />
             </label>

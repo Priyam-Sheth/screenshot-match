@@ -19,7 +19,7 @@ export function AppPlaceholder({
       <h1 className="tr-app-title">{title}</h1>
       {reset && (
         <Button variant="secondary" className="tr-settings-reset" onClick={resetDemo}>
-          Reset demo
+          Reset prototype
         </Button>
       )}
     </AppShell>

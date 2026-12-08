@@ -7,7 +7,7 @@ export function AppHelp({ defaultOpen = false }: { defaultOpen?: boolean }) {
     <Sheet
       title="Help"
       defaultOpen={defaultOpen}
-      description="Prototype with demo data. Not an offer of financial services."
+      description="Prototype with illustrative data. Not an offer of financial services."
       trigger={
         <Button variant="text" className="tr-app-help" aria-label="Help">
           <HelpCircle aria-hidden="true" />

@@ -17,7 +17,7 @@ import signInEn from "@/assets/uae-pass/signin-en.svg?url";
 import signInAr from "@/assets/uae-pass/signin-ar.svg?url";
 import "./uae-pass-onboarding.css";
 
-const disclaimer = "Prototype with demo data. Not an offer of financial services.";
+const disclaimer = "Prototype with illustrative data. Not an offer of financial services.";
 const sharedDetails = [
   "Full name in English and Arabic",
   "Emirates ID number",
@@ -190,7 +190,6 @@ export function UaePassOnboarding() {
       : "Trade Republic UAE wants to verify your identity.";
     body = (
       <>
-        <p>{t("Demo request")}</p>
         {!signIn && (
           <ul className="uae-pass-data">
             {sharedDetails.map((field) => (
@@ -237,7 +236,7 @@ export function UaePassOnboarding() {
         }}
       >
         <label className="fs-field">
-          {t("Demo email address")}
+          {t("Email address for this prototype")}
           <input
             type="email"
             placeholder={identity.email}
@@ -326,7 +325,7 @@ export function UaePassOnboarding() {
             required
           />
         </label>
-        <p className="fs-muted">{t("Use demo details")}</p>
+        <p className="fs-muted">{t("Use the supplied details")}</p>
         <Button type="submit" disabled={!address.trim() || !employer.trim()}>
           {t("Continue")}
         </Button>

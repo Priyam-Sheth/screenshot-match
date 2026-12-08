@@ -381,7 +381,9 @@ export function MonthRecap() {
                 gregorianDate(demoDates.recap, language),
                 hijriDate(demoDates.recap, language),
               ],
-              disclaimer: t("Prototype with demo data. Not an offer of financial services."),
+              disclaimer: t(
+                "Prototype with illustrative data. Not an offer of financial services.",
+              ),
               rows: [
                 ...rows.map(({ key, amount, done }) => ({
                   label: t(key),
