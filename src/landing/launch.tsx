@@ -28,6 +28,11 @@ export function LaunchExperience({
   const [ready, setReady] = useState(false);
   useEffect(() => {
     setReady(true);
+    const restore = (event: PageTransitionEvent) => {
+      if (event.persisted) setLaunch(null);
+    };
+    window.addEventListener("pageshow", restore);
+    return () => window.removeEventListener("pageshow", restore);
   }, []);
   useEffect(() => {
     if (!launch) return;

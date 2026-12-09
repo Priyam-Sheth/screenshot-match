@@ -1,8 +1,8 @@
 export const photoCredits = {
   "hero-person": {
-    photographer: "The Lazy Artist Gallery",
-    source: "https://www.pexels.com/photo/man-sitting-while-holding-mobile-phone-1432487/",
-    size: [650, 433],
+    photographer: "Artem Podrez",
+    source: "https://www.pexels.com/photo/person-holding-mobile-phone-with-blank-screen-6278749/",
+    size: [650, 1156],
   },
   "dubai-street": {
     photographer: "Eslam Mohammed Abdelmaksoud",
@@ -14,11 +14,6 @@ export const photoCredits = {
     source: "https://www.pexels.com/photo/person-holding-mobile-phone-with-blank-screen-6278749/",
     size: [650, 1156],
   },
-  "send-hands": {
-    photographer: "Towfiqu barbhuiya",
-    source: "https://www.pexels.com/photo/person-holding-credit-card-and-payment-terminal-9810169/",
-    size: [650, 433],
-  },
   "grow-hands": {
     photographer: "Tima Miroshnichenko",
     source:
@@ -26,8 +21,9 @@ export const photoCredits = {
     size: [650, 975],
   },
   "trust-person": {
-    photographer: "Chinar Minar",
-    source: "https://www.pexels.com/photo/contemplative-moment-in-dubai-cafe-36223961/",
+    photographer: "Tima Miroshnichenko",
+    source:
+      "https://www.pexels.com/photo/a-person-holding-a-smartphone-with-a-blank-screen-6611933/",
     size: [650, 975],
   },
 } as const;
@@ -55,7 +51,9 @@ export function teamPhoto(slot: PhotoSlot) {
 export function photoSources(slot: PhotoSlot) {
   const replacement = teamPhoto(slot);
   const [width, height] = photoCredits[slot].size;
-  const prefix = `../assets/landing/photography/${slot}`;
+  const stockSlot =
+    slot === "hero-person" ? "plan-hands" : slot === "trust-person" ? "grow-hands" : slot;
+  const prefix = `../assets/landing/photography/${stockSlot}`;
   const full = stock[`${prefix}-1200.avif`];
   const mobile = stock[`${prefix}-480.avif`];
   const medium = stock[`${prefix}-840.avif`];

@@ -70,6 +70,7 @@ UAE CONVENTIONS
 
 ## Lessons learned
 
+- Give a near-viewport-height photograph its own column width. Use the projected phone’s bounds for the opening transition. Verify that the real screen edges stay visible at the narrowest crop.
 - Keep the Payments summary and spending detail on the same settled, dated transactions. Test long currency runs at 360 px, and check original logos at 2× on their actual surface.
 - Compute the Payday fee receipt from the same totals as the cash debit. Place yearly fund costs outside the charged total, and show a reminder when a dated payment is due and the pot cannot cover it.
 - Mount the first launch frame with the click and start its exit timer once the frame can render. Give the backdrop a colour while the wallpaper decodes. Keep the official UAE PASS mark separate from Trade Republic account details.

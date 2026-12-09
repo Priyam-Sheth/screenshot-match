@@ -1,5 +1,19 @@
 # Craft and motion design review
 
+## Final polish · Part 10
+
+The hero projects the preview into one photographed phone. The second pass constrained the tall image to its grid column and moved the mobile crop to keep the top of the screen in frame. A single Dubai street photo sits behind the calendar’s graduated overlay. The card studio fans all three finishes on travertine. The calculator explains the fee difference and shows editable amounts inline.
+
+| Section | Clarity | Life | Realism | Labels | RTL | Mobile | Accessibility | Performance |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Hero | 5 | 4 | 4 | 5 | 5 | 4 | 4 | 4 |
+| Month, plan and calculator | 5 | 4 | 4 | 5 | 5 | 4 | 4 | 4 |
+| Send, spend and Grow | 5 | 4 | 5 | 5 | 5 | 4 | 4 | 4 |
+| Made for the UAE | 5 | 4 | 3 | 5 | 5 | 4 | 4 | 4 |
+| Final app entry | 5 | 4 | 4 | 5 | 5 | 5 | 4 | 4 |
+
+The hero and trust sections use credited colour photographs with visible phone screens. The trust subject’s location is unverified. Three searches and the second crop pass did not supply a publishable UAE portrait with a visible screen. The page labels CMA licensing as required for launch and 2027 as a target. Chromium checked all six desktop media swaps and 360, 390 and 430 px reflow in both languages. The fresh photo-screen crops and the visual comparisons with the supplied Trade Republic references are under `.gstack/polish-review/10-landing/`.
+
 ## Final polish · Part 9
 
 Invest uses a three-choice anchored menu with keyboard selection, Escape dismissal and focus return. Its allocation keeps nonzero categories and uses a lower-volatility portfolio series. Payments shows the three newest transfers with local or overseas flags, and a month-to-date card summary linked to the same breakdown. Currency runs stay together in the narrow rows.

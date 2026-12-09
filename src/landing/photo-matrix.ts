@@ -1,25 +1,24 @@
 type Point = readonly [x: number, y: number];
 export type DisplayCorners = readonly [Point, Point, Point, Point];
 
+const planDisplay = [
+  [201, 202],
+  [450, 203],
+  [451, 743],
+  [194, 741],
+] as const satisfies DisplayCorners;
+const growDisplay = [
+  [196, 384],
+  [333, 362],
+  [430, 682],
+  [288, 714],
+] as const satisfies DisplayCorners;
+
 export const photoDisplays = {
-  "plan-hands": [
-    [201, 202],
-    [450, 203],
-    [451, 743],
-    [194, 741],
-  ],
-  "grow-hands": [
-    [196, 384],
-    [333, 362],
-    [430, 682],
-    [288, 714],
-  ],
-  "send-hands": [
-    [297, 172],
-    [340, 295],
-    [419, 275],
-    [375, 147],
-  ],
+  "hero-person": planDisplay,
+  "plan-hands": planDisplay,
+  "grow-hands": growDisplay,
+  "trust-person": growDisplay,
 } as const satisfies Record<string, DisplayCorners>;
 
 // Project a rectangular UI surface to the photograph's four measured corners.

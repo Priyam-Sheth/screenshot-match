@@ -1,6 +1,7 @@
 .landing-feature { padding-block: clamp(4.5rem, 8vw, 8rem); }
 .landing-feature[data-feature="hero"] { padding-block: clamp(4.5rem, 6vw, 6rem) clamp(3rem, 5vw, 5rem); }
 .landing-feature-layout {
+  direction: inherit;
   display: grid;
   grid-template-areas: "copy" "media";
   align-items: center;
@@ -57,20 +58,17 @@
   line-height: 1.2;
 }
 .landing-photo-ticket > span { color: #6b7079; }
-.landing-salary-ticket { right: 7%; bottom: 12%; translate: 0 20%; }
-.landing-hero-capture { bottom: 13%; right: 6%; }
 .landing-rent-ticket { left: 4%; top: 15%; }
 .landing-fee-ticket { right: 4%; bottom: 15%; }
 .landing-gold-ticket { right: 5%; top: 12%; }
-.landing-trust-capture { right: 6%; bottom: 6%; }
 .landing-calendar {
   position: absolute;
   inset: auto 0 0;
   display: grid;
   gap: .6rem;
-  padding: .85rem clamp(.8rem, 2.2vw, 1.3rem);
+  padding: 1.7rem clamp(.8rem, 2.2vw, 1.3rem) .85rem;
   color: #fff;
-  background: rgb(0 0 0 / .84);
+  background: linear-gradient(transparent, rgb(0 0 0 / .84) 37%);
   font-size: .875rem;
 }
 .landing-calendar-ticks { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: .15rem; }
@@ -91,12 +89,11 @@
 .landing-card-render .fs-visa img { inline-size: 78%; block-size: auto; }
 .landing-card-render:not([data-finish="Black"]) .fs-card-face { color: #000; }
 .landing-card-render:not([data-finish="Black"]) .fs-card-wordmark img { filter: none; }
-.landing-photo-projection > .landing-card-render { width: 100%; }
 .landing-spending-cards { position: absolute; inset: 0; pointer-events: none; }
-.landing-spending-cards .landing-card-render { position: absolute; inline-size: 27%; box-shadow: 0 .6rem 1.5rem #0004; }
-.landing-spending-cards [data-finish="Black"] { top: 30%; left: 39%; rotate: -26deg; }
-.landing-spending-cards [data-finish="Pearl"] { top: 29%; left: 53%; rotate: 19deg; }
-.landing-spending-cards [data-finish="Desert Gold"] { top: 34%; left: 50%; rotate: -5deg; }
+.landing-spending-cards .landing-card-render { position: absolute; inline-size: 57%; box-shadow: .1rem .25rem .4rem #39271954, .7rem 1rem 2rem #4c342947; }
+.landing-spending-cards [data-finish="Pearl"] { top: 24%; left: 14%; rotate: -19deg; }
+.landing-spending-cards [data-finish="Black"] { top: 29%; left: 27%; rotate: 14deg; }
+.landing-spending-cards [data-finish="Desert Gold"] { top: 43%; left: 26%; rotate: -5deg; }
 .landing-source { color: var(--landing-secondary); font-size: .875rem; }
 .landing-ring { position: relative; display: grid; place-items: center; inline-size: min(100%, 12rem); margin-inline: auto; }
 .landing-ring > svg { display: block; inline-size: 100%; }
@@ -108,6 +105,7 @@
   .landing-feature[data-media-first="true"] .landing-feature-layout { grid-template-areas: "media copy"; }
   .landing .landing-feature-title { font-size: clamp(2.75rem, 6.1vw, 5.5rem); line-height: .977; }
   .landing:lang(ar) .landing-feature-title { line-height: 1.15; }
+  .landing-feature [data-photo="hero-person"] { inline-size: 100%; aspect-ratio: auto; block-size: clamp(32rem, calc(100svh - 8rem), 58rem); }
 }
 .landing :is([data-feature="problem"], [data-feature="spend"]) .landing-feature-title {
   font-size: clamp(2.1rem, 11vw, 3.25rem);
@@ -119,7 +117,7 @@
 }
 @media (max-width: 47.999rem) {
   .landing-feature { padding-block-end: 0; }
-  .landing-feature [data-photo="hero-person"] { --panel-aspect: 1.16; }
+  .landing-feature [data-photo="hero-person"] { --panel-aspect: .98; }
   .landing-feature-media { margin-inline: calc(-1 * var(--landing-gutter)); }
   .landing-feature-media .landing-photograph { border-radius: 0; }
   .landing-feature[data-feature="plan"] { padding-block-end: 3.25rem; }

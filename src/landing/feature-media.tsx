@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { CardFront } from "@/components/foundation/card-front";
+import travertine from "@/assets/landing/travertine.webp";
 import { goldPrice } from "@/lib/gold";
 import { scenarios } from "@/data/scenarios";
 import type { LandingLocale } from "./copy";
@@ -41,7 +42,11 @@ function PhotographedDisplay({
     >
       <foreignObject width={photoWidth} height={photoHeight}>
         <div
-          className="landing-photo-projection"
+          className={
+            slot === "hero-person"
+              ? "landing-photo-projection landing-hero-capture"
+              : "landing-photo-projection"
+          }
           style={{ width, height, transform: displayMatrix(photoDisplays[slot], width, height) }}
         >
           {children}
@@ -156,21 +161,17 @@ export function HeroMedia({ locale, film }: { locale: LandingLocale; film?: stri
       slot="hero-person"
       alt={text.photo.hero}
       priority
-      overlay={
-        <>
-          {film && <HeroFilm film={film} />}
-          <div className="landing-photo-inset landing-hero-capture" aria-hidden="true">
-            <ScreenSequence first={[locale, "preview"]} second={[locale, "payday"]} priority />
-          </div>
-          <div className="landing-photo-ticket landing-salary-ticket" aria-hidden="true">
-            <span>{text.salary}</span>
-            <strong>
-              <LandingMoney locale={locale} value={scenarios.arjun.salary} />
-            </strong>
-          </div>
-        </>
-      }
-    />
+      overlay={film ? <HeroFilm film={film} /> : undefined}
+    >
+      <PhotographedDisplay slot="hero-person">
+        <ScreenSequence
+          first={[locale, "preview"]}
+          second={[locale, "payday"]}
+          priority
+          settleOnSecond={false}
+        />
+      </PhotographedDisplay>
+    </Photograph>
   );
 }
 
@@ -280,35 +281,32 @@ function PaymentCard({ appearance }: { appearance: "Black" | "Desert Gold" | "Pe
 }
 
 export function SpendMedia({ locale }: { locale: LandingLocale }) {
-  const replacement = teamPhoto("send-hands");
   const [ref, visible] = useVisible<HTMLDivElement>({ threshold: 0.12 });
   const reduced = useLandingReducedMotion();
-  const fan = (
-    <div className="landing-spending-cards" aria-hidden="true">
-      <PaymentCard appearance="Black" />
-      <PaymentCard appearance="Pearl" />
-      {replacement && <PaymentCard appearance="Desert Gold" />}
-    </div>
-  );
   return (
-    <div
+    <figure
       ref={ref}
-      className="landing-card-scene"
+      className="landing-card-scene landing-photograph"
+      data-photo="card-studio"
       data-fanned={visible}
       onPointerMove={reduced ? undefined : tilt}
       onPointerLeave={resetTilt}
     >
-      <Photograph
-        slot="send-hands"
+      <img
+        className="landing-photo-image"
+        src={travertine}
         alt={featureDetails[locale].photo.spend}
-        overlay={replacement ? fan : undefined}
-      >
-        {fan}
-        <PhotographedDisplay slot="send-hands" width={400} height={252}>
-          <PaymentCard appearance="Desert Gold" />
-        </PhotographedDisplay>
-      </Photograph>
-    </div>
+        width={1120}
+        height={630}
+        loading="lazy"
+        decoding="async"
+      />
+      <div className="landing-spending-cards" aria-hidden="true">
+        <PaymentCard appearance="Pearl" />
+        <PaymentCard appearance="Black" />
+        <PaymentCard appearance="Desert Gold" />
+      </div>
+    </figure>
   );
 }
 
@@ -343,19 +341,15 @@ export function GrowMedia({ locale }: { locale: LandingLocale }) {
 
 export function TrustMedia({ locale }: { locale: LandingLocale }) {
   return (
-    <Photograph
-      slot="trust-person"
-      alt={featureDetails[locale].photo.trust}
-      overlay={
-        <div className="landing-photo-inset landing-trust-capture" aria-hidden="true">
-          <ScreenSequence
-            first={[locale, "home"]}
-            second={[locale === "en" ? "ar" : "en", "home"]}
-            interval={5000}
-            settleOnSecond={false}
-          />
-        </div>
-      }
-    />
+    <Photograph slot="trust-person" alt={featureDetails[locale].photo.trust}>
+      <PhotographedDisplay slot="trust-person">
+        <ScreenSequence
+          first={[locale, "home"]}
+          second={[locale === "en" ? "ar" : "en", "home"]}
+          interval={5000}
+          settleOnSecond={false}
+        />
+      </PhotographedDisplay>
+    </Photograph>
   );
 }

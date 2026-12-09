@@ -17,7 +17,18 @@
   inline-size: max(100cqw, calc(100cqh * var(--photo-aspect)));
   aspect-ratio: var(--photo-aspect);
 }
-.landing-photo-image { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
+.landing-photo-image { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; filter: sepia(.12) saturate(.91) contrast(.96); }
+.landing-photograph::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: .065;
+  background-image: radial-gradient(#fff .45px, transparent .45px), radial-gradient(#2b211d .45px, transparent .45px);
+  background-size: 4px 5px, 7px 6px;
+  background-position: 0 0, 2px 3px;
+  mix-blend-mode: soft-light;
+}
 .landing-photograph:not([data-photo="hero-person"]) { content-visibility: auto; }
 .landing-photograph[data-team-photo] .landing-photo-plane { inset: 0; inline-size: 100%; block-size: 100%; translate: none; }
 .landing-photo-inset {
@@ -34,8 +45,9 @@
 }
 .landing-photo-inset img { display: block; inline-size: 100%; block-size: auto; border-radius: .67rem; }
 .landing-photograph[data-photo="hero-person"] { --panel-aspect: 1.08; }
-.landing-photograph[data-photo="hero-person"] .landing-photo-plane { left: 58%; }
+.landing-photograph[data-photo="hero-person"] .landing-photo-plane { left: 50%; }
+.landing-photograph[data-photo="trust-person"] .landing-photo-plane { top: 57%; }
 @media (max-width: 47.999rem) {
   .landing-photograph[data-photo="hero-person"] { --panel-aspect: 1.16; }
-  .landing-photograph[data-photo="hero-person"] .landing-photo-plane { left: 55%; }
+  .landing-photograph[data-photo="hero-person"] .landing-photo-plane { left: 50%; top: 63%; }
 }

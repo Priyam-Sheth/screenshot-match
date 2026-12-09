@@ -22,7 +22,7 @@ export const faqCopy = {
     ],
     [
       "I’m a freelancer or business owner. Can I use it?",
-      "Version one is for salaried residents. The prototype roadmap targets 2027 for freelancer and business accounts.",
+      "Version one is for salaried residents. The target for freelancer and business accounts is 2027.",
     ],
   ],
   ar: [
@@ -45,7 +45,7 @@ export const faqCopy = {
     ],
     [
       "أعمل لحسابي أو أمتلك شركة. هل يمكنني استخدام التطبيق؟",
-      "النسخة الأولى للمقيمين الذين يتقاضون راتبًا. تستهدف خطّة النموذج عام 2027 لحسابات المستقلين والشركات.",
+      "النسخة الأولى للمقيمين الذين يتقاضون راتبًا. الموعد المستهدف لحسابات المستقلين والشركات هو 2027.",
     ],
   ],
 } as const;

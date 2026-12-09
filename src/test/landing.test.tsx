@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import { Faq } from "@/landing/closing";
+import { CloseLanding, Faq } from "@/landing/closing";
 import { oppositeLanguage } from "@/landing/copy";
 import { FeatureTitle } from "@/landing/feature-sections";
 import { features } from "@/landing/features-copy";
@@ -169,6 +169,27 @@ it("generates an app QR when the desktop query matches", async () => {
   } finally {
     vi.unstubAllGlobals();
   }
+});
+
+it.each(["en", "ar"] as const)(
+  "shows the final %s headline, app link and scannable QR",
+  async (locale) => {
+    const { container } = render(<CloseLanding locale={locale} />);
+    const final = container.querySelector("#final")!;
+    expect(final.querySelector("h2")).toBeVisible();
+    const appLinks = final.querySelectorAll('a[href^="/app"]');
+    expect(appLinks).toHaveLength(2);
+    for (const link of appLinks) expect(link).toHaveAttribute("href", `/app?lang=${locale}`);
+    expect(final.querySelector(".landing-final-copy a")).toBeVisible();
+    await waitFor(() => expect(final.querySelector(".landing-qr svg")).toBeInTheDocument());
+  },
+);
+
+it("shows the fee explaining the difference between Spend and Left to spend", () => {
+  render(<PlanBuilder locale="en" />);
+  const remainder = screen.getByText("Left to spend", { exact: false }).closest("dt");
+  expect(remainder).toHaveTextContent("After fees");
+  expect(remainder).toHaveTextContent("8.27");
 });
 
 it.each(["en", "ar"] as const)("pre-renders the %s headline and two disclosures", (locale) => {

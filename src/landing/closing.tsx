@@ -114,6 +114,11 @@ export function CloseLanding({ locale }: { locale: LandingLocale }) {
 
 export function LandingFooter({ locale }: { locale: LandingLocale }) {
   const text = closing[locale];
+  const credits = new Map(
+    (Object.entries(photoCredits) as [PhotoSlot, (typeof photoCredits)[PhotoSlot]][])
+      .filter(([slot]) => !teamPhoto(slot))
+      .map(([, credit]) => [credit.source, credit]),
+  );
   return (
     <footer className="landing-footer" data-landing-theme data-theme="dark">
       <div className="landing-wrap">
@@ -166,15 +171,13 @@ export function LandingFooter({ locale }: { locale: LandingLocale }) {
           <div>
             <h2>{text.credits}</h2>
             <ul>
-              {(Object.entries(photoCredits) as [PhotoSlot, (typeof photoCredits)[PhotoSlot]][])
-                .filter(([slot]) => !teamPhoto(slot))
-                .map(([slot, credit]) => (
-                  <li key={slot}>
-                    <a href={credit.source} lang="en">
-                      {credit.photographer} / Pexels
-                    </a>
-                  </li>
-                ))}
+              {[...credits.values()].map((credit) => (
+                <li key={credit.source}>
+                  <a href={credit.source} lang="en">
+                    {credit.photographer} / Pexels
+                  </a>
+                </li>
+              ))}
               <li>{text.materials}</li>
             </ul>
           </div>

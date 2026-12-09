@@ -28,6 +28,7 @@ const builderCopy = {
     plan: "Your plan",
     rentPot: "Rent pot per payday",
     spend: "Left to spend",
+    afterFees: "After fees",
     impossible: "Your fixed costs are higher than your salary. Start with what fits.",
     try: "Open the app with this plan",
     decrease: "Decrease",
@@ -47,6 +48,7 @@ const builderCopy = {
     plan: "خطتك",
     rentPot: "مخصّص الإيجار كل يوم راتب",
     spend: "المتبقي للإنفاق",
+    afterFees: "بعد الرسوم",
     impossible: "تكاليفك الثابتة أعلى من راتبك. ابدأ بما يسمح به راتبك.",
     try: "افتح التطبيق بهذه الخطة",
     decrease: "خفض",
@@ -78,6 +80,7 @@ function AmountControl({
   const id = `landing-${name}-range`;
   const [entry, setEntry] = useState<string | null>(null);
   const [invalidEntry, setInvalidEntry] = useState(false);
+  const displayedAmount = entry ?? landingAmount(value, locale);
 
   function applyAmount(amount: number) {
     setEntry(null);
@@ -103,7 +106,13 @@ function AmountControl({
   return (
     <div className="landing-amount-control">
       <label htmlFor={id}>{label}</label>
-      <div className="landing-amount-entry" dir="ltr">
+      <div
+        className="landing-amount-entry"
+        dir="ltr"
+        style={
+          { "--entry-digits": Math.max(4, Math.min(displayedAmount.length, 11)) } as CSSProperties
+        }
+      >
         <LandingDirham />
         <input
           type="text"
@@ -111,7 +120,7 @@ function AmountControl({
           aria-label={`${label} (${copy.dirhams})`}
           aria-invalid={invalidEntry || undefined}
           aria-describedby={invalidEntry ? `${id}-error` : undefined}
-          value={entry ?? landingAmount(value, locale)}
+          value={displayedAmount}
           onFocus={() => setEntry((current) => current ?? String(value / 100))}
           onChange={(event) => {
             setEntry(event.target.value);
@@ -249,7 +258,15 @@ export function PlanBuilder({ locale }: { locale: LandingLocale }) {
               </dd>
             </div>
             <div>
-              <dt>{text.spend}</dt>
+              <dt>
+                {text.spend}
+                {plan.transferFee > 0 && (
+                  <small className="landing-spend-fees">
+                    {text.afterFees}{" "}
+                    <LandingMoney locale={locale} value={plan.transferFee} decimals />
+                  </small>
+                )}
+              </dt>
               <dd aria-live="polite">
                 <LandingMoney locale={locale} value={plan.parts.spend - plan.transferFee} />
               </dd>
