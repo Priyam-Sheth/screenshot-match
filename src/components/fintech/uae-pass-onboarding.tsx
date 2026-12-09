@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { CheckCircle } from "@phosphor-icons/react/dist/csr/CheckCircle";
+import { Fingerprint } from "@phosphor-icons/react/dist/csr/Fingerprint";
 import { Button, Sheet } from "@/components/ui/app-kit";
+import { CardFront } from "@/components/foundation/card-front";
 import { FaceDialog } from "@/components/layouts/app-device";
 import { localeFor, useCopy, useLanguage } from "@/i18n/language";
 import { profiles } from "@/data/app-demo";
@@ -11,6 +13,7 @@ import type { OnboardingStep } from "@/routes/app.onboarding";
 import { CopyValue, DetailLine } from "./shared";
 import { PaymentCard } from "./payment-card";
 import { defaultCardStyle } from "@/data/card-style";
+import dusk from "@/assets/generated/recap-dusk.webp";
 import continueEn from "@/assets/uae-pass/continue-en.svg?url";
 import continueAr from "@/assets/uae-pass/continue-ar.svg?url";
 import signInEn from "@/assets/uae-pass/signin-en.svg?url";
@@ -18,6 +21,7 @@ import signInAr from "@/assets/uae-pass/signin-ar.svg?url";
 import "./uae-pass-onboarding.css";
 
 const disclaimer = "Prototype with illustrative data. Not an offer of financial services.";
+const welcomeFinishes = ["Pearl", "Desert Gold", "Black"] as const;
 const sharedDetails = [
   "Full name in English and Arabic",
   "Emirates ID number",
@@ -161,10 +165,10 @@ export function UaePassOnboarding() {
   let body: ReactNode;
 
   if (step === "welcome") {
-    title = signIn ? "Sign in" : "Welcome";
+    title = signIn ? "Sign in" : "Your salary, planned in one tap.";
     body = (
       <>
-        <p>{t("Invest, save and plan your salary. Made for the UAE.")}</p>
+        <p>{t("Made for the UAE.")}</p>
         <div className="uae-pass-actions">
           <UaePassButton signIn={signIn} onClick={start} />
           {!signIn && (
@@ -267,7 +271,7 @@ export function UaePassOnboarding() {
     title = "Confirm your details";
     body = (
       <form
-        className="fs-form"
+        className="fs-form uae-pass-details"
         onSubmit={(event) => {
           event.preventDefault();
           if (address.trim() && employer.trim()) open("tax");
@@ -276,55 +280,66 @@ export function UaePassOnboarding() {
         <p className="uae-pass-verified" role="status">
           <CheckCircle aria-hidden="true" /> {t("Verified with UAE PASS")}
         </p>
-        <dl className="fs-block">
-          <DetailLine label="Full name in English">
-            <bdi lang="en" dir="ltr">
-              {profile.name}
-            </bdi>
-          </DetailLine>
-          <DetailLine label="Full name in Arabic">
-            <bdi lang="ar" dir="rtl">
-              {identity.nameArabic}
-            </bdi>
-          </DetailLine>
-          <DetailLine label="Emirates ID number">
-            <bdi dir="ltr">{maskEmiratesId(identity.emiratesId)}</bdi>
-          </DetailLine>
-          <DetailLine label="Nationality">{identity.nationality}</DetailLine>
-          <DetailLine label="Date of birth">
-            {new Intl.DateTimeFormat(localeFor(language), {
-              dateStyle: "long",
-              timeZone: "UTC",
-              calendar: "gregory",
-              numberingSystem: "latn",
-            }).format(new Date(identity.birthDate))}
-          </DetailLine>
-          <DetailLine label="Mobile number">
-            <bdi dir="ltr">{identity.mobile}</bdi>
-          </DetailLine>
-          <DetailLine label="Email address">
-            <bdi dir="ltr">{identity.email}</bdi>
-          </DetailLine>
-        </dl>
-        <label className="fs-field">
-          {t("Address")}
-          <input
-            value={address}
-            onChange={(event) => setAddress(event.target.value)}
-            dir="auto"
-            required
-          />
-        </label>
-        <label className="fs-field">
-          {t("Employer")}
-          <input
-            value={employer}
-            onChange={(event) => setEmployer(event.target.value)}
-            dir="auto"
-            autoComplete="off"
-            required
-          />
-        </label>
+        <section>
+          <h2>{t("Identity")}</h2>
+          <dl className="fs-block">
+            <DetailLine label="Full name in English">
+              <bdi lang="en" dir="ltr">
+                {profile.name}
+              </bdi>
+            </DetailLine>
+            <DetailLine label="Full name in Arabic">
+              <bdi lang="ar" dir="rtl">
+                {identity.nameArabic}
+              </bdi>
+            </DetailLine>
+            <DetailLine label="Emirates ID number">
+              <bdi dir="ltr">{maskEmiratesId(identity.emiratesId)}</bdi>
+            </DetailLine>
+            <DetailLine label="Nationality">{t(identity.nationality)}</DetailLine>
+            <DetailLine label="Date of birth">
+              {new Intl.DateTimeFormat(localeFor(language), {
+                dateStyle: "long",
+                timeZone: "UTC",
+                calendar: "gregory",
+                numberingSystem: "latn",
+              }).format(new Date(identity.birthDate))}
+            </DetailLine>
+          </dl>
+        </section>
+        <section>
+          <h2>{t("Contact")}</h2>
+          <dl className="fs-block">
+            <DetailLine label="Mobile number">
+              <bdi dir="ltr">{identity.mobile}</bdi>
+            </DetailLine>
+            <DetailLine label="Email address">
+              <bdi dir="ltr">{identity.email}</bdi>
+            </DetailLine>
+          </dl>
+          <label className="fs-field">
+            {t("Address")}
+            <input
+              value={address}
+              onChange={(event) => setAddress(event.target.value)}
+              dir="auto"
+              required
+            />
+          </label>
+        </section>
+        <section>
+          <h2>{t("Work")}</h2>
+          <label className="fs-field">
+            {t("Employer")}
+            <input
+              value={employer}
+              onChange={(event) => setEmployer(event.target.value)}
+              dir="auto"
+              autoComplete="off"
+              required
+            />
+          </label>
+        </section>
         <p className="fs-muted">{t("Use the supplied details")}</p>
         <Button type="submit" disabled={!address.trim() || !employer.trim()}>
           {t("Continue")}
@@ -397,8 +412,29 @@ export function UaePassOnboarding() {
       <header className="uae-pass-header">
         {step === "request" ? (
           <span lang="en" dir="ltr">
+            <span className="uae-pass-official-mark" aria-hidden="true">
+              <img src={continueEn} width={285} height={50} alt="" />
+            </span>
             UAE PASS
           </span>
+        ) : step === "welcome" ? (
+          <div className="uae-pass-welcome-hero" aria-hidden="true">
+            <img
+              className="uae-pass-welcome-dusk"
+              src={dusk}
+              width={720}
+              height={1560}
+              fetchPriority="high"
+              alt=""
+            />
+            <div className="uae-pass-welcome-fan" dir="ltr">
+              {welcomeFinishes.map((finish) => (
+                <span key={finish} className="fs-card-object" data-card-style={finish}>
+                  <CardFront appearance={finish} />
+                </span>
+              ))}
+            </div>
+          </div>
         ) : (
           <img src="/logos/trade-republic.png" alt="Trade Republic" width={188} height={18} />
         )}
@@ -423,6 +459,11 @@ export function UaePassOnboarding() {
       {biometric && (
         <FaceDialog
           title={biometric === "verify" ? "UAE PASS biometrics" : "Set up Face ID"}
+          verificationGlyph={
+            biometric === "verify" ? (
+              <Fingerprint className="uae-pass-fingerprint" aria-hidden="true" size={88} />
+            ) : null
+          }
           onCancel={() => setBiometric(null)}
           onConfirm={biometric === "verify" ? verify : activate}
         />

@@ -1,19 +1,11 @@
-import {
-  lazy,
-  Suspense,
-  useEffect,
-  useRef,
-  useState,
-  type MouseEvent,
-  type ReactNode,
-} from "react";
+import { useEffect, useState, type MouseEvent, type ReactNode } from "react";
 import type { LandingLocale } from "./copy";
 import { readReducedMotion } from "./motion";
+import LaunchVisual from "./launch-visual";
 
-const LaunchVisual = lazy(() => import("./launch-visual"));
 const playedKey = "tr-uae-landing-launch-played";
 
-type Launch = { x: number; y: number; scale: number };
+type Launch = { x: number; y: number; scale: number; href: string };
 let playedInDocument = false;
 
 function skipAnimation() {
@@ -34,13 +26,14 @@ export function LaunchExperience({
 }) {
   const [launch, setLaunch] = useState<Launch | null>(null);
   const [ready, setReady] = useState(false);
-  const timer = useRef<number | null>(null);
   useEffect(() => {
     setReady(true);
-    return () => {
-      if (timer.current !== null) window.clearTimeout(timer.current);
-    };
   }, []);
+  useEffect(() => {
+    if (!launch) return;
+    const timer = window.setTimeout(() => location.assign(launch.href), 1_940);
+    return () => window.clearTimeout(timer);
+  }, [launch]);
   function start(event: MouseEvent<HTMLDivElement>) {
     if (
       !(event.target instanceof Element) ||
@@ -76,12 +69,12 @@ export function LaunchExperience({
       x: canGlide ? frame.left + frame.width / 2 - innerWidth / 2 : 0,
       y: canGlide ? frame.top + frame.height / 2 - innerHeight / 2 : 40,
       scale: canGlide ? frame.height / centeredHeight : 0.82,
+      href: link.href,
     });
     const warm = document.createElement("link");
     warm.rel = "prefetch";
     warm.href = link.href;
     document.head.append(warm);
-    timer.current = window.setTimeout(() => location.assign(link.href), 1_940);
   }
   return (
     <>
@@ -99,9 +92,7 @@ export function LaunchExperience({
           <span className="sr-only">
             {locale === "en" ? "Opening the app" : "جارٍ فتح التطبيق"}
           </span>
-          <Suspense fallback={null}>
-            <LaunchVisual {...launch} />
-          </Suspense>
+          <LaunchVisual {...launch} />
         </div>
       )}
     </>

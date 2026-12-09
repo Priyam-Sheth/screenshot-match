@@ -70,7 +70,7 @@ function useDeviceScale() {
   return scale;
 }
 
-function useAuthentication(onConfirm: () => void, enabled: boolean) {
+function useAuthentication(onConfirm: () => void, enabled: boolean, confirmedDelay = 225) {
   const faceId = useAppStore((state) => state.faceId);
   const [step, setStep] = useState<Authorization>(faceId ? "face" : "code");
   const [code, setCode] = useState("");
@@ -87,10 +87,10 @@ function useAuthentication(onConfirm: () => void, enabled: boolean) {
           setStep("checked");
         } else callback.current();
       },
-      step === "face" ? 700 : 225,
+      step === "face" ? 700 : confirmedDelay,
     );
     return () => clearTimeout(timer);
-  }, [enabled, step]);
+  }, [enabled, step, confirmedDelay]);
   return { step, code, setCode, usePasscode: () => setStep("code") };
 }
 function Passcode({
@@ -145,16 +145,18 @@ function Passcode({
 }
 export function FaceDialog({
   title = "Face ID",
+  verificationGlyph,
   onConfirm,
   onCancel,
 }: {
   title?: string;
+  verificationGlyph?: ReactNode;
   onConfirm: () => void;
   onCancel: () => void;
 }) {
   const t = useCopy();
   const language = useLanguage();
-  const auth = useAuthentication(onConfirm, true);
+  const auth = useAuthentication(onConfirm, true, verificationGlyph ? 500 : 225);
   return (
     <Dialog
       open
@@ -164,6 +166,7 @@ export function FaceDialog({
     >
       <DialogContent
         className="fs-auth-dialog"
+        data-identity-verification={verificationGlyph ? "" : undefined}
         lang={language}
         dir={language === "ar" ? "rtl" : "ltr"}
         aria-describedby={undefined}
@@ -173,9 +176,21 @@ export function FaceDialog({
           <Passcode code={auth.code} onCode={auth.setCode} onConfirm={onConfirm} />
         ) : (
           <>
-            <FaceGlyph done={auth.step === "checked"} />
-            <span className="sr-only" role="status">
-              {t(auth.step === "checked" ? "Face ID confirmed" : "Checking Face ID")}
+            {verificationGlyph && auth.step === "face" ? (
+              verificationGlyph
+            ) : (
+              <FaceGlyph done={auth.step === "checked"} />
+            )}
+            <span className={verificationGlyph ? undefined : "sr-only"} role="status">
+              {t(
+                auth.step === "checked"
+                  ? verificationGlyph
+                    ? "Verified"
+                    : "Face ID confirmed"
+                  : verificationGlyph
+                    ? "Checking identity"
+                    : "Checking Face ID",
+              )}
             </span>
             <Button type="button" variant="text" onClick={auth.usePasscode}>
               {t("Use passcode")}

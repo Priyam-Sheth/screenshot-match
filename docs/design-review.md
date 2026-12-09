@@ -1,5 +1,17 @@
 # Craft and motion design review
 
+## Final polish · Part 7
+
+Welcome puts three existing card finishes over the dusk artwork. The screen balances the headline and all three entry choices below the composition. UAE PASS uses a separate green header with the mark from the official button artwork. Verification shows a fingerprint, a visible result and a short return to the grouped identity, contact and work fields.
+
+| State | Clarity | Life | Realism | Labels | RTL | Mobile | Accessibility | Performance |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Welcome and email entry | 5 | 5 | 4 | 5 | 5 | 5 | 4 | 4 |
+| UAE PASS consent and verified details | 5 | 4 | 4 | 5 | 5 | 4 | 4 | 4 |
+| Landing to app opening | 5 | 5 | 4 | 5 | 5 | 5 | 4 | 4 |
+
+The launch stage now mounts with the first iOS frame and keeps a dusk gradient behind the wallpaper while it decodes. Both the landing CTA and desktop QR showed the iOS Home state before the black launch screen. The sequence played once per session and was bypassed with Reduce Motion. Chromium captured English and Arabic at all three review sizes. UAE PASS consent remains a local simulation.
+
 ## Final polish · Part 6
 
 The banking labels identify the balance, its available and set-aside portions, market movement, and cash flows. Stock details explain annual fund cost and fund registration. The quote price and exchange rate keep their single illustrative marker. Other price and fee views use a short disclosure at the bottom of the relevant section.

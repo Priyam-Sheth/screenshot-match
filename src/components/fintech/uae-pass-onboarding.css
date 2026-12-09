@@ -11,7 +11,7 @@
   justify-content: center;
 }
 
-.uae-pass-header img {
+.uae-pass-header > img {
   display: block;
   inline-size: min(60%, 11.75rem);
   block-size: auto;
@@ -53,8 +53,58 @@
   opacity: 0.86;
 }
 
+.uae-pass-onboarding[data-step="welcome"] {
+  padding-block-start: 0;
+  gap: 1.25rem;
+}
+
+.uae-pass-onboarding[data-step="welcome"] .uae-pass-header {
+  margin-inline: calc(-1 * var(--fs-gutter));
+}
+
+.uae-pass-welcome-hero {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
+  min-block-size: 14rem;
+  block-size: min(50dvh, 25rem);
+  overflow: clip;
+  background: linear-gradient(160deg, #343041, #724d4a 70%, #aa6d53);
+  perspective: 700px;
+}
+
+.uae-pass-welcome-dusk {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  object-position: center 62%;
+}
+
+.uae-pass-welcome-fan {
+  position: relative;
+  inline-size: min(70%, 17.25rem);
+  aspect-ratio: 1.57;
+  animation: uae-pass-tilt 9s ease-in-out infinite alternate;
+}
+
+.uae-pass-welcome-fan .fs-card-object {
+  position: absolute;
+  inset: 0;
+  border-radius: .75rem;
+  filter: drop-shadow(0 .55rem .65rem #0007);
+}
+
+.uae-pass-welcome-fan .fs-card-object:nth-child(1) { transform: translate(-13%, -18%) rotate(-18deg) scale(.93); }
+.uae-pass-welcome-fan .fs-card-object:nth-child(2) { transform: translate(13%, -8%) rotate(16deg) scale(.97); }
+.uae-pass-welcome-fan .fs-card-object:nth-child(3) { transform: translateY(12%) rotate(-4deg); }
+.uae-pass-welcome-fan .fs-card-wordmark img { inline-size: min(54%, 140px); }
+.uae-pass-onboarding[data-step="welcome"] .fs-title { max-inline-size: 15ch; }
+
 :is(.fs-scroll:has(.uae-pass-onboarding[data-step="request"]), .uae-pass-onboarding[data-step="request"]) {
-  background: #f7f3ee;
+  background: #edf4f0;
 }
 
 .uae-pass-onboarding[data-step="request"] {
@@ -62,12 +112,35 @@
 }
 
 [data-step="request"] .uae-pass-header {
-  background: #22221f;
+  background: #15382b;
   color: #fff;
-  border-radius: 1rem;
+  margin-inline: calc(-1 * var(--fs-gutter));
+  margin-block-start: -1.5rem;
   min-block-size: 4rem;
   font-size: 1.25rem;
   font-weight: 740;
+}
+
+[data-step="request"] .uae-pass-header > span {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+}
+
+.uae-pass-official-mark {
+  position: relative;
+  inline-size: 2rem;
+  block-size: 2rem;
+  overflow: clip;
+  border-radius: .45rem;
+  background: #000;
+}
+
+.uae-pass-header .uae-pass-official-mark img {
+  position: absolute;
+  inset: -8px auto auto -11px;
+  inline-size: 285px;
+  max-inline-size: none;
 }
 
 [data-step="request"] .uae-pass-content {
@@ -80,6 +153,20 @@
   font-size: clamp(1.5rem, 5.7vw, 1.875rem);
   line-height: 1.2;
 }
+
+[data-step="request"] .uae-pass-actions > :first-child { background: #15382b; }
+.fs-auth-dialog[data-identity-verification] {
+  background: #edf4f0;
+  color: #15382b;
+}
+.uae-pass-fingerprint { animation: uae-pass-scan .7s ease-out both; }
+.uae-pass-details section { display: grid; gap: .65rem; min-inline-size: 0; }
+.uae-pass-details h2 { font-size: 1.0625rem; }
+.uae-pass-details .fs-detail-line { min-block-size: 2.75rem; }
+.uae-pass-details .fs-detail-line dt, .uae-pass-details .fs-detail-line dd {
+  font-size: .9375rem;
+}
+[data-step="details"] .uae-pass-content { animation: uae-pass-return .32s ease-out both; }
 
 .uae-pass-data {
   display: grid;
@@ -128,10 +215,23 @@
   from { opacity: 0.3; transform: rotateY(-55deg); }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .uae-pass-card { animation: none; }
+@keyframes uae-pass-tilt {
+  from { transform: rotateX(5deg) rotateY(-7deg); }
+  to { transform: rotateX(-4deg) rotateY(7deg); }
 }
 
-:root[data-shell-motion="reduced"] .uae-pass-card {
+@keyframes uae-pass-scan {
+  from { transform: scale(.79); opacity: .5; }
+}
+
+@keyframes uae-pass-return {
+  from { transform: translateY(.8rem); opacity: .4; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.uae-pass-card, .uae-pass-welcome-fan, .uae-pass-fingerprint, [data-step="details"] .uae-pass-content) { animation: none; }
+}
+
+:root[data-shell-motion="reduced"] :is(.uae-pass-card, .uae-pass-welcome-fan, .uae-pass-fingerprint, [data-step="details"] .uae-pass-content) {
   animation: none;
 }

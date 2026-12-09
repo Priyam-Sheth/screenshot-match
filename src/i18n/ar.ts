@@ -1,6 +1,13 @@
 import { makeTranslator } from "./language";
 
 export const arabic = makeTranslator({
+  "Your salary, planned in one tap.": "خطّط لراتبك بلمسة واحدة.",
+  "Made for the UAE.": "صُمّم للإمارات.",
+  "Checking identity": "جارٍ التحقق من الهوية",
+  Verified: "تم التحقق",
+  Identity: "الهوية",
+  Contact: "بيانات التواصل",
+  Work: "العمل",
   About: "عن التطبيق",
   Account: "الحساب",
   "Account currency": "عملة الحساب",
