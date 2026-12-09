@@ -60,8 +60,44 @@ it.each([
 it("keeps a held plan or an unfunded cheque out of the paid Home states", () => {
   expect(homeContext("arjun", { ...active(), planHeld: true }, demoDates.payday, true)).toEqual({
     state: "held",
+    lowerSalary: false,
   });
   expect(homeContext("arjun", active(), demoDates.rent, false)).toEqual({ state: "rent" });
+});
+
+const personaChecks = [
+  ["arjun", demoDates.preview, "preview", "plan-ready"],
+  ["arjun", demoDates.payday, "paid", "salary-2026-12-28"],
+  ["arjun", demoDates.midMonth, "mid-month", "mid-month-check"],
+  ["arjun", demoDates.rent, "rent", "cleared-rent-2027-01-15"],
+  ["arjun", demoDates.recap, "recap", "january-recap"],
+  ["farah", demoDates.preview, "preview", "plan-ready"],
+  ["farah", demoDates.payday, "paid", "salary-2026-12-28"],
+  ["farah", demoDates.schoolFees, "school", "cleared-school-fees-2027-01-04"],
+  ["farah", demoDates.midMonth, "mid-month", "mid-month-check"],
+  ["farah", demoDates.recap, "recap", "january-recap"],
+] as const;
+
+it.each(personaChecks)("shows %s on %s and records %s (%s)", (story, day, state, notification) => {
+  app().setStory(story);
+  if (day !== demoDates.preview) expect(app().preapprovePlan()).toBe(true);
+  app().setDemoDate(day);
+  expect(homeContext(story, active(), day, Boolean(app().preapprovals[story])).state).toBe(state);
+  expect(active().notifications.filter(({ id }) => id === notification)).toHaveLength(1);
+});
+
+it.each([
+  ["arjun", demoDates.rent, "rent"],
+  ["farah", demoDates.schoolFees, "school-fees"],
+] as const)("keeps %s's unfunded payment due and sends a mid-month reminder", (story, day, id) => {
+  app().setStory(story);
+  app().setDemoDate(day);
+  expect(active().notifications.some((item) => item.id === `due-${id}-${day}`)).toBe(true);
+  expect(active().notifications.some((item) => item.id === `cleared-${id}-${day}`)).toBe(false);
+  app().setDemoDate(demoDates.midMonth);
+  expect(
+    active().notifications.find((item) => item.id === "mid-month-check")?.budget,
+  ).toBeUndefined();
 });
 
 describe("replaying the demo month", () => {

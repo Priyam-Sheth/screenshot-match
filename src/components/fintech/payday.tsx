@@ -31,7 +31,7 @@ import {
   planPartWhy,
   type PlanPartId,
 } from "@/data/app-demo";
-import { calculateFees, fundFor, scenarios, type HalalChoice, type Story } from "@/data/scenarios";
+import { fundFor, scenarios, type HalalChoice, type Story } from "@/data/scenarios";
 import {
   planCost,
   planRemainder,
@@ -45,11 +45,12 @@ import { AmountSlider } from "./amount-slider";
 import { gregorianDate, hijriDate } from "@/lib/uae-dates";
 import { BrandLogo } from "./brand-logo";
 import { PaymentStatus } from "./big-payment-status";
-import { allocateBigPayments } from "@/lib/big-payments";
+import { allocateBigPayments, type BigPayment } from "@/lib/big-payments";
 import { demoDates } from "@/data/demo-month";
-import { fitPlanToSalary } from "@/state/payday-plan";
+import { fitPlanToSalary, paydayFees } from "@/state/payday-plan";
 import { januaryStarts } from "@/state/plan-skip";
-import { goldShareOf, goldSpread } from "@/lib/gold";
+import { goldShareOf } from "@/lib/gold";
+import { daysUntilPayday, paydayDateLabel } from "@/lib/payday-status";
 import { PlanPartOptions } from "./plan-skip";
 
 const ringLabels = [...planPartIds.map((part) => planPartNames[part]), "Spend"];
@@ -111,9 +112,23 @@ export function Payday() {
   const wallet = useWallet();
   const story = useAppStore((state) => state.story);
   const demoNow = useAppStore((state) => state.demoNow);
+  const signed = useAppStore((state) => state.preapprovals[state.story]);
   const salary = salaryFor(story, wallet);
+  const days = daysUntilPayday(demoNow);
+  const queued = demoNow < demoDates.payday && Boolean(signed);
+  const title = wallet.approved
+    ? "December plan approved"
+    : wallet.planHeld
+      ? "Plan on hold"
+      : queued
+        ? t("Approved · runs {date}", { date: paydayDateLabel(language) })
+        : demoNow < demoDates.payday
+          ? t(days === 1 ? "Preview · payday in 1 day" : "Preview · payday in {days} days", {
+              days,
+            })
+          : "Salary landed · review your plan";
   return (
-    <Screen title="Payday">
+    <Screen title="Payday" className="fs-payday-tab">
       <PaydayRing
         title="Salary"
         salary={salary}
@@ -121,23 +136,19 @@ export function Payday() {
       />
       <Group title="December">
         <ListRow
-          title={
-            wallet.approved
-              ? "December plan approved"
-              : wallet.planHeld
-                ? "Plan on hold"
-                : "Plan ready"
-          }
-          subtitle={gregorianDate("2026-12-28", language)}
+          title={title}
+          subtitle={gregorianDate(demoDates.payday, language)}
           trailing={<AmountText value={salary} />}
-          to={wallet.approved ? "/app/payday/done" : "/app/payday/preview"}
+          to={wallet.approved || queued ? "/app/payday/done" : "/app/payday/preview"}
         />
         {story === "farah" && !wallet.connected && (
           <ListRow title="Connect salary account" to="/app/farah/connect" />
         )}
         {story === "arjun" && <ListRow title="Set up your starter plan" to="/app/arjun/trust" />}
       </Group>
-      {!wallet.approved && <Action to="/app/payday/preview">{t("Review plan")}</Action>}
+      {!wallet.approved && (
+        <Action to={queued ? "/app/payday/done" : "/app/payday/preview"}>{t("Review plan")}</Action>
+      )}
       {demoNow >= januaryStarts && (
         <Group title="January">
           <ListRow title="January plan preview" to="/app/payday/january" />
@@ -163,50 +174,83 @@ export function Payday() {
     </Screen>
   );
 }
-export function PlanFees({
-  grow,
-  gold = 0,
-  send,
-  early = false,
-}: {
-  grow: number;
-  gold?: number;
-  send: boolean;
-  early?: boolean;
-}) {
-  const fees = calculateFees(grow - gold);
+export function PlanFees({ grow, gold = 0, send }: { grow: number; gold?: number; send: boolean }) {
+  const fees = paydayFees(grow - gold, gold, send);
   return (
     <>
       <dl className="fs-block">
         <DetailLine label="Plan fee">
           <AmountText value={fees.plan} />
         </DetailLine>
-        <DetailLine label="Fund cost this month">
-          <AmountText value={fees.fund} />
-        </DetailLine>
         {send && (
           <DetailLine label="Transfer fee">
-            <AmountText value={transferFee} />
+            <AmountText value={fees.transfer} />
           </DetailLine>
         )}
         {gold > 0 && (
           <>
             <DetailLine label="Gold spread">
-              <AmountText value={goldSpread(gold)} />
+              <AmountText value={fees.spread} />
             </DetailLine>
             <DetailLine label="Gold storage">
               <AmountText value={0} />
             </DetailLine>
           </>
         )}
-        <DetailLine label={early ? "Total charged on payday" : "Total paid at approval"}>
+        <DetailLine label="Total charged on payday">
           <strong>
-            <AmountText value={(send ? transferFee : 0) + goldSpread(gold)} />
+            <AmountText value={fees.charged} />
           </strong>
         </DetailLine>
       </dl>
+      {grow > gold && (
+        <dl className="fs-block">
+          <DetailLine label="Fund cost · yearly, not charged today">
+            <AmountText value={fees.annualFund} />
+          </DetailLine>
+        </dl>
+      )}
       <IllustrativeNote message="Rates and fees are illustrative." />
     </>
+  );
+}
+
+export function BillsBreakdown({
+  payments,
+  amount,
+  day,
+  editable = false,
+}: {
+  payments: BigPayment[];
+  amount: number;
+  day: string;
+  editable?: boolean;
+}) {
+  const t = useCopy();
+  const allocation = allocateBigPayments(payments, amount);
+  return (
+    <details className="fs-disclosure fs-bills-disclosure">
+      <summary>{t("See what Bills covers")}</summary>
+      <Group>
+        {payments.map((item) => (
+          <ListRow
+            key={item.id}
+            title={item.name}
+            subtitle={<PaymentStatus payment={item} day={day} />}
+            trailing={<AmountText value={allocation.funding[item.id] ?? 0} />}
+            to={`/app/payday/big-payments/${item.id}`}
+            after={
+              editable && <PlanPartOptions part="bills" label={item.name} amount={item.monthly} />
+            }
+          />
+        ))}
+        <ListRow
+          title="Everyday bills"
+          subtitle={allocation.remaining > 0 ? "Set aside on payday" : "No amount set aside"}
+          trailing={<AmountText value={allocation.remaining} />}
+        />
+      </Group>
+    </details>
   );
 }
 export function GrowBreakdown({ grow, gold }: { grow: number; gold: number }) {
@@ -238,7 +282,6 @@ export function Proposal({
   const [error, setError] = useState("");
   const navigate = useNavigate();
   const values = [...planPartIds.map((id) => draft[id]), remainder];
-  const allocation = allocateBigPayments(wallet.bigPayments, draft.bills);
   const limit = draft.grow > wallet.limits.adviserAbove;
   const early = demoNow < demoDates.payday;
   const goldAllocation = wallet.approved
@@ -269,7 +312,7 @@ export function Proposal({
     const app = useAppStore.getState();
     if (early ? app.preapprovePlan() : app.approvePlan()) {
       setFace(false);
-      void navigate({ to: early ? "/app/payday/preview" : "/app/payday/done" });
+      void navigate({ to: "/app/payday/done" });
     } else {
       setFace(false);
       setError("The plan was not approved. Review the cash balance and limits.");
@@ -309,7 +352,18 @@ export function Proposal({
               }
               onClick={editable && !skipped ? () => setEdit(pot) : undefined}
               arrow={Boolean(editable && !skipped)}
-              after={canSkip && <PlanPartOptions part={pot} amount={draft[pot]} />}
+              after={
+                pot === "bills" ? (
+                  <BillsBreakdown
+                    payments={wallet.bigPayments}
+                    amount={draft.bills}
+                    day={demoNow}
+                    editable={canSkip}
+                  />
+                ) : (
+                  canSkip && <PlanPartOptions part={pot} amount={draft[pot]} />
+                )
+              }
             />
           );
         })}
@@ -322,31 +376,6 @@ export function Proposal({
           }
         />
       </Group>
-      {wallet.bigPayments.length > 0 && (
-        <details className="fs-disclosure">
-          <summary>{t("See what Bills covers")}</summary>
-          <Group>
-            {wallet.bigPayments.map((item) => (
-              <ListRow
-                key={item.id}
-                title={item.name}
-                subtitle={<PaymentStatus payment={item} day={demoNow} />}
-                trailing={<AmountText value={allocation.funding[item.id] ?? 0} />}
-                to={`/app/payday/big-payments/${item.id}`}
-                after={
-                  canSkip && (
-                    <PlanPartOptions part="bills" label={item.name} amount={item.monthly} />
-                  )
-                }
-              />
-            ))}
-            <ListRow
-              title="Everyday bills"
-              trailing={<AmountText value={allocation.remaining} />}
-            />
-          </Group>
-        </details>
-      )}
       {recipient && send > 0 && !trial && (
         <section className="fs-block">
           <h2 className="fs-section-title">{t("Family transfer")}</h2>

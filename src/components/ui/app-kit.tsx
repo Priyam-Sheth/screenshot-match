@@ -508,16 +508,19 @@ function ConfirmGesture({
   const [complete, setComplete] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const checkTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const confirmed = useRef(false);
   const start = useRef<number | null>(null);
   const progressRef = useRef(0);
   const reduced = useAppStore((state) => state.reduceMotion);
   const finish = () => {
-    if (complete) return;
+    if (confirmed.current) return;
+    confirmed.current = true;
     haptic("confirm");
     setComplete(true);
     setProgress(1);
     checkTimer.current = setTimeout(
       () => {
+        confirmed.current = false;
         setComplete(false);
         setProgress(0);
       },
@@ -553,7 +556,8 @@ function ConfirmGesture({
           finish();
       }}
       onPointerDown={(event) => {
-        if (reduced || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        if (event.button !== 0 || reduced || matchMedia("(prefers-reduced-motion: reduce)").matches)
+          return;
         event.currentTarget.setPointerCapture?.(event.pointerId);
         start.current = event.clientX;
         if (kind === "hold") {

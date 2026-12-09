@@ -5,7 +5,7 @@ import {
   type PlanParts,
   type Transaction,
 } from "@/data/app-demo";
-import { scenarios, type Story } from "@/data/scenarios";
+import { exampleFeeRates, scenarios, type Story } from "@/data/scenarios";
 import { allocateBigPayments } from "@/lib/big-payments";
 import { transferDates } from "@/lib/uae-dates";
 import {
@@ -25,12 +25,21 @@ export type Preapproval = {
 };
 export const transferFee = 827;
 export const planTransferFee = (draft: PlanParts) => (draft.family > 0 ? transferFee : 0);
+
+export function paydayFees(portfolio: number, gold: number, sendsMoney: boolean) {
+  const plan = exampleFeeRates.plan;
+  const transfer = sendsMoney ? transferFee : 0;
+  const spread = goldSpread(gold);
+  const annualFund = Math.round(portfolio * exampleFeeRates.annualFund);
+  return { plan, transfer, spread, annualFund, charged: plan + transfer + spread };
+}
+
 const planAllocations = (draft: PlanParts) =>
   planPartIds.reduce((total, part) => total + draft[part], 0);
-export const planCost = (draft: PlanParts, goldAllocation: GoldAllocation = 0) =>
-  planAllocations(draft) +
-  planTransferFee(draft) +
-  goldSpread(goldShareOf(draft.grow, goldAllocation));
+export function planCost(draft: PlanParts, goldAllocation: GoldAllocation = 0) {
+  const gold = goldShareOf(draft.grow, goldAllocation);
+  return planAllocations(draft) + paydayFees(draft.grow - gold, gold, draft.family > 0).charged;
+}
 
 export function salaryFor(story: Story, wallet: Wallet) {
   return wallet.receivedSalary ?? wallet.expectedSalary ?? scenarios[story].salary;

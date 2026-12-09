@@ -70,6 +70,7 @@ UAE CONVENTIONS
 
 ## Lessons learned
 
+- Compute the Payday fee receipt from the same totals as the cash debit. Place yearly fund costs outside the charged total, and show a reminder when a dated payment is due and the pot cannot cover it.
 - Mount the first launch frame with the click and start its exit timer once the frame can render. Give the backdrop a colour while the wallpaper decodes. Keep the official UAE PASS mark separate from Trade Republic account details.
 - Wait for persisted preferences before selecting a persona on direct app routes. Keep a single illustrative note with each set of example figures and reserve per-number markers for the FX rate and quoted gold price.
 - Use Prompt 7’s six photo-led landing sections, calculator, settled amounts and independent prototype disclosures with the revisions in Prompt 8. Preserve existing approval rules.

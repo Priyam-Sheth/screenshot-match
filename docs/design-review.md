@@ -1,5 +1,18 @@
 # Craft and motion design review
 
+## Final polish · Part 8
+
+The Payday card follows the presenter date and the signed or executed state. The collapsed header keeps a stable height and an opaque surface for the compact title. Bills expands beneath its amount on both the preview and proposal. The projected Rent and School fees contributions show the amount beside the due date. Pre-approval has its own check, run date and cancel action, and it keeps the ledger unchanged until payday.
+
+| State | Clarity | Life | Realism | Labels | RTL | Mobile | Accessibility | Performance |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Payday tab and collapsed title | 5 | 4 | 4 | 5 | 5 | 4 | 4 | 4 |
+| Preview, proposal and fee disclosure | 5 | 4 | 5 | 5 | 5 | 4 | 4 | 4 |
+| Verification and approval | 5 | 4 | 5 | 5 | 5 | 5 | 4 | 4 |
+| Dated Home and notifications | 5 | 4 | 5 | 5 | 5 | 4 | 4 | 4 |
+
+The mock month shows a due reminder when a designated pot cannot cover a scheduled payment. The mid-month reminder reports spend against the approved plan, or offers a spending review if approval is still pending. The posting and notification tests cover each persona's five controls. [Payday QA](QA.md#final-polish--payday)
+
 ## Final polish · Part 7
 
 Welcome puts three existing card finishes over the dusk artwork. The screen balances the headline and all three entry choices below the composition. UAE PASS uses a separate green header with the mark from the official button artwork. Verification shows a fingerprint, a visible result and a short return to the grouped identity, contact and work fields.

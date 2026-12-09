@@ -2,6 +2,14 @@
 
 The [Craft and Motion brief](prompts/prompt-4-craft-motion.md) supersedes the earlier app shell. [Design review scores and fixes](design-review.md) and [logo sources](logo-sources.md) are recorded separately.
 
+## Final polish · Payday
+
+- The receipt sums only the plan fee, transfer fee and gold spread. Any portfolio fund cost appears separately on a yearly basis. The numbers reconcile with the actual simulation debits for Payday, Gold and transfers and with the order quote for buys and sells.
+- The preview and proposal show rent, school fees when applicable, and Everyday bills inside Bills. The 25 Dec state shows a three-day preview. Approval shows the 28 Dec run date and keeps a working Cancel plan action before payday.
+- The date matrix asserts a Home state and matching notification for each of the ten persona and date combinations. Additional cases cover unfunded rent and school fees, an unsigned mid-month view, lower pay, cancellation, and idempotent ledgers.
+- Local review captures are in `.gstack/polish-review/8/` and `.gstack/polish-review/8-payday/`. They include the narrow bilingual preview, a collapsed Payday title, expanded allocations and the pending approval receipt.
+- Chromium passed the stable header geometry, receipt and Bills disclosure in both languages at 1440 × 900, 1920 × 1080 and 390 × 844. Enter, Space and a pointer hold each opened Face ID. The signed status persisted after reloading and Cancel plan returned to an unsigned preview.
+
 ## Final polish · Labels and disclosures
 
 - Home gives market movement its own label and preserves the indicative cash profit row when Halal investing is enabled. Transactions use Money in and Money out. Payments and Profile use Statements.

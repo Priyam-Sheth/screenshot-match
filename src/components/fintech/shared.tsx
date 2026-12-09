@@ -29,6 +29,7 @@ export function Screen({
   inbox,
   children,
   actions,
+  className,
 }: {
   title: ReactNode;
   titleLayout?: string;
@@ -36,9 +37,10 @@ export function Screen({
   inbox?: boolean;
   children?: ReactNode;
   actions?: ReactNode;
+  className?: string;
 }) {
   return (
-    <main className="fs-page">
+    <main className={className ? `fs-page ${className}` : "fs-page"}>
       <NavBar
         title={title}
         {...(titleLayout ? { titleLayout } : {})}

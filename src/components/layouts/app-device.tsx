@@ -306,11 +306,22 @@ export function DeviceFrame({
   }, [selectedLanguage, arabic]);
   useEffect(() => {
     if (!ready || selectedLanguage !== language) return;
+    const restoredArabic = document.documentElement.hasAttribute("data-app-arabic-startup");
     document.documentElement.removeAttribute("data-app-arabic-startup");
     if (stage.current && previousLanguage.current && previousLanguage.current !== language)
       stage.current.dataset["languageChange"] = language;
     previousLanguage.current = language;
-  }, [ready, selectedLanguage, language]);
+    if (restoredArabic && !locked && document.activeElement === document.body) {
+      const frame = requestAnimationFrame(() => {
+        if (document.activeElement === document.body && !document.querySelector('[role="dialog"]'))
+          stage.current
+            ?.querySelector<HTMLElement>("#app-content main h1")
+            ?.focus({ preventScroll: true });
+      });
+      return () => cancelAnimationFrame(frame);
+    }
+    return undefined;
+  }, [ready, selectedLanguage, language, locked]);
   useEffect(() => {
     document.documentElement.dataset["shellMotion"] = reduceMotion ? "reduced" : "full";
     document.documentElement.dataset["shellTransparency"] = reduceTransparency ? "reduced" : "full";

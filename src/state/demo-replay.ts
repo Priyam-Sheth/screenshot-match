@@ -22,7 +22,27 @@ export function initialCalendar(): Record<Story, CalendarHistory> {
 function clearDuePayments(wallet: Wallet, day: string) {
   let next = wallet;
   for (const payment of wallet.bigPayments) {
-    if (payment.paused || payment.due > day || payment.balance < payment.amount) continue;
+    if (payment.due > day) continue;
+    if (payment.paused || payment.balance < payment.amount) {
+      if (payment.due === day) {
+        next = {
+          ...next,
+          notifications: [
+            {
+              id: `due-${payment.id}-${day}`,
+              title: "{payment} is due today",
+              body: "Check the balance and funding in your pot.",
+              data: { payment: payment.name },
+              path: `/app/payday/big-payments/${payment.id}`,
+              time: [10, 18],
+              read: false,
+            },
+            ...next.notifications,
+          ],
+        };
+      }
+      continue;
+    }
     const id = `cleared-${payment.id}-${day}`;
     const title =
       payment.kind === "rent"
@@ -193,7 +213,22 @@ export function replayMonth(
         history: [transaction, ...next.history],
       };
     }
-    if (day === demoDates.midMonth && next.approved) {
+    if (day === demoDates.midMonth && !next.approved) {
+      next = {
+        ...next,
+        notifications: [
+          {
+            id: "mid-month-check",
+            title: "Halfway through the month.",
+            body: "See what you’ve spent so far.",
+            path: "/app/home",
+            time: [14, 41],
+            read: false,
+          },
+          ...next.notifications,
+        ],
+      };
+    } else if (day === demoDates.midMonth) {
       const amount = spendToDate(next.history, day);
       const budget = planRemainder(story, next);
       const { status } = spendingPace(amount, budget, day);

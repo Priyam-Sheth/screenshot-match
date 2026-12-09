@@ -534,6 +534,13 @@ export function SendMoney() {
       <DetailLine label="Fee">
         <AmountText value={transferFee} />
       </DetailLine>
+      {stage === "review" && (
+        <DetailLine label="Total charged">
+          <strong>
+            <AmountText value={amount + transferFee} />
+          </strong>
+        </DetailLine>
+      )}
       <DetailLine label="Arrives">{arrivalLabel(calendar.arrival)}</DetailLine>
     </dl>
   );

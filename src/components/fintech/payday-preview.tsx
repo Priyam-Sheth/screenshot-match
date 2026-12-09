@@ -9,9 +9,11 @@ import { useCopy, useLanguage } from "@/i18n/language";
 import { gregorianDate } from "@/lib/uae-dates";
 import { fitPlanToSalary, planRemainder, planWithinLimits, salaryFor } from "@/state/payday-plan";
 import { useAppStore, useWallet } from "@/state/store";
-import { GrowBreakdown, PaydayRing, PlanFees } from "./payday";
+import { BillsBreakdown, GrowBreakdown, PaydayRing, PlanFees } from "./payday";
 import { goldShareOf } from "@/lib/gold";
 import { Action, Screen } from "./shared";
+import { allocateBigPayments } from "@/lib/big-payments";
+import { paydayDateLabel } from "@/lib/payday-status";
 
 export function PaydayPreview() {
   const t = useCopy();
@@ -40,8 +42,9 @@ export function PaydayPreview() {
         : wallet.goldAllocation,
   );
   const expected = wallet.expectedSalary ?? scenarios[story].salary;
-  const payday = gregorianDate(demoDates.payday, language, { weekday: "short", year: undefined });
+  const payday = paydayDateLabel(language);
   const due = wallet.bigPayments.filter((payment) => payment.due < demoDates.recap);
+  const bills = allocateBigPayments(wallet.bigPayments, draft.bills);
   const title = wallet.approved
     ? "December plan approved"
     : held
@@ -60,8 +63,7 @@ export function PaydayPreview() {
         day: demoNow,
         text: "The plan was not approved. Review the cash balance and limits.",
       });
-    else if (!early) void navigate({ to: "/app/payday/done" });
-    else setNotice({ day: demoNow, text: "Plan pre-approved" });
+    else void navigate({ to: "/app/payday/done" });
   };
   return (
     <Screen title={title} back="/app/payday">
@@ -101,6 +103,11 @@ export function PaydayPreview() {
               ) : undefined
             }
             trailing={<AmountText value={draft[part]} roll />}
+            after={
+              part === "bills" && (
+                <BillsBreakdown payments={wallet.bigPayments} amount={draft.bills} day={demoNow} />
+              )
+            }
           />
         ))}
         <ListRow title="Spend" trailing={<AmountText value={spend} roll />} />
@@ -110,10 +117,17 @@ export function PaydayPreview() {
           {due.map((payment) => (
             <ListRow
               key={payment.id}
-              title={payment.name}
-              subtitle={t("Due {date}", {
+              title={
+                payment.kind === "rent"
+                  ? "Rent pot"
+                  : payment.kind === "school"
+                    ? "School fees pot"
+                    : payment.name
+              }
+              subtitle={t(payment.kind === "rent" ? "Cheque on {date}" : "Due {date}", {
                 date: gregorianDate(payment.due, language, { year: undefined }),
               })}
+              trailing={<AmountText value={bills.funding[payment.id] ?? 0} signed />}
             />
           ))}
           <ListRow
@@ -124,9 +138,7 @@ export function PaydayPreview() {
           />
         </Group>
       )}
-      {!wallet.approved && (
-        <PlanFees grow={draft.grow} gold={gold} send={draft.family > 0} early={early} />
-      )}
+      {!wallet.approved && <PlanFees grow={draft.grow} gold={gold} send={draft.family > 0} />}
       {queued ? (
         <div className="fs-actions">
           <Action to="/app/home">{t("Done")}</Action>
@@ -137,7 +149,7 @@ export function PaydayPreview() {
               setNotice({ day: demoNow, text: "Pre-approval cancelled" });
             }}
           >
-            {t("Cancel")}
+            {t("Cancel plan")}
           </Button>
         </div>
       ) : wallet.approved ? (

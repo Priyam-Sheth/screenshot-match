@@ -76,7 +76,11 @@ function HomeStatus({ context }: { context: HomeContext }) {
   let action;
   switch (context.state) {
     case "held":
-      title = t("Salary lower than expected · review your plan");
+      title = t(
+        context.lowerSalary
+          ? "Salary lower than expected · review your plan"
+          : "Plan on hold · review your plan",
+      );
       break;
     case "recap":
       title = t("Your January in review");
