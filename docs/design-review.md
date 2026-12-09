@@ -1,5 +1,19 @@
 # Craft and motion design review
 
+## Final polish · Part 12
+
+The integrated review used both languages at 1440 × 900, 1920 × 1080 and 390 × 844. It also checked the public page beside the supplied Trade Republic crops and replayed the same date states in both personas. The mobile pass exposed two issues that desktop captures missed. Tight controls now have full-size hit areas, and WebKit cannot paint a closed card’s reverse.
+
+| Area | Clarity | Life | Realism | Labels | RTL | Mobile | Accessibility | Performance |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Home, Payday and approval | 5 | 4 | 5 | 5 | 5 | 5 | 4 | 4 |
+| Invest, Payments and Profile | 5 | 4 | 4 | 5 | 5 | 5 | 4 | 4 |
+| Welcome, identity and launch | 5 | 5 | 4 | 5 | 5 | 4 | 4 | 4 |
+| Landing and calculator | 5 | 4 | 4 | 5 | 5 | 5 | 4 | 4 |
+| Trust photography | 5 | 4 | 3 | 5 | 5 | 4 | 4 | 4 |
+
+The regression review preserved the budget check for approved plans. Unsigned plans now have a separate spending-review notification at mid-month. The existing assertion that unsigned plans receive no budget notification remains valid. The trust portrait and simulated mobile performance are tracked in the handover. [Final QA](QA.md#final-polish-screen-inventory)
+
 ## Final polish · Part 11
 
 The Arabic pass covered the starter questions, consent, investments, transaction details, transfers, help and Zakat. The phone review expanded clipped tap targets. In WebKit, the card’s reverse could bleed through the front, so the app mounts the reverse only after the user opens authenticated details. The front remains masked in the default state.

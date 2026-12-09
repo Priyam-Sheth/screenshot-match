@@ -218,7 +218,7 @@ export function replayMonth(
         ...next,
         notifications: [
           {
-            id: "mid-month-check",
+            id: "mid-month-spend-review",
             title: "Halfway through the month.",
             body: "See what you’ve spent so far.",
             path: "/app/home",
