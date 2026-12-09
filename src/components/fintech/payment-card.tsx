@@ -41,12 +41,14 @@ export function PaymentCard({
   const graphic = (
     <span className="fs-card-object-inner" dir="ltr" aria-hidden="true">
       <CardFront appearance={appearance} lastFour={lastFour} priority />
-      <span className="fs-card-face fs-card-face-back">
-        <CardTexture appearance={appearance} lazy />
-        <span className="fs-card-strip" />
-        <span className="fs-card-number">9099 4161 2656 {lastFour}</span>
-        <span className="fs-card-expiry">09/29 · CVC 648</span>
-      </span>
+      {flipped && (
+        <span className="fs-card-face fs-card-face-back">
+          <CardTexture appearance={appearance} />
+          <span className="fs-card-strip" />
+          <span className="fs-card-number">9099 4161 2656 {lastFour}</span>
+          <span className="fs-card-expiry">09/29 · CVC 648</span>
+        </span>
+      )}
     </span>
   );
   const display = {

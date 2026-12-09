@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/app-kit";
 import { demoDocument } from "@/lib/demo-pdf";
+import { useCopy } from "@/i18n/language";
 
 export function DocumentPreview({
   title,
@@ -11,6 +12,7 @@ export function DocumentPreview({
   lines: readonly string[];
   filename: string;
 }) {
+  const t = useCopy();
   const [url, setUrl] = useState("");
   const content = lines.join("\n");
   useEffect(() => {
@@ -25,12 +27,12 @@ export function DocumentPreview({
       {url && (
         <iframe
           className="fs-pdf"
-          title={`${title} PDF preview`}
+          title={t("{title} PDF preview", { title: t(title) })}
           src={`${url}#toolbar=0&navpanes=0`}
         />
       )}
       <details className="fs-disclosure">
-        <summary>Read document details</summary>
+        <summary>{t("Read document details")}</summary>
         <ul className="fs-list">
           {lines.map((line, index) => (
             <li key={index}>{line}</li>
@@ -40,7 +42,7 @@ export function DocumentPreview({
       {url && (
         <Button asChild variant="secondary">
           <a href={url} download={filename}>
-            Download PDF
+            {t("Download PDF")}
           </a>
         </Button>
       )}

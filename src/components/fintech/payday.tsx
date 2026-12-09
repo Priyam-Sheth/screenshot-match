@@ -631,6 +631,7 @@ export function Limits() {
 }
 
 export function FarahConnect({ stage }: { stage: "connect" | "payday" | "protect" }) {
+  const t = useCopy();
   const [bank, setBank] = useState<(typeof banks)[number]>(banks[0]);
   const [connecting, setConnecting] = useState(false);
   const navigate = useNavigate();
@@ -641,7 +642,7 @@ export function FarahConnect({ stage }: { stage: "connect" | "payday" | "protect
         <p className="fs-price-title">
           <AmountText value={scenarios.farah.salary} />
         </p>
-        <p className="fs-muted">via AlTareq Open Finance, with your consent</p>
+        <p className="fs-muted">{t("via AlTareq Open Finance, with your consent")}</p>
         <Action to="/app/farah/protect">Review expenses</Action>
       </Screen>
     );
@@ -663,12 +664,14 @@ export function FarahConnect({ stage }: { stage: "connect" | "payday" | "protect
     );
   return (
     <Screen title="Connect your salary account" back="/app/payday">
-      <p className="fs-muted">AlTareq Open Finance · Salary details and account balance</p>
+      <p className="fs-muted">{t("AlTareq Open Finance · Salary details and account balance")}</p>
       <label className="fs-field">
-        Bank
+        {t("Bank")}
         <select value={bank} onChange={(event) => setBank(event.target.value as typeof bank)}>
           {banks.map((name) => (
-            <option key={name}>{name}</option>
+            <option key={name} value={name}>
+              {t(name)}
+            </option>
           ))}
         </select>
       </label>
@@ -720,7 +723,7 @@ export function ArjunStart({ stage }: { stage: "trust" | "questions" | "starter"
           }
         />
         <p className="fs-muted" role="status">
-          {notice}
+          {t(notice)}
         </p>
         <Action to="/app/arjun/questions">Continue</Action>
       </Screen>
@@ -731,7 +734,8 @@ export function ArjunStart({ stage }: { stage: "trust" | "questions" | "starter"
         {wallet.draft.grow > 0 ? (
           <>
             <p>
-              <AmountText value={wallet.draft.grow} /> a month into {fundFor(wallet.halal)}
+              <AmountText value={wallet.draft.grow} />{" "}
+              {t("a month into {fund}", { fund: t(fundFor(wallet.halal)) })}
             </p>
             <Stepper
               label="Grow in dirhams"
@@ -758,7 +762,7 @@ export function ArjunStart({ stage }: { stage: "trust" | "questions" | "starter"
           </>
         ) : (
           <p>
-            Money you need within a year is safer in cash. You can still start with{" "}
+            {t("Money you need within a year is safer in cash. You can still start with")}{" "}
             <AmountText value={0} />.
           </p>
         )}
@@ -784,12 +788,12 @@ export function ArjunStart({ stage }: { stage: "trust" | "questions" | "starter"
               setOptions(false);
             }}
           >
-            Start at <AmountText value={10000} />
+            {t("Start at")} <AmountText value={10000} />
           </Button>
         </Sheet>
         <div className="fs-actions">
           <Action to="/app/payday/trial" secondary>
-            Try with <AmountText value={0} />
+            {t("Try with")} <AmountText value={0} />
           </Action>
           <Action to="/app/payday/proposal">Review this plan</Action>
         </div>
@@ -818,8 +822,10 @@ export function ArjunStart({ stage }: { stage: "trust" | "questions" | "starter"
   const current = questions[step]!;
   return (
     <Screen title={current.title} back="/app/arjun/trust">
-      <p className="fs-muted">Question {step + 1} of 3</p>
-      <progress value={step + 1} max={3} aria-label="Starter questions" />
+      <p className="fs-muted">
+        {t("Question {current} of {total}", { current: step + 1, total: 3 })}
+      </p>
+      <progress value={step + 1} max={3} aria-label={t("Starter questions")} />
       <SegmentedControl
         label={current.title}
         options={current.options}
@@ -827,7 +833,7 @@ export function ArjunStart({ stage }: { stage: "trust" | "questions" | "starter"
         onChange={current.change}
       />
       {step === 2 && (
-        <p className="fs-muted">If you are unsure, we will use a Sharia-screened fund.</p>
+        <p className="fs-muted">{t("If you are unsure, we will use a Sharia-screened fund.")}</p>
       )}
       <div className="fs-actions">
         {step > 0 && (

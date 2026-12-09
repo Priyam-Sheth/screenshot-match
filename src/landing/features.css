@@ -34,7 +34,7 @@
 .landing-feature-lines .landing-source { display: inline-flex; align-items: center; min-block-size: 2.75rem; line-height: 1.3; }
 .landing-feature-action { margin-block-start: 1.6rem; }
 .landing-feature-note { color: var(--landing-secondary); font-size: .875rem; line-height: 1.45; margin-block: 1.4rem 0; max-inline-size: 32rem; }
-.landing-feature-note a { text-decoration: underline; text-underline-offset: .15em; }
+.landing-feature-note a { display: inline-flex; align-items: center; min-block-size: 2.75rem; text-decoration: underline; text-underline-offset: .15em; }
 .landing-feature [data-photo="hero-person"] { --panel-aspect: 1.08; }
 .landing-feature [data-photo="plan-hands"] .landing-photo-plane { top: 62%; }
 .landing-feature [data-photo="plan-hands"][data-team-photo] .landing-photo-plane { top: 0; }

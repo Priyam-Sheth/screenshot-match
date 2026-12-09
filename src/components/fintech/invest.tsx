@@ -20,7 +20,8 @@ import {
 } from "@/components/ui/app-kit";
 import { aedPrice, assetByTicker, assets, type Asset, type Transaction } from "@/data/app-demo";
 import { percentage } from "@/lib/app-money";
-import { useCopy } from "@/i18n/language";
+import { useCopy, useLanguage } from "@/i18n/language";
+import { uaeTime } from "@/lib/uae-dates";
 import { goldTicker, gramLabel } from "@/lib/gold";
 import { holdingsValue, orderQuote, orderValue, useAppStore, useWallet } from "@/state/store";
 import { AccountChart } from "./chart";
@@ -254,11 +255,11 @@ export function Invest() {
                 leading={<BrandLogo brand={item.ticker} stock />}
                 subtitle={
                   <>
-                    <AmountText value={item.amount} /> · every 28th
+                    <AmountText value={item.amount} /> · {t("Every 28th")}
                   </>
                 }
                 trailing={
-                  <span className="fs-muted">{item.paused ? "Paused" : "Next: 28 Jan"}</span>
+                  <span className="fs-muted">{t(item.paused ? "Paused" : "Next: 28 Jan")}</span>
                 }
                 to={`/app/invest/savings/${item.ticker}`}
               />
@@ -437,19 +438,21 @@ export function AssetDetail({ ticker }: { ticker: string }) {
         <Group title="Your position">
           <ListRow
             title={<AmountText value={orderValue(holding)} />}
-            subtitle={`${holding.units.toFixed(4)} shares`}
+            subtitle={t("{shares} shares", { shares: holding.units.toFixed(4) })}
             trailing={<MarketChange value={(orderValue(holding) / holding.cost - 1) * 100} />}
           />
         </Group>
       )}
       <details className="fs-disclosure">
-        <summary>About</summary>
+        <summary>{t("About")}</summary>
         <p>
-          {asset.kind === "ETFs"
-            ? "A fund that holds a basket of securities. The price can rise or fall."
-            : asset.kind === "Gold"
-              ? "Exposure to the price of gold. The value changes as the gold price moves."
-              : "A listed share. Its value depends on the company and the market."}
+          {t(
+            asset.kind === "ETFs"
+              ? "A fund that holds a basket of securities. The price can rise or fall."
+              : asset.kind === "Gold"
+                ? "Exposure to the price of gold. The value changes as the gold price moves."
+                : "A listed share. Its value depends on the company and the market.",
+          )}
         </p>
       </details>
       <h2 className="fs-section-title">{t("Key facts")}</h2>
@@ -478,22 +481,24 @@ export function AssetDetail({ ticker }: { ticker: string }) {
       </dl>
       <div className="fs-detail-line fs-cost">
         <span>
-          Costs in AED
+          {t("Costs in AED")}
           <br />
           <small>
-            Investing <AmountText value={100000} /> costs about <AmountText value={exampleCost} />.
+            {t("Investing")} <AmountText value={100000} /> {t("costs about")}{" "}
+            <AmountText value={exampleCost} />.
           </small>
         </span>
         <Info title="Costs in AED">
           <p>
-            This estimate includes one month of fund costs. Review the order fee, currency
-            conversion and yearly fund cost before placing an order.
+            {t(
+              "This estimate includes one month of fund costs. Review the order fee, currency conversion and yearly fund cost before placing an order.",
+            )}
           </p>
         </Info>
       </div>
       {sellNote && (
         <p className="fs-error" role="status">
-          You have no position to sell.
+          {t("You have no position to sell.")}
         </p>
       )}
       <div className="fs-actions fs-sticky-actions">
@@ -513,6 +518,8 @@ export function AssetDetail({ ticker }: { ticker: string }) {
 }
 
 export function Order({ ticker, side }: { ticker: string; side: "buy" | "sell" }) {
+  const t = useCopy();
+  const language = useLanguage();
   const asset = assetByTicker(ticker);
   const wallet = useWallet();
   const locked = useAppStore((state) => state.locked);
@@ -561,7 +568,7 @@ export function Order({ ticker, side }: { ticker: string; side: "buy" | "sell" }
       {insufficient && (
         <>
           <p className="fs-error">
-            Not enough cash. You have <AmountText value={cash} /> available.
+            {t("Not enough cash. You have")} <AmountText value={cash} /> {t("available.")}
           </p>
           <Action to={`/app/payments/add?returnTo=/app/invest/order/${ticker}/${side}`} secondary>
             Add money
@@ -570,13 +577,15 @@ export function Order({ ticker, side }: { ticker: string; side: "buy" | "sell" }
       )}
       {minimum && (
         <p className="fs-error">
-          The minimum order is <AmountText value={1000} />.
+          {t("The minimum order is")} <AmountText value={1000} />.
         </p>
       )}
       {oversell && (
-        <p className="fs-error">You hold {unitsHeld.toFixed(4)} shares. Enter a smaller amount.</p>
+        <p className="fs-error">
+          {t("You hold {shares} shares. Enter a smaller amount.", { shares: unitsHeld.toFixed(4) })}
+        </p>
       )}
-      {failure && <p className="fs-error">{failure}</p>}
+      {failure && <p className="fs-error">{t(failure)}</p>}
     </div>
   );
   if (stage === "done" && result)
@@ -586,7 +595,10 @@ export function Order({ ticker, side }: { ticker: string; side: "buy" | "sell" }
         <p className="fs-price-title">
           <AmountText value={Math.abs(result.amount)} roll />
         </p>
-        <p>Executed at 14:32 · {result.note}</p>
+        <p>
+          {t("Executed at {time}", { time: uaeTime(14, 32, language) })}
+          {result.note && ` · ${t(result.note)}`}
+        </p>
         <Action to="/app/invest">Done</Action>
       </Screen>
     );
@@ -688,7 +700,7 @@ export function Order({ ticker, side }: { ticker: string; side: "buy" | "sell" }
           ))}
         </div>
         <p className="fs-muted">
-          Available cash <AmountText value={cash} />
+          {t("Available cash")} <AmountText value={cash} />
         </p>
         <Keypad value={raw} onValue={setRaw} over={insufficient || oversell} />
         {errors}
@@ -700,6 +712,7 @@ export function Order({ ticker, side }: { ticker: string; side: "buy" | "sell" }
   );
 }
 export function SavingsDetail({ ticker }: { ticker: string }) {
+  const t = useCopy();
   const wallet = useWallet();
   const plan = wallet.savings.find((item) => item.ticker === ticker);
   const [amount, setAmount] = useState(String((plan?.amount ?? 0) / 100));
@@ -722,7 +735,7 @@ export function SavingsDetail({ ticker }: { ticker: string }) {
       <p className="fs-price-title">
         <AmountText value={plan.amount} />
       </p>
-      <p>{plan.paused ? "Paused" : "Every 28th · Next: 28 Jan"}</p>
+      <p>{t(plan.paused ? "Paused" : "Every 28th · Next: 28 Jan")}</p>
       <div className="fs-actions">
         <Button onClick={() => update({ paused: !plan.paused })}>
           {plan.paused ? "Resume" : "Pause"}
@@ -743,7 +756,7 @@ export function SavingsDetail({ ticker }: { ticker: string }) {
       >
         {edit === "delete" ? (
           <>
-            <p>Future orders for this plan will stop.</p>
+            <p>{t("Future orders for this plan will stop.")}</p>
             <Button
               variant="secondary"
               onClick={() => {

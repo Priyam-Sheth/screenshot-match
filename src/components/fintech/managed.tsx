@@ -63,18 +63,18 @@ export function RiskCheck() {
     return (
       <Screen title={question.title} back="/app/invest">
         <p className="fs-muted">
-          Question {visibleStep} of {totalSteps}
+          {t("Question {current} of {total}", { current: visibleStep, total: totalSteps })}
         </p>
         <progress
           className="fs-risk-progress"
           value={visibleStep}
           max={totalSteps}
-          aria-label="Risk check progress"
+          aria-label={t("Risk check progress")}
         />
         {step === 1 && (
           <p>
-            Your <AmountText value={1000000} /> drops to <AmountText value={750000} />. What do you
-            do?
+            {t("Your balance drops from")} <AmountText value={1000000} /> {t("to")}{" "}
+            <AmountText value={750000} />. {t("What do you do?")}
           </p>
         )}
         {step === 2 ? (
@@ -85,7 +85,7 @@ export function RiskCheck() {
             onChange={(budget) => setAnswers({ ...answers, budget: budget * 100 })}
           />
         ) : (
-          <div className="fs-fields" role="radiogroup" aria-label={question.title}>
+          <div className="fs-fields" role="radiogroup" aria-label={t(question.title)}>
             {question.answers.map((item, index) => (
               <label key={item} className="fs-answer">
                 <input
@@ -94,7 +94,7 @@ export function RiskCheck() {
                   checked={picked.includes(step) && active === index}
                   onChange={() => choose(index)}
                 />
-                {item}
+                {t(item)}
               </label>
             ))}
           </div>
@@ -121,7 +121,7 @@ export function RiskCheck() {
       </Screen>
     );
   const mix = managedMix(risk, halal);
-  const horizon = questions[0].answers[answers.horizon]!.toLowerCase();
+  const horizon = questions[0].answers[answers.horizon]!;
   const loss = [
     "would sell in a bad year",
     "would wait in a bad year",
@@ -129,15 +129,22 @@ export function RiskCheck() {
   ][answers.loss];
   let offset = 0;
   return (
-    <Screen title={`${risk}${halal ? " · Halal" : ""} portfolio`} back="/app/invest">
+    <Screen
+      title={t(halal ? "{risk} · Halal portfolio" : "{risk} portfolio", { risk: t(risk) })}
+      back="/app/invest"
+    >
       <p className="fs-muted">
-        You have {horizon} and {loss}. Recommended: {riskNames[recommend]}.
+        {t("Your time horizon is {horizon}. You {loss}. We suggest {risk}.", {
+          horizon: t(horizon),
+          loss: t(loss ?? ""),
+          risk: t(riskNames[recommend] ?? ""),
+        })}
       </p>
       <svg
         className="fs-risk-donut"
         viewBox="0 0 120 120"
         role="img"
-        aria-label={mix.map((item) => `${item.name} ${item.value}%`).join(", ")}
+        aria-label={mix.map((item) => `${t(item.name)} ${item.value}%`).join(", ")}
       >
         {mix.map((item) => {
           const start = offset;
@@ -163,13 +170,13 @@ export function RiskCheck() {
         {mix.map((item) => (
           <li key={item.name}>
             <span style={{ background: item.color }} aria-hidden="true" />
-            {item.name} {item.value}%
+            {t(item.name)} {item.value}%
           </li>
         ))}
       </ul>
       {risk === "Adventurous" && (
         <p className="fs-muted">
-          Crypto is capped at 5%. High risk. You can lose all of this part.
+          {t("Crypto is capped at 5%. High risk. You can lose all of this part.")}
         </p>
       )}
       <SegmentedControl
@@ -188,7 +195,7 @@ export function RiskCheck() {
             checked={acknowledged}
             onChange={(event) => setAcknowledged(event.target.checked)}
           />
-          I understand. Higher risk means bigger swings, both ways.
+          {t("I understand. Higher risk means bigger swings, both ways.")}
         </label>
       )}
       <Group title="Five-year outcomes">

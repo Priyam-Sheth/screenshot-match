@@ -1,5 +1,18 @@
 # Craft and motion design review
 
+## Final polish · Part 11
+
+The Arabic pass covered the starter questions, consent, investments, transaction details, transfers, help and Zakat. The phone review expanded clipped tap targets. In WebKit, the card’s reverse could bleed through the front, so the app mounts the reverse only after the user opens authenticated details. The front remains masked in the default state.
+
+| State | Clarity | Life | Realism | Labels | RTL | Mobile | Accessibility | Performance |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Core tabs and payments | 5 | 4 | 4 | 5 | 5 | 5 | 4 | 4 |
+| Consent, starter plan and trust | 5 | 4 | 4 | 5 | 5 | 4 | 4 | 4 |
+| Investment orders, risk and Zakat | 5 | 4 | 4 | 5 | 5 | 4 | 4 | 4 |
+| Landing on a phone | 5 | 4 | 4 | 5 | 5 | 5 | 4 | 4 |
+
+The two-engine phone review covered 144 page checks at 360, 390 and 430 px. Both engines opened and closed the presenter sheet with touch. Chromium checked the inward swipe with touch input. The direct label and overflow audit checked 128 localized views. The local desktop and phone captures are under `.gstack/polish-review/11/` and `.gstack/polish-review/11-mobile/`. Native iPhone browser chrome, VoiceOver and the share sheet remain device checks. [Arabic proofread](arabic-proofread.md)
+
 ## Final polish · Part 10
 
 The hero projects the preview into one photographed phone. The second pass constrained the tall image to its grid column and moved the mobile crop to keep the top of the screen in frame. A single Dubai street photo sits behind the calendar’s graduated overlay. The card studio fans all three finishes on travertine. The calculator explains the fee difference and shows editable amounts inline.

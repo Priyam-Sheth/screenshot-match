@@ -7,7 +7,7 @@
 .landing-amount-control { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .45rem; padding-block-end: 1rem; }
 .landing-amount-control > label, .landing-builder legend { font-size: 1rem; font-weight: 700; }
 .landing-amount-entry { display: flex; align-items: baseline; gap: .2rem; font-size: 1rem; font-weight: 740; }
-.landing-amount-entry input { inline-size: clamp(4ch, calc(var(--entry-digits, 5) * 1ch + .3rem), 7.5rem); min-inline-size: 0; min-block-size: 2.75rem; border: 0; border-radius: .2rem; padding-inline: 0; background: transparent; color: #000; font: inherit; font-variant-numeric: tabular-nums; cursor: text; }
+.landing-amount-entry input { inline-size: clamp(4ch, calc(var(--entry-digits, 5) * 1ch + .3rem), 7.5rem); min-inline-size: 2.75rem; min-block-size: 2.75rem; border: 0; border-radius: .2rem; padding-inline: 0; background: transparent; color: #000; font: inherit; font-variant-numeric: tabular-nums; cursor: text; }
 .landing-amount-entry input:hover { text-decoration: underline; text-underline-offset: .2em; }
 .landing-amount-entry input[aria-invalid="true"] { outline: 2px solid currentColor; }
 .landing-amount-error { grid-column: 1 / -1; margin: 0; font-size: .875rem; }

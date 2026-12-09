@@ -3,6 +3,7 @@ import { Bank as Landmark } from "@phosphor-icons/react/dist/csr/Bank";
 import { PhoneDisconnect as PhoneOff } from "@phosphor-icons/react/dist/csr/PhoneDisconnect";
 import { Receipt } from "@phosphor-icons/react/dist/csr/Receipt";
 import { ShieldCheck } from "@phosphor-icons/react/dist/csr/ShieldCheck";
+import { useCopy } from "@/i18n/language";
 
 const trustLines = [
   {
@@ -30,6 +31,7 @@ const trustLines = [
 export const trustCopy = trustLines.map(({ lead, rest }) => `**${lead}** ${rest}`);
 
 export function TrustRows({ registerAction }: { registerAction?: ReactNode }) {
+  const t = useCopy();
   return (
     <ul className="tr-trust-list">
       {trustLines.map(({ icon: Icon, lead, rest }, index) => (
@@ -37,7 +39,7 @@ export function TrustRows({ registerAction }: { registerAction?: ReactNode }) {
           <Icon className="tr-icon" aria-hidden="true" />
           <div>
             <p className="tr-trust-copy">
-              <strong>{lead}</strong> {rest}
+              <strong>{t(lead)}</strong> {t(rest)}
             </p>
             {index === 0 && registerAction}
           </div>

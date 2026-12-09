@@ -129,6 +129,7 @@ export function Transactions({ breakdown = false }: { breakdown?: boolean }) {
   );
 }
 export function TransactionDetail({ id }: { id: string }) {
+  const t = useCopy();
   const wallet = useWallet();
   const story = useAppStore((state) => state.story);
   const date = useAppStore((state) => state.demoNow);
@@ -208,7 +209,7 @@ export function TransactionDetail({ id }: { id: string }) {
         <ListRow title="Download receipt" onClick={() => setSheet("receipt")} arrow />
       </Group>
       <p className="fs-muted" role="status">
-        {notice}
+        {t(notice)}
       </p>
       <Sheet
         title={
@@ -226,10 +227,12 @@ export function TransactionDetail({ id }: { id: string }) {
         {sheet === "category" ? (
           <>
             <label className="fs-field">
-              Category
+              {t("Category")}
               <select value={category} onChange={(event) => setCategory(event.target.value)}>
                 {[...new Set([transaction.category, ...spendingCategories])].map((item) => (
-                  <option key={item}>{item}</option>
+                  <option key={item} value={item}>
+                    {t(item)}
+                  </option>
                 ))}
               </select>
             </label>
@@ -246,7 +249,7 @@ export function TransactionDetail({ id }: { id: string }) {
         ) : sheet === "report" ? (
           <>
             <label className="fs-field">
-              What happened?
+              {t("What happened?")}
               <textarea value={note} onChange={(event) => setNote(event.target.value)} />
             </label>
             <Button
@@ -278,6 +281,7 @@ export function TransactionDetail({ id }: { id: string }) {
   );
 }
 export function AddMoney() {
+  const t = useCopy();
   const location = useLocation({ select: (value) => value.searchStr });
   const proposed = new URLSearchParams(location).get("returnTo");
   const returnTo = proposed?.startsWith("/app/invest/order/") ? proposed : "/app/home";
@@ -338,7 +342,7 @@ export function AddMoney() {
           <p className="fs-price-title">
             <AmountText value={amount} />
           </p>
-          <p className="fs-muted">From {bank}</p>
+          <p className="fs-muted">{t("From {bank}", { bank: t(bank) })}</p>
           <Action to={returnTo}>{returnTo === "/app/home" ? "Done" : "Back to order"}</Action>
         </>
       )}
@@ -655,16 +659,18 @@ export function Tracking({ id }: { id?: string }) {
       </p>
       <ol className="fs-timeline">
         <li>
-          {transfer.scheduled && !transfer.arrived ? "Scheduled" : "Sent"} <Check size={18} />
+          {t(transfer.scheduled && !transfer.arrived ? "Scheduled" : "Sent")} <Check size={18} />
         </li>
-        <li>Converted {(!transfer.scheduled || transfer.arrived) && <Check size={18} />}</li>
+        <li>
+          {t("Converted")} {(!transfer.scheduled || transfer.arrived) && <Check size={18} />}
+        </li>
         <li>
           {transfer.arrived ? (
             <>
-              Paid out <Check size={18} />
+              {t("Paid out")} <Check size={18} />
             </>
           ) : (
-            "Paid out · Pending"
+            t("Paid out · Pending")
           )}
         </li>
       </ol>
