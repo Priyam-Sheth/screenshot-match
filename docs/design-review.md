@@ -1,5 +1,17 @@
 # Craft and motion design review
 
+## Final polish · Part 9
+
+Invest uses a three-choice anchored menu with keyboard selection, Escape dismissal and focus return. Its allocation keeps nonzero categories and uses a lower-volatility portfolio series. Payments shows the three newest transfers with local or overseas flags, and a month-to-date card summary linked to the same breakdown. Currency runs stay together in the narrow rows.
+
+| State | Clarity | Life | Realism | Labels | RTL | Mobile | Accessibility | Performance |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Portfolio and sort menu | 5 | 4 | 4 | 5 | 5 | 5 | 4 | 4 |
+| Payments, transfers and spending | 5 | 4 | 5 | 5 | 5 | 4 | 4 | 4 |
+| Transaction marks and narrow amounts | 5 | 4 | 4 | 5 | 5 | 5 | 4 | 4 |
+
+The browser review includes 360 px amount checks in both languages and a 2× contact sheet for all 47 local marks. The second pass added a dark mat behind the original white Emirates NBD mark and tightened the Dubai Islamic Bank crop. Kibsons and Salik retain the credited publisher artwork. The rent cheque uses the House icon. Captures are in `.gstack/polish-review/9/` and `.gstack/polish-review/9-details/`. [Mark sources](logo-sources.md)
+
 ## Final polish · Part 8
 
 The Payday card follows the presenter date and the signed or executed state. The collapsed header keeps a stable height and an opaque surface for the compact title. Bills expands beneath its amount on both the preview and proposal. The projected Rent and School fees contributions show the amount beside the due date. Pre-approval has its own check, run date and cancel action, and it keeps the ledger unchanged until payday.

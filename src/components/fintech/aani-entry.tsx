@@ -1,9 +1,11 @@
 import { AmountText, Group, ListRow } from "@/components/ui/app-kit";
+import { GlobeHemisphereEast } from "@phosphor-icons/react/dist/csr/GlobeHemisphereEast";
 import { aaniContact, aaniStatus } from "@/data/aani";
 import { useCopy } from "@/i18n/language";
 import { aaniActivity } from "@/state/aani";
 import { useWallet } from "@/state/store";
 import { Action, Screen } from "./shared";
+import { RecentTransfers } from "./recent-transfers";
 
 export function AaniMark() {
   return <img className="fs-aani-mark" src="/logos/aani.svg" alt="Aani" width={76} height={36} />;
@@ -19,11 +21,21 @@ export function SendOptions() {
           leading={<AaniMark />}
           to="/app/payments/aani"
         />
-        <ListRow title="Abroad" subtitle="Family transfers" to="/app/payments/send-abroad" />
+        <ListRow
+          title="Abroad"
+          subtitle="Family transfers"
+          leading={
+            <span className="fs-row-icon">
+              <GlobeHemisphereEast size={22} aria-hidden="true" />
+            </span>
+          }
+          to="/app/payments/send-abroad"
+        />
       </Group>
       <Action to="/app/payments/aani?mode=request" secondary>
         Request money
       </Action>
+      <RecentTransfers />
     </Screen>
   );
 }

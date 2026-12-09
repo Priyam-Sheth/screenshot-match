@@ -12,6 +12,8 @@ import { useAppStore, useWallet } from "@/state/store";
 import { Action, CopyValue, Screen, TransactionRow } from "./shared";
 import { PaymentCard } from "./payment-card";
 import { AmountSlider } from "./amount-slider";
+import { MonthlyCardSpending } from "./monthly-card-spending";
+import { RecentTransfers } from "./recent-transfers";
 
 export function Payments() {
   const t = useCopy();
@@ -25,6 +27,8 @@ export function Payments() {
           {t("Add money")}
         </Action>
       </div>
+      <RecentTransfers />
+      <MonthlyCardSpending />
       <Group title="Activity">
         <ListRow title="Transfers" subtitle="Track a transfer" to="/app/payments/tracking" />
         <ListRow title="Transactions" to="/app/payments/transactions" />

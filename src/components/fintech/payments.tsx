@@ -11,7 +11,6 @@ import {
   Group,
   IconButton,
   ListRow,
-  Monogram,
   Sheet,
   Skeleton,
   SuccessCheck,
@@ -38,17 +37,11 @@ import { DocumentPreview } from "./document-preview";
 import { BrandLogo, TransactionLogo } from "./brand-logo";
 import { AaniTransfers } from "./aani-entry";
 import { aaniActivity } from "@/state/aani";
+import { RecipientAvatar } from "@/components/foundation/recipient-flag";
+import { monthlyCardSpending, spendingCategories } from "@/lib/monthly-card-spending";
+import { SpendingChart } from "./monthly-card-spending";
+import { RecentTransfers } from "./recent-transfers";
 
-const categories = [
-  "Groceries",
-  "Dining",
-  "Transport",
-  "Shopping",
-  "Utilities",
-  "Entertainment",
-  "Housing",
-  "Other",
-] as const;
 const filters = ["All", "In", "Out", "Card", "Transfers"] as const;
 export function Transactions({ breakdown = false }: { breakdown?: boolean }) {
   const t = useCopy();
@@ -56,21 +49,7 @@ export function Transactions({ breakdown = false }: { breakdown?: boolean }) {
   const date = useAppStore((state) => state.demoNow);
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<(typeof filters)[number]>("All");
-  const categoryTotals = categories
-    .map((category) => ({
-      category,
-      total: wallet.history
-        .filter(
-          (item) =>
-            item.date.startsWith(date.slice(0, 7)) &&
-            item.category === category &&
-            item.amount < 0 &&
-            item.kind === "Card",
-        )
-        .reduce((sum, item) => sum - item.amount, 0),
-    }))
-    .sort((a, b) => b.total - a.total);
-  const spent = categoryTotals.reduce((sum, item) => sum + item.total, 0);
+  const spending = monthlyCardSpending(wallet.history, date);
   const matches = wallet.history.filter(
     (item) =>
       item.kind !== "Pots" &&
@@ -90,46 +69,24 @@ export function Transactions({ breakdown = false }: { breakdown?: boolean }) {
       if (group) group.push(item);
       else groups.set(item.date, [item]);
     });
-  const colors = [
-    "#191919",
-    "#525962",
-    "#77745e",
-    "#8c978d",
-    "#9b8b83",
-    "#adb0aa",
-    "#cfcfcf",
-    "#e0e0e0",
-  ];
-  const summary = categoryTotals
-    .filter((item) => item.total)
-    .map((item) => `${item.category} ${Math.round((item.total * 100) / spent)}%`);
   return (
     <Screen
       title={breakdown ? "Spending breakdown" : "Transactions"}
       back={breakdown ? "/app/payments/transactions" : "/app/payments"}
     >
-      <Group title="December spending">
-        <ListRow title="Card spending" trailing={<AmountText value={spent} />} />
+      <Group title="This month’s spending">
+        <ListRow title="Card spending" trailing={<AmountText value={spending.total} />} />
       </Group>
-      {summary.length > 0 && (
-        <div className="fs-allocation" role="img" aria-label={summary.join(", ")}>
-          {categoryTotals.map((item, index) => (
-            <span key={item.category} style={{ flex: item.total, background: colors[index] }} />
-          ))}
-        </div>
-      )}
+      <SpendingChart {...spending} />
       {breakdown ? (
         <Group>
-          {categoryTotals
-            .filter((item) => item.total)
-            .map((item) => (
-              <ListRow
-                key={item.category}
-                title={item.category}
-                leading={<Monogram text={item.category} />}
-                trailing={<AmountText value={item.total} />}
-              />
-            ))}
+          {spending.rows.map((item) => (
+            <ListRow
+              key={item.category}
+              title={item.category}
+              trailing={<AmountText value={item.amount} />}
+            />
+          ))}
         </Group>
       ) : (
         <>
@@ -271,7 +228,7 @@ export function TransactionDetail({ id }: { id: string }) {
             <label className="fs-field">
               Category
               <select value={category} onChange={(event) => setCategory(event.target.value)}>
-                {[...new Set([transaction.category, ...categories])].map((item) => (
+                {[...new Set([transaction.category, ...spendingCategories])].map((item) => (
                   <option key={item}>{item}</option>
                 ))}
               </select>
@@ -479,7 +436,7 @@ export function SendMoney() {
               key={item.id}
               title={item.name}
               subtitle={item.city}
-              leading={<RecipientFlag currency={item.currency} />}
+              leading={<RecipientAvatar name={item.name} currency={item.currency} />}
               trailing={item.last ? <AmountText value={item.last} /> : null}
               onClick={() => choose(item)}
               arrow
@@ -487,6 +444,7 @@ export function SendMoney() {
           ))}
         </Group>
         <Button onClick={() => setNewRecipient(true)}>{t("New recipient")}</Button>
+        <RecentTransfers />
         <Sheet title="New recipient" open={newRecipient} onOpenChange={setNewRecipient}>
           <label className="fs-field">
             {t("Full name")}

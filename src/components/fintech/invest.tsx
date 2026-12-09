@@ -26,6 +26,7 @@ import { holdingsValue, orderQuote, orderValue, useAppStore, useWallet } from "@
 import { AccountChart } from "./chart";
 import { Sparkline } from "./sparkline";
 import { BrandLogo } from "./brand-logo";
+import { InvestmentSortMenu, type InvestmentSort } from "./investment-sort";
 import {
   Action,
   DetailLine,
@@ -94,29 +95,34 @@ function Allocation() {
   const wallet = useWallet();
   const kinds = ["Stocks", "ETFs", "Gold", "Managed"] as const;
   const colors = ["#191919", "#4d555e", "#8a7047", "#839082"];
-  const values = kinds.map((kind) =>
-    kind === "Managed"
-      ? wallet.managedBalance
-      : wallet.holdings
-          .filter((item) => assetByTicker(item.ticker)?.kind === kind)
-          .reduce((sum, item) => sum + orderValue(item), 0),
-  );
-  const total = values.reduce((sum, value) => sum + value, 0);
+  const amounts = kinds
+    .map((kind, index) => ({
+      kind,
+      color: colors[index],
+      value:
+        kind === "Managed"
+          ? wallet.managedBalance
+          : wallet.holdings
+              .filter((item) => assetByTicker(item.ticker)?.kind === kind)
+              .reduce((sum, item) => sum + orderValue(item), 0),
+    }))
+    .filter(({ value }) => value > 0);
+  const total = amounts.reduce((sum, { value }) => sum + value, 0);
   if (!total) return null;
-  const description = kinds.map(
-    (kind, index) => `${t(kind)} ${Math.round((values[index]! * 100) / total)}%`,
+  const description = amounts.map(
+    ({ kind, value }) => `${t(kind)} ${Math.round((value * 100) / total)}%`,
   );
   return (
     <div className="fs-block">
       <div className="fs-allocation" role="img" aria-label={description.join(", ")}>
-        {values.map((value, index) => (
-          <span key={kinds[index]} style={{ flex: value, background: colors[index] }} />
+        {amounts.map(({ kind, value, color }) => (
+          <span key={kind} style={{ flex: value, background: color }} />
         ))}
       </div>
       <ul className="fs-legend">
         {description.map((item, index) => (
           <li key={item}>
-            <span aria-hidden="true" style={{ background: colors[index] }} />
+            <span aria-hidden="true" style={{ background: amounts[index]?.color }} />
             {item}
           </li>
         ))}
@@ -132,7 +138,7 @@ export function Invest() {
   const systemReduced = useReducedMotion();
   const animateShared = !reduce && !systemReduced;
   const [tab, setTab] = useState<(typeof holdingsTabs)[number]>("Holdings");
-  const [sort, setSort] = useState("value");
+  const [sort, setSort] = useState<InvestmentSort>("Value");
   const positions = wallet.holdings
     .map((item) => ({
       ...item,
@@ -141,9 +147,9 @@ export function Invest() {
       change: item.cost ? (orderValue(item) / item.cost - 1) * 100 : 0,
     }))
     .sort((a, b) =>
-      sort === "name"
+      sort === "Name"
         ? a.asset.name.localeCompare(b.asset.name)
-        : sort === "return"
+        : sort === "Return"
           ? b.change - a.change
           : b.value - a.value,
     );
@@ -161,7 +167,13 @@ export function Invest() {
         </IconButton>
       }
     >
-      <AccountChart value={holdingsValue(wallet)} movement={6291} label="Portfolio value" roll />
+      <AccountChart
+        value={holdingsValue(wallet)}
+        movement={6291}
+        label="Portfolio value"
+        volatility={0.1}
+        roll
+      />
       <SegmentedControl
         label="Investment views"
         options={holdingsTabs}
@@ -171,14 +183,7 @@ export function Invest() {
       {tab === "Holdings" && (
         <>
           <Allocation />
-          <label className="fs-field fs-inline-field">
-            Sort by
-            <select value={sort} onChange={(event) => setSort(event.target.value)}>
-              <option value="value">Value</option>
-              <option value="return">Return</option>
-              <option value="name">Name</option>
-            </select>
-          </label>
+          <InvestmentSortMenu sort={sort} onChange={setSort} />
           <Group>
             {wallet.managedBalance > 0 && (
               <ListRow

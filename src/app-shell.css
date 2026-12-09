@@ -13,7 +13,7 @@
   font-feature-settings: "cv11" 1;
   color: var(--fs-ink);
 }
-:is(.fs-stage, .fs-sheet, .fs-auth-dialog, .fs-presenter-sheet)[lang="ar"] {
+:is(.fs-stage, .fs-sheet, .fs-auth-dialog, .fs-presenter-sheet, .fs-sort-menu)[lang="ar"] {
   font-family: "Inter Variable", Inter, "IBM Plex Sans Arabic", sans-serif;
   line-height: 1.48;
 }
@@ -130,7 +130,7 @@ html:has(.fs-stage) { overflow: hidden; }
   .fs-tabs { padding-block-end: max(0.25rem, env(safe-area-inset-bottom)); }
 }
 .fs-amount, .fs-number, .fs-price-title, .fs-kpis { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1, "cv11" 1; }
-.fs-amount { white-space: normal; }
+.fs-amount { display: inline-block; white-space: nowrap; }
 .uae-money-unit { display: inline-block; unicode-bidi: isolate; white-space: nowrap; }
 .uae-dirham { display: inline-block; inline-size: auto; block-size: max(12px, 1cap); vertical-align: -0.035em; color: var(--dirham-ink, #000); }
 :is(.tr-section-dark, .tr-hero, .tr-on-ink, .tr-button-primary, .fs-confirm-gesture) { --dirham-ink: #fff; }
@@ -163,6 +163,9 @@ html:has(.fs-stage) { overflow: hidden; }
 .fs-row-icon[data-accent="true"] { color: #74542e; }
 .fs-eid-icon { color: #74542e; }
 .fs-row-trailing { display: grid; gap: 0.15rem; text-align: end; flex: 0 1 auto; }
+@media (max-width: 430px) {
+  :is(.fs-row-trailing, .fs-detail-line dd) .fs-amount { font-size: clamp(.875rem, 3.85vw, 1.0625rem); }
+}
 .fs-row svg:not(.fs-monogram svg), .fs-icon-button svg, .fs-tabs svg { flex: none; }
 .fs-row:is(a,button):hover { background: var(--fs-panel); }
 .fs-list > [data-swipe-row="true"] { touch-action: pan-y; }
@@ -173,6 +176,8 @@ html:has(.fs-stage) { overflow: hidden; }
 .fs-brand-logo { inline-size: 2.5rem; block-size: 2.5rem; flex: 0 0 2.5rem; display: inline-grid; place-items: center; border-radius: 50%; background: #fff; overflow: clip; }
 .fs-brand-logo[data-stock="true"] { border: 1px solid var(--fs-divider); }
 .fs-brand-logo img { inline-size: 83%; block-size: 83%; object-fit: contain; }
+.fs-brand-logo[data-brand="enbd"] { background: #152d51; }
+.fs-brand-logo[data-brand="dib"] img { transform: scale(2.4); }
 .fs-app-icon { display: inline-block; flex: none; border-radius: 22%; }
 .fs-asset-identity { display: flex; align-items: center; gap: 0.5rem; }
 .fs-icon-button { display: inline-grid; place-items: center; min-inline-size: 2.75rem; min-block-size: 2.75rem; border-radius: 50%; position: relative; flex: 0 0 auto; text-decoration: none; }
@@ -409,6 +414,7 @@ body:has(.fs-drawer[data-state="open"]) .fs-device > :is(.fs-scroll,.fs-nav-slot
 .fs-card-shortcuts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.15rem; }
 .fs-card-shortcuts button { display: grid; justify-items: center; gap: 0.35rem; padding-inline: 0; font-size: 0.8125rem; line-height: 1.125rem; border-radius: 0.75rem; }
 .fs-card-shortcuts button span { display: grid; place-items: center; inline-size: 3.5rem; block-size: 3.5rem; border-radius: 50%; background: var(--fs-panel); }
+.fs-card-shortcuts button span svg { inline-size: 1.625rem; block-size: 1.625rem; }
 .fs-card-shortcuts button:hover span, .fs-card-shortcuts button[aria-pressed="true"] span { background: #e9e9ec; }
 [data-shell-motion="reduced"] .fs-card-object-inner { transition: none; }
 @media (prefers-reduced-motion: reduce) { .fs-card-object-inner { transition: none; } }
@@ -421,6 +427,23 @@ body:has(.fs-drawer[data-state="open"]) .fs-device > :is(.fs-scroll,.fs-nav-slot
 .fs-country-pkr { background: #075837; position: relative; }
 .fs-country-pkr::before { content: ""; position: absolute; inset: 0 auto 0 0; inline-size: 28%; background: #fff; }
 .fs-country-pkr::after { content: ""; position: absolute; inset: 31% 18% auto auto; inline-size: 0.85rem; block-size: 0.85rem; border-radius: 50%; box-shadow: -2px 2px 0 1px #fff; }
+.fs-country-aed { position: relative; }
+.fs-country-aed::before { content: ""; position: absolute; inset: 0 auto 0 0; inline-size: 30%; background: #d11f26; }
+.fs-country-aed i:first-child { background: #00843d; }
+.fs-country-aed i:nth-child(2) { background: #fff; }
+.fs-country-aed i:last-child { background: #111; }
+.fs-recipient-avatar { position: relative; flex: 0 0 2.5rem; inline-size: 2.5rem; block-size: 2.5rem; display: grid; place-items: center; border-radius: 50%; background: var(--fs-panel); font-size: .75rem; font-weight: 650; }
+.fs-recipient-avatar .fs-country { position: absolute; inset: auto -2px -2px auto; inline-size: 1.05rem; block-size: 1.05rem; border: 2px solid #fff; }
+.fs-recipient-avatar .fs-country-inr i:nth-child(2)::after { inline-size: .16rem; block-size: .16rem; }
+.fs-recipient-avatar .fs-country-pkr::after { inline-size: .31rem; block-size: .31rem; box-shadow: -1px 1px 0 .4px #fff; }
+.fs-spend-preview { padding: .875rem 1rem; border-radius: .75rem; background: var(--fs-panel); }
+.fs-spend-preview-total { font-size: 1.25rem; font-weight: 650; }
+.fs-spend-preview > a { display: inline-flex; align-items: center; min-block-size: 2.75rem; inline-size: fit-content; font-weight: 600; }
+.fs-sort-trigger { display: flex; justify-self: end; align-items: center; gap: .5rem; min-block-size: 2.75rem; padding-inline: .75rem; border-radius: .75rem; background: var(--fs-panel); color: var(--fs-ink); font-size: .9375rem; }
+.fs-sort-menu { min-inline-size: 10rem; overflow: clip; border: 1px solid #e6e6e6; border-radius: .875rem; background: #fff; color: #141414; box-shadow: 0 .5rem 1.5rem #0002; z-index: 20; }
+.fs-sort-option { display: flex; justify-content: space-between; align-items: center; gap: .75rem; min-block-size: 2.75rem; padding-inline: .875rem; cursor: pointer; }
+.fs-sort-option + .fs-sort-option { border-block-start: 1px solid #e6e6e6; }
+.fs-sort-option[data-highlighted] { background: #f5f5f5; outline-offset: -2px; }
 .fs-day-head { position: sticky; inset-block-start: 3.5rem; z-index: 4; display: flex; justify-content: space-between; align-items: center; gap: 0.4rem; min-block-size: 2rem; background: var(--fs-surface); border-block-end: 1px solid var(--fs-divider); font-size: 0.8125rem; }
 .fs-timeline { list-style: none; display: grid; gap: 0.85rem; border-inline-start: 2px solid var(--fs-muted); margin: 0.4rem 0.6rem; padding: 0.3rem 0.9rem; }
 .fs-timeline li { position: relative; display: flex; justify-content: space-between; gap: 0.5rem; }

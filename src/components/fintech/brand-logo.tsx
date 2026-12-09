@@ -66,6 +66,7 @@ export function BrandLogo({
   return file ? (
     <motion.span
       className="fs-brand-logo"
+      data-brand={name}
       data-stock={stock}
       aria-hidden="true"
       {...(shared && !reduced ? { layoutId: `asset-${brand}-logo` } : {})}
@@ -78,6 +79,7 @@ export function BrandLogo({
 }
 
 export function TransactionLogo({ transaction }: { transaction: Transaction }) {
+  if (transaction.title === "Rent cheque cleared") return <RowIcon title="Rent" />;
   if (transaction.paymentPot) {
     const title =
       transaction.paymentPot === "rent"
