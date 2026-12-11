@@ -2,6 +2,78 @@
 
 The [Craft and Motion brief](prompts/prompt-4-craft-motion.md) supersedes the earlier app shell. [Design review scores and fixes](design-review.md) and [logo sources](logo-sources.md) are recorded separately.
 
+## Final polish screen inventory
+
+| Area | Screens |
+|---|---|
+| Public landing | `/` and `/ar` with six product sections, calculator, FAQ, and the final app link and QR |
+| Entry and identity | `/app` and `/app/onboarding` with Welcome, email, UAE PASS consent, decline, verification, identity, tax, source of funds, regulatory questions, and Face ID setup |
+| Home | `/app/home` with balance, privacy, IBAN, quick actions, dated status, pots, spend check and activity, plus `/app/home/pot/$pot` |
+| Invest | `/app/invest`, search, asset details, buy and sell, savings plans, risk check, Gold detail, buy and allocation |
+| Payday | `/app/payday`, preview, proposal, review, trial, approved state, history, January draft, limits, big payments, and recap. Arjun has trust, questions, starter and story-specific plans. Farah has salary connection, protected expenses and story-specific plans. |
+| Payments | `/app/payments`, card, appearance, recent transfer tracking, transactions, transaction detail, spending breakdown, Add money, Send, Aani and family transfers abroad |
+| Profile and settings | `/app/profile`, account details, IBAN, statements, tax, devices, security, language, appearance, notifications, plan settings, Help, About, Halal investing and Zakat |
+| Shared controls | Notification inbox, simulated Face ID and passcode, focused sheets, desktop presenter panel and phone edge handle |
+
+## Final polish · Three-minute app demo
+
+| Time | Show | Say |
+|---|---|---|
+| 0:00–0:28 | Open as Arjun. Continue with UAE PASS, approve the simulated request, and show the masked identity and verified employer. Finish the three questions and set up simulated Face ID. | “Arjun can check which details he’s sharing and how the first plan is chosen.” |
+| 0:28–0:58 | Show the four balance labels on Home. Use the presenter panel or phone edge handle to choose Preview on 25 Dec. Open Bills, show the 4,500-dirham Rent pot contribution and the yearly fund cost, then hold to approve. | “You can see what’s available to spend and what’s set aside. The yearly fund cost is separate from today’s fee.” |
+| 0:58–1:28 | Show the approval receipt and Cancel plan. Choose Payday, Mid-month, then Rent cheque. Show the Home status at each date and the paid rent item under activity. | “The signed plan waits for payday. The rent cheque comes out of the rent pot when it’s due.” |
+| 1:28–1:51 | Choose Recap, advance through the month and open Share recap. Leave amounts hidden. Show the Eid pot preset, then close the recap. | “You can share the recap with amounts hidden, and start setting aside money for Eid.” |
+| 1:51–2:17 | In Payments → Send → To someone in the UAE, choose Ahmed R. Send 25 dirhams with Aani after the zero-fee review. Return to Payments to show the transfer and spending breakdown. | “You can check the recipient and fee before sending and see the transfer in Payments.” |
+| 2:17–2:42 | In Invest → Gold, buy 10 dirhams. Show the spread before approval. Open Add gold to Grow and choose 25%. | “You can see the gold spread before you buy, and choose a share for a future Grow plan.” |
+| 2:42–3:00 | Choose Farah and العربية in the presenter controls. Show her School fees date and the Desert Gold card in Payments. | “Farah has a school-fee date and can run through the same controls in Arabic.” |
+
+## Final polish · 45-second landing demo
+
+| Time | Show | Say |
+|---|---|---|
+| 0:00–0:08 | Show the payday headline and the phone in the hero. Point to Open the app and the desktop QR. | “One payday. One approval. See where your salary can go.” |
+| 0:08–0:17 | Scroll past the rent and school calendar to the five-part plan. | “Set aside money for bigger bills and review the plan before anything moves.” |
+| 0:17–0:27 | Edit the salary inline. Compare Spend with Left to spend and show the 8.27-dirham fee. | “When the fee changes what’s left to spend, you can see exactly why.” |
+| 0:27–0:36 | Pass the card finishes, Grow and Made for the UAE. Switch to Arabic and show the mirrored layout and independent prototype disclosure. | “The same prototype is available in Arabic.” |
+| 0:36–0:45 | Use the final button or QR to open the app. Let the iOS Home animation play into Welcome. | “Open the app to try the plan with demo data.” |
+
+## Final polish · Browser coverage
+
+- The four phone flows cover Arjun and Farah in English and Arabic. They start at simulated UAE PASS, sign without moving money, run the signed plan on payday, and reach the scheduled payment, mid-month spending, private recap and Eid pot. The Farah flows also show the Desert Gold card.
+- The lower-salary variant passed for all four combinations. Home identified the 600-dirham shortfall and linked to the revised preview. Scheduled payment pots stayed unchanged until the user approved again.
+- Landing → app passes from the main button, the desktop QR and the calculator. Both calculators carry their inputs into an unsigned draft. Chromium measured 1.944 seconds from the QR click to the app document. The Arabic entry also passed with Reduce Motion.
+- The final browser regression script checks the money and internal-copy rules at 360 px, the Payday header and ring, and keyboard approval followed by Face ID and cancellation. Run `node scripts/check-final-polish.cjs` with `QA_ORIGIN` set to a local production preview and `PLAYWRIGHT_MODULE` pointing to an installed Playwright module if needed.
+- The language review precedes the final QA pass. It covers 128 direct views at 360 px, 90 bilingual desktop and phone captures, and 144 phone page checks in Chromium and WebKit. [Arabic proofread](arabic-proofread.md) · [Design review](design-review.md)
+- The integrated build added 48 visual checks and repeated the 144 phone page checks. The repeated pass verifies the corrected tap targets and the masked WebKit card front. Both phone engines passed touch-open and touch-close. Chromium also passed the inward edge swipe.
+- The release visual pass captured the held Home card at the three requested sizes in both languages. It also rechecked the keyboard-operated Invest sort menu, the Payments spending breakdown total, and the 47 local logos at 2×. Thirteen app routes per language passed Chromium reflow at 320 px and at native 200% browser zoom, including Profile Help.
+- Aani send, decline, request, transaction splitting and local QR decode passed for both personas in both languages. The 10-dirham Gold buy, 25% Grow allocation, Halal switch, Zakat estimate and pot, card finish persistence, and privacy reset on recap export also passed for all four combinations.
+- Vitest passed 178 tests across 24 files. TypeScript, repository ESLint and the Cloudflare production build passed. Both public pages pre-rendered.
+
+## Final polish · Mobile Lighthouse
+
+Lighthouse 13.7 ran against the production candidate in headless Chromium 149 with simulated mobile throttling. Each tab opened by direct URL in Arjun’s default session state with the selected language restored. The app performance target is 90 and the landing target is 95. Both languages fall short on every route in the final run.
+
+| Route | Performance EN | Performance AR | Accessibility EN / AR | Best practices EN / AR | LCP EN / AR | Blocking time EN / AR |
+|---|---:|---:|---:|---:|---:|---:|
+| Home | 60 | 70 | 100 / 100 | 100 / 100 | 1.43 / 1.35 s | 12,005 / 2,389 ms |
+| Invest | 71 | 77 | 100 / 100 | 100 / 100 | 1.06 / 1.05 s | 1,933 / 1,074 ms |
+| Payday | 78 | 80 | 100 / 100 | 100 / 100 | 0.96 / 0.90 s | 1,009 / 834 ms |
+| Payments | 66 | 74 | 100 / 100 | 100 / 100 | 1.28 / 1.33 s | 4,720 / 1,258 ms |
+| Profile | 71 | 84 | 100 / 100 | 100 / 100 | 0.91 / 0.90 s | 2,073 / 626 ms |
+| Landing | 75 | 77 | 100 / 100 | 96 / 96 | 1.23 / 1.41 s | 1,276 / 1,086 ms |
+
+Layout shift stayed at or below 0.001. The landing best-practices deduction was for two phone screen images sized before the CSS projection. The final scores, first Part 13 run and same-host Part 1 control are in the [performance diagnosis](perf-diagnosis.md#part-13-release-measurements).
+
+## Final polish · Known limitations and assumptions
+
+- All balances, identities, quotes, transfer events and approval gestures are local simulation fixtures. A signed plan can only apply in the local ledger. Home uses the masked Arjun IBAN ending in 4417 to match Profile.
+- The fixed phone stage uses a 393 × 852 logical screen. The presenter tab stays on the physical right in both languages and offers only dates that matter to the active persona. An Eid pot appears on Home after creation.
+- Home derives its wording from the dated ledger. When an expected salary is absent from an older saved session, the default persona salary is the comparison. The held card takes the user to the revised preview. Payments totals use settled card debits in the current calendar month. The recent list uses the latest three recorded transfers.
+- The yearly fund cost estimates the annual fund rate on the proposed portfolio contribution. It sits outside the payday debit. The fees charged in this simulation are the transfer fee and any applicable gold spread.
+- The two landing close-ups use licensed photographs of hands and phones. The trust frame has no verified UAE location. CMA licensing is described as required for launch, and 2027 is a target. Those claims do not imply an application status or a public availability commitment.
+- The Arabic smoke tests use Windows-hosted Chromium and WebKit with phone settings. Native Arabic proofread, physical iPhone browser chrome and VoiceOver, biometric haptics, and the native share UI remain to be checked.
+- Photo and card colours were reviewed beside the supplied Trade Republic stills. The live regional site was unavailable in the earlier reference pass.
+
 ## Final polish · Payday
 
 - The receipt sums only the plan fee, transfer fee and gold spread. Any portfolio fund cost appears separately on a yearly basis. The numbers reconcile with the actual simulation debits for Payday, Gold and transfers and with the order quote for buys and sells.

@@ -95,9 +95,9 @@ it.each([
   expect(active().notifications.some((item) => item.id === `due-${id}-${day}`)).toBe(true);
   expect(active().notifications.some((item) => item.id === `cleared-${id}-${day}`)).toBe(false);
   app().setDemoDate(demoDates.midMonth);
-    const notice = active().notifications.find((item) => item.id === "mid-month-spend-review");
-    expect(notice).toMatchObject({ body: "See what you’ve spent so far." });
-    expect(notice?.budget).toBeUndefined();
+  const notice = active().notifications.find((item) => item.id === "mid-month-spend-review");
+  expect(notice).toMatchObject({ body: "See what you’ve spent so far." });
+  expect(notice?.budget).toBeUndefined();
 });
 
 describe("replaying the demo month", () => {

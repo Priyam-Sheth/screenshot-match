@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { demoDates } from "@/data/demo-month";
 import { fitPlanToSalary } from "@/state/payday-plan";
+import { homeContext } from "@/lib/home-context";
 import { planRemainder, useAppStore, walletTotal } from "@/state/store";
 
 const app = () => useAppStore.getState();
@@ -54,6 +55,10 @@ describe("payday pre-approval", () => {
     app().setLowerSalary(true);
     app().setDemoDate(demoDates.payday);
     expect(wallet()).toMatchObject({ approved: false, planHeld: true, receivedSalary: 1_140_000 });
+    expect(homeContext("arjun", wallet(), demoDates.payday, true)).toEqual({
+      state: "held",
+      lowerSalary: true,
+    });
     expect(wallet().cash).toBe(opening.cash + 1_140_000);
     expect(wallet().bigPayments).toEqual(opening.bigPayments);
     expect(wallet().notifications[0]).toMatchObject({ amount: 60_000 });

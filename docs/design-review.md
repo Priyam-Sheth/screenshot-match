@@ -1,5 +1,17 @@
 # Craft and motion design review
 
+## Final polish · Part 13
+
+The lower-salary replay exposed a dead end on Home. The held card now links to the revised preview. Its bilingual captures cover 1440 × 900, 1920 × 1080 and 390 × 844. The card keeps its Review action readable in both directions. The transient notification can be dismissed while the underlying card remains available.
+
+| State | Clarity | Life | Realism | Labels | RTL | Mobile | Accessibility | Performance |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Salary shortfall on Home | 5 | 4 | 5 | 5 | 5 | 5 | 4 | 3 |
+| Release app tabs and landing | 5 | 4 | 4 | 5 | 5 | 5 | 4 | 3 |
+| Trust photography | 5 | 4 | 3 | 5 | 5 | 4 | 4 | 3 |
+
+The 360 px regression pass checked the Payday ring and header, keyboard approval, Face ID, cancellation and money formatting for both personas in both languages. The release captures are under `.gstack/polish-review/13-held/`. Two release audits and a same-host Part 1 rerun left the performance gate open. Realism remains below 4 for the trust photo because its location could not be verified. [Mobile Lighthouse](QA.md#final-polish--mobile-lighthouse) · [Performance diagnosis](perf-diagnosis.md#part-13-release-measurements)
+
 ## Final polish · Part 12
 
 The integrated review used both languages at 1440 × 900, 1920 × 1080 and 390 × 844. It also checked the public page beside the supplied Trade Republic crops and replayed the same date states in both personas. The mobile pass exposed two issues that desktop captures missed. Tight controls now have full-size hit areas, and WebKit cannot paint a closed card’s reverse.

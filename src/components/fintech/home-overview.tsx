@@ -81,6 +81,7 @@ function HomeStatus({ context }: { context: HomeContext }) {
           ? "Salary lower than expected · review your plan"
           : "Plan on hold · review your plan",
       );
+      action = <Link to="/app/payday/preview">{t("Review")}</Link>;
       break;
     case "recap":
       title = t("Your January in review");

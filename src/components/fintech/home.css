@@ -110,6 +110,9 @@
   text-underline-offset: 0.18em;
 }
 .fs-home-details { display: grid; gap: 1.15rem; padding: 1.2rem var(--fs-gutter) 0; }
+@media (max-width: 499px) {
+  .fs-home-details { content-visibility: auto; contain-intrinsic-block-size: auto 42rem; }
+}
 .fs-home-equation { text-align: end; }
 .fs-home-investment { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0.28rem; }
 .fs-home-investment .fs-sparkline { inline-size: 2rem; }

@@ -70,6 +70,8 @@ UAE CONVENTIONS
 
 ## Lessons learned
 
+- Link a lower-salary notice to the revised Payday preview. Use the persona’s expected salary when an older session has no salary baseline, and keep scheduled pots unchanged until the user signs again.
+- When Lighthouse’s host benchmark drops, rerun an unchanged control with the same browser flags and compare blocking time alongside first paint and layout shift. Keep the release score gate open until the release build meets it.
 - Keep the unsigned spending reminder separate from the approved-plan budget notification. Review event identity as well as visible copy when adding a fallback state to the replay.
 - Review the three narrow widths in Chromium and WebKit. Give the actual control a 44 px hit area, and render the back of a card only while authenticated details are open.
 - Give a near-viewport-height photograph its own column width. Use the projected phone’s bounds for the opening transition. Verify that the real screen edges stay visible at the narrowest crop.

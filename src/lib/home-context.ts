@@ -25,7 +25,8 @@ export function homeContext(story: Story, wallet: Wallet, day: string, signed: b
       : undefined;
     return { state: "mid-month", pace } as const;
   }
-  if (wallet.planHeld) return { state: "held", lowerSalary: salaryWasLower(wallet) } as const;
+  if (wallet.planHeld)
+    return { state: "held", lowerSalary: salaryWasLower(story, wallet) } as const;
   if (wallet.approved) return { state: "paid" } as const;
   if (wallet.salaryPosted) return { state: "review" } as const;
   if (signed && day < demoDates.payday) return { state: "signed" } as const;

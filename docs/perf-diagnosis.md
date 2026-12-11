@@ -84,3 +84,29 @@ The new Home first scored 61 EN and 69 AR. The trace attributed the longest Engl
 | Part 4 redesign | 61 | 71 | 4,942 ms | 1,998 ms |
 
 Accessibility and best practices scored 100. The candidate's LCP was 1.56 s EN and 1.35 s AR. Total blocking time still prevents a passing score on this host. The baseline regression on the same host makes the code impact inconclusive. The raw traces are in `.gstack/polish-perf/{part4-unlocked,part4-control-unlocked,part4-review-unlocked}`. Recheck the gate in the final build.
+
+## Part 13 release measurements
+
+Lighthouse 13.7.0 used headless Chromium 149, the default mobile simulation, 150 ms RTT, 1,638.4 Kbps throughput and a 4× CPU slowdown. Each audit used a fresh browser context. Tabs opened in Arjun’s default state with the selected locale restored. The loopback browser required a separate profile and `--no-sandbox` on the Windows host. The first release run also used `--disable-gpu`. The final run and same-host control used the same browser flags.
+
+| Route | EN baseline → Part 1 → final | AR baseline → Part 1 → final | First release run EN / AR |
+|---|---:|---:|---:|
+| Home | 96 → 97 → 60 | 82 → 98 → 70 | 86 / 69 |
+| Invest | 98 → 100 → 71 | 79 → 98 → 77 | 84 / 71 |
+| Payday | 98 → 99 → 78 | 81 → 100 → 80 | 99 / 75 |
+| Payments | 92 → 99 → 66 | 83 → 100 → 74 | 86 / 66 |
+| Profile | 97 → 99 → 71 | 82 → 99 → 84 | 77 / 71 |
+| Landing | 97 → 96 → 75 | 97 → 99 → 77 | 79 / 73 |
+
+The host benchmark index in the final run ranged from 430 to 1,310. Blocking time explains most of the score loss. Simulated LCP stayed at 0.90–1.43 s and layout shift at or below 0.001. The English Home trace contains a 10 s task Lighthouse could not attribute, plus work attributed to the document and shared React client. The release build defers offscreen Home details and the Invest holdings list at phone widths.
+
+| Same-host rerun | Part 1 control | Final candidate | Blocking time, control → final |
+|---|---:|---:|---:|
+| Home EN | 68 | 60 | 2,597 → 12,005 ms |
+| Invest EN | 85 | 71 | 596 → 1,933 ms |
+| Payments AR | 70 | 74 | 2,818 → 1,258 ms |
+| Landing EN | 79 | 75 | 897 → 1,276 ms |
+
+All four unchanged Part 1 controls fell below their original score targets on this host. The final candidate also lost ground on three of those four routes. Run-to-run variance and the unattributed blocking work prevent assigning the difference to a specific change. The release performance gate remains open. Accessibility scored 100 throughout the final run. Best practices scored 100 on the tabs and 96 on the landing because of the intrinsic size of two phone screen images before projection. [All final metrics](QA.md#final-polish--mobile-lighthouse)
+
+Raw Lighthouse reports and selected traces are under `.gstack/polish-perf/{release,release-final,release-control}/`.
