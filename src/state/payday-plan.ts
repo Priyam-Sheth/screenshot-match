@@ -15,13 +15,14 @@ import {
   goldSpread,
   type GoldAllocation,
 } from "@/lib/gold";
-import type { Transfer, Wallet } from "./store";
+import type { Managed, Transfer, Wallet } from "./store";
 
 export type Preapproval = {
   draft: PlanParts;
   amount: number;
   signedOn: string;
   goldAllocation?: GoldAllocation;
+  portfolio?: Managed;
 };
 export const transferFee = 827;
 export const planTransferFee = (draft: PlanParts) => (draft.family > 0 ? transferFee : 0);
@@ -69,6 +70,7 @@ export function applyPaydayPlan(
   draft: PlanParts,
   signedOn: string,
   goldAllocation = wallet.goldAllocation ?? 0,
+  portfolio = wallet.profilePortfolio,
 ): Wallet | null {
   const cost = planCost(draft, goldAllocation);
   if (
@@ -170,7 +172,9 @@ export function applyPaydayPlan(
     appliedOn: day,
     planHeld: false,
     skipped: false,
-    managed: wallet.managed ?? (grow ? { risk: "Balanced", halal: wallet.halal === "yes" } : null),
+    managed: grow
+      ? (portfolio ?? wallet.managed ?? { risk: "Balanced", halal: wallet.halal === "yes" })
+      : wallet.managed,
     managedBalance: wallet.managedBalance + grow,
     holdings: gold ? addGoldHolding(wallet.holdings, gold) : wallet.holdings,
     recipients:

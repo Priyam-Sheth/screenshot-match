@@ -20,6 +20,7 @@ import {
   type GoldAllocation,
 } from "@/lib/gold";
 import { seedBigPayments, type BigPayment } from "@/lib/big-payments";
+import { recommendPlan, type MoneyProfile, type ProfileAnswers } from "@/lib/money-profile/rules";
 import {
   applyPaydayPlan,
   fitPlanToSalary,
@@ -122,6 +123,7 @@ export type Wallet = {
   halfwayDismissed?: boolean;
   planTransferId: string | null;
   managed: Managed | null;
+  profilePortfolio?: Managed;
   limits: Limits;
   halal: HalalChoice;
   halalInvesting?: boolean;
@@ -317,6 +319,7 @@ const fresh = () => ({
   demoNow: demoDates.preview as DemoDate,
   calendar: initialCalendar(),
   preapprovals: {} as Partial<Record<Story, Preapproval>>,
+  moneyProfiles: {} as Partial<Record<Story, MoneyProfile>>,
   lowerSalary: { arjun: false, farah: false },
   reduceMotion: false,
   reduceTransparency: false,
@@ -358,6 +361,8 @@ type AppStore = Snapshot & {
   saveBigPayment: (payment: BigPayment) => boolean;
   moveBigPayment: (id: string, amount: number, fromCash: boolean) => boolean;
   updateWallet: (patch: Partial<Wallet>) => void;
+  patchMoneyProfile: (patch: Partial<MoneyProfile>) => void;
+  saveMoneyProfile: (answers: ProfileAnswers) => void;
   markRead: (id: string) => void;
   updatePart: (part: PlanPartId, amount: number) => void;
   skipPart: (part: PlanPartId) => boolean;
@@ -520,11 +525,24 @@ export const useAppStore = create<AppStore>()(
           { preapproval: state.preapprovals[story], lowerSalary: state.lowerSalary[story] },
         );
         const latest = wallet.notifications[0];
+        const profile = state.moneyProfiles[story];
+        const incomeCheck =
+          profile?.saved?.source === "connected" &&
+          latest?.id === "salary-2026-12-28" &&
+          wallet.planHeld &&
+          wallet.receivedSalary !== undefined &&
+          wallet.receivedSalary < (wallet.expectedSalary ?? scenarios[story].salary) &&
+          !profile.dismissedChecks?.includes("income");
         set({
           story,
           demoNow: day,
           wallets: { ...state.wallets, [story]: wallet },
           calendar: { ...state.calendar, [story]: calendar },
+          ...(incomeCheck
+            ? {
+                moneyProfiles: { ...state.moneyProfiles, [story]: { ...profile, check: "income" } },
+              }
+            : {}),
           banner:
             state.notificationsEnabled &&
             latest &&
@@ -537,6 +555,70 @@ export const useAppStore = create<AppStore>()(
       return {
         ...fresh(),
         setPreferences: (patch) => set(patch),
+        patchMoneyProfile: (patch) => {
+          const { story, moneyProfiles } = get();
+          set({
+            moneyProfiles: { ...moneyProfiles, [story]: { ...moneyProfiles[story], ...patch } },
+          });
+        },
+        saveMoneyProfile: (answers) => {
+          const { story, preapprovals, moneyProfiles, demoNow } = get();
+          const wallet = active();
+          const prefs = {
+            moneyProfiles: {
+              ...moneyProfiles,
+              [story]: { ...moneyProfiles[story], saved: answers, draft: undefined },
+            },
+          };
+          const halal =
+            answers.halal === "yes" || answers.halal === "no" ? answers.halal : wallet.halal;
+          const filters = {
+            halal,
+            ...(answers.halal === "yes" || answers.halal === "no"
+              ? { halalInvesting: answers.halal === "yes" }
+              : {}),
+          };
+          const pending = demoNow < demoDates.payday ? preapprovals[story] : undefined;
+          if (pending || wallet.approved) {
+            replace(
+              { ...wallet, ...filters },
+              {
+                ...prefs,
+                ...(pending && !pending.portfolio
+                  ? {
+                      preapprovals: {
+                        ...preapprovals,
+                        [story]: {
+                          ...pending,
+                          portfolio: wallet.profilePortfolio ??
+                            wallet.managed ?? { risk: "Balanced", halal: wallet.halal === "yes" },
+                        },
+                      },
+                    }
+                  : {}),
+              },
+            );
+            return;
+          }
+          const { plan, mix } = recommendPlan(story, answers, wallet.receivedSalary);
+          replace(
+            {
+              ...wallet,
+              ...filters,
+              draft: {
+                ...plan,
+                ...(wallet.skippedParts?.safety ? { safety: 0 } : {}),
+                ...(wallet.skippedParts?.grow ? { grow: 0 } : {}),
+              },
+              expectedSalary: answers.facts.salary,
+              profilePortfolio: {
+                risk: mix === "Steady" ? "Cautious" : mix,
+                halal: halal === "yes",
+              },
+            },
+            prefs,
+          );
+        },
         setStory: (story) => showMoment(story, get().demoNow),
         setLocked: (locked) => set({ locked, resumeRequired: locked }),
         reset: () => set({ ...fresh(), generation: get().generation + 1 }),
@@ -574,6 +656,7 @@ export const useAppStore = create<AppStore>()(
                 amount,
                 signedOn: state.demoNow,
                 goldAllocation: wallet.goldAllocation ?? 0,
+                ...(wallet.profilePortfolio ? { portfolio: wallet.profilePortfolio } : {}),
               },
             },
             calendar: {
@@ -840,6 +923,8 @@ export const useAppStore = create<AppStore>()(
             asset.name,
             `/app/payments/transaction/${transaction.id}`,
           );
+          const { story, moneyProfiles } = get();
+          const fundCompleted = side === "buy" && asset.kind === "ETFs";
           replace(
             {
               ...wallet,
@@ -848,7 +933,17 @@ export const useAppStore = create<AppStore>()(
               history: [transaction, ...wallet.history],
               notifications: [notification, ...wallet.notifications],
             },
-            revision(),
+            {
+              ...revision(),
+              ...(fundCompleted
+                ? {
+                    moneyProfiles: {
+                      ...moneyProfiles,
+                      [story]: { ...moneyProfiles[story], fundOrderCompleted: true },
+                    },
+                  }
+                : {}),
+            },
           );
           return transaction;
         },
@@ -1032,6 +1127,7 @@ export const useAppStore = create<AppStore>()(
         demoNow,
         calendar,
         preapprovals,
+        moneyProfiles,
         lowerSalary,
         reduceMotion,
         reduceTransparency,
@@ -1046,6 +1142,7 @@ export const useAppStore = create<AppStore>()(
         demoNow,
         calendar,
         preapprovals,
+        moneyProfiles,
         lowerSalary,
         reduceMotion,
         reduceTransparency,

@@ -121,7 +121,7 @@ export function replayMonth(
     if (day === demoDates.payday && !next.salaryPosted) {
       const fixture = salaryTransaction(story, day);
       const expected = { ...fixture, amount: next.expectedSalary ?? fixture.amount };
-      const actual = expected.amount - (options.lowerSalary ? 60_000 : 0);
+      const actual = Math.max(0, expected.amount - (options.lowerSalary ? 60_000 : 0));
       const salary = { ...expected, amount: actual };
       let notice: Notification = {
         id: salary.id,
@@ -159,6 +159,7 @@ export function replayMonth(
             signed.draft,
             signed.signedOn,
             signed.goldAllocation ?? 0,
+            signed.portfolio,
           );
         if (applied) {
           next = applied;
@@ -292,6 +293,10 @@ function withCurrentPreferences(snapshot: Wallet, active: Wallet): Wallet {
     ...("halalInvesting" in active ? { halalInvesting: active.halalInvesting } : {}),
     ...("halfwayDismissed" in active ? { halfwayDismissed: active.halfwayDismissed } : {}),
     ...("goldAllocation" in active ? { goldAllocation: active.goldAllocation } : {}),
+    ...("profilePortfolio" in active ? { profilePortfolio: active.profilePortfolio } : {}),
+    ...(!snapshot.salaryPosted && active.profilePortfolio
+      ? { expectedSalary: active.expectedSalary }
+      : {}),
     paused: active.paused,
     draft: snapshot.approved ? snapshot.draft : active.draft,
     ...(!snapshot.approved && active.skippedParts ? { skippedParts: active.skippedParts } : {}),
