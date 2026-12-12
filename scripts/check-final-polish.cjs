@@ -30,7 +30,6 @@ async function check(browser, language, story) {
       await page.locator("#app-content:not([inert]) main h1").waitFor({ state: "attached" });
       await page.evaluate(() => document.fonts.ready);
     };
-    const starter = story === "arjun" ? "arjun/starter" : "farah/proposal";
     for (const path of [
       "home",
       "invest",
@@ -38,7 +37,7 @@ async function check(browser, language, story) {
       "payments",
       "profile",
       "payday/preview",
-      starter,
+      "profile/money-profile",
       "payments/send-abroad",
     ]) {
       await route(path);

@@ -56,7 +56,7 @@ export const features = {
         ["Stocks and funds, fees shown first.", "Start small, add a little every payday."],
         [
           "Not sure what to pick?",
-          "Five questions, one ready portfolio. The bad year is shown first.",
+          "Build your Money Profile to see why a mix fits. See the bad year first.",
         ],
         ["Dubai gold from 10 dirhams.", "24 karat, at the Dubai rate. Investing involves risk."],
       ],
@@ -118,7 +118,10 @@ export const features = {
       title: ["نمِّ مالك من", "100 درهم."],
       lines: [
         ["أسهم وصناديق، ورسوم تعرفها أولًا.", "ابدأ بمبلغ صغير وأضف إليه مع كل راتب."],
-        ["لا تعرف ماذا تختار؟", "خمسة أسئلة ومحفظة جاهزة. ترى السنة السيئة أولًا."],
+        [
+          "لا تعرف ماذا تختار؟",
+          "أنشئ ملفك المالي لتعرف سبب اقتراح المزيج. تظهر السنة السيئة أولًا.",
+        ],
         ["ذهب دبي من 10 دراهم.", "عيار 24 بسعر دبي. الاستثمار ينطوي على مخاطر."],
       ],
     },

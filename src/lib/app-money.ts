@@ -52,9 +52,6 @@ export function appMoney(
     accessible: `${prefix}${amount} ${(language === "ar" ? arabicNames : names)[currency]}`,
   };
 }
-export function percentage(value: number) {
-  return `${value < 0 ? "−" : "+"}${decimal.format(Math.abs(value))}%`;
-}
 export function dateLabel(date: string, now = demoStart, language: AppLanguage = "en") {
   const value = new Date(`${date}T12:00:00Z`);
   const days = (Date.parse(now) - Date.parse(date)) / 86400000;

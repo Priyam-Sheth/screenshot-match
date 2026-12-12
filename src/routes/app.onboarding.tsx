@@ -1,29 +1,8 @@
 import { createFileRoute, lazyRouteComponent } from "@tanstack/react-router";
 
-export type OnboardingStep =
-  | "welcome"
-  | "request"
-  | "declined"
-  | "email"
-  | "email-next"
-  | "details"
-  | "tax"
-  | "funds"
-  | "pep"
-  | "ready";
+export type OnboardingStep = "welcome" | "request" | "declined" | "details" | "ready";
 
-const steps: readonly OnboardingStep[] = [
-  "welcome",
-  "request",
-  "declined",
-  "email",
-  "email-next",
-  "details",
-  "tax",
-  "funds",
-  "pep",
-  "ready",
-];
+const steps: readonly OnboardingStep[] = ["welcome", "request", "declined", "details", "ready"];
 
 export const Route = createFileRoute("/app/onboarding")({
   validateSearch: (

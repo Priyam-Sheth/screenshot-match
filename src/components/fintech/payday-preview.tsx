@@ -14,6 +14,8 @@ import { goldShareOf } from "@/lib/gold";
 import { Action, Screen } from "./shared";
 import { allocateBigPayments } from "@/lib/big-payments";
 import { paydayDateLabel } from "@/lib/payday-status";
+import { salaryShares } from "@/lib/format/percent";
+import { PlanPartAmount } from "./percent-display";
 
 export function PaydayPreview() {
   const t = useCopy();
@@ -33,6 +35,7 @@ export function PaydayPreview() {
     ? fitPlanToSalary(wallet.draft, salary)
     : ((early ? signed?.draft : undefined) ?? wallet.draft);
   const spend = planRemainder(story, { ...wallet, draft });
+  const shares = salaryShares([...planPartIds.map((part) => draft[part]), spend], salary);
   const gold = goldShareOf(
     draft.grow,
     wallet.approved
@@ -91,7 +94,7 @@ export function PaydayPreview() {
         values={[...planPartIds.map((part) => draft[part]), spend]}
       />
       <Group>
-        {planPartIds.map((part) => (
+        {planPartIds.map((part, index) => (
           <ListRow
             key={part}
             title={planPartNames[part]}
@@ -102,7 +105,7 @@ export function PaydayPreview() {
                 <GrowBreakdown grow={draft.grow} gold={gold} />
               ) : undefined
             }
-            trailing={<AmountText value={draft[part]} roll />}
+            trailing={<PlanPartAmount amount={draft[part]} share={shares[index] ?? 0} roll />}
             after={
               part === "bills" && (
                 <BillsBreakdown payments={wallet.bigPayments} amount={draft.bills} day={demoNow} />
@@ -110,7 +113,10 @@ export function PaydayPreview() {
             }
           />
         ))}
-        <ListRow title="Spend" trailing={<AmountText value={spend} roll />} />
+        <ListRow
+          title="Spend"
+          trailing={<PlanPartAmount amount={spend} share={shares.at(-1) ?? 0} roll />}
+        />
       </Group>
       {early && (
         <Group title="What changed since November">
@@ -138,7 +144,9 @@ export function PaydayPreview() {
           />
         </Group>
       )}
-      {!wallet.approved && <PlanFees grow={draft.grow} gold={gold} send={draft.family > 0} />}
+      {!wallet.approved && (
+        <PlanFees grow={draft.grow} gold={gold} send={draft.family} fxMargin={0} />
+      )}
       {queued ? (
         <div className="fs-actions">
           <Action to="/app/home">{t("Done")}</Action>

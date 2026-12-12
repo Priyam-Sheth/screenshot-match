@@ -1,12 +1,10 @@
 import { useCopy, useLanguage } from "@/i18n/language";
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { Check } from "@phosphor-icons/react/dist/csr/Check";
 import { useReducedMotion } from "framer-motion";
 import * as motion from "framer-motion/m";
 import { FaceDialog } from "@/components/layouts/app-device";
-import { Outcomes } from "@/components/foundation/outcomes";
-import { TrustRows } from "@/components/foundation/trust-rows";
 import { PaydayChart } from "@/components/foundation/payday-chart";
 import {
   AmountText,
@@ -14,15 +12,12 @@ import {
   Group,
   HoldToConfirm,
   ListRow,
-  SegmentedControl,
   Sheet,
-  Skeleton,
   Stepper,
   SuccessCheck,
   Switch,
 } from "@/components/ui/app-kit";
 import {
-  banks,
   currencyRates,
   initialPlan,
   planPartIds,
@@ -31,7 +26,7 @@ import {
   planPartWhy,
   type PlanPartId,
 } from "@/data/app-demo";
-import { fundFor, scenarios, type HalalChoice, type Story } from "@/data/scenarios";
+import { exampleFeeRates, scenarios } from "@/data/scenarios";
 import {
   planCost,
   planRemainder,
@@ -43,7 +38,6 @@ import {
 import { Action, DetailLine, DualDate, IllustrativeNote, RecipientFlag, Screen } from "./shared";
 import { AmountSlider } from "./amount-slider";
 import { gregorianDate, hijriDate } from "@/lib/uae-dates";
-import { BrandLogo } from "./brand-logo";
 import { PaymentStatus } from "./big-payment-status";
 import { allocateBigPayments, type BigPayment } from "@/lib/big-payments";
 import { demoDates } from "@/data/demo-month";
@@ -52,24 +46,12 @@ import { januaryStarts } from "@/state/plan-skip";
 import { goldShareOf } from "@/lib/gold";
 import { daysUntilPayday, paydayDateLabel } from "@/lib/payday-status";
 import { PlanPartOptions } from "./plan-skip";
+import { FeeAmount, PlanPartAmount } from "./percent-display";
+import { quotedFxMargin, rateText, salaryShares } from "@/lib/format/percent";
 
 const ringLabels = [...planPartIds.map((part) => planPartNames[part]), "Spend"];
 const MoneyPlanWhy = lazy(() => import("./money-profile-why"));
 const paidDates = ["2026-11-28", "2026-10-28", "2026-09-28"] as const;
-
-function useRouteStory(story: string) {
-  useEffect(() => {
-    if (story !== "arjun" && story !== "farah") return;
-    const selectStory = () => {
-      const state = useAppStore.getState();
-      if (state.story !== story) state.setStory(story);
-    };
-    if (!useAppStore.persist.hasHydrated())
-      return useAppStore.persist.onFinishHydration(selectStory);
-    selectStory();
-    return undefined;
-  }, [story]);
-}
 
 export function PaydayRing({
   title,
@@ -86,11 +68,12 @@ export function PaydayRing({
   const reduced = useAppStore((state) => state.reduceMotion);
   const systemReduced = useReducedMotion();
   const hidden = useAppStore((state) => state.hiddenAmounts);
+  const shares = salaryShares(values, salary);
   const description = hidden
     ? t("Payday plan. Amounts hidden.")
     : ringLabels
         .map((name, index) => {
-          return `${t(name)} ${Math.round((values[index]! * 100) / salary)}%`;
+          return `${t(name)} ${rateText(shares[index] ?? 0)}`;
         })
         .join(", ");
   return (
@@ -115,6 +98,8 @@ export function Payday() {
   const demoNow = useAppStore((state) => state.demoNow);
   const signed = useAppStore((state) => state.preapprovals[state.story]);
   const salary = salaryFor(story, wallet);
+  const amounts = [...planPartIds.map((part) => wallet.draft[part]), planRemainder(story, wallet)];
+  const shares = salaryShares(amounts, salary);
   const days = daysUntilPayday(demoNow);
   const queued = demoNow < demoDates.payday && Boolean(signed);
   const title = wallet.approved
@@ -130,11 +115,16 @@ export function Payday() {
           : "Salary landed · review your plan";
   return (
     <Screen title="Payday" className="fs-payday-tab">
-      <PaydayRing
-        title="Salary"
-        salary={salary}
-        values={[...planPartIds.map((part) => wallet.draft[part]), planRemainder(story, wallet)]}
-      />
+      <PaydayRing title="Salary" salary={salary} values={amounts} />
+      <Group>
+        {ringLabels.map((label, index) => (
+          <ListRow
+            key={label}
+            title={label}
+            trailing={<PlanPartAmount amount={amounts[index] ?? 0} share={shares[index] ?? 0} />}
+          />
+        ))}
+      </Group>
       <Group title="December">
         <ListRow
           title={title}
@@ -142,10 +132,7 @@ export function Payday() {
           trailing={<AmountText value={salary} />}
           to={wallet.approved || queued ? "/app/payday/done" : "/app/payday/preview"}
         />
-        {story === "farah" && !wallet.connected && (
-          <ListRow title="Connect salary account" to="/app/farah/connect" />
-        )}
-        {story === "arjun" && <ListRow title="Set up your starter plan" to="/app/arjun/trust" />}
+        <ListRow title="Your money profile" to="/app/profile/money-profile" />
       </Group>
       {!wallet.approved && (
         <Action to={queued ? "/app/payday/done" : "/app/payday/preview"}>{t("Review plan")}</Action>
@@ -175,39 +162,58 @@ export function Payday() {
     </Screen>
   );
 }
-export function PlanFees({ grow, gold = 0, send }: { grow: number; gold?: number; send: boolean }) {
-  const fees = paydayFees(grow - gold, gold, send);
+export function PlanFees({
+  grow,
+  gold = 0,
+  send,
+  fxMargin,
+}: {
+  grow: number;
+  gold?: number;
+  send: number;
+  fxMargin?: number;
+}) {
+  const fees = paydayFees(grow - gold, gold, send > 0);
   return (
     <>
       <dl className="fs-block">
         <DetailLine label="Plan fee">
-          <AmountText value={fees.plan} />
+          <FeeAmount amount={fees.plan} base={0} />
         </DetailLine>
-        {send && (
+        {send > 0 && (
           <DetailLine label="Transfer fee">
-            <AmountText value={fees.transfer} />
+            <FeeAmount amount={fees.transfer} base={send} />
+          </DetailLine>
+        )}
+        {send > 0 && fxMargin !== undefined && (
+          <DetailLine label="FX margin · Example">
+            <FeeAmount amount={fxMargin} base={send} />
           </DetailLine>
         )}
         {gold > 0 && (
           <>
             <DetailLine label="Gold spread">
-              <AmountText value={fees.spread} />
+              <FeeAmount amount={fees.spread} base={gold} />
             </DetailLine>
             <DetailLine label="Gold storage">
-              <AmountText value={0} />
+              <FeeAmount amount={0} base={gold} />
             </DetailLine>
           </>
         )}
         <DetailLine label="Total charged on payday">
           <strong>
-            <AmountText value={fees.charged} />
+            <FeeAmount amount={fees.charged} base={0} />
           </strong>
         </DetailLine>
       </dl>
       {grow > gold && (
         <dl className="fs-block">
           <DetailLine label="Fund cost · yearly, not charged today">
-            <AmountText value={fees.annualFund} />
+            <FeeAmount
+              amount={fees.annualFund}
+              base={grow - gold}
+              annualRate={exampleFeeRates.annualFund * 100}
+            />
           </DetailLine>
         </dl>
       )}
@@ -284,6 +290,7 @@ export function Proposal({
   const [error, setError] = useState("");
   const navigate = useNavigate();
   const values = [...planPartIds.map((id) => draft[id]), remainder];
+  const shares = salaryShares(values, salary);
   const limit = draft.grow > wallet.limits.adviserAbove;
   const early = demoNow < demoDates.payday;
   const goldAllocation = wallet.approved
@@ -325,7 +332,7 @@ export function Proposal({
       {approved && <SuccessCheck />}
       <PaydayRing title={approved ? "Approved" : "Salary"} salary={salary} values={values} />
       <Group>
-        {planPartIds.map((pot) => {
+        {planPartIds.map((pot, index) => {
           const skipped = (pot === "grow" || pot === "safety") && wallet.skippedParts?.[pot];
           return (
             <ListRow
@@ -344,7 +351,7 @@ export function Proposal({
                   planPartWhy[pot]
                 )
               }
-              trailing={<AmountText value={draft[pot]} roll />}
+              trailing={<PlanPartAmount amount={draft[pot]} share={shares[index] ?? 0} roll />}
               leading={
                 <span
                   className="fs-pot-dot"
@@ -387,7 +394,7 @@ export function Proposal({
           }
           trailing={
             <span aria-live="polite">
-              <AmountText value={remainder} roll />
+              <PlanPartAmount amount={remainder} share={shares.at(-1) ?? 0} roll />
             </span>
           }
         />
@@ -413,7 +420,17 @@ export function Proposal({
               />
             </DetailLine>
             <DetailLine label="Transfer fee">
-              <AmountText value={planTransfer?.fee ?? transferFee} />
+              <FeeAmount amount={planTransfer?.fee ?? transferFee} base={send} />
+            </DetailLine>
+            <DetailLine label="FX margin · Example">
+              <FeeAmount
+                amount={quotedFxMargin(
+                  send,
+                  planTransfer?.rate ?? currencyRates[recipient.currency],
+                  currencyRates[recipient.currency],
+                )}
+                base={send}
+              />
             </DetailLine>
           </dl>
         </section>
@@ -432,7 +449,7 @@ export function Proposal({
       )}
       {review && !approved && (
         <>
-          <PlanFees grow={draft.grow} gold={gold} send={send > 0} />
+          <PlanFees grow={draft.grow} gold={gold} send={send} />
           <p className={limit ? "fs-error" : "fs-muted"}>
             {t(limit ? "Above your limits: this goes to your adviser" : "Within your limits")}
           </p>
@@ -535,27 +552,15 @@ export function Proposal({
     </Screen>
   );
 }
-export function StoryProposal({
-  story,
-  view,
-}: {
-  story: string;
-  view: "proposal" | "review" | "trial";
-}) {
-  useRouteStory(story);
-  return story === "arjun" || story === "farah" ? (
-    <Proposal view={view} />
-  ) : (
-    <Screen title="Plan unavailable" back="/app/payday">
-      <Action to="/app/payday">See plans</Action>
-    </Screen>
-  );
-}
 export function PaydayHistory({ index }: { index: string }) {
   const language = useLanguage();
   const story = useAppStore((state) => state.story);
   const scenario = scenarios[story];
   const parts = initialPlan(story);
+  const shares = salaryShares(
+    [...planPartIds.map((part) => parts[part]), scenario.leftToSpend],
+    scenario.salary,
+  );
   const date = paidDates[Number(index)] ?? paidDates[0];
   return (
     <Screen title={gregorianDate(date, language)} back="/app/payday">
@@ -566,14 +571,17 @@ export function PaydayHistory({ index }: { index: string }) {
         values={[...planPartIds.map((part) => parts[part]), scenario.leftToSpend]}
       />
       <Group>
-        {planPartIds.map((item) => (
+        {planPartIds.map((item, index) => (
           <ListRow
             key={item}
             title={planPartNames[item]}
-            trailing={<AmountText value={parts[item]} />}
+            trailing={<PlanPartAmount amount={parts[item]} share={shares[index] ?? 0} />}
           />
         ))}
-        <ListRow title="Spend" trailing={<AmountText value={scenario.leftToSpend} />} />
+        <ListRow
+          title="Spend"
+          trailing={<PlanPartAmount amount={scenario.leftToSpend} share={shares.at(-1) ?? 0} />}
+        />
       </Group>
     </Screen>
   );
@@ -642,240 +650,6 @@ export function Limits() {
           }}
         />
       )}
-    </Screen>
-  );
-}
-
-export function FarahConnect({ stage }: { stage: "connect" | "payday" | "protect" }) {
-  const t = useCopy();
-  const [bank, setBank] = useState<(typeof banks)[number]>(banks[0]);
-  const [connecting, setConnecting] = useState(false);
-  const navigate = useNavigate();
-  useRouteStory("farah");
-  if (stage === "payday")
-    return (
-      <Screen title="Salary landed" back="/app/payday">
-        <p className="fs-price-title">
-          <AmountText value={scenarios.farah.salary} />
-        </p>
-        <p className="fs-muted">{t("via AlTareq Open Finance, with your consent")}</p>
-        <Action to="/app/farah/protect">Review expenses</Action>
-      </Screen>
-    );
-  if (stage === "protect")
-    return (
-      <Screen title="Protected expenses" back="/app/payday">
-        <Group>
-          {scenarios.farah.protected.map((item) => (
-            <ListRow
-              key={item.name}
-              title={item.name}
-              subtitle={item.note}
-              trailing={<AmountText value={item.amount} />}
-            />
-          ))}
-        </Group>
-        <Action to="/app/payday/proposal">Review plan</Action>
-      </Screen>
-    );
-  return (
-    <Screen title="Connect your salary account" back="/app/payday">
-      <p className="fs-muted">{t("AlTareq Open Finance · Salary details and account balance")}</p>
-      <label className="fs-field">
-        {t("Bank")}
-        <select value={bank} onChange={(event) => setBank(event.target.value as typeof bank)}>
-          {banks.map((name) => (
-            <option key={name} value={name}>
-              {t(name)}
-            </option>
-          ))}
-        </select>
-      </label>
-      <BrandLogo brand={bank} />
-      {connecting ? (
-        <Skeleton label="Connecting with AlTareq" />
-      ) : (
-        <Button
-          onClick={() => {
-            setConnecting(true);
-            const { generation } = useAppStore.getState();
-            setTimeout(() => {
-              const state = useAppStore.getState();
-              if (state.generation !== generation || state.story !== "farah") return;
-              useAppStore.getState().connect(bank);
-              useAppStore.getState().jumpToPayday();
-              void navigate({ to: "/app/farah/payday" });
-            }, 500);
-          }}
-        >
-          Connect with AlTareq
-        </Button>
-      )}
-      <Action to="/app/farah/protect" secondary>
-        Not now
-      </Action>
-    </Screen>
-  );
-}
-export function ArjunStart({ stage }: { stage: "trust" | "questions" | "starter" }) {
-  const t = useCopy();
-  const wallet = useWallet();
-  const [step, setStep] = useState(0);
-  const [goal, setGoal] = useState("");
-  const [horizon, setHorizon] = useState("");
-  const [halal, setHalal] = useState("");
-  const [options, setOptions] = useState(false);
-  const [notice, setNotice] = useState("");
-  const navigate = useNavigate();
-  useRouteStory("arjun");
-  if (stage === "trust")
-    return (
-      <Screen title="Check us before you trust us" back="/app/payday">
-        <TrustRows
-          registerAction={
-            <Button variant="text" onClick={() => setNotice("Link available at launch")}>
-              Open CMA register
-            </Button>
-          }
-        />
-        <p className="fs-muted" role="status">
-          {t(notice)}
-        </p>
-        <Action to="/app/arjun/questions">Continue</Action>
-      </Screen>
-    );
-  if (stage === "starter")
-    return (
-      <Screen title="Your starter plan" back="/app/arjun/questions">
-        {wallet.draft.grow > 0 ? (
-          <>
-            <p>
-              <AmountText value={wallet.draft.grow} />{" "}
-              {t("a month into {fund}", { fund: t(fundFor(wallet.halal)) })}
-            </p>
-            <Stepper
-              label="Grow in dirhams"
-              min={100}
-              max={500}
-              step={50}
-              value={wallet.draft.grow / 100}
-              onChange={(amount) => useAppStore.getState().updatePart("grow", amount * 100)}
-            />
-            <label className="fs-field">
-              {t("Monthly Grow amount")}
-              <input
-                type="range"
-                min={100}
-                max={500}
-                step={50}
-                value={wallet.draft.grow / 100}
-                onChange={(event) =>
-                  useAppStore.getState().updatePart("grow", event.target.valueAsNumber * 100)
-                }
-              />
-            </label>
-            <Outcomes monthlyGrow={wallet.draft.grow} />
-          </>
-        ) : (
-          <p>
-            {t("Money you need within a year is safer in cash. You can still start with")}{" "}
-            <AmountText value={0} />.
-          </p>
-        )}
-        <PlanFees grow={wallet.draft.grow} send={false} />
-        <Sheet
-          title="Other options"
-          open={options}
-          onOpenChange={setOptions}
-          trigger={<Button variant="secondary">See other options</Button>}
-        >
-          <Button
-            variant="secondary"
-            onClick={() => {
-              useAppStore.getState().updatePart("grow", 0);
-              setOptions(false);
-            }}
-          >
-            Keep Grow as cash
-          </Button>
-          <Button
-            onClick={() => {
-              useAppStore.getState().updatePart("grow", 10000);
-              setOptions(false);
-            }}
-          >
-            {t("Start at")} <AmountText value={10000} />
-          </Button>
-        </Sheet>
-        <div className="fs-actions">
-          <Action to="/app/payday/trial" secondary>
-            {t("Try with")} <AmountText value={0} />
-          </Action>
-          <Action to="/app/payday/proposal">Review this plan</Action>
-        </div>
-      </Screen>
-    );
-  const questions = [
-    {
-      title: "What is this money for?",
-      options: ["A safety net", "A goal in 1 to 3 years", "Long term, 5 years or more"],
-      value: goal,
-      change: setGoal,
-    },
-    {
-      title: "When might you need it?",
-      options: ["Within a year", "In 1 to 5 years", "Not for 5 years or more"],
-      value: horizon,
-      change: setHorizon,
-    },
-    {
-      title: "Halal investments only?",
-      options: ["Yes", "No", "Not sure yet"],
-      value: halal,
-      change: setHalal,
-    },
-  ];
-  const current = questions[step]!;
-  return (
-    <Screen title={current.title} back="/app/arjun/trust">
-      <p className="fs-muted">
-        {t("Question {current} of {total}", { current: step + 1, total: 3 })}
-      </p>
-      <progress value={step + 1} max={3} aria-label={t("Starter questions")} />
-      <SegmentedControl
-        label={current.title}
-        options={current.options}
-        value={current.value}
-        onChange={current.change}
-      />
-      {step === 2 && (
-        <p className="fs-muted">{t("If you are unsure, we will use a Sharia-screened fund.")}</p>
-      )}
-      <div className="fs-actions">
-        {step > 0 && (
-          <Button variant="secondary" onClick={() => setStep(step - 1)}>
-            Back
-          </Button>
-        )}
-        <Button
-          disabled={!current.value}
-          onClick={() => {
-            if (step < 2) {
-              setStep(step + 1);
-              return;
-            }
-            const choice = (
-              halal === "Not sure yet" ? "not sure" : halal.toLowerCase()
-            ) as HalalChoice;
-            const store = useAppStore.getState();
-            store.updateWallet({ halal: choice });
-            store.updatePart("grow", horizon === "Within a year" ? 0 : 20000);
-            void navigate({ to: "/app/arjun/starter" });
-          }}
-        >
-          {step === 2 ? "See my starter plan" : "Next"}
-        </Button>
-      </div>
     </Screen>
   );
 }

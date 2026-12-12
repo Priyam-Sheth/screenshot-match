@@ -20,7 +20,6 @@ import { DeviceFrame } from "@/components/layouts/app-device";
 import { TabBar } from "@/components/layouts/app-tabs";
 import { Banner } from "@/components/ui/app-kit";
 import { useAppStore } from "@/state/store";
-import { DemoProvider } from "@/context/demo-context";
 export const Route = createFileRoute("/app")({ component: AppLayout });
 const roots = ["/app/home", "/app/invest", "/app/payday", "/app/payments", "/app/profile"];
 const spring = { type: "spring", stiffness: 380, damping: 38, duration: 0.35 } as const;
@@ -45,9 +44,7 @@ function AppLayout() {
   const { queryClient } = Route.useRouteContext();
   return (
     <QueryClientProvider client={queryClient}>
-      <DemoProvider>
-        <AppChrome />
-      </DemoProvider>
+      <AppChrome />
     </QueryClientProvider>
   );
 }

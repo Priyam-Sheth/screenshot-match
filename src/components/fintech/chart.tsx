@@ -2,7 +2,9 @@ import { useEffect, useId, useMemo, useRef, useState, type PointerEvent } from "
 import { useReducedMotion } from "framer-motion";
 import * as motion from "framer-motion/m";
 import { AmountText, Chip } from "@/components/ui/app-kit";
-import { appMoney, percentage, type Currency } from "@/lib/app-money";
+import { appMoney, type Currency } from "@/lib/app-money";
+import { percentOf, spokenPercent } from "@/lib/format/percent";
+import { Performance } from "./percent-display";
 import { localeFor, useCopy, useLanguage } from "@/i18n/language";
 import { chartRanges, pointIndex, priceSeries, type ChartRange } from "@/lib/chart-series";
 import { chartGeometry } from "@/lib/chart-geometry";
@@ -10,7 +12,6 @@ import { useAppStore } from "@/state/store";
 import { haptic } from "@/lib/haptics";
 import { useLivePrice } from "@/lib/use-live-price";
 
-const changePeriods = ["Today", "Since buy", "1Y"] as const;
 const width = 320;
 const height = 115;
 
@@ -26,6 +27,7 @@ export function AccountChart({
   tone,
   headlineLayout,
   onLiveValue,
+  marketQuote,
 }: {
   value: number;
   movement: number;
@@ -38,6 +40,7 @@ export function AccountChart({
   tone?: "gold";
   headlineLayout?: string;
   onLiveValue?: (source: number, current: number) => void;
+  marketQuote?: boolean;
 }) {
   const t = useCopy();
   const language = useLanguage();
@@ -47,7 +50,6 @@ export function AccountChart({
   const systemReduced = useReducedMotion();
   const still = reduced || systemReduced;
   const [range, setRange] = useState<ChartRange>("1D");
-  const [period, setPeriod] = useState(0);
   const [cursor, setCursor] = useState<number | null>(null);
   const previousBoundary = useRef<number | null>(null);
   const chartBlock = useRef<HTMLElement>(null);
@@ -74,14 +76,9 @@ export function AccountChart({
   const point = cursor === null ? null : points[Math.min(maxIndex, cursor)]!;
   const previousClose = Math.max(0, value - movement);
   const periodStart = intraday ? previousClose : points[0]!.value;
-  const comparisonStart =
-    period === 0 || !intraday
-      ? periodStart
-      : Math.max(0, last.value - movement * [1, 4.18, 9.91][period]!);
   const current = point?.value ?? last.value;
-  const displayedStart = point ? periodStart : comparisonStart;
-  const net = current - displayedStart;
-  const percent = displayedStart ? (net / displayedStart) * 100 : 0;
+  const net = current - periodStart;
+  const period = intraday ? "Today" : range === "Max" ? "All time" : range;
   const direction = last.value - periodStart;
   const movementColour = direction > 0 ? "#00843D" : direction < 0 ? "#C5221F" : "#000";
   const colour = tone === "gold" ? "#8a7047" : movementColour;
@@ -102,7 +99,10 @@ export function AccountChart({
         range: t(range),
         value: appMoney(last.value, currency, false, language).accessible,
         change: t(directionWord),
-        percent: percentage(periodStart ? (direction / periodStart) * 100 : 0),
+        percent:
+          marketQuote || periodStart >= 5_000
+            ? spokenPercent(percentOf(direction, periodStart), t(period), language)
+            : appMoney(direction, currency, true, language).accessible,
       });
   const changeCursor = (index: number, tactile = false) => {
     const bucket = Math.floor(points[index]!.time / (intraday ? 3_600_000 : 86_400_000));
@@ -130,32 +130,24 @@ export function AccountChart({
           className="fs-price-title"
           {...(headlineLayout && !still ? { layoutId: headlineLayout } : {})}
         >
-          <button
-            type="button"
-            aria-label={t("Change period. {period}", { period: t(changePeriods[period]!) })}
-            onClick={() => setPeriod((period + 1) % changePeriods.length)}
-          >
-            <AmountText
-              value={current}
-              currency={currency}
-              roll={Boolean(roll || point || prices?.length)}
-            />
-          </button>
+          <AmountText
+            value={current}
+            currency={currency}
+            roll={Boolean(roll || point || prices?.length)}
+          />
         </motion.p>
         {action}
       </div>
       {point && <p className="fs-muted fs-chart-date">{formattedDate}</p>}
-      <p className={masked || !net ? "fs-muted" : net < 0 ? "fs-market-loss" : "fs-market-gain"}>
-        {masked ? (
-          t("Amounts hidden")
-        ) : (
-          <>
-            <AmountText value={net} currency={currency} signed roll />{" "}
-            <bdi dir="ltr">({percentage(percent)})</bdi>{" "}
-            <span>{t(net < 0 ? "loss" : net > 0 ? "gain" : "unchanged")}</span>
-            {!point && <span> · {t(intraday ? changePeriods[period]! : range)}</span>}
-          </>
-        )}
+      <p>
+        <Performance
+          amount={net}
+          base={periodStart}
+          currency={currency}
+          period={period}
+          roll
+          {...(marketQuote ? { marketQuote } : {})}
+        />
       </p>
       <div
         className="fs-chart-hit"

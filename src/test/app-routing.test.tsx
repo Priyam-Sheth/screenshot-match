@@ -17,26 +17,34 @@ describe("App routing", () => {
 
   it.each([
     ["/app", "/app/"],
-    ["/app/arjun/trust", "/app/arjun/trust"],
-    ["/app/arjun/questions", "/app/arjun/questions"],
-    ["/app/arjun/starter", "/app/arjun/starter"],
-    ["/app/farah/connect", "/app/farah/connect"],
-    ["/app/farah/payday", "/app/farah/payday"],
-    ["/app/farah/protect", "/app/farah/protect"],
-    ["/app/arjun/proposal", "/app/$story/proposal"],
-    ["/app/farah/proposal", "/app/$story/proposal"],
-    ["/app/arjun/review", "/app/$story/review"],
-    ["/app/farah/review", "/app/$story/review"],
-    ["/app/arjun/shadow", "/app/$story/shadow"],
-    ["/app/farah/shadow", "/app/$story/shadow"],
-    ["/app/arjun/approve", "/app/$story/approve"],
-    ["/app/farah/approve", "/app/$story/approve"],
     ["/app/home", "/app/home"],
+    ["/app/onboarding", "/app/onboarding"],
+    ["/app/profile/money-profile", "/app/profile/money-profile/"],
+    ["/app/profile/money-profile/found", "/app/profile/money-profile/$profileStep"],
+    ["/app/payday/review", "/app/payday/review"],
     ["/app/activity", "/app/activity"],
     ["/app/settings", "/app/settings/"],
     ["/app/settings/limits", "/app/settings/limits"],
   ])("opens the correct leaf for %s", (path, routeId) => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
     expect(router.matchRoutes(path).at(-1)?.routeId).toBe(routeId);
+  });
+
+  const retired = [
+    ["arjun", "trust"],
+    ["arjun", "questions"],
+    ["arjun", "starter"],
+    ["farah", "connect"],
+    ["farah", "payday"],
+    ["farah", "protect"],
+    ["invest", "risk"],
+    ...["arjun", "farah"].flatMap((persona) =>
+      ["proposal", "review", "shadow", "approve"].map((leaf) => [persona, leaf]),
+    ),
+  ];
+  it.each(retired)("leaves the retired %s / %s route unmatched", (section, leaf) => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    const path = ["", "app", section, leaf].join("/");
+    expect(Object.values(router.routesById).some((route) => route.fullPath === path)).toBe(false);
   });
 });

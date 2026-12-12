@@ -5,6 +5,7 @@ import { AmountText, Button, Group, Sheet, Stepper } from "@/components/ui/app-k
 import { potIds, potWhy, type SetAsideId } from "@/data/app-demo";
 import { potNames } from "@/data/scenarios";
 import { useCopy } from "@/i18n/language";
+import { percentOf, rateText } from "@/lib/format/percent";
 import { useAppStore, useWallet } from "@/state/store";
 import { DetailLine, Empty, Screen, TransactionRow } from "./shared";
 
@@ -12,6 +13,7 @@ export function PotDetail({ pot }: { pot: SetAsideId }) {
   const t = useCopy();
   const wallet = useWallet();
   const reduced = useAppStore((state) => state.reduceMotion);
+  const hidden = useAppStore((state) => state.hiddenAmounts);
   const systemReduced = useReducedMotion();
   const [destination, setDestination] = useState<SetAsideId | "cash">("cash");
   const [amount, setAmount] = useState(0);
@@ -31,6 +33,11 @@ export function PotDetail({ pot }: { pot: SetAsideId }) {
         <DetailLine label="Target">
           <AmountText value={wallet.targets[pot]} />
         </DetailLine>
+        {!hidden && wallet.targets[pot] > 0 && (
+          <DetailLine label="Progress">
+            <bdi dir="ltr">{rateText(percentOf(wallet.pots[pot], wallet.targets[pot]))}</bdi>
+          </DetailLine>
+        )}
         <DetailLine label="For">{potWhy[pot]}</DetailLine>
       </dl>
       <div className="fs-actions">

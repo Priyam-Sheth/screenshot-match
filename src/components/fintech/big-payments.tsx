@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/app-kit";
 import { FaceDialog } from "@/components/layouts/app-device";
 import { useCopy, useLanguage } from "@/i18n/language";
+import { percentOf, rateText } from "@/lib/format/percent";
 import {
   nextBigPaymentDate,
   paydaysBefore,
@@ -133,6 +134,10 @@ export function BigPaymentDetail({ id }: { id: string }) {
         <AmountText value={payment.balance} roll />
       </p>
       <PaymentStatus payment={payment} day={day} />
+      <p className="fs-muted">
+        <bdi dir="ltr">{rateText(percentOf(payment.balance, payment.amount))}</bdi>{" "}
+        {t("of your payment target")}
+      </p>
       <ol className="fs-payment-timeline" aria-label={t("Payment timeline")}>
         {nodes.map((node) => (
           <li key={node.day}>

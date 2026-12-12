@@ -3,6 +3,7 @@ import { CardFront } from "@/components/foundation/card-front";
 import travertine from "@/assets/landing/travertine.webp";
 import { goldPrice } from "@/lib/gold";
 import { scenarios } from "@/data/scenarios";
+import { percentOf, rateText } from "@/lib/format/percent";
 import type { LandingLocale } from "./copy";
 import { featureDetails } from "./features-copy";
 import { LandingMoney } from "./money";
@@ -260,7 +261,8 @@ export function PlanMedia({ locale }: { locale: LandingLocale }) {
             <div className="landing-photo-ticket landing-fee-ticket" aria-hidden="true">
               <span>{text.fee}</span>
               <strong>
-                <LandingMoney locale={locale} value={827} />
+                <LandingMoney locale={locale} value={827} />{" "}
+                <bdi dir="ltr">({rateText(percentOf(827, scenarios.arjun.pots.home))})</bdi>
               </strong>
             </div>
           </>
@@ -334,21 +336,6 @@ export function GrowMedia({ locale }: { locale: LandingLocale }) {
     >
       <PhotographedDisplay slot="grow-hands">
         <ScreenSequence first={[locale, "invest"]} second={[locale, "gold"]} />
-      </PhotographedDisplay>
-    </Photograph>
-  );
-}
-
-export function TrustMedia({ locale }: { locale: LandingLocale }) {
-  return (
-    <Photograph slot="trust-person" alt={featureDetails[locale].photo.trust}>
-      <PhotographedDisplay slot="trust-person">
-        <ScreenSequence
-          first={[locale, "home"]}
-          second={[locale === "en" ? "ar" : "en", "home"]}
-          interval={5000}
-          settleOnSecond={false}
-        />
       </PhotographedDisplay>
     </Photograph>
   );

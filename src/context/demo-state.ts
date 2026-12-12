@@ -7,7 +7,6 @@ import {
   type PotId,
   type Story,
 } from "@/data/scenarios";
-import { restoreArjunAnswers, type ArjunAnswers } from "@/data/arjun-questions";
 export function defaultProtectedItems(): ProtectedItem[] {
   return scenarios.farah.protected.map((item, index) => ({
     id: `seed-${index}`,
@@ -44,7 +43,6 @@ export interface DemoSettings {
   drafts: Partial<Record<Story, PlanAmounts>>;
   protectedItems: ProtectedItem[];
   connection: Connection;
-  arjunAnswers: ArjunAnswers;
   limits: Limits;
   copilotPaused: boolean;
 }
@@ -61,7 +59,6 @@ export function freshDemoSettings(): DemoSettings {
     drafts: {},
     protectedItems: defaultProtectedItems(),
     connection: null,
-    arjunAnswers: {},
     limits: { ...defaultLimits },
     copilotPaused: false,
   };
@@ -145,7 +142,6 @@ export function restoreDemoSettings(raw: string | null): DemoSettings {
         value["connection"] === "altareq" || value["connection"] === "manual"
           ? value["connection"]
           : null,
-      arjunAnswers: restoreArjunAnswers(value["arjunAnswers"]),
       limits: restoreLimits(value["limits"]),
       copilotPaused: value["copilotPaused"] === true,
     };

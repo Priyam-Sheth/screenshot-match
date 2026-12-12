@@ -19,13 +19,16 @@ import {
   SwipeToConfirm,
 } from "@/components/ui/app-kit";
 import { aedPrice, assetByTicker, assets, type Asset, type Transaction } from "@/data/app-demo";
-import { percentage } from "@/lib/app-money";
+import { percentOf, rateText } from "@/lib/format/percent";
+import { priceSeries } from "@/lib/chart-series";
+import { exampleFeeRates } from "@/data/scenarios";
 import { useCopy, useLanguage } from "@/i18n/language";
 import { uaeTime } from "@/lib/uae-dates";
-import { goldTicker, gramLabel } from "@/lib/gold";
+import { goldShareOf, goldTicker, gramLabel } from "@/lib/gold";
 import { firstFundStep } from "@/lib/money-profile/rules";
 import { holdingsValue, orderQuote, orderValue, useAppStore, useWallet } from "@/state/store";
 import { AccountChart } from "./chart";
+import { FeeAmount, Performance } from "./percent-display";
 import { Sparkline } from "./sparkline";
 import { BrandLogo } from "./brand-logo";
 import { InvestmentSortMenu, type InvestmentSort } from "./investment-sort";
@@ -58,6 +61,7 @@ function AssetRow({
   onOpen?: () => void;
   spark?: boolean;
 }) {
+  const movement = Math.round((asset.price * asset.change) / 100);
   return (
     <ListRow
       title={asset.name}
@@ -65,16 +69,16 @@ function AssetRow({
       leading={<BrandLogo brand={asset.ticker} stock />}
       trailing={
         <div className={spark ? "fs-market-row" : undefined}>
-          {spark && (
-            <Sparkline
-              seed={asset.ticker}
-              value={asset.price}
-              movement={Math.round((asset.price * asset.change) / 100)}
-            />
-          )}
+          {spark && <Sparkline seed={asset.ticker} value={asset.price} movement={movement} />}
           <div className="fs-market-amounts">
             <AmountText value={asset.price} currency={asset.currency} />
-            <MarketChange value={asset.change} />
+            <Performance
+              amount={movement}
+              base={asset.price - movement}
+              currency={asset.currency}
+              period="Today"
+              marketQuote
+            />
           </div>
         </div>
       }
@@ -82,14 +86,6 @@ function AssetRow({
       onClick={onOpen}
       arrow={false}
     />
-  );
-}
-function MarketChange({ value }: { value: number }) {
-  const hidden = useAppStore((state) => state.hiddenAmounts);
-  return (
-    <span className={value < 0 ? "fs-market-loss" : "fs-market-gain"}>
-      {hidden ? "••••" : percentage(value)}
-    </span>
   );
 }
 function Allocation() {
@@ -112,7 +108,7 @@ function Allocation() {
   const total = amounts.reduce((sum, { value }) => sum + value, 0);
   if (!total) return null;
   const description = amounts.map(
-    ({ kind, value }) => `${t(kind)} ${Math.round((value * 100) / total)}%`,
+    ({ kind, value }) => `${t(kind)} ${rateText(percentOf(value, total))}`,
   );
   return (
     <div className="fs-block">
@@ -135,6 +131,8 @@ function Allocation() {
 export function Invest() {
   const t = useCopy();
   const wallet = useWallet();
+  const fundContribution =
+    wallet.draft.grow - goldShareOf(wallet.draft.grow, wallet.goldAllocation);
   const hidden = useAppStore((state) => state.hiddenAmounts);
   const reduce = useAppStore((state) => state.reduceMotion);
   const systemReduced = useReducedMotion();
@@ -176,6 +174,7 @@ export function Invest() {
         volatility={0.1}
         roll
       />
+      <p className="fs-muted">{t("Past performance isn't a guide to the future.")}</p>
       <SegmentedControl
         label="Investment views"
         options={holdingsTabs}
@@ -190,12 +189,21 @@ export function Invest() {
             {wallet.managedBalance > 0 && (
               <ListRow
                 title="Managed portfolio"
-                subtitle={wallet.managed ? `${wallet.managed.risk} · Grow` : "Grow"}
+                subtitle={
+                  <>
+                    {t(wallet.managed?.risk ?? "Grow")} ·{" "}
+                    <FeeAmount
+                      amount={Math.round(fundContribution * exampleFeeRates.annualFund)}
+                      base={fundContribution}
+                      annualRate={exampleFeeRates.annualFund * 100}
+                    />
+                  </>
+                }
                 trailing={<AmountText value={wallet.managedBalance} roll />}
-                to="/app/invest/risk"
+                to="/app/profile/money-profile"
               />
             )}
-            {positions.map(({ asset, units, value, change }) => (
+            {positions.map(({ asset, units, value, cost }) => (
               <ListRow
                 key={asset.ticker}
                 title={
@@ -227,7 +235,7 @@ export function Invest() {
                       >
                         <AmountText value={value} roll />
                       </motion.span>
-                      <MarketChange value={change} />
+                      <Performance amount={value - cost} base={cost} period="All time" />
                     </div>
                   </div>
                 }
@@ -282,7 +290,7 @@ export function Invest() {
         <ListRow
           title="Get a portfolio matched to you"
           subtitle="Not sure what to pick?"
-          to="/app/invest/risk"
+          to="/app/profile/money-profile"
         />
       </Group>
     </Screen>
@@ -399,6 +407,19 @@ export function AssetDetail({ ticker }: { ticker: string }) {
   const starred = wallet.watchlist.includes(asset.ticker);
   const example = orderQuote(asset, "buy", 100000, "AED");
   const exampleCost = example.execution + example.conversion + Math.round(example.yearly / 12);
+  const day = useAppStore.getState().demoNow;
+  const fundContribution =
+    wallet.savings.find((item) => item.ticker === asset.ticker)?.amount ?? 100_000;
+  const annualStart =
+    asset.kind === "ETFs"
+      ? (priceSeries({
+          seed: asset.ticker,
+          date: day,
+          range: "1Y",
+          finalValue: asset.price,
+          dayMovement: 0,
+        })[0]?.value ?? asset.price)
+      : asset.price;
   return (
     <Screen
       title={asset.name}
@@ -430,6 +451,7 @@ export function AssetDetail({ ticker }: { ticker: string }) {
         currency={asset.currency}
         movement={Math.round((asset.price * asset.change) / 100)}
         label="Asset price"
+        marketQuote
         seed={asset.ticker}
         volatility={assetVolatility(asset)}
         headlineLayout={`asset-${ticker}-price`}
@@ -440,7 +462,13 @@ export function AssetDetail({ ticker }: { ticker: string }) {
           <ListRow
             title={<AmountText value={orderValue(holding)} />}
             subtitle={t("{shares} shares", { shares: holding.units.toFixed(4) })}
-            trailing={<MarketChange value={(orderValue(holding) / holding.cost - 1) * 100} />}
+            trailing={
+              <Performance
+                amount={orderValue(holding) - holding.cost}
+                base={holding.cost}
+                period="All time"
+              />
+            }
           />
         </Group>
       )}
@@ -460,7 +488,25 @@ export function AssetDetail({ ticker }: { ticker: string }) {
       <dl className="fs-block">
         {asset.kind === "ETFs" ? (
           <>
-            <DetailLine label="Annual fund cost">{asset.annualCost.toFixed(2)}%</DetailLine>
+            <DetailLine label="Annual fund cost">
+              <FeeAmount
+                amount={Math.round((fundContribution * asset.annualCost) / 100)}
+                base={fundContribution}
+                annualRate={asset.annualCost}
+              />
+            </DetailLine>
+            <DetailLine label="On this contribution">
+              <AmountText value={fundContribution} />
+            </DetailLine>
+            <DetailLine label="Illustrative past return">
+              <Performance
+                amount={asset.price - annualStart}
+                base={annualStart}
+                currency={asset.currency}
+                period="1Y"
+                marketQuote
+              />
+            </DetailLine>
             <DetailLine label="Holdings">{asset.halal ? "448" : "1,412"}</DetailLine>
             <DetailLine label="Halal status">
               {asset.halal ? "Sharia-screened" : "Screening unconfirmed"}
@@ -474,19 +520,24 @@ export function AssetDetail({ ticker }: { ticker: string }) {
               {asset.ticker === "AAPL" ? "USD 4.06T" : "USD 28.63B"}
             </DetailLine>
             <DetailLine label="P/E">{asset.ticker === "AAPL" ? "36.48" : "18.37"}</DetailLine>
-            <DetailLine label="Dividend yield">0.81%</DetailLine>
+            <DetailLine label="Dividend yield">
+              {rateText(0.81)} {t("per year")}
+            </DetailLine>
           </>
         ) : (
           <DetailLine label="Unit">{asset.ticker === "XAU" ? "Gram" : "Share"}</DetailLine>
         )}
       </dl>
+      {asset.kind === "ETFs" && (
+        <p className="fs-muted">{t("Past performance isn't a guide to the future.")}</p>
+      )}
       <div className="fs-detail-line fs-cost">
         <span>
           {t("Costs in AED")}
           <br />
           <small>
             {t("Investing")} <AmountText value={100000} /> {t("costs about")}{" "}
-            <AmountText value={exampleCost} />.
+            <FeeAmount amount={exampleCost} base={100_000} />.
           </small>
         </span>
         <Info title="Costs in AED">
@@ -646,13 +697,13 @@ export function Order({ ticker, side }: { ticker: string; side: "buy" | "sell" }
             <AmountText currency={asset.currency} value={asset.price} />
           </DetailLine>
           <DetailLine label="Order fee">
-            <AmountText value={quote.execution} />
+            <FeeAmount amount={quote.execution} base={quote.value} />
           </DetailLine>
           <DetailLine label="Currency conversion">
-            <AmountText value={quote.conversion} />
+            <FeeAmount amount={quote.conversion} base={quote.value} />
           </DetailLine>
           <DetailLine label="Fund running cost per year">
-            <AmountText value={quote.yearly} />
+            <FeeAmount amount={quote.yearly} base={quote.value} annualRate={asset.annualCost} />
           </DetailLine>
           <DetailLine label="Total">
             <strong>

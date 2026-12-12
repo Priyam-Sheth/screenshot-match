@@ -407,9 +407,7 @@ function AaniFlow({
             <AmountText value={amount} />
           </p>
           <dl className="fs-block">
-            <DetailLine label="Fee">
-              <AmountText value={0} />
-            </DetailLine>
+            <DetailLine label="Fee">{t("No fee")}</DetailLine>
           </dl>
           <p className="fs-muted">{t("Limits set by your bank apply")}</p>
           {incoming && incoming.status !== "pending" ? (

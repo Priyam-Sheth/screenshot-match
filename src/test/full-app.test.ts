@@ -1,8 +1,9 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { assetByTicker, currencyRates } from "@/data/app-demo";
 import { scenarios } from "@/data/scenarios";
-import { appMoney, percentage } from "@/lib/app-money";
-import { initialRisk, managedMix, riskIndex, riskNames } from "@/lib/managed";
+import { appMoney } from "@/lib/app-money";
+import { signedPercent } from "@/lib/format/percent";
+import { defaultProfile } from "@/lib/money-profile/rules";
 import {
   appSessionKey,
   holdingsValue,
@@ -73,18 +74,9 @@ describe("Full app journeys", () => {
   });
 
   it("uses the answers to recommend Balanced and retains the Sharia-screened mix for Grow", () => {
-    const answers = { ...initialRisk, halal: true };
-    const risk = riskNames[riskIndex(answers)]!;
-    expect(risk).toBe("Balanced");
-    app().updateWallet({ managed: { risk, halal: true }, halal: "yes" });
-    expect(wallet().managed).toEqual({ risk: "Balanced", halal: true });
-    expect(managedMix(risk, true).map((part) => part.name)).toEqual([
-      "Sharia-screened equities",
-      "Sukuk",
-      "Gold",
-    ]);
-    expect(managedMix("Adventurous", false).find((part) => part.name === "Crypto")?.value).toBe(5);
-    expect(riskNames[riskIndex({ ...answers, horizon: 0 })]).toBe("Cautious");
+    app().saveMoneyProfile({ ...defaultProfile("arjun"), halal: "yes" });
+    expect(wallet().profilePortfolio).toEqual({ risk: "Balanced", halal: true });
+    expect(wallet().halalInvesting).toBe(true);
   });
 
   it("finds the ETF, executes an AED 500 buy, debits the quote, and adds an activity row", () => {
@@ -229,8 +221,8 @@ describe("Accounting and amount presentation", () => {
     (value, signed, expected) => {
       expect(appMoney(value, "AED", signed).visible).toBe(expected);
       expect(appMoney(value, "AED", signed).accessible).toContain("UAE dirhams");
-      expect(percentage(1.84)).toBe("+1.84%");
-      expect(percentage(-2.1)).toBe("−2.10%");
+      expect(signedPercent(1.84)).toBe("+1.8%");
+      expect(signedPercent(-2.1)).toBe("−2.1%");
     },
   );
 });

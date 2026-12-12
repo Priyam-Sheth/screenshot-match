@@ -8,7 +8,7 @@ const personas = {
 
 const actions: Record<string, readonly string[]> = {
   home: ["Check your balance", "Open your payday plan", "Review a pot"],
-  invest: ["Check the portfolio", "See a stock or fund", "Try the five questions"],
+  invest: ["Check the portfolio", "See a stock or fund", "Explore your money profile"],
   payday: ["Review the plan", "Check the next payment", "See last month"],
   payments: ["Check your card", "Send money", "See recent activity"],
   profile: ["Check your account details", "Change language", "Find help"],

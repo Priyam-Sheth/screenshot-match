@@ -53,7 +53,7 @@ export const landingCopy = {
       "Prototype by EMLV Group 6 with demo data. Not an offer of financial services. Not affiliated with Trade Republic Bank GmbH. Numbers in the app are illustrative.",
     title: "Trade Republic UAE · One payday. One approval.",
     description:
-      "Your salary lands. See a plan for rent, family, savings and investing. Check every fee in dirhams. Approve once. Try the UAE prototype.",
+      "Start with UAE PASS and build your Money Profile. Review your plan for rent, family, savings and investing, then approve it once.",
   },
   ar: {
     home: "الصفحة الرئيسية لتريد ريبابليك",
@@ -70,6 +70,6 @@ export const landingCopy = {
       "نموذج تجريبي من المجموعة 6 في EMLV ببيانات توضيحية. ليس عرضًا لخدمات مالية. لا يتبع Trade Republic Bank GmbH. الأرقام في التطبيق للتوضيح.",
     title: "تريد ريبابليك الإمارات · يوم راتب واحد. موافقة واحدة.",
     description:
-      "يصل راتبك. شاهد خطتك للإيجار والعائلة والادخار والاستثمار. راجع كل رسم بالدرهم. وافق مرة واحدة. جرّب النموذج الإماراتي.",
+      "ابدأ بالهوية الرقمية وأنشئ ملفك المالي. راجع خطتك للإيجار والعائلة والادخار والاستثمار ثم وافق عليها مرة واحدة.",
   },
 } as const;

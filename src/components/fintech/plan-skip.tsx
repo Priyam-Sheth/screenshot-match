@@ -15,6 +15,8 @@ import { useCopy } from "@/i18n/language";
 import { januaryDraft, skippableParts, skippedGrowOutcome } from "@/state/plan-skip";
 import { planRemainder, useAppStore, useWallet } from "@/state/store";
 import { Screen } from "./shared";
+import { PlanPartAmount } from "./percent-display";
+import { salaryShares } from "@/lib/format/percent";
 
 export function PlanPartOptions({
   part,
@@ -121,19 +123,26 @@ export function JanuaryPreview() {
   const wallet = useWallet();
   const draft = januaryDraft(wallet);
   const spend = planRemainder(story, { ...wallet, receivedSalary: scenarios[story].salary, draft });
+  const shares = salaryShares(
+    [...planPartIds.map((part) => draft[part]), spend],
+    scenarios[story].salary,
+  );
   const restored = skippableParts.filter((part) => wallet.skippedParts?.[part]);
   return (
     <Screen title="January plan preview" back="/app/payday">
       <p className="fs-muted">{t("Preview only. You still approve before anything moves.")}</p>
       <Group>
-        {planPartIds.map((part) => (
+        {planPartIds.map((part, index) => (
           <ListRow
             key={part}
             title={planPartNames[part]}
-            trailing={<AmountText value={draft[part]} />}
+            trailing={<PlanPartAmount amount={draft[part]} share={shares[index] ?? 0} />}
           />
         ))}
-        <ListRow title="Spend" trailing={<AmountText value={spend} />} />
+        <ListRow
+          title="Spend"
+          trailing={<PlanPartAmount amount={spend} share={shares.at(-1) ?? 0} />}
+        />
       </Group>
       <Group title="What changed">
         {restored.length ? (

@@ -20,6 +20,7 @@ import { gregorianDate } from "@/lib/uae-dates";
 import { useAppStore, useWallet } from "@/state/store";
 import { Action, Screen } from "./shared";
 import { MoneyProfileCopy } from "./money-profile-copy";
+import { signedPercent, spokenPercent } from "@/lib/format/percent";
 import "./money-profile.css";
 
 const root = "/app/profile/money-profile";
@@ -509,6 +510,7 @@ function OutcomePicker({
   adjusted,
 }: QuestionProps & { grow: number; adjusted: boolean }) {
   const t = useCopy();
+  const language = useLanguage();
   const id = useId();
   return (
     <>
@@ -536,10 +538,24 @@ function OutcomePicker({
                 {t("Paid in")} <AmountText value={paid} />
               </span>
               <span>
-                {t("Bad year value")} <AmountText value={bad} />
+                {t("Bad year value")}{" "}
+                <span className="sr-only">
+                  {spokenPercent(outcomeRates[mix].bad * 100, t("1 year"), language)}
+                </span>
+                <bdi className="fs-market-loss" dir="ltr" aria-hidden="true">
+                  {signedPercent(outcomeRates[mix].bad * 100)}
+                </bdi>{" "}
+                <AmountText value={bad} />
               </span>
               <span>
-                {t("Typical value")} <AmountText value={typical} />
+                {t("Typical value")}{" "}
+                <span className="sr-only">
+                  {spokenPercent(outcomeRates[mix].typical * 100, t("1 year"), language)}
+                </span>
+                <bdi className="fs-market-gain" dir="ltr" aria-hidden="true">
+                  {signedPercent(outcomeRates[mix].typical * 100)}
+                </bdi>{" "}
+                <small aria-hidden="true">{t("per year")}</small> <AmountText value={typical} />
               </span>
             </label>
           ))}
@@ -735,8 +751,8 @@ export function CalculationSheet() {
           <div key={mix} className="fs-detail-line">
             <dt>{t(mix)}</dt>
             <dd>
-              <bdi dir="ltr">{Math.round(outcomeRates[mix].bad * 100)}%</bdi> {t("Bad year")} ·{" "}
-              <bdi dir="ltr">+{Math.round(outcomeRates[mix].typical * 100)}%</bdi>{" "}
+              <bdi dir="ltr">{signedPercent(outcomeRates[mix].bad * 100)}</bdi> {t("Bad year")} ·{" "}
+              <bdi dir="ltr">{signedPercent(outcomeRates[mix].typical * 100)}</bdi>{" "}
               {t("Typical year")}
             </dd>
           </div>

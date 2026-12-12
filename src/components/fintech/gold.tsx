@@ -26,6 +26,8 @@ import {
 } from "@/lib/gold";
 import { useAppStore, useWallet } from "@/state/store";
 import { AccountChart } from "./chart";
+import { FeeAmount, Performance } from "./percent-display";
+import { rateText } from "@/lib/format/percent";
 import { Sparkline } from "./sparkline";
 import { Action, DetailLine, IllustrativeNote, Keypad, NumberField, Screen } from "./shared";
 
@@ -80,6 +82,7 @@ export function GoldDetail() {
           value={goldPrice}
           movement={187}
           label="Dubai gold rate"
+          marketQuote
           seed="XAU"
           tone="gold"
           volatility={0.28}
@@ -108,6 +111,13 @@ export function GoldDetail() {
             <DetailLine label="Value">
               <AmountText value={Math.round(holding.units * live)} />
             </DetailLine>
+            <DetailLine label="Position change">
+              <Performance
+                amount={Math.round(holding.units * live) - holding.cost}
+                base={holding.cost}
+                period="All time"
+              />
+            </DetailLine>
           </dl>
           <Sparkline seed="uae-gold" value={live} movement={187} label="Gold price" tone="gold" />
         </section>
@@ -132,7 +142,7 @@ export function GoldDetail() {
               selected={allocation === option}
               onClick={() => setAllocation(option)}
             >
-              <bdi>{option}%</bdi>
+              <bdi dir="ltr">{rateText(option)}</bdi>
             </Chip>
           ))}
         </div>
@@ -217,10 +227,10 @@ export function GoldBuy() {
               <AmountText value={amount} />
             </DetailLine>
             <DetailLine label="Spread">
-              <AmountText value={spread} />
+              <FeeAmount amount={spread} base={amount} />
             </DetailLine>
             <DetailLine label="Storage">
-              <AmountText value={0} />
+              <FeeAmount amount={0} base={amount} />
             </DetailLine>
             <DetailLine label="Total charged">
               <AmountText value={total} />

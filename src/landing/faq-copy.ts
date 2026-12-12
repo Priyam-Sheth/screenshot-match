@@ -2,7 +2,7 @@ export const faqCopy = {
   en: [
     [
       "How does the app see my salary and bills?",
-      "With your consent, AlTareq lets the app read your linked account. AlTareq is the UAE’s Open Finance network.",
+      "Start with UAE PASS and build your Money Profile. With your consent, the profile reads salary and bills through AlTareq. You can also enter them yourself.",
     ],
     [
       "Does anything move without my approval?",
@@ -28,7 +28,7 @@ export const faqCopy = {
   ar: [
     [
       "كيف يرى التطبيق راتبي وفواتيري؟",
-      "بموافقتك، تتيح شبكة الطريق للتطبيق قراءة حسابك المرتبط. الطريق هي شبكة التمويل المفتوح في الإمارات.",
+      "ابدأ بالهوية الرقمية وأنشئ ملفك المالي. بموافقتك يطّلع الملف على راتبك وفواتيرك عبر الطارق. ويمكنك إدخالها بنفسك.",
     ],
     [
       "هل يتحرّك المال دون موافقتي؟",

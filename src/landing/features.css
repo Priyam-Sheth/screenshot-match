@@ -122,3 +122,5 @@
   .landing-feature-media .landing-photograph { border-radius: 0; }
   .landing-feature[data-feature="plan"] { padding-block-end: 3.25rem; }
 }
+
+.landing-salary-share { display: block; color: var(--landing-muted, #555a62); font-size: .75rem; font-weight: 500; }

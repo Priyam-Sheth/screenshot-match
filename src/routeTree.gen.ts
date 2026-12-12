@@ -18,18 +18,7 @@ import { Route as AppHomeRouteImport } from './routes/app.home'
 import { Route as AppNotificationsRouteImport } from './routes/app.notifications'
 import { Route as AppOnboardingRouteImport } from './routes/app.onboarding'
 import { Route as AppSettingsRouteImport } from './routes/app.settings'
-import { Route as AppStoryApproveRouteImport } from './routes/app.$story.approve'
-import { Route as AppStoryProposalRouteImport } from './routes/app.$story.proposal'
-import { Route as AppStoryReviewRouteImport } from './routes/app.$story.review'
-import { Route as AppStoryShadowRouteImport } from './routes/app.$story.shadow'
-import { Route as AppArjunQuestionsRouteImport } from './routes/app.arjun.questions'
-import { Route as AppArjunStarterRouteImport } from './routes/app.arjun.starter'
-import { Route as AppArjunTrustRouteImport } from './routes/app.arjun.trust'
-import { Route as AppFarahConnectRouteImport } from './routes/app.farah.connect'
-import { Route as AppFarahPaydayRouteImport } from './routes/app.farah.payday'
-import { Route as AppFarahProtectRouteImport } from './routes/app.farah.protect'
 import { Route as AppInvestIndexRouteImport } from './routes/app.invest.index'
-import { Route as AppInvestRiskRouteImport } from './routes/app.invest.risk'
 import { Route as AppInvestSearchRouteImport } from './routes/app.invest.search'
 import { Route as AppPaydayIndexRouteImport } from './routes/app.payday.index'
 import { Route as AppPaydayDoneRouteImport } from './routes/app.payday.done'
@@ -123,64 +112,9 @@ const AppSettingsRoute = AppSettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => AppRoute,
 } as any)
-const AppStoryApproveRoute = AppStoryApproveRouteImport.update({
-  id: '/$story/approve',
-  path: '/$story/approve',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppStoryProposalRoute = AppStoryProposalRouteImport.update({
-  id: '/$story/proposal',
-  path: '/$story/proposal',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppStoryReviewRoute = AppStoryReviewRouteImport.update({
-  id: '/$story/review',
-  path: '/$story/review',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppStoryShadowRoute = AppStoryShadowRouteImport.update({
-  id: '/$story/shadow',
-  path: '/$story/shadow',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppArjunQuestionsRoute = AppArjunQuestionsRouteImport.update({
-  id: '/arjun/questions',
-  path: '/arjun/questions',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppArjunStarterRoute = AppArjunStarterRouteImport.update({
-  id: '/arjun/starter',
-  path: '/arjun/starter',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppArjunTrustRoute = AppArjunTrustRouteImport.update({
-  id: '/arjun/trust',
-  path: '/arjun/trust',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppFarahConnectRoute = AppFarahConnectRouteImport.update({
-  id: '/farah/connect',
-  path: '/farah/connect',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppFarahPaydayRoute = AppFarahPaydayRouteImport.update({
-  id: '/farah/payday',
-  path: '/farah/payday',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppFarahProtectRoute = AppFarahProtectRouteImport.update({
-  id: '/farah/protect',
-  path: '/farah/protect',
-  getParentRoute: () => AppRoute,
-} as any)
 const AppInvestIndexRoute = AppInvestIndexRouteImport.update({
   id: '/invest/',
   path: '/invest/',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppInvestRiskRoute = AppInvestRiskRouteImport.update({
-  id: '/invest/risk',
-  path: '/invest/risk',
   getParentRoute: () => AppRoute,
 } as any)
 const AppInvestSearchRoute = AppInvestSearchRouteImport.update({
@@ -436,17 +370,6 @@ export interface FileRoutesByFullPath {
   '/app/onboarding': typeof AppOnboardingRoute
   '/app/settings': typeof AppSettingsRouteWithChildren
   '/app/': typeof AppIndexRoute
-  '/app/$story/approve': typeof AppStoryApproveRoute
-  '/app/$story/proposal': typeof AppStoryProposalRoute
-  '/app/$story/review': typeof AppStoryReviewRoute
-  '/app/$story/shadow': typeof AppStoryShadowRoute
-  '/app/arjun/questions': typeof AppArjunQuestionsRoute
-  '/app/arjun/starter': typeof AppArjunStarterRoute
-  '/app/arjun/trust': typeof AppArjunTrustRoute
-  '/app/farah/connect': typeof AppFarahConnectRoute
-  '/app/farah/payday': typeof AppFarahPaydayRoute
-  '/app/farah/protect': typeof AppFarahProtectRoute
-  '/app/invest/risk': typeof AppInvestRiskRoute
   '/app/invest/search': typeof AppInvestSearchRoute
   '/app/payday/done': typeof AppPaydayDoneRoute
   '/app/payday/january': typeof AppPaydayJanuaryRoute
@@ -504,17 +427,6 @@ export interface FileRoutesByTo {
   '/app/notifications': typeof AppNotificationsRoute
   '/app/onboarding': typeof AppOnboardingRoute
   '/app': typeof AppIndexRoute
-  '/app/$story/approve': typeof AppStoryApproveRoute
-  '/app/$story/proposal': typeof AppStoryProposalRoute
-  '/app/$story/review': typeof AppStoryReviewRoute
-  '/app/$story/shadow': typeof AppStoryShadowRoute
-  '/app/arjun/questions': typeof AppArjunQuestionsRoute
-  '/app/arjun/starter': typeof AppArjunStarterRoute
-  '/app/arjun/trust': typeof AppArjunTrustRoute
-  '/app/farah/connect': typeof AppFarahConnectRoute
-  '/app/farah/payday': typeof AppFarahPaydayRoute
-  '/app/farah/protect': typeof AppFarahProtectRoute
-  '/app/invest/risk': typeof AppInvestRiskRoute
   '/app/invest/search': typeof AppInvestSearchRoute
   '/app/payday/done': typeof AppPaydayDoneRoute
   '/app/payday/january': typeof AppPaydayJanuaryRoute
@@ -575,17 +487,6 @@ export interface FileRoutesById {
   '/app/onboarding': typeof AppOnboardingRoute
   '/app/settings': typeof AppSettingsRouteWithChildren
   '/app/': typeof AppIndexRoute
-  '/app/$story/approve': typeof AppStoryApproveRoute
-  '/app/$story/proposal': typeof AppStoryProposalRoute
-  '/app/$story/review': typeof AppStoryReviewRoute
-  '/app/$story/shadow': typeof AppStoryShadowRoute
-  '/app/arjun/questions': typeof AppArjunQuestionsRoute
-  '/app/arjun/starter': typeof AppArjunStarterRoute
-  '/app/arjun/trust': typeof AppArjunTrustRoute
-  '/app/farah/connect': typeof AppFarahConnectRoute
-  '/app/farah/payday': typeof AppFarahPaydayRoute
-  '/app/farah/protect': typeof AppFarahProtectRoute
-  '/app/invest/risk': typeof AppInvestRiskRoute
   '/app/invest/search': typeof AppInvestSearchRoute
   '/app/payday/done': typeof AppPaydayDoneRoute
   '/app/payday/january': typeof AppPaydayJanuaryRoute
@@ -647,17 +548,6 @@ export interface FileRouteTypes {
     | '/app/onboarding'
     | '/app/settings'
     | '/app/'
-    | '/app/$story/approve'
-    | '/app/$story/proposal'
-    | '/app/$story/review'
-    | '/app/$story/shadow'
-    | '/app/arjun/questions'
-    | '/app/arjun/starter'
-    | '/app/arjun/trust'
-    | '/app/farah/connect'
-    | '/app/farah/payday'
-    | '/app/farah/protect'
-    | '/app/invest/risk'
     | '/app/invest/search'
     | '/app/payday/done'
     | '/app/payday/january'
@@ -715,17 +605,6 @@ export interface FileRouteTypes {
     | '/app/notifications'
     | '/app/onboarding'
     | '/app'
-    | '/app/$story/approve'
-    | '/app/$story/proposal'
-    | '/app/$story/review'
-    | '/app/$story/shadow'
-    | '/app/arjun/questions'
-    | '/app/arjun/starter'
-    | '/app/arjun/trust'
-    | '/app/farah/connect'
-    | '/app/farah/payday'
-    | '/app/farah/protect'
-    | '/app/invest/risk'
     | '/app/invest/search'
     | '/app/payday/done'
     | '/app/payday/january'
@@ -785,17 +664,6 @@ export interface FileRouteTypes {
     | '/app/onboarding'
     | '/app/settings'
     | '/app/'
-    | '/app/$story/approve'
-    | '/app/$story/proposal'
-    | '/app/$story/review'
-    | '/app/$story/shadow'
-    | '/app/arjun/questions'
-    | '/app/arjun/starter'
-    | '/app/arjun/trust'
-    | '/app/farah/connect'
-    | '/app/farah/payday'
-    | '/app/farah/protect'
-    | '/app/invest/risk'
     | '/app/invest/search'
     | '/app/payday/done'
     | '/app/payday/january'
@@ -917,88 +785,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsRouteImport
       parentRoute: typeof AppRoute
     }
-    '/app/$story/approve': {
-      id: '/app/$story/approve'
-      path: '/$story/approve'
-      fullPath: '/app/$story/approve'
-      preLoaderRoute: typeof AppStoryApproveRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/$story/proposal': {
-      id: '/app/$story/proposal'
-      path: '/$story/proposal'
-      fullPath: '/app/$story/proposal'
-      preLoaderRoute: typeof AppStoryProposalRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/$story/review': {
-      id: '/app/$story/review'
-      path: '/$story/review'
-      fullPath: '/app/$story/review'
-      preLoaderRoute: typeof AppStoryReviewRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/$story/shadow': {
-      id: '/app/$story/shadow'
-      path: '/$story/shadow'
-      fullPath: '/app/$story/shadow'
-      preLoaderRoute: typeof AppStoryShadowRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/arjun/questions': {
-      id: '/app/arjun/questions'
-      path: '/arjun/questions'
-      fullPath: '/app/arjun/questions'
-      preLoaderRoute: typeof AppArjunQuestionsRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/arjun/starter': {
-      id: '/app/arjun/starter'
-      path: '/arjun/starter'
-      fullPath: '/app/arjun/starter'
-      preLoaderRoute: typeof AppArjunStarterRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/arjun/trust': {
-      id: '/app/arjun/trust'
-      path: '/arjun/trust'
-      fullPath: '/app/arjun/trust'
-      preLoaderRoute: typeof AppArjunTrustRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/farah/connect': {
-      id: '/app/farah/connect'
-      path: '/farah/connect'
-      fullPath: '/app/farah/connect'
-      preLoaderRoute: typeof AppFarahConnectRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/farah/payday': {
-      id: '/app/farah/payday'
-      path: '/farah/payday'
-      fullPath: '/app/farah/payday'
-      preLoaderRoute: typeof AppFarahPaydayRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/farah/protect': {
-      id: '/app/farah/protect'
-      path: '/farah/protect'
-      fullPath: '/app/farah/protect'
-      preLoaderRoute: typeof AppFarahProtectRouteImport
-      parentRoute: typeof AppRoute
-    }
     '/app/invest/': {
       id: '/app/invest/'
       path: '/invest'
       fullPath: '/app/invest/'
       preLoaderRoute: typeof AppInvestIndexRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/invest/risk': {
-      id: '/app/invest/risk'
-      path: '/invest/risk'
-      fullPath: '/app/invest/risk'
-      preLoaderRoute: typeof AppInvestRiskRouteImport
       parentRoute: typeof AppRoute
     }
     '/app/invest/search': {
@@ -1369,17 +1160,6 @@ interface AppRouteChildren {
   AppOnboardingRoute: typeof AppOnboardingRoute
   AppSettingsRoute: typeof AppSettingsRouteWithChildren
   AppIndexRoute: typeof AppIndexRoute
-  AppStoryApproveRoute: typeof AppStoryApproveRoute
-  AppStoryProposalRoute: typeof AppStoryProposalRoute
-  AppStoryReviewRoute: typeof AppStoryReviewRoute
-  AppStoryShadowRoute: typeof AppStoryShadowRoute
-  AppArjunQuestionsRoute: typeof AppArjunQuestionsRoute
-  AppArjunStarterRoute: typeof AppArjunStarterRoute
-  AppArjunTrustRoute: typeof AppArjunTrustRoute
-  AppFarahConnectRoute: typeof AppFarahConnectRoute
-  AppFarahPaydayRoute: typeof AppFarahPaydayRoute
-  AppFarahProtectRoute: typeof AppFarahProtectRoute
-  AppInvestRiskRoute: typeof AppInvestRiskRoute
   AppInvestSearchRoute: typeof AppInvestSearchRoute
   AppPaydayDoneRoute: typeof AppPaydayDoneRoute
   AppPaydayJanuaryRoute: typeof AppPaydayJanuaryRoute
@@ -1432,17 +1212,6 @@ const AppRouteChildren: AppRouteChildren = {
   AppOnboardingRoute: AppOnboardingRoute,
   AppSettingsRoute: AppSettingsRouteWithChildren,
   AppIndexRoute: AppIndexRoute,
-  AppStoryApproveRoute: AppStoryApproveRoute,
-  AppStoryProposalRoute: AppStoryProposalRoute,
-  AppStoryReviewRoute: AppStoryReviewRoute,
-  AppStoryShadowRoute: AppStoryShadowRoute,
-  AppArjunQuestionsRoute: AppArjunQuestionsRoute,
-  AppArjunStarterRoute: AppArjunStarterRoute,
-  AppArjunTrustRoute: AppArjunTrustRoute,
-  AppFarahConnectRoute: AppFarahConnectRoute,
-  AppFarahPaydayRoute: AppFarahPaydayRoute,
-  AppFarahProtectRoute: AppFarahProtectRoute,
-  AppInvestRiskRoute: AppInvestRiskRoute,
   AppInvestSearchRoute: AppInvestSearchRoute,
   AppPaydayDoneRoute: AppPaydayDoneRoute,
   AppPaydayJanuaryRoute: AppPaydayJanuaryRoute,

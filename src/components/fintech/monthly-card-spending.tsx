@@ -3,13 +3,14 @@ import { AmountText, SectionHeader } from "@/components/ui/app-kit";
 import { useCopy } from "@/i18n/language";
 import { monthlyCardSpending } from "@/lib/monthly-card-spending";
 import { useAppStore, useWallet } from "@/state/store";
+import { percentOf, rateText } from "@/lib/format/percent";
 
 export function SpendingChart({ rows, total }: ReturnType<typeof monthlyCardSpending>) {
   const t = useCopy();
   const masked = useAppStore((state) => state.hiddenAmounts);
   if (!total) return null;
   const descriptions = rows.map(
-    ({ category, amount }) => `${t(category)} ${Math.round((amount * 100) / total)}%`,
+    ({ category, amount }) => `${t(category)} ${rateText(percentOf(amount, total))}`,
   );
   return (
     <>

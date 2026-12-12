@@ -20,7 +20,7 @@ import signInEn from "@/assets/uae-pass/signin-en.svg?url";
 import signInAr from "@/assets/uae-pass/signin-ar.svg?url";
 import "./uae-pass-onboarding.css";
 
-const disclaimer = "Prototype with illustrative data. Not an offer of financial services.";
+const disclaimer = "Prototype with demo data. Not an offer of financial services.";
 const welcomeFinishes = ["Pearl", "Desert Gold", "Black"] as const;
 const sharedDetails = [
   "Full name in English and Arabic",
@@ -30,24 +30,6 @@ const sharedDetails = [
   "Mobile number",
   "Email address",
 ] as const;
-const questions = {
-  tax: {
-    title: "Where do you pay tax?",
-    options: ["United Arab Emirates", "Another country"],
-    next: "funds",
-  },
-  funds: {
-    title: "Where does your money come from?",
-    options: ["Salary", "Another source"],
-    next: "pep",
-  },
-  pep: {
-    title: "Are you a politically exposed person?",
-    options: ["No", "Yes"],
-    next: "ready",
-  },
-} as const;
-type Question = keyof typeof questions;
 
 function UaePassButton({ signIn, onClick }: { signIn: boolean; onClick: () => void }) {
   const t = useCopy();
@@ -85,25 +67,12 @@ export function UaePassOnboarding() {
   const [verified, setVerified] = useState(false);
   const [address, setAddress] = useState(wallet.uaePass?.address ?? profile.address);
   const [employer, setEmployer] = useState(wallet.uaePass?.employer ?? identity.employer);
-  const [answers, setAnswers] = useState<Partial<Record<Question, string>>>({});
   const [flipped, setFlipped] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
-  const signIn = search.mode === "signin";
+  const signIn = search.mode === "signin" && Boolean(wallet.uaePass);
   const requested = search.step ?? "welcome";
-  const needsProof = requested === "details" || requested in questions || requested === "ready";
-  const incompleteQuestion = !answers.tax
-    ? "tax"
-    : !answers.funds
-      ? "funds"
-      : !answers.pep
-        ? "pep"
-        : null;
-  const step =
-    needsProof && !verified
-      ? "welcome"
-      : requested === "ready" && incompleteQuestion
-        ? incompleteQuestion
-        : requested;
+  const needsProof = requested === "details" || requested === "ready";
+  const step = needsProof && !verified ? "welcome" : requested;
   const open = (next: OnboardingStep) =>
     void navigate({
       to: "/app/onboarding",
@@ -130,7 +99,16 @@ export function UaePassOnboarding() {
   }, [handoff, navigate, signIn]);
 
   const goHome = () => {
-    useAppStore.getState().setLocked(false);
+    const app = useAppStore.getState();
+    app.setLocked(false);
+    if (!app.moneyProfiles[story]?.saved) {
+      void navigate({
+        to: "/app/profile/money-profile/$profileStep",
+        params: { profileStep: "found" },
+        replace: true,
+      });
+      return;
+    }
     void navigate({
       to: wallet.expectedSalary && !wallet.approved ? "/app/payday/preview" : "/app/home",
       replace: true,
@@ -146,16 +124,20 @@ export function UaePassOnboarding() {
   };
   const activate = () => {
     const app = useAppStore.getState();
-    if (!verified || !answers.tax || !answers.funds || !answers.pep) return;
+    if (!verified || !address.trim() || !employer.trim()) return;
     app.updateWallet({
       uaePass: { verifiedDate: app.demoNow, address: address.trim(), employer: employer.trim() },
     });
     app.setPreferences({ faceId: true, passcodeConfigured: true });
-    goHome();
+    app.setLocked(false);
+    void navigate({
+      to: "/app/profile/money-profile/$profileStep",
+      params: { profileStep: "found" },
+      replace: true,
+    });
   };
   const start = () => {
     setVerified(false);
-    setAnswers({});
     setAddress(wallet.uaePass?.address ?? profile.address);
     setEmployer(wallet.uaePass?.employer ?? identity.employer);
     setHandoff(true);
@@ -171,20 +153,17 @@ export function UaePassOnboarding() {
         <p>{t("Made for the UAE.")}</p>
         <div className="uae-pass-actions">
           <UaePassButton signIn={signIn} onClick={start} />
-          {!signIn && (
-            <Button variant="secondary" onClick={() => open("email")}>
-              {t("Sign up with email")}
+          {wallet.uaePass && (
+            <Button
+              variant="text"
+              onClick={() => {
+                useAppStore.getState().setLocked(true);
+                void navigate({ to: "/app/home" });
+              }}
+            >
+              {t(signIn ? "Use Face ID instead" : "I already have an account")}
             </Button>
           )}
-          <Button
-            variant="text"
-            onClick={() => {
-              useAppStore.getState().setLocked(true);
-              void navigate({ to: "/app/home" });
-            }}
-          >
-            {t(signIn ? "Use Face ID instead" : "I already have an account")}
-          </Button>
         </div>
       </>
     );
@@ -215,56 +194,6 @@ export function UaePassOnboarding() {
       <>
         <p>{t("We need to verify your identity to open your account.")}</p>
         <Button onClick={start}>{t("Try again")}</Button>
-        <Button
-          variant="secondary"
-          onClick={() =>
-            void navigate({
-              to: "/app/onboarding",
-              search: { step: "email" },
-              viewTransition: false,
-            })
-          }
-        >
-          {t("Use email instead")}
-        </Button>
-      </>
-    );
-  } else if (step === "email") {
-    title = "Sign up with email";
-    body = (
-      <form
-        className="fs-form"
-        onSubmit={(event) => {
-          event.preventDefault();
-          open("email-next");
-        }}
-      >
-        <label className="fs-field">
-          {t("Email address for this prototype")}
-          <input
-            type="email"
-            placeholder={identity.email}
-            defaultValue={identity.email}
-            required
-            dir="ltr"
-            autoComplete="off"
-          />
-        </label>
-        <Button type="submit">{t("Continue")}</Button>
-        <Button type="button" variant="text" onClick={() => open("welcome")}>
-          {t("Back")}
-        </Button>
-      </form>
-    );
-  } else if (step === "email-next") {
-    title = "Verify your identity";
-    body = (
-      <>
-        <p>{t("Verify with UAE PASS or visit a branch kiosk to finish.")}</p>
-        <UaePassButton signIn={signIn} onClick={start} />
-        <Button variant="text" onClick={() => open("email")}>
-          {t("Back")}
-        </Button>
       </>
     );
   } else if (step === "details") {
@@ -274,7 +203,7 @@ export function UaePassOnboarding() {
         className="fs-form uae-pass-details"
         onSubmit={(event) => {
           event.preventDefault();
-          if (address.trim() && employer.trim()) open("tax");
+          if (address.trim() && employer.trim()) open("ready");
         }}
       >
         <p className="uae-pass-verified" role="status">
@@ -345,40 +274,6 @@ export function UaePassOnboarding() {
           {t("Continue")}
         </Button>
       </form>
-    );
-  } else if (step in questions) {
-    const question = step as Question;
-    const { options, next } = questions[question];
-    title = questions[question].title;
-    body = (
-      <>
-        <fieldset className="uae-pass-answers">
-          <legend className="sr-only">{t(title)}</legend>
-          {options.map((option) => (
-            <label key={option} className="uae-pass-answer">
-              <input
-                type="radio"
-                name={question}
-                value={option}
-                checked={answers[question] === option}
-                onChange={() => setAnswers({ ...answers, [question]: option })}
-              />
-              {t(option)}
-            </label>
-          ))}
-        </fieldset>
-        <Button disabled={!answers[question]} onClick={() => open(next)}>
-          {t("Continue")}
-        </Button>
-        <Button
-          variant="text"
-          onClick={() =>
-            open(question === "tax" ? "details" : question === "funds" ? "tax" : "funds")
-          }
-        >
-          {t("Back")}
-        </Button>
-      </>
     );
   } else {
     title = "Your account is open.";

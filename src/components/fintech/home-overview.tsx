@@ -36,6 +36,8 @@ import { homeContext, type HomeContext } from "@/lib/home-context";
 import { gregorianDate } from "@/lib/uae-dates";
 import { holdingsValue, setAsideValue, useAppStore, useWallet, walletTotal } from "@/state/store";
 import { Sparkline } from "./sparkline";
+import { Performance } from "./percent-display";
+import { percentOf, rateText } from "@/lib/format/percent";
 import { CopyValue, TransactionRow } from "./shared";
 import "./home.css";
 
@@ -166,10 +168,15 @@ function PotProgress({
   const max = Math.max(1, target);
   const value = Math.min(amount, max);
   return (
-    <div className="fs-home-pot-track">
-      <progress className="sr-only" aria-label={label} value={value} max={max} />
-      <span aria-hidden="true" style={{ "--home-pot-fill": value / max } as CSSProperties} />
-    </div>
+    <>
+      <small aria-hidden="true">
+        <bdi dir="ltr">{rateText(percentOf(value, max))}</bdi>
+      </small>
+      <div className="fs-home-pot-track">
+        <progress className="sr-only" aria-label={label} value={value} max={max} />
+        <span aria-hidden="true" style={{ "--home-pot-fill": value / max } as CSSProperties} />
+      </div>
+    </>
   );
 }
 
@@ -227,7 +234,12 @@ export function Home() {
               </IconButton>
             </div>
             <p className="fs-home-movement">
-              {t("Market change today")} · <AmountText value={todayChange} signed roll />
+              <Performance
+                amount={todayChange}
+                base={walletTotal(wallet) - todayChange}
+                period="Today"
+                roll
+              />
             </p>
             <div className="fs-home-account">
               <div>
@@ -304,11 +316,14 @@ export function Home() {
           <ListRow
             title="Available to spend"
             subtitle={
-              wallet.halalInvesting
-                ? t("Illustrative Islamic cash profit · {rate} expected", {
-                    rate: "\u20663.10%\u2069",
-                  })
-                : undefined
+              wallet.halalInvesting ? (
+                <>
+                  {t("Illustrative Islamic cash profit · {rate} expected", {
+                    rate: `\u20663.10%\u2069 ${t("per year")}`,
+                  })}{" "}
+                  · <AmountText value={Math.round(wallet.cash * 0.031)} />
+                </>
+              ) : undefined
             }
             leading={<Wallet aria-hidden="true" />}
             trailing={<AmountText value={wallet.cash} roll />}
@@ -325,7 +340,10 @@ export function Home() {
             trailing={
               <div className="fs-home-investment">
                 <Sparkline seed="home-investments" value={investmentValue} movement={6291} />
-                <AmountText value={investmentValue} roll />
+                <span className="fs-market-amounts">
+                  <AmountText value={investmentValue} roll />
+                  <Performance amount={6291} base={investmentValue - 6291} period="Today" />
+                </span>
               </div>
             }
           />

@@ -16,6 +16,8 @@ import { BrandLogo } from "./brand-logo";
 import { gramLabel } from "@/lib/gold";
 import { Sparkline } from "./sparkline";
 import { PaydayRing } from "./payday";
+import { FeeAmount, Performance } from "./percent-display";
+import { percentOf, rateText } from "@/lib/format/percent";
 import { DetailLine, DualDate, IllustrativeNote, Screen } from "./shared";
 import { RecapExport } from "./recap-export";
 import dusk from "@/assets/generated/recap-dusk.webp";
@@ -191,6 +193,13 @@ export function MonthRecap() {
                     <li key={item}>{t(item)}</li>
                   ))}
                 </ul>
+                <p>
+                  {t("Safety progress")} ·{" "}
+                  <bdi dir="ltr">
+                    {rateText(percentOf(wallet.pots.safety, wallet.targets.safety))}
+                  </bdi>{" "}
+                  {t("of your cushion target")}
+                </p>
               </>
             ) : (
               <p>{t("Your salary stayed available to spend. No plan was approved.")}</p>
@@ -208,7 +217,7 @@ export function MonthRecap() {
                 {t(transfer.arrived ? "1 transfer · arrived in 4 hours" : "Transfer in progress")}
               </p>
               <p>
-                {t("Transfer fee")} <AmountText value={transfer.fee} />
+                {t("Transfer fee")} <FeeAmount amount={transfer.fee} base={transfer.amount} />
               </p>
             </>
           ) : (
@@ -244,12 +253,15 @@ export function MonthRecap() {
                   <AmountText value={grow} />
                 </p>
                 <p>
-                  {t("Invested · portfolio")} <bdi dir="ltr">+1.94%</bdi>
+                  {t("Invested · portfolio")}
+                  <br />
+                  <Performance amount={Math.round(grow * 0.0194)} base={grow} period="1M" />
                 </p>
                 <div className="fs-recap-chart">
                   <Sparkline
                     seed={`recap-${story}`}
                     label="Illustrative change"
+                    period="1 month"
                     value={grow + Math.round(grow * 0.0194)}
                     movement={Math.round(grow * 0.0194)}
                   />

@@ -7,6 +7,7 @@ import { LandingDirham } from "./dirham-glyph";
 import { landingAmount } from "./format";
 import { LandingMoney } from "./money";
 import { PlanRing } from "./plan-ring";
+import { percentOf, rateText, salaryShares } from "@/lib/format/percent";
 import {
   calculateMonth,
   defaultMonth,
@@ -180,6 +181,7 @@ export function PlanBuilder({ locale }: { locale: LandingLocale }) {
   const [inputs, setInputs] = useState(defaultMonth);
   const plan = calculateMonth(inputs);
   const distribution = Object.values(plan.parts);
+  const shares = salaryShares(distribution, inputs.salary);
   useEffect(() => setReady(true), []);
   const update = <Key extends keyof MonthInputs>(key: Key, value: MonthInputs[Key]) =>
     setInputs((previous) => ({ ...previous, [key]: value }));
@@ -248,6 +250,10 @@ export function PlanBuilder({ locale }: { locale: LandingLocale }) {
                 <dt>{planNames[locale][index]}</dt>
                 <dd>
                   <LandingMoney locale={locale} value={value} />
+                  <small className="landing-salary-share">
+                    <bdi dir="ltr">{rateText(shares[index] ?? 0)}</bdi>{" "}
+                    {locale === "ar" ? "من الراتب" : "of salary"}
+                  </small>
                 </dd>
               </div>
             ))}
@@ -263,7 +269,10 @@ export function PlanBuilder({ locale }: { locale: LandingLocale }) {
                 {plan.transferFee > 0 && (
                   <small className="landing-spend-fees">
                     {text.afterFees}{" "}
-                    <LandingMoney locale={locale} value={plan.transferFee} decimals />
+                    <LandingMoney locale={locale} value={plan.transferFee} decimals />{" "}
+                    <bdi dir="ltr">
+                      ({rateText(percentOf(plan.transferFee, plan.parts.family))})
+                    </bdi>
                   </small>
                 )}
               </dt>

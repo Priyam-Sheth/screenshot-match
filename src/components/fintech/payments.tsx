@@ -38,6 +38,12 @@ import { BrandLogo, TransactionLogo } from "./brand-logo";
 import { AaniTransfers } from "./aani-entry";
 import { aaniActivity } from "@/state/aani";
 import { RecipientAvatar } from "@/components/foundation/recipient-flag";
+import { FeeAmount } from "./percent-display";
+import { quotedFxMargin } from "@/lib/format/percent";
+
+function fxMargin(amount: number, currency: Recipient["currency"], rate: number) {
+  return quotedFxMargin(amount, rate, currencyRates[currency]);
+}
 import { monthlyCardSpending, spendingCategories } from "@/lib/monthly-card-spending";
 import { SpendingChart } from "./monthly-card-spending";
 import { RecentTransfers } from "./recent-transfers";
@@ -190,7 +196,19 @@ export function TransactionDetail({ id }: { id: string }) {
           <ListRow title="Exchange rate" trailing={transaction.rate.toFixed(4)} />
         )}
         {transaction.fee !== undefined && (
-          <ListRow title="Fee" trailing={<AmountText value={transaction.fee} />} />
+          <ListRow
+            title="Fee"
+            trailing={
+              <FeeAmount
+                amount={transaction.fee}
+                base={
+                  transaction.amount < 0
+                    ? Math.max(0, -transaction.amount - transaction.fee)
+                    : transaction.amount + transaction.fee
+                }
+              />
+            }
+          />
         )}
         {transaction.note && <ListRow title="Note" subtitle={transaction.note} />}
       </Group>
@@ -494,7 +512,10 @@ export function SendMoney() {
         </bdi>
       </DetailLine>
       <DetailLine label="Fee">
-        <AmountText value={transferFee} />
+        <FeeAmount amount={transferFee} base={amount} />
+      </DetailLine>
+      <DetailLine label="FX margin · Example">
+        <FeeAmount amount={fxMargin(amount, recipient.currency, rate)} base={amount} />
       </DetailLine>
       {stage === "review" && (
         <DetailLine label="Total charged">
@@ -685,7 +706,13 @@ export function Tracking({ id }: { id?: string }) {
         )}
         <DetailLine label="Exchange rate">{transfer.rate.toFixed(4)}</DetailLine>
         <DetailLine label="Fee">
-          <AmountText value={transfer.fee} />
+          <FeeAmount amount={transfer.fee} base={transfer.amount} />
+        </DetailLine>
+        <DetailLine label="FX margin · Example">
+          <FeeAmount
+            amount={fxMargin(transfer.amount, transfer.recipient.currency, transfer.rate)}
+            base={transfer.amount}
+          />
         </DetailLine>
         {transfer.monthly && <DetailLine label="Repeats">Monthly</DetailLine>}
       </dl>

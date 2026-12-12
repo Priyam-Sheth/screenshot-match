@@ -29,7 +29,7 @@ import { DocumentPreview } from "./document-preview";
 const faqs = [
   [
     "How is my payday plan calculated?",
-    "Your Bills and Home costs come first. Safety builds towards three months of essentials. You choose how much to put into Grow.",
+    "Your Money Profile uses your costs, goals and comfort with losses to suggest a split. You can edit the profile before you approve a plan.",
   ],
   [
     "What fees do I pay?",

@@ -22,7 +22,7 @@ function AppEntry() {
   const { lang, login } = Route.useSearch();
   useEffect(() => {
     const open = () => {
-      const { wallets, story, setPreferences, setLocked } = useAppStore.getState();
+      const { wallets, story, moneyProfiles, setPreferences, setLocked } = useAppStore.getState();
       if (lang) setPreferences({ language: lang });
       const returning = Boolean(wallets[story].uaePass);
       if (returning && lang) setLocked(true);
@@ -30,9 +30,16 @@ function AppEntry() {
       if (!returning) {
         void navigate({
           to: "/app/onboarding",
-          ...(login ? { search: { mode: "signin" } } : {}),
           replace: true,
           viewTransition: false,
+        });
+        return;
+      }
+      if (!moneyProfiles[story]?.saved) {
+        void navigate({
+          to: "/app/profile/money-profile/$profileStep",
+          params: { profileStep: "found" },
+          replace: true,
         });
         return;
       }
