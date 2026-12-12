@@ -172,6 +172,7 @@ export function Invest() {
         movement={6291}
         label="Portfolio value"
         volatility={0.1}
+        portfolio
         roll
       />
       <p className="fs-muted">{t("Past performance isn't a guide to the future.")}</p>

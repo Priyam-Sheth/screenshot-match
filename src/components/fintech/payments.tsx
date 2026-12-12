@@ -9,7 +9,6 @@ import {
   Button,
   Chip,
   Group,
-  IconButton,
   ListRow,
   Sheet,
   Skeleton,
@@ -24,7 +23,6 @@ import { gregorianDate, transferDates, uaeTime } from "@/lib/uae-dates";
 import { transferFee, useAppStore, useWallet, type Transfer } from "@/state/store";
 import {
   Action,
-  CopyValue,
   DetailLine,
   Empty,
   Keypad,

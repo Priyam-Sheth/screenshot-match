@@ -43,6 +43,18 @@ async function check(browser, story, language, width) {
   );
   try {
     await page.goto(`${origin}${language === "ar" ? "/ar" : "/"}`);
+    const familyAmount = page
+      .locator(".landing-amount-control")
+      .filter({ has: page.locator("#landing-family-range") })
+      .locator('input[type="text"]');
+    await familyAmount.click();
+    await familyAmount.press("Control+a");
+    await familyAmount.press("0");
+    await familyAmount.press("Tab");
+    await page
+      .locator(".landing-spend-fees")
+      .filter({ hasText: say(/^No fee$/, /^بلا رسوم$/) })
+      .waitFor();
     await page.locator("#landing-hero a[data-app-launch]").first().click();
     await page.waitForURL("**/app/onboarding*");
     await page.locator(`.fs-stage[lang=${language}] .uae-pass-button`).click();
@@ -137,6 +149,8 @@ async function check(browser, story, language, width) {
     const settled = await session();
     assert.equal(settled.wallets[story].approved, true);
     assert.equal(settled.demoNow, "2027-01-27");
+    await page.waitForURL("**/app/payday/recap");
+    await page.locator(".fs-recap-header").waitFor();
     console.log(
       `Single signup → canonical plan → payday → month passed for ${story}, ${language}, ${width}px`,
     );

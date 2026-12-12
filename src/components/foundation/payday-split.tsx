@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { animate, motion, useInView, useReducedMotion } from "framer-motion";
-import { Button, Money, Ring, VisuallyHidden } from "@/components/foundation/primitives";
+import { Button, Money, Ring } from "@/components/foundation/primitives";
 import { useDemo } from "@/context/demo-context";
 import { potNames, scenarios, type PotId, type Story } from "@/data/scenarios";
 

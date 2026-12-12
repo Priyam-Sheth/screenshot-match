@@ -14,6 +14,8 @@ import { useLivePrice } from "@/lib/use-live-price";
 
 const width = 320;
 const height = 115;
+const portfolioRanges = ["1D", "1M", "1Y", "Max"] as const;
+const portfolioPeriods: Partial<Record<ChartRange, string>> = { "1D": "Today", Max: "All time" };
 
 export function AccountChart({
   value,
@@ -28,6 +30,7 @@ export function AccountChart({
   headlineLayout,
   onLiveValue,
   marketQuote,
+  portfolio,
 }: {
   value: number;
   movement: number;
@@ -41,6 +44,7 @@ export function AccountChart({
   headlineLayout?: string;
   onLiveValue?: (source: number, current: number) => void;
   marketQuote?: boolean;
+  portfolio?: boolean;
 }) {
   const t = useCopy();
   const language = useLanguage();
@@ -259,8 +263,13 @@ export function AccountChart({
       <ul className="sr-only">
         <li>{chartName}</li>
       </ul>
-      <div className="fs-chart-ranges" role="group" aria-label={t("Chart range")}>
-        {chartRanges.map((item) => (
+      <div
+        className="fs-chart-ranges"
+        data-portfolio={portfolio || undefined}
+        role="group"
+        aria-label={t("Chart range")}
+      >
+        {(portfolio ? portfolioRanges : chartRanges).map((item) => (
           <Chip
             key={item}
             selected={range === item}
@@ -269,7 +278,7 @@ export function AccountChart({
               setRange(item);
             }}
           >
-            {item}
+            {(portfolio && portfolioPeriods[item]) || item}
           </Chip>
         ))}
       </div>

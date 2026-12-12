@@ -311,6 +311,7 @@ body:has(.fs-drawer[data-state="open"]) .fs-device > :is(.fs-scroll,.fs-nav-slot
 .fs-chart-hit { direction: ltr; touch-action: pan-y; cursor: crosshair; min-block-size: 7.5rem; display: flex; align-items: end; }
 .fs-chart-hit svg { inline-size: 100%; block-size: 7.75rem; overflow: visible; }
 .fs-chart-ranges { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 0.15rem; }
+.fs-chart-ranges[data-portfolio="true"] { grid-template-columns: repeat(4, minmax(0,1fr)); }
 .fs-chart-ranges .fs-chip { padding-inline: 0.2rem; }
 .fs-market-row { display: flex; align-items: center; justify-content: end; gap: 0.4rem; }
 .fs-market-amounts { display: grid; gap: 0.15rem; }

@@ -30,6 +30,7 @@ const builderCopy = {
     rentPot: "Rent pot per payday",
     spend: "Left to spend",
     afterFees: "After fees",
+    noFee: "No fee",
     impossible: "Your fixed costs are higher than your salary. Start with what fits.",
     try: "Open the app with this plan",
     decrease: "Decrease",
@@ -50,6 +51,7 @@ const builderCopy = {
     rentPot: "مخصّص الإيجار كل يوم راتب",
     spend: "المتبقي للإنفاق",
     afterFees: "بعد الرسوم",
+    noFee: "بلا رسوم",
     impossible: "تكاليفك الثابتة أعلى من راتبك. ابدأ بما يسمح به راتبك.",
     try: "افتح التطبيق بهذه الخطة",
     decrease: "خفض",
@@ -266,15 +268,19 @@ export function PlanBuilder({ locale }: { locale: LandingLocale }) {
             <div>
               <dt>
                 {text.spend}
-                {plan.transferFee > 0 && (
-                  <small className="landing-spend-fees">
-                    {text.afterFees}{" "}
-                    <LandingMoney locale={locale} value={plan.transferFee} decimals />{" "}
-                    <bdi dir="ltr">
-                      ({rateText(percentOf(plan.transferFee, plan.parts.family))})
-                    </bdi>
-                  </small>
-                )}
+                <small className="landing-spend-fees">
+                  {plan.transferFee > 0 ? (
+                    <>
+                      {text.afterFees}{" "}
+                      <LandingMoney locale={locale} value={plan.transferFee} decimals />{" "}
+                      <bdi dir="ltr">
+                        ({rateText(percentOf(plan.transferFee, plan.parts.family))})
+                      </bdi>
+                    </>
+                  ) : (
+                    text.noFee
+                  )}
+                </small>
               </dt>
               <dd aria-live="polite">
                 <LandingMoney locale={locale} value={plan.parts.spend - plan.transferFee} />

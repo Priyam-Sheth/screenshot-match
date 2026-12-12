@@ -23,7 +23,6 @@ export interface Scenario {
   readonly leftToSpend: Fils;
   readonly growRange?: { readonly min: Fils; readonly max: Fils; readonly step: Fils };
 }
-export const arjunStarterRange = { min: 10_000, max: 50_000, step: 5_000 } as const;
 export const scenarios: Readonly<Record<Story, Scenario>> = {
   arjun: {
     id: "arjun",
@@ -43,7 +42,7 @@ export const scenarios: Readonly<Record<Story, Scenario>> = {
     safetyTarget: 1_740_000,
     safetyMonths: 3,
     leftToSpend: 330_000,
-    growRange: arjunStarterRange,
+    growRange: { min: 10_000, max: 50_000, step: 5_000 },
   },
   farah: {
     id: "farah",

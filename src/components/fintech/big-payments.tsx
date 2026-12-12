@@ -23,7 +23,6 @@ import {
   paydaysBefore,
   paymentKinds,
   requiredFunding,
-  type BigPayment,
   type ClearedPayment,
   type PaymentKind,
 } from "@/lib/big-payments";

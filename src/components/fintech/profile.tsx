@@ -22,7 +22,7 @@ import { profiles } from "@/data/app-demo";
 import { demoIdentities, maskEmiratesId, maskIban } from "@/data/uae-identity";
 import { activityLogSeed, potNames } from "@/data/scenarios";
 import { useAppStore, useWallet } from "@/state/store";
-import { Action, CopyValue, DetailLine, DualDate, Screen } from "./shared";
+import { CopyValue, DetailLine, DualDate, Screen } from "./shared";
 import { gregorianDate, hijriDate } from "@/lib/uae-dates";
 import { DocumentPreview } from "./document-preview";
 
