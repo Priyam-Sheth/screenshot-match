@@ -43,6 +43,7 @@ const potIcons = { bills: Receipt, safety: ShieldCheck };
 const MidMonthCheck = lazy(async () => ({
   default: (await import("./mid-month-check")).MidMonthCheck,
 }));
+const MoneyProfileCheck = lazy(() => import("./money-profile-check"));
 const moreActions = [
   ["Card", "/app/payments/card"],
   ["Statements", "/app/profile/documents"],
@@ -178,6 +179,7 @@ export function Home() {
   const story = useAppStore((state) => state.story);
   const day = useAppStore((state) => state.demoNow);
   const signed = useAppStore((state) => Boolean(state.preapprovals[state.story]));
+  const profileCheck = useAppStore((state) => state.moneyProfiles[state.story]?.check);
   const hidden = useAppStore((state) => state.hiddenAmounts);
   const setPreferences = useAppStore((state) => state.setPreferences);
   const wallet = useWallet();
@@ -198,7 +200,7 @@ export function Home() {
           <NavBar
             inbox
             leading={
-              <IconButton label="Profile" to="/app/profile">
+              <IconButton label={t("{initials} · Profile", { initials })} to="/app/profile">
                 <Monogram text={initials} neutral />
               </IconButton>
             }
@@ -282,9 +284,22 @@ export function Home() {
             </Group>
           </Sheet>
         </nav>
-        <HomeStatus context={context} />
+        {profileCheck ? (
+          <div aria-live="polite">
+            <Suspense fallback={<HomeStatus context={context} />}>
+              <MoneyProfileCheck />
+            </Suspense>
+          </div>
+        ) : (
+          <HomeStatus context={context} />
+        )}
       </div>
       <div className="fs-home-details">
+        {wallet.uaePass && (
+          <Group>
+            <ListRow title="Your money profile" to="/app/profile/money-profile" />
+          </Group>
+        )}
         <Group title="Where your money is">
           <ListRow
             title="Available to spend"

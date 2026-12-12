@@ -5,6 +5,8 @@ import { useAppStore } from "@/state/store";
 import { demoDates, presenterMoments } from "@/data/demo-month";
 import { gregorianDate } from "@/lib/uae-dates";
 import { useCopy, useLanguage } from "@/i18n/language";
+import { defaultProfile, type ProfileCheck } from "@/lib/money-profile/rules";
+import type { Story } from "@/data/scenarios";
 
 export default function DemoOptions({ onAction }: { onAction?: () => void }) {
   const t = useCopy();
@@ -24,6 +26,38 @@ export default function DemoOptions({ onAction }: { onAction?: () => void }) {
   const home = () => {
     void navigate({ to: "/app" });
   };
+  const profileDemo = (persona: Story, variant?: "contradiction" | "wait") =>
+    action(() => {
+      const app = useAppStore.getState();
+      app.setStory(persona);
+      app.setLocked(false);
+      app.setDemoDate(demoDates.preview);
+      const answers = defaultProfile(persona);
+      app.patchMoneyProfile({
+        draft:
+          variant === "contradiction"
+            ? { ...answers, mix: "Growth", reaction: "sell-all" }
+            : variant === "wait"
+              ? { ...answers, notYet: true }
+              : answers,
+      });
+      void navigate({
+        to: "/app/profile/money-profile/$profileStep",
+        params: { profileStep: variant ? "outcomes" : "found" },
+      });
+    });
+  const profileCheck = (check: ProfileCheck) =>
+    action(() => {
+      const app = useAppStore.getState();
+      app.setLocked(false);
+      if (check === "income") {
+        app.setDemoDate(demoDates.preview);
+        app.setLowerSalary(true);
+        app.setDemoDate(demoDates.payday);
+      }
+      app.patchMoneyProfile({ check });
+      void navigate({ to: "/app/home" });
+    });
   return (
     <div className="fs-controls-fields">
       <SegmentedControl
@@ -109,6 +143,33 @@ export default function DemoOptions({ onAction }: { onAction?: () => void }) {
             onCheckedChange={(lower) => useAppStore.getState().setLowerSalary(lower)}
           />
         </label>
+      </details>
+      <details className="fs-disclosure">
+        <summary>{t("Your money profile")}</summary>
+        <Button variant="secondary" onClick={() => profileDemo("arjun")}>
+          {t("Money profile: Arjun")}
+        </Button>
+        <Button variant="secondary" onClick={() => profileDemo("farah")}>
+          {t("Money profile: Farah")}
+        </Button>
+        <Button variant="secondary" onClick={() => profileDemo(story, "contradiction")}>
+          {t("Show contradiction")}
+        </Button>
+        <Button variant="secondary" onClick={() => profileDemo(story, "wait")}>
+          {t("Show Not yet")}
+        </Button>
+        <Button variant="secondary" onClick={() => profileCheck("income")}>
+          {t("Show income change check")}
+        </Button>
+        <Button variant="secondary" onClick={() => profileCheck("behaviour")}>
+          {t("Show behaviour check")}
+        </Button>
+        <Button variant="secondary" onClick={() => profileCheck("milestone")}>
+          {t("Show cushion milestone")}
+        </Button>
+        <Button variant="secondary" onClick={() => profileCheck("yearly")}>
+          {t("Show yearly check")}
+        </Button>
       </details>
       <label className="fs-control-switch">
         <span>{t("Reduce motion")}</span>

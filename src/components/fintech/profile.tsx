@@ -367,6 +367,7 @@ export function Profile({ view }: { view?: string }) {
         />
       </Group>
       <Group title="Preferences">
+        <ListRow title="Your money profile" to="/app/profile/money-profile" />
         <ListRow
           title="Notifications"
           trailing={

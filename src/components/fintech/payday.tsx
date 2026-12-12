@@ -1,5 +1,5 @@
 import { useCopy, useLanguage } from "@/i18n/language";
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { Check } from "@phosphor-icons/react/dist/csr/Check";
 import { useReducedMotion } from "framer-motion";
@@ -54,6 +54,7 @@ import { daysUntilPayday, paydayDateLabel } from "@/lib/payday-status";
 import { PlanPartOptions } from "./plan-skip";
 
 const ringLabels = [...planPartIds.map((part) => planPartNames[part]), "Spend"];
+const MoneyPlanWhy = lazy(() => import("./money-profile-why"));
 const paidDates = ["2026-11-28", "2026-10-28", "2026-09-28"] as const;
 
 function useRouteStory(story: string) {
@@ -271,6 +272,7 @@ export function Proposal({
   const wallet = useWallet();
   const demoNow = useAppStore((state) => state.demoNow);
   const signed = useAppStore((state) => state.preapprovals[state.story]);
+  const hasMoneyProfile = useAppStore((state) => Boolean(state.moneyProfiles[state.story]?.saved));
   const salary = salaryFor(story, wallet);
   const draft = wallet.planHeld ? fitPlanToSalary(wallet.draft, salary) : wallet.draft;
   const remainder = planRemainder(story, { ...wallet, draft });
@@ -353,22 +355,36 @@ export function Proposal({
               onClick={editable && !skipped ? () => setEdit(pot) : undefined}
               arrow={Boolean(editable && !skipped)}
               after={
-                pot === "bills" ? (
-                  <BillsBreakdown
-                    payments={wallet.bigPayments}
-                    amount={draft.bills}
-                    day={demoNow}
-                    editable={canSkip}
-                  />
-                ) : (
-                  canSkip && <PlanPartOptions part={pot} amount={draft[pot]} />
-                )
+                <>
+                  {hasMoneyProfile && (open || review) && (
+                    <Suspense fallback={null}>
+                      <MoneyPlanWhy part={pot} amount={draft[pot]} />
+                    </Suspense>
+                  )}
+                  {pot === "bills" ? (
+                    <BillsBreakdown
+                      payments={wallet.bigPayments}
+                      amount={draft.bills}
+                      day={demoNow}
+                      editable={canSkip}
+                    />
+                  ) : (
+                    canSkip && <PlanPartOptions part={pot} amount={draft[pot]} />
+                  )}
+                </>
               }
             />
           );
         })}
         <ListRow
           title="Spend"
+          after={
+            hasMoneyProfile && (open || review) ? (
+              <Suspense fallback={null}>
+                <MoneyPlanWhy part="spend" amount={remainder} />
+              </Suspense>
+            ) : undefined
+          }
           trailing={
             <span aria-live="polite">
               <AmountText value={remainder} roll />

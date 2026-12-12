@@ -23,6 +23,7 @@ import { percentage } from "@/lib/app-money";
 import { useCopy, useLanguage } from "@/i18n/language";
 import { uaeTime } from "@/lib/uae-dates";
 import { goldTicker, gramLabel } from "@/lib/gold";
+import { firstFundStep } from "@/lib/money-profile/rules";
 import { holdingsValue, orderQuote, orderValue, useAppStore, useWallet } from "@/state/store";
 import { AccountChart } from "./chart";
 import { Sparkline } from "./sparkline";
@@ -523,6 +524,7 @@ export function Order({ ticker, side }: { ticker: string; side: "buy" | "sell" }
   const asset = assetByTicker(ticker);
   const wallet = useWallet();
   const locked = useAppStore((state) => state.locked);
+  const profile = useAppStore((state) => state.moneyProfiles[state.story]);
   const navigate = useNavigate();
   const [mode, setMode] = useState<"AED" | "Shares">("AED");
   const [raw, setRaw] = useState("");
@@ -530,7 +532,26 @@ export function Order({ ticker, side }: { ticker: string; side: "buy" | "sell" }
   const [face, setFace] = useState(false);
   const [result, setResult] = useState<Transaction | null>(null);
   const [failure, setFailure] = useState("");
+  const [understood, setUnderstood] = useState(false);
   if (!asset) return <Screen title="Asset unavailable" back="/app/invest" />;
+  const fundCheck = asset.kind === "ETFs" && side === "buy" ? firstFundStep(profile) : "ready";
+  if (fundCheck === "questions")
+    return (
+      <Screen title="What you know" back={`/app/invest/asset/${ticker}`}>
+        <p>{t("Answer two short questions before your first fund order.")}</p>
+        <Button
+          onClick={() =>
+            void navigate({
+              to: "/app/profile/money-profile/$profileStep",
+              params: { profileStep: "understanding" },
+              search: { order: ticker },
+            })
+          }
+        >
+          {t("Check what you know")}
+        </Button>
+      </Screen>
+    );
   const cash = wallet.cash;
   const unitsHeld = wallet.holdings.find((holding) => holding.ticker === ticker)?.units ?? 0;
   const value = mode === "AED" ? Math.round(Number(raw || 0) * 100) : Number(raw || 0);
@@ -641,9 +662,29 @@ export function Order({ ticker, side }: { ticker: string; side: "buy" | "sell" }
         </dl>
         <IllustrativeNote />
         {errors}
+        {fundCheck === "warning" && (
+          <section className="fs-block" aria-labelledby="fund-explanation">
+            <h2 className="fs-section-title" id="fund-explanation">
+              {t("Before your first fund order")}
+            </h2>
+            <p>
+              {t(
+                "A fund spreads your money across companies. You can still lose money, even if the fund rose last year.",
+              )}
+            </p>
+            <label className="fs-control-switch">
+              <input
+                type="checkbox"
+                checked={understood}
+                onChange={(event) => setUnderstood(event.currentTarget.checked)}
+              />
+              <span>{t("I understand the fund can lose value")}</span>
+            </label>
+          </section>
+        )}
         <SwipeToConfirm
           label="Swipe to confirm"
-          disabled={!ready}
+          disabled={!ready || (fundCheck === "warning" && !understood)}
           onConfirm={() => setFace(true)}
         />
         <Button variant="text" onClick={() => setStage("amount")}>

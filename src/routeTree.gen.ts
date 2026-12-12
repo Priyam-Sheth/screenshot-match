@@ -74,6 +74,8 @@ import { Route as AppPaydayHistoryIndexRouteImport } from './routes/app.payday.h
 import { Route as AppPaymentsTrackingIndexRouteImport } from './routes/app.payments.tracking.index'
 import { Route as AppPaymentsTrackingIdRouteImport } from './routes/app.payments.tracking.$id'
 import { Route as AppPaymentsTransactionIdRouteImport } from './routes/app.payments.transaction.$id'
+import { Route as AppProfileMoneyProfileIndexRouteImport } from './routes/app.profile.money-profile.index'
+import { Route as AppProfileMoneyProfileProfileStepRouteImport } from './routes/app.profile.money-profile.$profileStep'
 import { Route as AppInvestOrderTickerSideRouteImport } from './routes/app.invest.order.$ticker.$side'
 
 const IndexRoute = IndexRouteImport.update({
@@ -405,6 +407,18 @@ const AppPaymentsTransactionIdRoute =
     path: '/payments/transaction/$id',
     getParentRoute: () => AppRoute,
   } as any)
+const AppProfileMoneyProfileIndexRoute =
+  AppProfileMoneyProfileIndexRouteImport.update({
+    id: '/profile/money-profile/',
+    path: '/profile/money-profile/',
+    getParentRoute: () => AppRoute,
+  } as any)
+const AppProfileMoneyProfileProfileStepRoute =
+  AppProfileMoneyProfileProfileStepRouteImport.update({
+    id: '/profile/money-profile/$profileStep',
+    path: '/profile/money-profile/$profileStep',
+    getParentRoute: () => AppRoute,
+  } as any)
 const AppInvestOrderTickerSideRoute =
   AppInvestOrderTickerSideRouteImport.update({
     id: '/invest/order/$ticker/$side',
@@ -476,8 +490,10 @@ export interface FileRoutesByFullPath {
   '/app/payday/history/$index': typeof AppPaydayHistoryIndexRoute
   '/app/payments/tracking/$id': typeof AppPaymentsTrackingIdRoute
   '/app/payments/transaction/$id': typeof AppPaymentsTransactionIdRoute
+  '/app/profile/money-profile/$profileStep': typeof AppProfileMoneyProfileProfileStepRoute
   '/app/payday/big-payments/': typeof AppPaydayBigPaymentsIndexRoute
   '/app/payments/tracking/': typeof AppPaymentsTrackingIndexRoute
+  '/app/profile/money-profile/': typeof AppProfileMoneyProfileIndexRoute
   '/app/invest/order/$ticker/$side': typeof AppInvestOrderTickerSideRoute
 }
 export interface FileRoutesByTo {
@@ -542,8 +558,10 @@ export interface FileRoutesByTo {
   '/app/payday/history/$index': typeof AppPaydayHistoryIndexRoute
   '/app/payments/tracking/$id': typeof AppPaymentsTrackingIdRoute
   '/app/payments/transaction/$id': typeof AppPaymentsTransactionIdRoute
+  '/app/profile/money-profile/$profileStep': typeof AppProfileMoneyProfileProfileStepRoute
   '/app/payday/big-payments': typeof AppPaydayBigPaymentsIndexRoute
   '/app/payments/tracking': typeof AppPaymentsTrackingIndexRoute
+  '/app/profile/money-profile': typeof AppProfileMoneyProfileIndexRoute
   '/app/invest/order/$ticker/$side': typeof AppInvestOrderTickerSideRoute
 }
 export interface FileRoutesById {
@@ -611,8 +629,10 @@ export interface FileRoutesById {
   '/app/payday/history/$index': typeof AppPaydayHistoryIndexRoute
   '/app/payments/tracking/$id': typeof AppPaymentsTrackingIdRoute
   '/app/payments/transaction/$id': typeof AppPaymentsTransactionIdRoute
+  '/app/profile/money-profile/$profileStep': typeof AppProfileMoneyProfileProfileStepRoute
   '/app/payday/big-payments/': typeof AppPaydayBigPaymentsIndexRoute
   '/app/payments/tracking/': typeof AppPaymentsTrackingIndexRoute
+  '/app/profile/money-profile/': typeof AppProfileMoneyProfileIndexRoute
   '/app/invest/order/$ticker/$side': typeof AppInvestOrderTickerSideRoute
 }
 export interface FileRouteTypes {
@@ -681,8 +701,10 @@ export interface FileRouteTypes {
     | '/app/payday/history/$index'
     | '/app/payments/tracking/$id'
     | '/app/payments/transaction/$id'
+    | '/app/profile/money-profile/$profileStep'
     | '/app/payday/big-payments/'
     | '/app/payments/tracking/'
+    | '/app/profile/money-profile/'
     | '/app/invest/order/$ticker/$side'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -747,8 +769,10 @@ export interface FileRouteTypes {
     | '/app/payday/history/$index'
     | '/app/payments/tracking/$id'
     | '/app/payments/transaction/$id'
+    | '/app/profile/money-profile/$profileStep'
     | '/app/payday/big-payments'
     | '/app/payments/tracking'
+    | '/app/profile/money-profile'
     | '/app/invest/order/$ticker/$side'
   id:
     | '__root__'
@@ -815,8 +839,10 @@ export interface FileRouteTypes {
     | '/app/payday/history/$index'
     | '/app/payments/tracking/$id'
     | '/app/payments/transaction/$id'
+    | '/app/profile/money-profile/$profileStep'
     | '/app/payday/big-payments/'
     | '/app/payments/tracking/'
+    | '/app/profile/money-profile/'
     | '/app/invest/order/$ticker/$side'
   fileRoutesById: FileRoutesById
 }
@@ -1283,6 +1309,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppPaymentsTransactionIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/profile/money-profile/': {
+      id: '/app/profile/money-profile/'
+      path: '/profile/money-profile'
+      fullPath: '/app/profile/money-profile/'
+      preLoaderRoute: typeof AppProfileMoneyProfileIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/profile/money-profile/$profileStep': {
+      id: '/app/profile/money-profile/$profileStep'
+      path: '/profile/money-profile/$profileStep'
+      fullPath: '/app/profile/money-profile/$profileStep'
+      preLoaderRoute: typeof AppProfileMoneyProfileProfileStepRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/invest/order/$ticker/$side': {
       id: '/app/invest/order/$ticker/$side'
       path: '/invest/order/$ticker/$side'
@@ -1378,8 +1418,10 @@ interface AppRouteChildren {
   AppPaydayHistoryIndexRoute: typeof AppPaydayHistoryIndexRoute
   AppPaymentsTrackingIdRoute: typeof AppPaymentsTrackingIdRoute
   AppPaymentsTransactionIdRoute: typeof AppPaymentsTransactionIdRoute
+  AppProfileMoneyProfileProfileStepRoute: typeof AppProfileMoneyProfileProfileStepRoute
   AppPaydayBigPaymentsIndexRoute: typeof AppPaydayBigPaymentsIndexRoute
   AppPaymentsTrackingIndexRoute: typeof AppPaymentsTrackingIndexRoute
+  AppProfileMoneyProfileIndexRoute: typeof AppProfileMoneyProfileIndexRoute
   AppInvestOrderTickerSideRoute: typeof AppInvestOrderTickerSideRoute
 }
 
@@ -1439,8 +1481,11 @@ const AppRouteChildren: AppRouteChildren = {
   AppPaydayHistoryIndexRoute: AppPaydayHistoryIndexRoute,
   AppPaymentsTrackingIdRoute: AppPaymentsTrackingIdRoute,
   AppPaymentsTransactionIdRoute: AppPaymentsTransactionIdRoute,
+  AppProfileMoneyProfileProfileStepRoute:
+    AppProfileMoneyProfileProfileStepRoute,
   AppPaydayBigPaymentsIndexRoute: AppPaydayBigPaymentsIndexRoute,
   AppPaymentsTrackingIndexRoute: AppPaymentsTrackingIndexRoute,
+  AppProfileMoneyProfileIndexRoute: AppProfileMoneyProfileIndexRoute,
   AppInvestOrderTickerSideRoute: AppInvestOrderTickerSideRoute,
 }
 

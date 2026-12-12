@@ -1,0 +1,210 @@
+.money-profile-screen {
+  gap: 1.25rem;
+}
+.money-profile-screen :is(p, ul, ol, dl),
+.money-profile-callout {
+  margin: 0;
+}
+.money-profile-progress {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.35rem;
+  padding: 0;
+  list-style: none;
+}
+.money-profile-progress li {
+  border-block-start: 2px solid var(--fs-divider);
+  padding-block-start: 0.4rem;
+  color: var(--fs-muted);
+  font-size: 0.75rem;
+  line-height: 1.25;
+}
+.money-profile-progress [aria-current] {
+  border-color: var(--fs-ink);
+  color: var(--fs-ink);
+  font-weight: 700;
+}
+.money-profile-choices,
+.money-profile-outcomes {
+  min-inline-size: 0;
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.money-profile-screen legend {
+  margin-block-end: 0.6rem;
+  font-weight: 650;
+  line-height: 1.3;
+}
+.money-profile-choices label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-block-size: 2.75rem;
+  padding: 0.45rem 0.7rem;
+  background: var(--fs-panel);
+  border-radius: 0.65rem;
+  cursor: pointer;
+}
+.money-profile-choices input,
+.money-profile-outcome-grid input {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.money-profile-choices label::before,
+.money-profile-outcome-grid label::before {
+  content: "";
+  flex: none;
+  inline-size: 1.05rem;
+  block-size: 1.05rem;
+  border: 1px solid #838383;
+  border-radius: 50%;
+  background: #fff;
+}
+.money-profile-choices label:has([type="checkbox"])::before {
+  border-radius: 0.16rem;
+}
+.money-profile-choices label:has(:checked)::before,
+.money-profile-outcome-grid label:has(:checked)::before {
+  background: #141414;
+  border-color: #141414;
+  box-shadow: inset 0 0 0 2px #fff;
+}
+.money-profile-screen label:has(input:focus-visible) {
+  outline: 2px solid var(--fs-ink);
+  outline-offset: 2px;
+}
+.money-profile-effect {
+  display: grid;
+  gap: 0.35rem;
+  color: var(--fs-muted);
+  font-size: 0.875rem;
+}
+.money-profile-effect strong {
+  color: var(--fs-ink);
+}
+.money-profile-callout {
+  padding: 0.75rem;
+  border-inline-start: 2px solid var(--fs-ink);
+  border-radius: 0.4rem;
+  background: var(--fs-panel);
+}
+.money-profile-outcome-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.35rem;
+}
+.money-profile-outcome-grid label {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 0.5rem;
+  min-block-size: 2.75rem;
+  padding: 0.5rem 0.3rem;
+  border: 1px solid #939393;
+  border-radius: 0.75rem;
+  background: #fff;
+  cursor: pointer;
+  font-size: 0.75rem;
+}
+.money-profile-outcome-grid label:has(:checked) {
+  border-color: #141414;
+  box-shadow: inset 0 0 0 1px #141414;
+}
+.money-profile-outcome-grid :is(label > span, label > strong) {
+  display: block;
+}
+.money-profile-outcome-grid .fs-amount {
+  display: block;
+  font-size: 0.6875rem;
+  font-weight: 650;
+}
+.money-profile-range {
+  block-size: 0.25rem;
+  border-radius: 0.25rem;
+  background: #a4a4a4;
+  overflow: hidden;
+}
+.money-profile-range i {
+  display: block;
+  block-size: 100%;
+  background: #141414;
+}
+.money-profile-facts,
+.money-profile-summary {
+  padding: 0;
+  list-style: none;
+  background: var(--fs-panel);
+  border-radius: 0.75rem;
+}
+.money-profile-facts li,
+.money-profile-summary li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+  padding: 0.55rem 0.65rem;
+}
+.money-profile-facts li + li,
+.money-profile-summary li + li {
+  border-block-start: 1px solid var(--fs-divider);
+}
+.money-profile-facts small {
+  display: block;
+  color: var(--fs-muted);
+}
+.money-profile-section {
+  display: grid;
+  gap: 0.65rem;
+}
+.money-profile-section h2,
+.money-profile-summary h2 {
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+.money-profile-summary p,
+.money-profile-facts div > div {
+  font-size: 0.9375rem;
+}
+.money-profile-field {
+  display: grid;
+  gap: 0.4rem;
+}
+.money-profile-field :is(input, select) {
+  border: 1px solid #838383;
+  border-radius: 0.65rem;
+  padding-inline: 0.5rem;
+  min-block-size: 2.75rem;
+  inline-size: 100%;
+}
+.money-profile-actions {
+  display: grid;
+  gap: 0.35rem;
+}
+.money-profile-rules {
+  display: grid;
+  gap: 0.5rem;
+  padding-inline-start: 1.25rem;
+  list-style: disc;
+}
+.money-profile-check {
+  display: grid;
+  gap: 0.6rem;
+}
+.money-profile-check h2 {
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+.money-profile-check > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}

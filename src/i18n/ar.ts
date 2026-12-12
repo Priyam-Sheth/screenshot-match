@@ -1076,4 +1076,22 @@ export const arabic = makeTranslator({
   "Download recap image": "تنزيل صورة الملخّص",
   "Retry preparing image": "حاول تجهيز الصورة مجدداً",
   "Recap image downloaded": "تم تنزيل صورة الملخّص",
+  "Your money profile": "ملفك المالي",
+  "{initials} · Profile": "{initials} · الملف الشخصي",
+  "Money profile: Arjun": "الملف المالي: أرجون",
+  "Money profile: Farah": "الملف المالي: فرح",
+  "Show contradiction": "اعرض تعارض الإجابات",
+  "Show Not yet": "اعرض اختيار «ليس الآن»",
+  "Show income change check": "اعرض مراجعة تغيّر الدخل",
+  "Show behaviour check": "اعرض مراجعة التعامل مع الهبوط",
+  "Show cushion milestone": "اعرض بلوغ هدف الاحتياطي",
+  "Show yearly check": "اعرض المراجعة السنوية",
+  "What you know": "معرفتك بالاستثمار",
+  "Answer two short questions before your first fund order.":
+    "أجب عن سؤالين قصيرين قبل أول طلب شراء لصندوق.",
+  "Check what you know": "تحقّق من معرفتك",
+  "Before your first fund order": "قبل أول طلب شراء لصندوق",
+  "A fund spreads your money across companies. You can still lose money, even if the fund rose last year.":
+    "يوزّع الصندوق أموالك على عدة شركات. قد تتكبّد خسارة حتى لو ارتفعت قيمته العام الماضي.",
+  "I understand the fund can lose value": "أفهم أن قيمة الصندوق قد تنخفض",
 });
