@@ -32,7 +32,7 @@ export const sectionIds = [
 
 export const navigation = [
   ["how-it-works", "How it works", "كيف يعمل التطبيق"],
-  ["made-for-the-uae", "Made for the UAE", "صُمّم للإمارات"],
+  ["made-for-the-uae", "Money profile", "ملفك المالي"],
   ["fees", "Fees", "الرسوم"],
   ["faq", "FAQ", "أسئلة شائعة"],
 ] as const;

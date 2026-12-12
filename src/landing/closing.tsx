@@ -5,6 +5,7 @@ import { faqCopy } from "./faq-copy";
 import { AppLink, LanguageSwitch } from "./header";
 import { useVisible } from "./motion";
 import { photoCredits, teamPhoto, type PhotoSlot } from "./photography";
+import { featureDetails } from "./features-copy";
 import "./closing.css";
 
 const QRCode = lazy(() => import("./qr"));
@@ -116,7 +117,7 @@ export function LandingFooter({ locale }: { locale: LandingLocale }) {
   const text = closing[locale];
   const credits = new Map(
     (Object.entries(photoCredits) as [PhotoSlot, (typeof photoCredits)[PhotoSlot]][])
-      .filter(([slot]) => !teamPhoto(slot))
+      .filter(([slot]) => slot !== "trust-person" && !teamPhoto(slot))
       .map(([, credit]) => [credit.source, credit]),
   );
   return (
@@ -185,6 +186,12 @@ export function LandingFooter({ locale }: { locale: LandingLocale }) {
         <div id="fees" className="landing-footer-bottom">
           <h2>{text.privacy}</h2>
           <p>{text.risk}</p>
+          <p>
+            <a href="https://uaecma.gov.ae/en/open-data/licensed-companies">
+              {featureDetails[locale].licence}
+            </a>{" "}
+            · {featureDetails[locale].custody} · {featureDetails[locale].limits}
+          </p>
           <p>{landingCopy[locale].prototype}</p>
           <p>{text.trademark}</p>
         </div>

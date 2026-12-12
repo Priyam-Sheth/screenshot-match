@@ -3,15 +3,9 @@ import { ArrowDown } from "@phosphor-icons/react/dist/csr/ArrowDown";
 import { AppLink } from "./header";
 import { research, type LandingLocale } from "./copy";
 import { featureDetails, features } from "./features-copy";
-import {
-  GrowMedia,
-  HeroMedia,
-  PlanMedia,
-  ProblemMedia,
-  SpendMedia,
-  TrustMedia,
-} from "./feature-media";
+import { GrowMedia, HeroMedia, PlanMedia, ProblemMedia, SpendMedia } from "./feature-media";
 import { PlanBuilder } from "./plan-builder";
+import { MoneyProfileSection } from "./money-profile-section";
 import { useVisible } from "./motion";
 import "./features.css";
 import "./feature-motion.css";
@@ -144,6 +138,7 @@ export function FeatureSections({
           <PlanBuilder locale={locale} />
         </div>
       </FeatureSection>
+      <MoneyProfileSection locale={locale} />
       <FeatureSection
         locale={locale}
         feature="spend"
@@ -158,19 +153,6 @@ export function FeatureSections({
         mediaFirst
         media={<GrowMedia locale={locale} />}
         note={<p className="landing-feature-note">{detail.home}</p>}
-      />
-      <FeatureSection
-        locale={locale}
-        feature="trust"
-        id="made-for-the-uae"
-        dark
-        media={<TrustMedia locale={locale} />}
-        note={
-          <p className="landing-feature-note">
-            <a href="https://uaecma.gov.ae/en/open-data/licensed-companies">{detail.licence}</a> ·{" "}
-            {detail.custody} · {detail.limits}
-          </p>
-        }
       />
     </>
   );
