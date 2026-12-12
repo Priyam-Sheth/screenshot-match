@@ -98,14 +98,14 @@ Then build:
 2. Primitives: <Money>, <Button> (primary, secondary, text link), <Card>, <GlassBar>, <Sheet> (bottom sheet on shadcn Dialog with focus trap, Esc, return focus), <Switch>, <Stepper> (− / number field / +), <Ring> (percentage ring, role="img"), <VisuallyHidden>, <SkipLink>, <LiveRegion>, <ExampleTag> (small pill reading "Example").
 3. Layouts: LandingLayout (risk banner, header, main, footer); PhoneFrame (390x844 from 768px, full screen below); AppShell (top bar with title, back button and Help; bottom glass tab bar: Home, Plan, Activity, Settings).
 4. Routes (empty placeholder screens with the right h1 for now):
-   / · /app · /app/arjun/trust · /app/arjun/questions · /app/arjun/starter · /app/farah/connect · /app/farah/payday · /app/farah/protect · /app/:story/proposal · /app/:story/review · /app/:story/shadow · /app/:story/approve · /app/home · /app/activity · /app/settings · /app/settings/limits
+   / · /app · /app/onboarding · /app/profile/money-profile · /app/payday/proposal · /app/payday/review · /app/payday/trial · /app/home · /app/profile
 5. src/data/scenarios.ts with exactly this data (amounts in AED here; store as fils):
 
 ARJUN · salary AED 12,000 · payday 28 Dec 2026 · bank "Your salary account"
   Bills 5,800 = Rent 4,500 + Utilities and phone 650 + Transport 650
   Home 1,500 = Family transfer 1,500
   Safety 1,200 (current Safety balance AED 4,000; target 3 months of essentials = AED 17,400)
-  Grow 200 (starter plan, adjustable AED 100–500 in steps of 50)
+  Grow 200 (starting amount, adjustable AED 100–500 in steps of 50)
   Left to spend 3,300
   Check: 5,800 + 1,500 + 1,200 + 200 + 3,300 = 12,000
 
@@ -136,7 +136,7 @@ ACTIVITY LOG SEED:
   14 Nov 2026 · Copilot · Kept Grow at AED 200 · "Your limit asks me before adding more to Grow."
 
 6. Settings context: reduceMotion, reduceTransparency, textSize (100%, 115%, 130%), halal (yes / no / not sure), story, approved plan state, skipped month. Persist to sessionStorage.
-7. Analytics stub: src/lib/track.ts with track(event, props) that only logs to the console. Events: landing_cta_clicked, story_selected, trust_viewed, starter_plan_viewed, proposal_viewed, why_opened, pot_edited, shadow_started, approve_opened, plan_approved, plan_cancelled, month_skipped, limits_saved.
+7. Analytics stub: src/lib/track.ts with track(event, props) that only logs to the console. Events: landing_cta_clicked, story_selected, proposal_viewed, why_opened, pot_edited, shadow_started, approve_opened, plan_approved, plan_cancelled, month_skipped, limits_saved.
 
 Acceptance: every route renders with correct headings; tab key reaches every control; Lighthouse Accessibility 100 on /app/home placeholder.
 
@@ -161,7 +161,7 @@ Build the landing page with exactly this copy and order. Sections alternate text
    - "**Change any number.** Or set Grow to AED 0."
    Visual: pots card in Trade Republic's portfolio-card style: four white rows on the panel, each row = pot name (bold), what it covers (secondary, caption), amount (<Money>), percentage and a small <Ring>. Arjun's numbers, plus a fifth plain row "Left to spend · AED 3,300" without ring.
 4. Section · H2 "See the bad year first"
-   - "**Start from AED 100 a month.** One plan, three questions, no product menu."
+   - "**Start from AED 100 a month.** Use Money Profile to see your plan."
    - "**The bad year comes first.** Then the typical year, then the good one, in dirhams."
    - "**Every fee before you approve.** Plan fee, currency conversion and fund cost, in AED."
    - "**Halal by choice.** Tell us once and every plan follows it."
@@ -196,59 +196,17 @@ SIGNATURE ANIMATION (shared component <PaydaySplit story="arjun" | "farah">, als
 Acceptance: copy exactly as above, no extra sections, no images, Lighthouse mobile Accessibility 100 and Performance 90+, all FAQ items keyboard operable.
 
 
-PROMPT 3 · APP START + ARJUN'S PATH
+PROMPT 3 · APP START + MONEY PROFILE
 
-Build /app and Arjun's three screens. AppShell on every screen except /app.
+Open /app. New customers approve the simulated UAE PASS request, review their masked details and set up simulated Face ID. Continue to Money Profile at /app/profile/money-profile. Review the suggested plan at /app/payday/proposal. Use the separate presenter controls to switch between the two demo accounts.
 
-/app · H1 "Choose a test scenario"
-Line under the title: "Prototype with demo data. Not an offer of financial services."
-Two large cards (whole card is one button):
-- "Arjun · First plan" / "29, QA engineer, Dubai. Wants to start investing. Worried about losing money." → /app/arjun/trust
-- "Farah · Payday" / "38, marketing manager, Dubai. Salary just landed. Family costs come first." → /app/farah/connect
-Text button: "Reset demo".
+See the Money Profile rationale in docs/money-profile-rationale.md and the current signup walkthrough in docs/QA.md.
 
-S01 /app/arjun/trust · H1 "Check us before you trust us"
-Four rows, each with a Lucide icon (ShieldCheck, Landmark, PhoneOff, Receipt) and bold+grey copy:
-- "**Look us up on the CMA register.** Licence details are published at launch." Row action: "Open CMA register" (external link placeholder href="#", TODO comment, opens nothing in the prototype; announce "Link available at launch").
-- "**Your investments are held in your name by a custodian bank,** separate from our own money."
-- "**We will never call or message you to ask for a transfer.**"
-- "**You see every fee in AED before you approve anything.**"
-Primary: "Continue" → questions.
+PROMPT 4 · SHARED PLAN SCREENS
 
-S02 /app/arjun/questions · H1 changes per step, progress "Question 1 of 3" (text plus a progress bar with aria-valuenow).
-1. "What is this money for?" Options (radio cards): "A safety net" / "A goal in 1 to 3 years" / "Long term, 5 years or more".
-2. "When might you need it?" Options: "Within a year" / "In 1 to 5 years" / "Not for 5 years or more".
-3. "Halal investments only?" Options: "Yes" / "No" / "Not sure yet". Helper for "Not sure yet": "We'll use a Sharia-screened fund until you decide."
-Back and Next on each step; answers editable from the review. If question 2 is "Within a year", the starter screen recommends keeping Grow as cash and says why: "**Money you need within a year is safer in cash.** You can still start with AED 0."
-Final button: "See my starter plan".
+Both accounts use the same routes. The Bills breakdown explains recurring costs and scheduled payments. Money Profile uses the account details and preferences already approved in the shared onboarding.
 
-S03 /app/arjun/starter · H1 "Your starter plan"
-- Card: "AED 200 a month into Global equity fund" (or the Sharia-screened fund) with <ExampleTag>.
-- Amount control: <Stepper> AED 100–500, step 50, plus a slider mirroring it. Live region announces changes.
-- Outcome rows for 12 months, BAD YEAR FIRST, recalculated from the amount (same format as the landing card).
-- Fees block titled "What this costs you", each line via <Money>, total line in bold, <ExampleTag>.
-- Link: "See other options" opens a sheet with two choices: "Keep Grow as cash (no investing)" and "Start at AED 100". Choosing one updates the plan.
-- Footer actions, equal size, side by side: secondary "Try with AED 0" (→ shadow) and primary "Review this plan" (→ proposal).
-
-Acceptance: whole path completes by keyboard only and with VoiceOver; changing the amount updates outcomes, fees and the announcement.
-
-
-PROMPT 4 · FARAH'S PATH + SHARED PLAN SCREENS
-
-S04a /app/farah/connect · H1 "Connect your salary account"
-- Lead: "**We plan your salary the moment it lands.** To see it, we connect to your bank through AlTareq Open Finance."
-- "What we will see": salary amount and date, account balance. "What we will not see or do": individual card purchases, moving money without your approval.
-- "Access lasts 12 months. Disconnect any time in Settings."
-- Primary "Connect with AlTareq" (simulated: 1.2s progress, then success). Secondary "Not now" (then the plan uses amounts you type in).
-
-S04 /app/farah/payday · Simulated lock screen: time 09:41, date "Monday 28 December", a notification banner (glass): "TRADE REPUBLIC · now" / "Salary landed: AED 28,000. Your plan is ready." The whole banner is a button → protect. H1 visually hidden: "Payday notification".
-
-S05 /app/farah/protect · H1 "What must stay untouched?"
-Lead: "**Protected items are never cut.** The plan works around them."
-Switch rows, all on, each with an editable amount: Rent AED 9,500 · School fees AED 4,000 (monthly share) · Trip home fund AED 2,500 · Family transfer AED 2,000. "Add another" opens a sheet (name + amount). Each item counts once; if an item would be counted twice, show the error beside it.
-Primary: "Protect these and continue" → proposal.
-
-S06 /app/:story/proposal · H1 "Your plan for December"
+S06 /app/payday/proposal · H1 "Your plan for December"
 - <PaydaySplit> with the story's numbers.
 - Each pot row expands (button, aria-expanded) to show its breakdown and a "Why?" line:
   Bills: "Covers what's due before the next payday."
@@ -259,15 +217,15 @@ S06 /app/:story/proposal · H1 "Your plan for December"
 - "Left to spend" row always visible.
 - Footer: secondary "Try with AED 0", primary "Review plan".
 
-S07 /app/:story/review · H1 "Review before you approve"
+S07 /app/payday/review · H1 "Review before you approve"
 Summary of all pots and Left to spend; "What this costs you" fee block; protected items list (Farah); halal status (Arjun).
 Three actions: "Edit plan" (text) · "Try with AED 0" (secondary) · "Approve plan" (primary).
 
-S08 /app/:story/shadow · H1 "30 days with AED 0"
+S08 /app/payday/trial · H1 "30 days with AED 0"
 Timeline (role="img" + hidden list): payday, rent, school fees (Farah), mid-month check, next payday. Under it: what each pot would hold after 30 days, labelled "Would have". Bold note: "**Nothing has moved.** Your money stays where it is."
 Actions: "Back to review" (secondary), "Approve this plan" (primary).
 
-S09 /app/:story/approve · bottom <Sheet> (glass) over the review, H2 "What changes"
+S09 Approval from /app/payday/review · bottom <Sheet> (glass) over the review, H2 "What changes"
 Each pot with its amount, the fee lines and total, then "Within your limits" (or "Above your limits: this goes to your adviser" if a move exceeds AED 10,000).
 Primary "Confirm with Face ID": a 900ms scan animation (rings tightening; reduced motion: instant), then a check mark and the announcement "Plan approved". Secondary "Use passcode instead" opens a 6-digit field (any 6 digits work; paste allowed; no time limit). "Cancel" closes the sheet and the plan stays inactive; announce "Nothing has changed".
 On success → /app/home.
@@ -300,6 +258,6 @@ QA PASS, do this last and report results as a checklist:
 - prefers-reduced-motion and the in-app setting: no movement anywhere.
 - Banned-words search across all strings; fix any hit.
 - Every amount rendered through <Money>; every plan adds up.
-- Lighthouse mobile scores for /, /app/arjun/starter, /app/farah/proposal, /app/home.
+- Lighthouse mobile scores for /, /app/profile/money-profile, /app/payday/proposal, /app/home.
 Do not change visual design during the QA pass; only fix failures and list them.
 ```

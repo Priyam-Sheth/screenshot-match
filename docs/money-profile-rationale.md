@@ -61,4 +61,6 @@ Amounts are stored in fils. The prototype uses 0.8 and 4 cushion months, indepen
 - Greg Davies discusses the importance of distinguishing tolerance from the practical ability to take risk. [CFA Institute Research Foundation, New Vistas in Risk Profiling (2017)](https://rpc.cfainstitute.org/research/foundation/2017/new-vistas-in-risk-profiling)
 - Daniel Goldstein, Eric Johnson and William Sharpe tested an outcome-led way to elicit preferences. The prototype adapts the idea to three readable examples in dirhams. [Choosing Outcomes versus Choosing Products (2008)](https://doi.org/10.1086/589562)
 - John Grable and Ruth Lytton developed a multi-item financial risk-tolerance instrument that used concrete situations. [Financial Risk Tolerance Revisited (1999)](https://doi.org/10.1016/S1057-0810(99)00041-4)
-- The first-order warning follows the behaviour described in the brief’s Trade Republic support reference. The English support route currently returns a missing page, so the exact article and its wording could not be verified. [Trade Republic support](https://support.traderepublic.com/en-de)
+- The first-order explanation follows the product-understanding check described by Trade Republic. [Trade Republic support, “Why am I asked about my trading knowledge and experience when placing an order?”](https://support.traderepublic.com/en-de/848-Why-am-I-asked-about-my-trading-knowledge-and-experience-when-placing-an-order)
+
+The article URL redirected to a missing page when checked. The link above preserves the supplied article citation.

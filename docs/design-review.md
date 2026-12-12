@@ -42,7 +42,7 @@ The regression review preserved the budget check for approved plans. Unsigned pl
 
 ## Final polish · Part 11
 
-The Arabic pass covered the starter questions, consent, investments, transaction details, transfers, help and Zakat. The phone review expanded clipped tap targets. In WebKit, the card’s reverse could bleed through the front, so the app mounts the reverse only after the user opens authenticated details. The front remains masked in the default state.
+The Arabic pass covered consent, investments, transaction details, transfers, help and Zakat. The phone review expanded clipped tap targets. In WebKit, the card’s reverse could bleed through the front, so the app mounts the reverse only after the user opens authenticated details. The front remains masked in the default state.
 
 | State | Clarity | Life | Realism | Labels | RTL | Mobile | Accessibility | Performance |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -753,3 +753,9 @@ The PNG uses the evening artwork, keeps Latin amount groups intact, and mirrors 
 ## Final visual checks
 
 The final pass kept the official dirham geometry and the same surrounding layout. The language fade runs for a deliberate switch. Restoring Arabic on reload skips the startup fade. Farah's virtual card in onboarding uses the same finish as Payments.
+
+## Prompt 9b · Money and periods
+
+Holding rows put the period beneath the signed amount and percentage. This gives the instrument name enough width on the Arabic phone layout. RTL prose follows Arabic reading order, while signed figures and the dirham glyph stay together in a left-to-right run. Dark Home and recap cards use a light surface behind the signed movement so the specified green and red stay legible.
+
+Payday and the landing calculator keep amounts above their salary shares. The Money Profile outcome cards keep the bad-year example above the typical return. [Before and after captures](screens/prompt-9b/README.md) show both languages and sizes.

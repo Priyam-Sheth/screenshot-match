@@ -2,6 +2,26 @@
 
 The [Craft and Motion brief](prompts/prompt-4-craft-motion.md) supersedes the earlier app shell. [Design review scores and fixes](design-review.md) and [logo sources](logo-sources.md) are recorded separately.
 
+## Prompt 9b · One signup and signed percentages
+
+From either landing page, open the app, complete simulated UAE PASS and Face ID, and continue through Money Profile. Review the suggested plan and hold to approve. Use the presenter’s Payday and Recap dates to see what clears, then open the private share view. Switch personas from the presenter separately from this signup flow.
+
+| Profile | Bills | Family | Safety | Grow | Spend | Total share |
+|---|---:|---:|---:|---:|---:|---:|
+| Arjun | 5,800 | 1,500 | 1,200 | 200 | 3,300 | 100% |
+| Farah | 19,000 | 4,500 | 1,500 | 1,000 | 2,000 | 100% |
+
+The [removal inventory](prompts/prompt-9b-plan.md#part-b-removal-inventory) maps retired onboarding to the shared flow. The [visual evidence](screens/prompt-9b/README.md) pairs production captures from `8d2706f` with the revised screens. Settlement, fixture values and export privacy use the existing ledger code.
+
+- Vitest passed 213 tests across 25 files. Coverage includes signed formatting and speech, Arabic bidi isolation, the tiny-base rule and the two 100% salary splits. TypeScript with unused local and parameter checks, ESLint with zero warnings and the production build passed.
+- The Playwright signup replay passed eight combinations across both personas, both languages and phone and desktop. It checks the calculator’s zero-fee display, the four identity screens, the six Money Profile steps, the canonical allocation amounts and the dated replay through recap. The capture checks exercise all four portfolio periods and compare filled-in transfer, Aani and gold reviews. On 320px, both languages passed the horizontal-overflow probe on the changed routes.
+- Lighthouse 13.7.0 in mobile emulation scored 100 for accessibility on all 16 samples. The English and Arabic samples covered landing, UAE PASS welcome, Money Profile outcomes, Home, Invest, Payday, Payments and Profile with seeded demo data.
+- The following search returned zero matches. The removal inventory is excluded because it records the retired identifiers for review.
+
+```powershell
+rg -in 'app[./](arjun|farah)[./]|app[./]invest[./]risk|Arjun(?:Questions|Starter)|Farah(?:Connect|Protect)|ManagedRisk[Q]uiz|Question[P]rogress|with[S]tarterGrow|Starter[ ]questions|Risk[ ]check progress|Choose[ ]portfolio risk|See[ ]my starter plan' src scripts docs README.md -g '!prompt-9b-plan.md'
+```
+
 ## Money profile · 60-second demo
 
 | Time | Show | Say |
@@ -25,7 +45,7 @@ The [Craft and Motion brief](prompts/prompt-4-craft-motion.md) supersedes the ea
 
 ## Money profile · Assumptions
 
-- The connected account, facts, adviser request, orders and profile checks are local simulation states. UAE PASS still opens its existing destination. The Money Profile is available from the Profile tab, from Home after UAE PASS, and through the presenter.
+- The connected account, facts, adviser request, orders and profile checks are local simulation states. UAE PASS still opens its existing destination. New signup opens Money Profile immediately after UAE PASS and Face ID. The Profile tab and presenter can reopen it.
 - The prototype uses 0.8 and 4 cushion months without changing the existing wallet balances. The read facts are distinct from recurring plan commitments. Changing a read fact applies its change to the existing commitment base. The starting splits reproduce both personas’ agreed allocations exactly.
 - The horizon options use 1, 2, 5 and 7 illustrative years. The bad year is the final year in the example. The local illustrated rates exclude fees and taxes, and foreign amounts use fixed example exchange rates. Short-horizon suggestions use Safety.
 - A first fund order means the first completed buy in this prototype session. Preseeded holdings do not infer product understanding. Cancelling an order or confirming an explanation without buying does not clear the warning.
@@ -58,10 +78,10 @@ A repeat scored 98 on English Profile, 96 on the English landing and 97 on the A
 | Area | Screens |
 |---|---|
 | Public landing | `/` and `/ar` with six product sections, calculator, FAQ, and the final app link and QR |
-| Entry and identity | `/app` and `/app/onboarding` with Welcome, email, UAE PASS consent, decline, verification, identity, tax, source of funds, regulatory questions, and Face ID setup |
+| Entry and identity | `/app` and `/app/onboarding` with welcome, UAE PASS consent, decline, identity verification and Face ID setup, followed by Money Profile |
 | Home | `/app/home` with balance, privacy, IBAN, quick actions, dated status, pots, spend check and activity, plus `/app/home/pot/$pot` |
-| Invest | `/app/invest`, search, asset details, buy and sell, savings plans, risk check, Gold detail, buy and allocation |
-| Payday | `/app/payday`, preview, proposal, review, trial, approved state, history, January draft, limits, big payments, and recap. Arjun has trust, questions, starter and story-specific plans. Farah has salary connection, protected expenses and story-specific plans. |
+| Invest | `/app/invest`, search, asset details, buy and sell, savings plans, Money Profile, Gold detail, buy and allocation |
+| Payday | `/app/payday`, preview, proposal, review, trial, approved state, history, January draft, limits, big payments, and recap. Both profiles use the shared review. Farah’s school-fee contribution appears inside Bills. |
 | Payments | `/app/payments`, card, appearance, recent transfer tracking, transactions, transaction detail, spending breakdown, Add money, Send, Aani and family transfers abroad |
 | Profile and settings | `/app/profile`, account details, IBAN, statements, tax, devices, security, language, appearance, notifications, plan settings, Help, About, Halal investing and Zakat |
 | Shared controls | Notification inbox, simulated Face ID and passcode, focused sheets, desktop presenter panel and phone edge handle |
@@ -70,7 +90,7 @@ A repeat scored 98 on English Profile, 96 on the English landing and 97 on the A
 
 | Time | Show | Say |
 |---|---|---|
-| 0:00–0:28 | Open as Arjun. Continue with UAE PASS, approve the simulated request, and show the masked identity and verified employer. Finish the three questions and set up simulated Face ID. | “Arjun can check which details he’s sharing and how the first plan is chosen.” |
+| 0:00–0:28 | Open as Arjun. Continue with UAE PASS, approve the simulated request, and show the masked identity and verified employer. Set up simulated Face ID and open Money Profile. | “Arjun can check which details he’s sharing and how the first plan is chosen.” |
 | 0:28–0:58 | Show the four balance labels on Home. Use the presenter panel or phone edge handle to choose Preview on 25 Dec. Open Bills, show the 4,500-dirham Rent pot contribution and the yearly fund cost, then hold to approve. | “You can see what’s available to spend and what’s set aside. The yearly fund cost is separate from today’s fee.” |
 | 0:58–1:28 | Show the approval receipt and Cancel plan. Choose Payday, Mid-month, then Rent cheque. Show the Home status at each date and the paid rent item under activity. | “The signed plan waits for payday. The rent cheque comes out of the rent pot when it’s due.” |
 | 1:28–1:51 | Choose Recap, advance through the month and open Share recap. Leave amounts hidden. Show the Eid pot preset, then close the recap. | “You can share the recap with amounts hidden, and start setting aside money for Eid.” |
@@ -446,11 +466,10 @@ The Prompt 3 v2 prototype uses simulated banking, market prices, approvals and t
 | Home and pot detail | `/app/home`, `/app/home/pot/:pot` | Home tab. Tap Bills, Home, Safety or Grow for history, moves and target editing. Tap the value to switch comparisons. |
 | Portfolio and savings plan | `/app/invest`, `/app/invest/savings/:ticker` | Invest tab, then Holdings, Savings plans or Watchlist. Tap a savings plan to pause, edit or delete it. |
 | Search, asset and order | `/app/invest/search`, `/app/invest/asset/:ticker`, `/app/invest/order/:ticker/:side` | Search from Home or Invest, open an instrument, and choose Buy or Sell. The order route contains the amount sheet, review, Face ID and receipt. `ISAC` is a sample ticker. |
-| Risk check and recommendation | `/app/invest/risk` | Invest → Managed for you. The five questions, result, risk override and Grow link are steps on the same route. |
+
 | Payday overview and plan history | `/app/payday`, `/app/payday/history/:index` | Payday tab. History contains November, October and September, with index `0` for November. |
 | Proposal, trial, review and receipt | `/app/payday/proposal`, `/app/payday/trial`, `/app/payday/review`, `/app/payday/done` | Open the Home payday row or **Review plan** on the Payday tab. Tap a pot to edit it. Use **Try with AED 0** or **Review**, then approve to see the receipt. |
-| Arjun starter | `/app/arjun/trust`, `/app/arjun/questions`, `/app/arjun/starter` | Select Arjun in Prototype controls. Payday → Set up your starter plan. The questions route includes all three questions. |
-| Farah salary connection and protected costs | `/app/farah/connect`, `/app/farah/payday`, `/app/farah/protect` | Select Farah. Payday → Connect salary account → Connect with AlTareq → Review expenses. |
+
 | Limits | `/app/payday/limits` | Payday → Set your limits, or Profile → Limits. |
 | Payments, card and controls | `/app/payments`, `/app/payments/card` | Payments → Your card. Tap the card for Face ID and details. Card controls open inline or in sheets. |
 | Transactions, breakdown and detail | `/app/payments/transactions`, `/app/payments/breakdown`, `/app/payments/transaction/:id` | Payments → Transactions. Select a row for details or choose **See breakdown**. `dec-order` is a seeded transaction ID. |
@@ -512,7 +531,7 @@ rg exit: 1
 
 Tested 6 Dec 2026 on the local Trade Republic UAE prototype with Chromium, gstack and Lighthouse 13.7.0. All amounts and approvals were simulated.
 
-- [x] **Keyboard-only.** Arjun completed the questions and starter plan, adjusted Grow with the arrow keys, opened and closed the options sheet, tried the zero-money preview, cancelled approval with Escape, then approved with passcode. Farah connected AlTareq, opened the payday notification, protected her expenses, reviewed the plan, approved using simulated Face ID, and skipped and restored the next month. The rerun found no keyboard trap or invisible focus in either story. Activity filtering, the pause switch, bank disconnect, text size, limits confirmation and persistence, and opening and closing Help were checked separately.
+- **Keyboard walkthrough.** The current keyboard path starts with UAE PASS and the Money Profile, then follows plan review, amount editing, approval and the recap.
 - [ ] **Screen reader.** VoiceOver was unavailable on the Windows host. Chromium’s accessibility tree exposed the following:
   - **S06 · Proposal:** “Your plan for December”, salary in UAE dirhams, the final allocation and share for each pot, and the amount left to spend. The chart hides the moving values. The disclosure and edit controls have separate names.
   - **S09 · Approval:** “What changes” as a dialog, followed by the pot and fee lists, the limits status, and the Face ID, passcode and cancel actions. Farah’s December plan exposes “Within your limits”. The confirmation puts “Plan approved” in a polite live region inside the dialog.
@@ -521,15 +540,14 @@ Tested 6 Dec 2026 on the local Trade Republic UAE prototype with Chromium, gstac
 - [x] **Reflow.** Checked all 20 reachable screens at 320 CSS pixels and again with 200% CSS zoom in a 640-pixel viewport, 40 checks in total. The rerun found no horizontal overflow or visible clipping. At 320 pixels the Help icon retains the accessible name “Help”. At 200% zoom the visible label stays on one line. The zoom check used CSS emulation.
 - [x] **Reduced motion and transparency.** With Reduce motion enabled in Chromium, the salary split showed final values immediately, the AlTareq progress bar stayed static, and Face ID confirmed without a scan animation. Reduce transparency removed blur from the tab bar and Help sheet. A test with the system reduced-motion media query mocked confirmed the final salary split, with Replay disabled. The native OS setting was not exercised end to end.
 - [x] **Writing.** The string-literal and JSX text scan found zero banned words or punctuation across 38 source files after replacing the proposal error’s exclamation mark with an alert icon. The specified copyright symbol is retained.
-- [x] **Money and totals.** Calculated amounts use `Money`, and interactive amount fields expose their currency in context. Default totals equal AED 12,000 for Arjun and AED 28,000 for Farah. Arjun’s starter adjustments offset Grow against Left to spend, including the zero-investment cash recommendation. Unbalanced plans block approval.
+- [x] **Money and totals.** Calculated amounts use `Money`, and interactive amount fields expose their currency in context. Default totals equal AED 12,000 for Arjun and AED 28,000 for Farah. Money Profile edits can move the suggested Grow amount to Safety. Unbalanced plans block approval.
 
 ## Mobile Lighthouse
 
 | Route | Performance | Accessibility | Best practices |
 |---|---:|---:|---:|
 | `/` | 70 | 100 | 100 |
-| `/app/arjun/starter` | 83 | 100 | 100 |
-| `/app/farah/proposal` | 74 | 100 | 100 |
+
 | `/app/home` | 81 | 100 | 100 |
 
 All four routes met the accessibility and best-practices targets. All four scored below the 90 performance target in the final run. The audits ran against a local production build with Lighthouse’s default mobile throttling. The Home audit starts with a fresh session. The approved Home state was checked separately in the keyboard flows.
@@ -549,9 +567,9 @@ Arabic copy covers Unlock, Home and its pot details, Payday and its proposal, re
 
 These existing routes retain English body copy or English portions in the mirrored app. Shared navigation, common labels and money follow the selected language.
 
-- `/app/invest`, `/app/invest/search`, `/app/invest/risk`, `/app/invest/asset/$ticker`, `/app/invest/order/$ticker/$side`, `/app/invest/savings/$ticker`
-- `/app/arjun/trust`, `/app/arjun/questions`, `/app/arjun/starter`, `/app/farah/connect`, `/app/farah/payday`, `/app/farah/protect`
-- `/app/$story/shadow`, `/app/payday/history/$index`
+- `/app/invest`, `/app/invest/search`, `/app/invest/asset/$ticker`, `/app/invest/order/$ticker/$side`, `/app/invest/savings/$ticker`
+- `/app/onboarding`, `/app/profile/money-profile` and its six steps
+- `/app/payday/trial`, `/app/payday/history/$index`
 - `/app/payments/add`, `/app/payments/breakdown`, `/app/payments/transactions`, `/app/payments/transaction/$id`, `/app/payments/tracking`, `/app/payments/tracking/$id`, `/app/activity`
 - `/app/profile/plan` and `/app/settings` retain the seeded copilot activity sentences. `/app/profile/documents` keeps the exported statement in English.
 
@@ -559,9 +577,9 @@ An editorial pass aligned Arabic wording across account balances, family transfe
 
 ## Made for the UAE · UAE PASS
 
-The first app visit for either persona opens `/app/onboarding`. The `step` query tracks welcome, request, decline, email, details, regulatory questions, and account readiness. Prototype controls offers **Replay onboarding**. The app’s lock screen launches the sign-in variant at `/app/onboarding?mode=signin`.
+The first app visit for either persona opens `/app/onboarding`. The `step` query tracks welcome, request, decline, verified details and account readiness. Prototype controls offers **Replay onboarding**. The app’s lock screen launches the sign-in variant at `/app/onboarding?mode=signin`.
 
-Six Playwright runs passed across the requested three screen sizes with English Arjun and Arabic Farah. They checked consent and refusal, the email alternative, the masked identity and WPS employer, regulatory answers, Face ID setup, and repeat sign-in. Verification persists for the active persona and appears in Profile with the demo date. [Arjun onboarding](qa/uae/uae-pass-en.webm) · [Farah onboarding](qa/uae/uae-pass-ar.webm)
+Current signup verification follows UAE PASS consent, masked identity, Face ID setup and Money Profile. Verification persists for the active account and appears in Profile with the demo date.
 
 ## Made for the UAE · Local conventions
 
@@ -578,7 +596,7 @@ Playwright checked the Friday scheduled transfer estimate in English and Arabic,
 - [x] Local employer and WPS salary label. Jump to payday and open the transaction history.
 - [x] Dubai neighbourhood addresses and six local bank selections. Open Personal details or Payments → Add money.
 - [x] Recipient country marks and currencies. Open Send or the Family transfer section on the payday proposal.
-- [x] Halal as an explicit preference. Open Profile → Halal investing and then Home, Investment Search or the managed portfolio questionnaire.
+- [x] Halal as an explicit preference. Open Profile → Halal investing and then Home, Investment Search or the Money Profile.
 - [x] Local time and dirham amounts in salary notifications. Open Home → Notifications after a demo payday.
 - [x] UAE scope and licence pending information. Open Profile → About.
 - [x] A replayable month with an explicit demo clock. Open Prototype controls or tap Demo on a phone.
@@ -664,7 +682,7 @@ Playwright checked the five-slide viewer, mirrored swipe, both calendars, the pr
 
 | Time | Run of show |
 |---|---|
-| 0:00–0:35 | Open `/app` as Arjun. Choose Continue with UAE PASS → Approve → confirm the masked details. Select United Arab Emirates, Salary, and No to the PEP question, tapping Continue after each. Choose Set up Face ID. |
+| 0:00–0:35 | Open `/app` as Arjun. Choose Continue with UAE PASS → Approve → confirm the masked details. Choose Set up Face ID and continue into Money Profile. |
 | 0:35–0:50 | Open Demo on the phone or Prototype controls next to the desktop frame. Select العربية to show the mirrored tabs and dirham amounts, then choose English for Arjun’s month. |
 | 0:50–1:35 | In Prototype controls choose Preview, hold the approval, and let Face ID complete. Choose Payday to see the plan run. Choose Mid-month, then See where it went. Choose Rent cheque, then Recap. Advance through the five slides, open Share recap, and leave Hide amounts on. |
 | 1:35–2:00 | Close the recap. In Payments → Send choose To someone in the UAE → Ahmed R. Enter 25 dirhams, review the fee, and swipe with simulated Face ID. The receipt appears in Transfers. |
@@ -728,4 +746,4 @@ The mobile performance target and the no-regression gate remain open. The final 
 - The mid-month comparison covers equal elapsed days in consecutive pay cycles, uses a 5% budget tolerance, and floors the daily allowance to the nearest fils. The skip projection uses the linked portfolio’s risk or Cautious as the fallback. The January draft restores the skipped amount while retaining the historical December approval.
 - Family fees and the gold spread debit cash separately from the five plan parts. The lower-salary example subtracts 600.00 dirhams. The Aani fee and gold storage examples are zero. The gold spread is 0.5%, the sample order uses the 448.00 dirham quote, and the 1D gold chart and Zakat estimate use simulated ticks.
 - Gold is counted once in Zakat. The estimate applies when eligible net assets meet or exceed the nisab. A Zakat pot remains a balance in the account until paid outside this demo. The card carousel uses sample digits 4417 while actual demo cards keep their assigned numbers. Amounts stay hidden in exported recaps until the user explicitly reveals them.
-- A native Arabic reviewer should proofread the UAE PASS consent and regulatory questions, local banking terms, transfer and cheque status, Zakat guidance, and Arabic typography and announcements on an actual iPhone. The Web Share file hand-off passed with a browser stub. Native iOS share UI, VoiceOver and device haptics still need a device check.
+- A native Arabic reviewer should proofread the UAE PASS consent and Money Profile, local banking terms, transfer and cheque status, Zakat guidance, and Arabic typography and announcements on an actual iPhone. The Web Share file hand-off passed with a browser stub. Native iOS share UI, VoiceOver and device haptics still need a device check.
