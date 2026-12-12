@@ -70,6 +70,8 @@ UAE CONVENTIONS
 
 ## Lessons learned
 
+- Keep Money Profile recommendations apart from signed plans and settled balances. Save the selected mix with the signature, and ask before using a new observation to update a draft.
+- Keep the bilingual outcome copy on the lazy profile path. Give the input the full card’s hit area, and use the read-out of the bad year and the typical value as part of the radio’s accessible name.
 - Link a lower-salary notice to the revised Payday preview. Use the persona’s expected salary when an older session has no salary baseline, and keep scheduled pots unchanged until the user signs again.
 - When Lighthouse’s host benchmark drops, rerun an unchanged control with the same browser flags and compare blocking time alongside first paint and layout shift. Keep the release score gate open until the release build meets it.
 - Keep the unsigned spending reminder separate from the approved-plan budget notification. Review event identity as well as visible copy when adding a fallback state to the replay.

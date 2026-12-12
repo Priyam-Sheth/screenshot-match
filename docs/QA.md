@@ -2,6 +2,57 @@
 
 The [Craft and Motion brief](prompts/prompt-4-craft-motion.md) supersedes the earlier app shell. [Design review scores and fixes](design-review.md) and [logo sources](logo-sources.md) are recorded separately.
 
+## Money profile · 60-second demo
+
+| Time | Show | Say |
+|---|---|---|
+| 0:00–0:13 | In the presenter controls, open Your money profile and choose Money profile: Arjun. Show the read facts and continue to Your situation. | “With your consent, the profile reads salary, rent and recurring family transfers. You can edit what it found.” |
+| 0:13–0:23 | Continue past the income and dependant answers, then the goal in rupees. | “When the money is needed and what you’ll spend it in can change the plan.” |
+| 0:23–0:38 | Show the three outcome cards. Read the Balanced bad year aloud, then the typical value. Continue past the two fund checks and preferences. | “Compare the same contributions in a bad year and a typical one. The fund questions tell us which explanations to show.” |
+| 0:38–0:50 | Show the four profile cards. Open What this means for your plan, then Why? for Grow. | “The plan explains the 200-dirham Grow amount with the cushion and rent date. You can change it.” |
+| 0:50–1:00 | Use Show contradiction in the presenter controls. Scroll to the explanation under the behavioural question. | “If the two answers disagree, the app explains its steadier suggestion. You can keep your own choice.” |
+
+## Money profile · Updated three-minute app demo
+
+| Time | Show |
+|---|---|
+| 0:00–1:00 | Run the 60-second Money profile script. Return to the saved Profile by opening Profile → Your money profile and tap What this means for your plan. |
+| 1:00–1:30 | Review Grow, Bills and the fee. Hold to approve with simulated Face ID. Show the date on the receipt and Cancel plan. Use the presenter’s Payday and Mid-month dates. |
+| 1:30–1:55 | Select Rent cheque and show the Home payment status. Select Recap, advance through the recap and open Share recap with amounts hidden. Point out the Eid pot preset. |
+| 1:55–2:20 | In Payments, review and send a 25-dirham Aani transfer to Ahmed R. Show the transfer and spending breakdown. |
+| 2:20–2:40 | In Invest → Gold, show the spread on a 10-dirham purchase, confirm and choose 25% for a future Grow plan. |
+| 2:40–3:00 | Switch to Farah and Arabic from the presenter. Use her School fees date. Open her card in Payments to show Desert Gold. |
+
+## Money profile · Assumptions
+
+- The connected account, facts, adviser request, orders and profile checks are local simulation states. UAE PASS still opens its existing destination. The Money Profile is available from the Profile tab, from Home after UAE PASS, and through the presenter.
+- The prototype uses 0.8 and 4 cushion months without changing the existing wallet balances. The read facts are distinct from recurring plan commitments. Changing a read fact applies its change to the existing commitment base. The starting splits reproduce both personas’ agreed allocations exactly.
+- The horizon options use 1, 2, 5 and 7 illustrative years. The bad year is the final year in the example. The local illustrated rates exclude fees and taxes, and foreign amounts use fixed example exchange rates. Short-horizon suggestions use Safety.
+- A first fund order means the first completed buy in this prototype session. Preseeded holdings do not infer product understanding. Cancelling an order or confirming an explanation without buying does not clear the warning.
+- The lower-salary card uses the existing payday replay. Behaviour, the cushion milestone and the yearly check use presenter events within the short simulated calendar. No answer changes until the user confirms an action.
+- Landing keeps the existing section anchor and moves the former trust band’s licence, custody and limits wording to the footer. The retained sections describe separate product actions. The Arabic proofread sheet is ready for independent review.
+
+## Money profile · Verification
+
+- All 195 Vitest tests passed across 25 files, including the 178 existing tests. TypeScript, repository ESLint and the Cloudflare production build passed. Both landing routes pre-rendered.
+- The Playwright matrix followed both accounts through the six steps, result, review, approval, payday and month replay in both languages and at phone and desktop widths. The plan was reloaded before approval. Its five amounts matched the canonical split for each account.
+- Separate runs exercised consent, the contradictory answers, Not yet, both income-check decisions and the first fund buy. An incorrect fund answer could continue, and the additional warning cleared only after execution. The phone and desktop runs checked RTL, keyboard selection, accessible outcome names and layout overflow. Axe checked the new screens and sheets against the automated WCAG 2.2 tags.
+- Use `node scripts/check-money-profile.cjs` with `QA_ORIGIN` set to the preview. Set `PLAYWRIGHT_MODULE` to an installed Playwright module if needed. Set `QA_AXE` to an installed `axe.min.js` to repeat the accessibility checks. [Screenshots](screens/prompt-9/README.md) · [Rationale](money-profile-rationale.md) · [Arabic copy](arabic-proofread.md#money-profile)
+
+### Mobile Lighthouse comparison
+
+Lighthouse 13.7 ran with Chromium 149, simulated mobile throttling, a fresh context and the same restored language and unlocked account state on both builds. The control was `6284166`. All six audits scored 100 for accessibility on both builds. Best practices stayed at 100 on Home and Profile and 96 on the landing.
+
+| Route | EN performance, control → candidate | AR performance, control → candidate | EN LCP, control → candidate | AR LCP, control → candidate |
+|---|---:|---:|---:|---:|
+| Home | 53 → 99 | 98 → 100 | 2.70 → 1.36 s | 1.41 → 1.35 s |
+| Profile | 72 → 75 | 100 → 100 | 0.96 → 0.91 s | 0.90 → 0.96 s |
+| Landing | 69 → 72 | 94 → 72 | 1.23 → 1.24 s | 1.35 → 1.35 s |
+
+In the first Arabic landing comparison, a 1.87 s task that Lighthouse could not attribute accounted for most of the additional blocking time. Simulated LCP stayed the same. The initial requests on the landing transferred 0.8 KB more JavaScript, and Home and Profile transferred 3.3–3.9 KB more. The profile screens, feature dictionary and outcome image were absent from the audited startup requests.
+
+A repeat scored 98 on English Profile, 96 on the English landing and 97 on the Arabic landing. The Arabic landing control repeat scored 75. Its blocking time rose to 1,429 ms while the candidate repeat measured 188 ms. The two comparisons did not reproduce a performance regression. The raw reports are in `.gstack/polish-perf/profile9-*/`.
+
 ## Final polish screen inventory
 
 | Area | Screens |

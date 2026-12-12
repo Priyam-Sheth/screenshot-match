@@ -1,5 +1,19 @@
 # Craft and motion design review
 
+## Money profile · 12 Dec 2026
+
+Reviewed the six steps, result, plan reasons, profile checks and first fund buy at 390 × 844 and 1440 × 900 in English and Arabic. The first pass exposed two untranslated mix labels, a Home avatar name that omitted its visible initials, and a desktop radio with a narrow native target. The mix labels now use the lazy profile dictionary, the avatar name includes its initials, and the inputs cover the full choice or outcome card.
+
+| Area | Clarity | Life | Realism | Labels | RTL | Mobile | Accessibility |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Consent and questions | 5 | 4 | 4 | 5 | 5 | 4 | 4 |
+| Outcome picker | 5 | 4 | 5 | 5 | 5 | 5 | 4 |
+| Result, plan reasons and profile checks | 5 | 4 | 5 | 5 | 5 | 5 | 4 |
+| First fund warning | 5 | 4 | 4 | 5 | 5 | 5 | 4 |
+| Replacement landing section | 5 | 4 | 5 | 5 | 5 | 4 | 4 |
+
+The landing uses a real in-app capture from each language. The phone frame sits below the three explanations, and the language direction changes the column order on desktop. [Screenshot index](screens/prompt-9/README.md) · [Money Profile QA](QA.md#money-profile--verification)
+
 ## Final polish · Part 13
 
 The lower-salary replay exposed a dead end on Home. The held card now links to the revised preview. Its bilingual captures cover 1440 × 900, 1920 × 1080 and 390 × 844. The card keeps its Review action readable in both directions. The transient notification can be dismissed while the underlying card remains available.

@@ -12,7 +12,7 @@
 
 | Screen | Content and entry |
 |---|---|
-| What we found | UAE PASS completion, Profile, or the presenter opens step 1. Explain AlTareq simulation, consent and manual entry. Label the source, date and confidence of each fact. |
+| What we found | Enter through Profile, the Home link after UAE PASS, or the presenter. Explain AlTareq simulation, consent and manual entry. Label the source, date and confidence of each fact. |
 | Your situation | Income stability and dependants. Explain the visa gap, commitments and cushion target. |
 | Your goal | Goal, time horizon, staying in the UAE and currency. Show the goal in both currencies where relevant. |
 | Ups and downs | Three real-money outcomes and a reaction to a loss. Use CSS range bars and native radio controls. |
