@@ -1891,3 +1891,30 @@
   flex: none;
   margin: 0;
 }
+.invest-ai-team-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+.invest-ai-team-bar select {
+  max-inline-size: 11rem;
+  min-block-size: 44px;
+}
+.invest-agent-form {
+  display: grid;
+  gap: 0.65rem;
+}
+.invest-agent-list li {
+  padding-block: 0.35rem;
+}
+.invest-agent-list li > span {
+  flex: 1 1 8rem;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.invest-agent-list li small {
+  display: block;
+  color: var(--fs-muted);
+}

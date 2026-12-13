@@ -5,6 +5,7 @@ import { Button, Sheet } from "@/components/ui/app-kit";
 import { assetByTicker } from "@/data/app-demo";
 import { useCopy } from "@/i18n/language";
 import { useAppStore } from "@/state/store";
+import type { MoneyProfile } from "@/lib/money-profile/rules";
 import { Screen } from "./shared";
 
 const root = "/app/profile/money-profile";
@@ -15,19 +16,55 @@ const prompts = [
   "Explain market trends",
   "Review my watchlist",
 ] as const;
-type Exchange = { question: string; answer: string; draft?: string[] };
+type Agent = NonNullable<MoneyProfile["demoAgents"]>[number];
+type Exchange = { question: string; answer: string; draft?: string[]; agent?: Agent };
+const agentRoles = {
+  research: {
+    name: "Market researcher",
+    title: "Research",
+    detail: "Compare instruments, sectors and market context.",
+    followup:
+      "Compare instruments over the same period. Record the source and date of each figure.",
+  },
+  risk: {
+    name: "Portfolio reviewer",
+    title: "Risk review",
+    detail: "Review concentration, downside and liquidity.",
+    followup:
+      "Check which holdings depend on the same sector or market. Keep money for near-term needs available.",
+  },
+  manager: {
+    name: "Team coordinator",
+    title: "Coordination",
+    detail: "Combine research and risk perspectives in one reply.",
+    followup:
+      "Compare similar instruments over the same period. Check for concentration and how quickly you could sell.",
+  },
+} as const;
+const emptyAgents: Agent[] = [];
 
 export function InvestmentChat({ analyst = false }: { analyst?: boolean }) {
   const t = useCopy();
   const draft = useAppStore((state) => state.moneyProfiles[state.story]?.chatPortfolio);
+  const agents = useAppStore(
+    (state) => state.moneyProfiles[state.story]?.demoAgents ?? emptyAgents,
+  );
   const watchlist = useAppStore((state) => state.wallets[state.story].watchlist);
   const put = useAppStore((state) => state.patchMoneyProfile);
   const [messages, setMessages] = useState<Exchange[]>([]);
   const [question, setQuestion] = useState("");
   const [instrument, setInstrument] = useState<string>(instruments[0]);
   const [portfolioOpen, setPortfolioOpen] = useState(false);
+  const [teamOpen, setTeamOpen] = useState(false);
+  const [selectedAgent, setSelectedAgent] = useState("");
+  const [agentName, setAgentName] = useState("");
+  const [agentRole, setAgentRole] = useState<Agent["role"]>("research");
+  const activeAgent = analyst ? undefined : agents.find(({ id }) => id === selectedAgent);
   const analystHeading = useRef<HTMLHeadingElement>(null);
   const portfolio = draft ?? [];
+  const demoName = (name: string) => t("{name} · Demo", { name });
+  const agentLabel = (agent: Agent) =>
+    demoName(agent.id === agent.role ? t(agent.name) : agent.name);
   const submit = (value: string) => {
     const input = value.trim();
     if (!input) return;
@@ -72,16 +109,43 @@ export function InvestmentChat({ analyst = false }: { analyst?: boolean }) {
           "This demo can walk through a sample portfolio, compare stocks, explain market moves or review your watchlist. Pick a prompt to continue.",
       };
     }
+    if (activeAgent) exchange.agent = activeAgent;
     setMessages((items) => [...items, exchange]);
     setQuestion("");
   };
   return (
     <Screen
-      title={analyst ? "AI + Analyst Views" : "Invest AI"}
+      title={analyst ? "AI + Analyst Views" : "Invest AI Studio"}
       back={root + "/invest-modes"}
       className="money-profile-screen investment-next market-workspace trading-desk invest-chat"
     >
       <div className="invest-chat-page">
+        {!analyst && (
+          <div className="invest-ai-team-bar">
+            <Button
+              variant="secondary"
+              aria-haspopup="dialog"
+              aria-expanded={teamOpen}
+              onClick={() => setTeamOpen(true)}
+            >
+              {t("Your AI team")} · {agents.length}
+            </Button>
+            <label>
+              <span className="sr-only">{t("Reply from")}</span>
+              <select
+                value={activeAgent?.id ?? ""}
+                onChange={(event) => setSelectedAgent(event.currentTarget.value)}
+              >
+                <option value="">{t("Invest AI · Demo")}</option>
+                {agents.map((agent) => (
+                  <option key={agent.id} value={agent.id}>
+                    {agentLabel(agent)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+        )}
         {analyst && (
           <button
             type="button"
@@ -94,7 +158,13 @@ export function InvestmentChat({ analyst = false }: { analyst?: boolean }) {
         <div className="invest-chat-welcome">
           <section className="invest-chat-intro">
             <h2>{t("What would you like to explore?")}</h2>
-            <p>{t("Ask a question or build a draft portfolio together.")}</p>
+            <p>
+              {t(
+                analyst
+                  ? "Ask a question and compare the answer with analyst views."
+                  : "Build a team of demo agents for investment research and portfolio review.",
+              )}
+            </p>
           </section>
           <div className="invest-chat-prompts">
             {(analyst ? [...prompts, "Explain the analyst consensus"] : prompts).map((prompt) => (
@@ -106,12 +176,13 @@ export function InvestmentChat({ analyst = false }: { analyst?: boolean }) {
         </div>
         {messages.length > 0 && (
           <div className="invest-chat-thread" aria-live="polite">
-            {messages.map(({ question: asked, answer, draft: suggestion }, index) => (
+            {messages.map(({ question: asked, answer, draft: suggestion, agent }, index) => (
               <article key={index}>
                 <p className="invest-chat-question">{t(asked)}</p>
                 <div className="invest-chat-reply">
-                  <strong>{t("Invest AI · Demo")}</strong>
+                  <strong>{agent ? agentLabel(agent) : t("Invest AI · Demo")}</strong>
                   <p>{t(answer)}</p>
+                  {agent && <p>{t(agentRoles[agent.role].followup)}</p>}
                   {suggestion && (
                     <Button
                       variant="secondary"
@@ -145,7 +216,7 @@ export function InvestmentChat({ analyst = false }: { analyst?: boolean }) {
               value={question}
               onChange={(event) => setQuestion(event.currentTarget.value)}
               maxLength={360}
-              placeholder={t("Ask Invest AI")}
+              placeholder={t("Ask a question")}
               autoComplete="off"
             />
             <Button type="submit" disabled={!question.trim()} aria-label={t("Send question")}>
@@ -163,6 +234,96 @@ export function InvestmentChat({ analyst = false }: { analyst?: boolean }) {
         </div>
       </div>
       {analyst && <AnalystSummary headingRef={analystHeading} />}
+      {!analyst && (
+        <Sheet
+          title="Your AI team"
+          description="Add demo agents and select who should answer in the workspace."
+          open={teamOpen}
+          onOpenChange={setTeamOpen}
+        >
+          <ul className="market-alert-list invest-agent-list">
+            {agents.map((agent) => (
+              <li key={agent.id}>
+                <span>
+                  <strong>{agentLabel(agent)}</strong>
+                  <small>{t(agentRoles[agent.role].title)}</small>
+                </span>
+                <Button
+                  variant="text"
+                  aria-label={t("Remove {name}", { name: agentLabel(agent) })}
+                  onClick={() => {
+                    put({ demoAgents: agents.filter(({ id }) => id !== agent.id) });
+                    if (selectedAgent === agent.id) setSelectedAgent("");
+                  }}
+                >
+                  {t("Remove")}
+                </Button>
+              </li>
+            ))}
+          </ul>
+          <h3>{t("Agent library")}</h3>
+          <ul className="market-alert-list invest-agent-list">
+            {(Object.keys(agentRoles) as Agent["role"][]).map((role) => (
+              <li key={role}>
+                <span>
+                  <strong>{demoName(t(agentRoles[role].name))}</strong>
+                  <small>{t(agentRoles[role].detail)}</small>
+                </span>
+                <Button
+                  variant="secondary"
+                  disabled={agents.some(({ id }) => id === role)}
+                  aria-label={t("Install {name}", { name: demoName(t(agentRoles[role].name)) })}
+                  onClick={() => {
+                    put({
+                      demoAgents: [...agents, { id: role, name: agentRoles[role].name, role }],
+                    });
+                    setSelectedAgent(role);
+                  }}
+                >
+                  {t("Install")}
+                </Button>
+              </li>
+            ))}
+          </ul>
+          <form
+            className="invest-agent-form"
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (!agentName.trim()) return;
+              const id = crypto.randomUUID();
+              put({ demoAgents: [...agents, { id, name: agentName.trim(), role: agentRole }] });
+              setSelectedAgent(id);
+              setAgentName("");
+            }}
+          >
+            <h3>{t("Create an agent")}</h3>
+            <label className="money-profile-field">
+              {t("Agent name")}{" "}
+              <input
+                value={agentName}
+                maxLength={32}
+                onChange={(event) => setAgentName(event.currentTarget.value)}
+              />
+            </label>
+            <label className="money-profile-field">
+              {t("Role")}{" "}
+              <select
+                value={agentRole}
+                onChange={(event) => setAgentRole(event.currentTarget.value as Agent["role"])}
+              >
+                {(Object.keys(agentRoles) as Agent["role"][]).map((role) => (
+                  <option key={role} value={role}>
+                    {demoName(t(agentRoles[role].name))}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <Button type="submit" disabled={!agentName.trim()}>
+              {t("Create agent")}
+            </Button>
+          </form>
+        </Sheet>
+      )}
       <Sheet title={t("Your Portfolio")} open={portfolioOpen} onOpenChange={setPortfolioOpen}>
         <p className="fs-muted">{t("Draft holdings · no orders placed")}</p>
         <div className="chat-portfolio-add">

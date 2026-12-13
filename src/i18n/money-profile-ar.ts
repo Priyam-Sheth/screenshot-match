@@ -14,28 +14,62 @@ export const moneyProfileAr = {
   "Open pro workspace": "افتح منصة الأسواق المتقدمة",
   "Charts, market data, technicals and alerts.": "رسوم بيانية وبيانات السوق ومؤشرات فنية وتنبيهات.",
   "Use AI": "استخدم الذكاء الاصطناعي",
-  "Get help exploring investments and building a draft portfolio.":
-    "احصل على مساعدة لاستكشاف الاستثمارات وإعداد مسودة محفظة.",
+  "Build an AI team, install demo agents and explore a draft portfolio.":
+    "كوّن فريق ذكاء اصطناعي وأضف وكلاء تجريبيين واستكشف مسودة محفظة.",
   "Keep it simple · Invest solo": "استثمر بنفسك",
   "AI + Analyst Views": "الذكاء الاصطناعي وآراء المحللين",
-  "Chat with AI and see what analysts are saying.":
-    "تحاور مع الذكاء الاصطناعي واطّلع على آراء المحللين.",
+  "Ask AI a question and compare the answer with analyst views.":
+    "اطرح سؤالاً على الذكاء الاصطناعي وقارن الإجابة بآراء المحللين.",
   "Chat with AI about investments and build a draft portfolio at your own pace.":
     "تحاور مع الذكاء الاصطناعي عن الاستثمارات وأعدّ مسودة محفظة على مهل.",
   "Chat with AI and explore what analysts are saying, including ratings and upcoming events.":
     "تحاور مع الذكاء الاصطناعي واطّلع على آراء المحللين وتقييماتهم والأحداث المقبلة.",
-  "Invest AI": "الاستثمار بالذكاء الاصطناعي",
+  "Invest AI Studio": "استوديو الاستثمار بالذكاء الاصطناعي",
   "Invest AI · Demo": "الاستثمار بالذكاء الاصطناعي · تجريبي",
+  "{name} · Demo": "{name} · تجريبي",
+  "Your AI team": "فريقك للذكاء الاصطناعي",
+  "Reply from": "الرد من",
+  "Build a team of demo agents for investment research and portfolio review.":
+    "كوّن فريقاً من الوكلاء التجريبيين للبحث في الاستثمارات ومراجعة محفظتك.",
+  "Add demo agents and select who should answer in the workspace.":
+    "أضف وكلاء تجريبيين واختر من سيردّ على أسئلتك.",
+  "Agent library": "مكتبة الوكلاء",
+  "Market researcher": "باحث الأسواق",
+  "Portfolio reviewer": "مراجع المحفظة",
+  "Team coordinator": "منسّق الفريق",
+  Research: "البحث",
+  "Risk review": "مراجعة المخاطر",
+  Coordination: "التنسيق",
+  "Compare instruments, sectors and market context.": "قارن الأدوات المالية والقطاعات وظروف السوق.",
+  "Review concentration, downside and liquidity.":
+    "راجع تركز الاستثمارات والخسائر المحتملة والسيولة.",
+  "Combine research and risk perspectives in one reply.":
+    "اجمع نتائج البحث ومراجعة المخاطر في رد واحد.",
+  "Compare instruments over the same period. Record the source and date of each figure.":
+    "قارن الأدوات المالية خلال الفترة نفسها. سجّل مصدر كل رقم وتاريخه.",
+  "Check which holdings depend on the same sector or market. Keep money for near-term needs available.":
+    "راجع الاستثمارات التي تعتمد على القطاع أو السوق نفسه. احتفظ بسيولة لاحتياجاتك القريبة.",
+  "Compare similar instruments over the same period. Check for concentration and how quickly you could sell.":
+    "قارن أدوات مالية متشابهة خلال الفترة نفسها. راجع تركز استثماراتك والوقت الذي قد يستغرقه بيعها.",
+  Install: "أضف",
+  "Install {name}": "أضف {name}",
+  Remove: "أزل",
+  "Remove {name}": "أزل {name}",
+  "Create an agent": "أنشئ وكيلاً",
+  "Agent name": "اسم الوكيل",
+  Role: "الدور",
+  "Create agent": "أنشئ الوكيل",
   "Demo chat. Information only.": "محادثة تجريبية لأغراض معلوماتية فقط.",
   "What would you like to explore?": "ماذا ترغب في استكشافه؟",
-  "Ask a question or build a draft portfolio together.": "اطرح سؤالاً أو أعدّ مسودة محفظة.",
+  "Ask a question and compare the answer with analyst views.":
+    "اطرح سؤالاً وقارن الإجابة بآراء المحللين.",
   "Build a sample portfolio": "أعدّ محفظة تجريبية",
   "Compare two stocks": "قارن سهمين",
   "Explain market trends": "اشرح اتجاهات السوق",
   "Review my watchlist": "راجع قائمة متابعتي",
   "Explain the analyst consensus": "اشرح إجماع المحللين",
   "Your investing question": "سؤالك عن الاستثمار",
-  "Ask Invest AI": "اسأل عن الاستثمار",
+  "Ask a question": "اطرح سؤالاً",
   "Send question": "أرسل السؤال",
   "Your Portfolio": "محفظتك",
   "Draft holdings · no orders placed": "مسودة المحفظة · لم تُرسل أي أوامر",

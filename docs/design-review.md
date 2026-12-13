@@ -783,3 +783,9 @@ Mobile Lighthouse 13.7 used headless Chromium 149, simulated mobile throttling a
 | Profile | 100 | 100 |
 
 Arabic Payday scored 85 on the first candidate pass and 86 on the rebuilt `6a99d96` control. Candidate reruns scored 93 and 94. Largest Contentful Paint stayed at 1.1 seconds. Total Blocking Time moved from 600ms on the first candidate pass to 320ms and 290ms on the reruns.
+
+## Invest AI Studio
+
+Use AI opens the Studio. The library, installed team, role and reply selectors, and each reply identify the agents as demo content in English and Arabic. Removing the active agent returns the selector to Invest AI. Earlier replies retain the name they were shown with. AI + Analyst Views keeps its separate chat and fictional analyst coverage.
+
+The manual Chromium walkthrough installed, created, selected and removed agents at 390px. It checked the default speaker after removal, keyboard focus after Escape, the analyst consensus reply and the Earnings and Downgrades filters. Farah’s Arabic session confirmed the translated agent and reply labels on both paths at 320px. The team sheet and chat fit that width. The 219 tests, TypeScript, ESLint with zero warnings and production build passed. Mobile Lighthouse 13.7 scored 100 for Performance, Accessibility and Best Practices on Invest in both languages.

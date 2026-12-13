@@ -87,6 +87,7 @@ export type MoneyProfile = {
   savedProperties?: string[];
   workspaceAlerts?: Record<string, number>;
   chatPortfolio?: string[];
+  demoAgents?: { id: string; name: string; role: "research" | "risk" | "manager" }[];
   fundOrderCompleted?: boolean;
   check?: ProfileCheck | undefined;
   dismissedChecks?: ProfileCheck[];

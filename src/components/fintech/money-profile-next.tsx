@@ -96,12 +96,12 @@ export function InvestingNext({ step, profile }: { step: NextStep; profile: Mone
           <Link to={root + "/ai-brief"} className="investment-tile">
             <Sparkle size={21} aria-hidden="true" />
             <strong>{t("Use AI")}</strong>
-            <span>{t("Get help exploring investments and building a draft portfolio.")}</span>
+            <span>{t("Build an AI team, install demo agents and explore a draft portfolio.")}</span>
           </Link>
           <Link to={root + "/analyst-desk"} className="investment-tile">
             <UserCircle size={21} aria-hidden="true" />
             <strong>{t("AI + Analyst Views")}</strong>
-            <span>{t("Chat with AI and see what analysts are saying.")}</span>
+            <span>{t("Ask AI a question and compare the answer with analyst views.")}</span>
           </Link>
         </div>
         <Action to="/app/invest" secondary>
