@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Buildings } from "@phosphor-icons/react/dist/csr/Buildings";
 import { ChartLineUp } from "@phosphor-icons/react/dist/csr/ChartLineUp";
@@ -37,22 +37,15 @@ const managers = [
 const supportOptions = [
   {
     id: "ai",
-    title: "AI support",
-    detail: "Chat with AI about investments and build a draft portfolio at your own pace.",
+    title: "Invest AI Studio",
+    detail: "Build an AI team and browse analyst views in one workspace.",
     icon: Sparkle,
   },
   {
     id: "professional",
-    title: "Professional support",
+    title: "Adviser support",
     detail: "Browse example adviser profiles and choose who you’d like to speak with.",
     icon: UserCircle,
-  },
-  {
-    id: "both",
-    title: "AI + Analyst Views",
-    detail:
-      "Chat with AI and explore what analysts are saying, including ratings and upcoming events.",
-    icon: SquaresFour,
   },
 ] as const;
 
@@ -60,7 +53,7 @@ export function InvestingNext({ step, profile }: { step: NextStep; profile: Mone
   const t = useCopy();
   const navigate = useNavigate();
   const put = useAppStore((state) => state.patchMoneyProfile);
-  const [selected, setSelected] = useState(profile.demoManager);
+
   const carousel = useRef<HTMLFieldSetElement>(null);
   const go = (profileStep: NextStep) =>
     void navigate({
@@ -79,7 +72,7 @@ export function InvestingNext({ step, profile }: { step: NextStep; profile: Mone
     return <StarterPortfolio answers={profile.saved} />;
   if (step === "workspace") return <ProMarketDesk />;
   if (step === "ai-brief" || step === "analyst-desk")
-    return <InvestmentChat analyst={step === "analyst-desk"} />;
+    return <InvestmentChat key={step} initialAnalystView={step === "analyst-desk"} />;
   if (step === "invest-modes")
     return (
       <Screen
@@ -89,19 +82,14 @@ export function InvestingNext({ step, profile }: { step: NextStep; profile: Mone
       >
         <Link to={root + "/workspace"} className="investment-tile invest-mode-primary">
           <ChartLineUp size={24} aria-hidden="true" />
-          <strong>{t("Open pro workspace")}</strong>
+          <strong>{t("Markets Pro")}</strong>
           <span>{t("Charts, market data, technicals and alerts.")}</span>
         </Link>
         <div className="investment-grid invest-mode-options">
           <Link to={root + "/ai-brief"} className="investment-tile">
             <Sparkle size={21} aria-hidden="true" />
-            <strong>{t("Use AI")}</strong>
-            <span>{t("Build an AI team, install demo agents and explore a draft portfolio.")}</span>
-          </Link>
-          <Link to={root + "/analyst-desk"} className="investment-tile">
-            <UserCircle size={21} aria-hidden="true" />
-            <strong>{t("AI + Analyst Views")}</strong>
-            <span>{t("Ask AI a question and compare the answer with analyst views.")}</span>
+            <strong>{t("Open AI Studio")}</strong>
+            <span>{t("Build an AI team or see what analysts are saying.")}</span>
           </Link>
         </div>
         <Action to="/app/invest" secondary>
@@ -179,33 +167,24 @@ export function InvestingNext({ step, profile }: { step: NextStep; profile: Mone
                   ongoingSupport: id,
                   ...(id !== "professional" ? { demoManager: undefined } : {}),
                 });
-                go(id === "ai" ? "ai-brief" : id === "professional" ? "managers" : "analyst-desk");
+                go(id === "ai" ? "ai-brief" : "managers");
               }}
             >
               <Icon aria-hidden="true" size={26} />
               <strong>{t(title)}</strong>
               <span>{t(detail)}</span>
               {id === "professional" && (
-                <span className="investment-tile-link">{t("Choose my manager")}</span>
+                <span className="investment-tile-link">{t("Choose an adviser")}</span>
               )}
             </button>
           ))}
         </div>
-        <details className="property-reference">
-          <summary>{t("Design references")}</summary>
-          <p>
-            <a href="https://www.alpheya.com/en" target="_blank" rel="noreferrer">
-              Alpheya
-            </a>{" "}
-            · {t("Digital and professional wealth support")}
-          </p>
-        </details>
       </Screen>
     );
   if (step === "managers")
     return (
       <Screen
-        title="Choose my manager"
+        title="Choose an adviser"
         back={root + "/support-type"}
         className="money-profile-screen investment-next"
       >
@@ -215,7 +194,7 @@ export function InvestingNext({ step, profile }: { step: NextStep; profile: Mone
         <div className="manager-carousel-controls">
           <Button
             variant="text"
-            aria-label={t("Previous manager")}
+            aria-label={t("Previous adviser")}
             onClick={() =>
               carousel.current?.firstElementChild?.nextElementSibling?.scrollIntoView({
                 block: "nearest",
@@ -228,7 +207,7 @@ export function InvestingNext({ step, profile }: { step: NextStep; profile: Mone
           <span>{t("Swipe to browse")}</span>
           <Button
             variant="text"
-            aria-label={t("Next manager")}
+            aria-label={t("Next adviser")}
             onClick={() =>
               carousel.current?.lastElementChild?.scrollIntoView({
                 block: "nearest",
@@ -240,25 +219,16 @@ export function InvestingNext({ step, profile }: { step: NextStep; profile: Mone
           </Button>
         </div>
         <fieldset ref={carousel} className="investment-grid investment-managers manager-carousel">
-          <legend className="sr-only">{t("Choose my manager")}</legend>
+          <legend className="sr-only">{t("Choose an adviser")}</legend>
           {managers.map(({ id, name, initials, detail }) => (
             <article className="investment-tile" key={id}>
-              <label className="manager-select">
-                <input
-                  type="radio"
-                  name="manager"
-                  value={id}
-                  checked={selected === id}
-                  onChange={() => setSelected(id)}
-                />
-                <strong>
-                  <bdi dir="ltr">{name}</bdi>
-                </strong>
-              </label>
+              <strong>
+                <bdi dir="ltr">{name}</bdi>
+              </strong>
               <span aria-hidden="true">
                 <Monogram text={initials} neutral />
               </span>
-              <span className="fs-muted">{t("Fictional manager")}</span>
+              <span className="fs-muted">{t("Adviser · Demo profile")}</span>
               <span>{t(detail)}</span>
               <details className="property-reference">
                 <summary>{t("See plans")}</summary>
@@ -283,15 +253,6 @@ export function InvestingNext({ step, profile }: { step: NextStep; profile: Mone
             </article>
           ))}
         </fieldset>
-        <Button
-          disabled={!selected}
-          onClick={() => {
-            if (!selected) return;
-            requestContact(selected);
-          }}
-        >
-          {t("Confirm selection")}
-        </Button>
         <Button
           variant="text"
           onClick={() => {

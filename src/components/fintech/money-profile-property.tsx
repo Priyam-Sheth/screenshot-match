@@ -3,7 +3,7 @@ import { Heart } from "@phosphor-icons/react/dist/csr/Heart";
 import { useAppStore } from "@/state/store";
 import { Link } from "@tanstack/react-router";
 import { AmountText, Button } from "@/components/ui/app-kit";
-import { useCopy } from "@/i18n/language";
+import { localeFor, useCopy, useLanguage } from "@/i18n/language";
 import { demoShareFee, demoPropertyMinimum } from "@/lib/money-profile/property-demo";
 import { estimateBudget } from "@/lib/money-profile/budget";
 import type { ProfileAnswers } from "@/lib/money-profile/rules";
@@ -209,29 +209,6 @@ export function PropertyCatalog({ profile }: { profile?: ProfileAnswers } = {}) 
           </div>
         </article>
       ))}
-      <details className="property-reference">
-        <summary>{t("Design references")}</summary>
-        <p>
-          <a
-            href="https://help.getstake.com/en/articles/6570319-what-is-stake"
-            target="_blank"
-            rel="noreferrer"
-          >
-            Stake
-          </a>{" "}
-          · {t("Property and share details")}
-        </p>
-        <p>
-          <a
-            href="https://support.bayut.com/hc/en-us/articles/28576714020882-What-is-TruEstimate-and-how-does-it-work"
-            target="_blank"
-            rel="noreferrer"
-          >
-            Bayut
-          </a>{" "}
-          · {t("Valuation context")}
-        </p>
-      </details>
     </Screen>
   );
 }
@@ -244,6 +221,7 @@ export function PropertyDetails({ id, profile }: { id: string; profile: ProfileA
 
 function PropertyPreview({ property, profile }: { property: Property; profile: ProfileAnswers }) {
   const t = useCopy();
+  const locale = localeFor(useLanguage());
   const [mode, setMode] = useState<"shares" | "whole">("shares");
   const [count, setCount] = useState("1");
   const [accepted, setAccepted] = useState(false);
@@ -256,6 +234,17 @@ function PropertyPreview({ property, profile }: { property: Property; profile: P
     mode === "whole" ? property.price : valid ? quantity * (property.price / property.units) : 0;
   const fee = mode === "shares" && valid ? demoShareFee : 0;
   const total = subtotal + fee;
+  const feeRate = subtotal
+    ? new Intl.NumberFormat(locale, {
+        style: "percent",
+        minimumFractionDigits: 1,
+        maximumFractionDigits: 1,
+      }).format(fee / subtotal)
+    : "";
+  const shareRate = new Intl.NumberFormat(locale, {
+    style: "percent",
+    maximumFractionDigits: 2,
+  }).format(1 / property.units);
   const surplus =
     profile.budget && profile.budgetDay
       ? Math.max(0, estimateBudget(profile.facts, profile.budget, profile.budgetDay).balance)
@@ -287,7 +276,7 @@ function PropertyPreview({ property, profile }: { property: Property; profile: P
               <div>
                 <dt>{t("Illustrative fee")}</dt>
                 <dd>
-                  <AmountText value={fee} />
+                  <AmountText value={fee} /> ({feeRate})
                 </dd>
               </div>
               <div>
@@ -333,6 +322,9 @@ function PropertyPreview({ property, profile }: { property: Property; profile: P
           </dd>
         </div>
       </dl>
+      <p className="fs-muted">
+        {t("1 share represents {share} of this property.", { share: shareRate })}
+      </p>
       <details className="property-reference">
         <summary>{t("Documents, rights and valuation")}</summary>
         <p>
@@ -388,7 +380,15 @@ function PropertyPreview({ property, profile }: { property: Property; profile: P
         {mode === "shares" && (
           <div>
             <dt>{t("Illustrative fee")}</dt>
-            <dd>{valid ? <AmountText value={fee} /> : "—"}</dd>
+            <dd>
+              {valid ? (
+                <>
+                  <AmountText value={fee} /> ({feeRate})
+                </>
+              ) : (
+                "—"
+              )}
+            </dd>
           </div>
         )}
         <div>

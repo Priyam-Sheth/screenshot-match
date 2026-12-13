@@ -49,6 +49,8 @@ export type ProfileFacts = {
   schoolSetAside?: number;
   family: number;
   usualBills: number;
+  everydaySpend?: number;
+  schoolMonthly?: number;
   cushionMonths: number;
 };
 
@@ -103,6 +105,7 @@ const factsByStory: Record<Story, ProfileFacts> = {
     rentNext: 1_350_000,
     family: 150_000,
     usualBills: 130_000,
+    everydaySpend: 330_000,
     cushionMonths: 0.8,
   },
   farah: {
@@ -114,6 +117,8 @@ const factsByStory: Record<Story, ProfileFacts> = {
     schoolNext: 2_800_000,
     family: 450_000,
     usualBills: 200_000,
+    everydaySpend: 200_000,
+    schoolMonthly: 700_000,
     cushionMonths: 4,
   },
 };
@@ -127,6 +132,8 @@ export function defaultProfile(story: Story): ProfileAnswers {
     ...newProfile(story),
     source: "connected",
     capturedOn: "2026-12-25",
+    budget: {},
+    budgetDay: "2026-12-25",
     diversification: 0,
   } as const;
   return story === "arjun"

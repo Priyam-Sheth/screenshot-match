@@ -276,9 +276,7 @@ function FactList({
               {t(
                 answers.source === "manual" || answers.edited?.includes(key)
                   ? "Entered by you"
-                  : answers.source === "connected"
-                    ? confidence
-                    : "Demo assumption",
+                  : confidence,
               )}
             </small>
           </div>
@@ -317,7 +315,11 @@ function Found({
     (field !== "salary" || number > 0);
   return (
     <>
-      <p>{t("Review the demo amounts. Edit each one to enter your own facts.")}</p>
+      <p>
+        {t(
+          "With your consent, a connected bank could share this through AlTareq. Review or edit these demo amounts.",
+        )}
+      </p>
       <FactList
         answers={answers}
         edit={(key) => {
@@ -482,7 +484,7 @@ function OutcomePicker({
                 {t("Paid in")} <AmountText value={paid} />
               </span>
               <span>
-                {t("Bad year value")}{" "}
+                {t("If the last year is bad")}{" "}
                 <span className="sr-only">
                   {spokenPercent(outcomeRates[mix].bad * 100, t("1 year"), language)}
                 </span>
@@ -688,7 +690,7 @@ export function MoneyProfileScreen() {
 function ProfileConsent() {
   const t = useCopy();
   return (
-    <Screen title="Before you begin" back="/app/home">
+    <Screen title="Build your money profile" back="/app/home">
       <div className="fs-block">
         <p>{t("The questionnaire takes about 5 minutes.")}</p>
         <p>{t("Your answers help us understand your goals and tailor the guidance you see.")}</p>
@@ -699,9 +701,9 @@ function ProfileConsent() {
         </p>
       </div>
       <div className="fs-actions">
-        <Action to={root}>Continue</Action>
+        <Action to={root + "/found"}>Continue</Action>
         <Action to="/app/home" secondary>
-          Cancel
+          {t("Cancel, don’t share my information")}
         </Action>
       </div>
     </Screen>
@@ -847,6 +849,7 @@ function ProfileEditor() {
         >
           <span data-active={step === "found"} />
           <span data-active={step === "situation"} />
+          <strong>{t("Step {step} of 2", { step: step === "found" ? 1 : 2 })}</strong>
         </div>
       )}
       {!capacityStep && !order && !edit && (
@@ -858,30 +861,55 @@ function ProfileEditor() {
           {profileSteps.slice(2).map((item) => (
             <span key={item} data-active={item === step} />
           ))}
+          <strong>{t("Step {step} of 4", { step: index - 1 })}</strong>
         </div>
       )}
       {step === "found" && <Found answers={answer} patch={patch} />}
       {step === "situation" && (
-        <CapacityQuestions
-          answers={answer.budget ?? {}}
-          day={answer.budgetDay ?? day}
-          change={(budget) => patch({ budget })}
-          submit={() => {
-            const school = seen.bigPayments.find(
-              ({ kind, due }) => kind === "school" && due === answer.facts.schoolDue,
-            );
-            patch({
-              budget: answer.budget ?? {},
-              budgetDay: answer.budgetDay ?? day,
-              stability: answer.stability ?? defaultProfile(story).stability,
-              facts: {
-                ...answer.facts,
-                schoolSetAside: answer.facts.schoolSetAside ?? school?.balance ?? 0,
-              },
-            });
-            go("capacity-analysis");
-          }}
-        />
+        <>
+          <Choices
+            title="How steady does your income feel for the next 12 months?"
+            options={stability}
+            value={answer.stability}
+            onChange={(value) => patch({ stability: value })}
+          />
+          <Choices
+            title="Who relies on this income?"
+            options={dependants}
+            value={answer.dependants}
+            multi
+            onChange={(value) => {
+              const current = answer.dependants ?? [];
+              patch({
+                dependants: current.includes(value)
+                  ? current.filter((item) => item !== value)
+                  : value === "self"
+                    ? ["self"]
+                    : [...current.filter((item) => item !== "self"), value],
+              });
+            }}
+          />
+          <CapacityQuestions
+            answers={answer.budget ?? {}}
+            day={answer.budgetDay ?? day}
+            change={(budget) => patch({ budget })}
+            submit={() => {
+              const school = seen.bigPayments.find(
+                ({ kind, due }) => kind === "school" && due === answer.facts.schoolDue,
+              );
+              patch({
+                budget: answer.budget ?? {},
+                budgetDay: answer.budgetDay ?? day,
+                stability: answer.stability ?? defaultProfile(story).stability,
+                facts: {
+                  ...answer.facts,
+                  schoolSetAside: answer.facts.schoolSetAside ?? school?.balance ?? 0,
+                },
+              });
+              go("capacity-analysis");
+            }}
+          />
+        </>
       )}
       {step === "goal" && <GoalQuestions answers={answer} patch={patch} />}
       {step === "outcomes" && (
@@ -915,15 +943,6 @@ function ProfileEditor() {
                 }}
               >
                 {t("Save for later")}
-              </Button>
-              <Button
-                variant="text"
-                onClick={() => {
-                  put({ draft: undefined, resumeAt: undefined });
-                  home();
-                }}
-              >
-                {t("Cancel")}
               </Button>
             </>
           )}
@@ -960,7 +979,11 @@ function MoneyProfileResult() {
     );
   if (!saved)
     return (
-      <Screen title="Your money profile" back="/app/profile" className="money-profile-screen">
+      <Screen
+        title="Your money profile"
+        back="/app/profile"
+        className="money-profile-screen profile-complete"
+      >
         <p>{t("Start with what matters to you. You can change any answer later.")}</p>
         <Button
           onClick={() => {
@@ -1093,10 +1116,14 @@ function MoneyProfileResult() {
   ] as const;
   const selection = (value: string | undefined) => t(value ?? "Not answered");
   return (
-    <Screen title="Your money profile" back="/app/profile" className="money-profile-screen">
-      <section className="investment-profile-intro">
+    <Screen
+      title="Your money profile"
+      back="/app/profile"
+      className="money-profile-screen profile-complete"
+    >
+      <section className="investment-profile-intro profile-complete-card">
         <p className="fs-muted" role="status">
-          {t("Profile saved")}
+          {t("Profile saved. Thanks for completing it.")}
         </p>
         <h2>{t("{mix} profile", { mix: t(computed.mix) })}</h2>
         <p>
@@ -1121,28 +1148,28 @@ function MoneyProfileResult() {
           </Button>
         </div>
       </section>
+      <ul className="money-profile-summary">
+        {cards.map((card) => (
+          <li key={card.key}>
+            <div>
+              <h2>{card.title}</h2>
+              <p>{card.detail}</p>
+            </div>
+            {edit(card.key)}
+          </li>
+        ))}
+      </ul>
       {saved.budget && saved.budgetDay && (
         <details className="investment-profile-details">
           <summary>{t("View budget outlook")}</summary>
           <BudgetOutlook
-            months={estimateBudget(saved.facts, saved.budget, saved.budgetDay).months}
+            months={estimateBudget(saved.facts, saved.budget, saved.budgetDay).cashFlowMonths}
           />
         </details>
       )}
       <details className="investment-profile-details">
         <summary>{t("View profile details")}</summary>
         <div>
-          <ul className="money-profile-summary">
-            {cards.map((card) => (
-              <li key={card.key}>
-                <div>
-                  <h2>{card.title}</h2>
-                  <p>{card.detail}</p>
-                </div>
-                {edit(card.key)}
-              </li>
-            ))}
-          </ul>
           {saved.notYet && (
             <p className="money-profile-callout">
               {t("Grow is at zero. Switch it on whenever you’re ready.")}

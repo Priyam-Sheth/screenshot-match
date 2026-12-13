@@ -104,11 +104,11 @@ describe("money profile recommendations", () => {
     });
   });
 
-  it("allows deliberate overrides above the band and keeps the total within pay", () => {
+  it("allows deliberate overrides above the band while preserving the budget ceiling", () => {
     expect(recommendPlan("arjun", { ...arjun, growOverride: 700_000 })).toMatchObject({
       overBand: true,
-      plan: { grow: 350_000 },
-      spend: 0,
+      plan: { grow: 140_000 },
+      spend: 210_000,
     });
   });
 

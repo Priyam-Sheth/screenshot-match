@@ -3,7 +3,7 @@ import { localeFor, useCopy, useLanguage } from "@/i18n/language";
 import { demoPropertyEntry } from "@/lib/money-profile/property-demo";
 import { estimateBudget } from "@/lib/money-profile/budget";
 import { recommendPlan, type ProfileAnswers } from "@/lib/money-profile/rules";
-import { useAppStore } from "@/state/store";
+import { useAppStore, useWallet } from "@/state/store";
 import { Action, Screen } from "./shared";
 
 const root = "/app/profile/money-profile";
@@ -15,53 +15,44 @@ export function StarterPortfolio({ answers }: { answers: ProfileAnswers }) {
     maximumFractionDigits: 1,
   });
   const story = useAppStore((state) => state.story);
-  const plan = recommendPlan(story, answers);
+  const { receivedSalary } = useWallet();
+  const plan = recommendPlan(story, answers, receivedSalary);
   const budget =
     answers.budget && answers.budgetDay
       ? estimateBudget(answers.facts, answers.budget, answers.budgetDay)
       : undefined;
   const surplus = Math.max(0, budget?.balance ?? 0);
-  const showcase = surplus === 470_000;
-  const grow = showcase ? 400_000 : budget ? Math.min(surplus, plan.plan.grow) : 0;
+  const grow = budget ? plan.plan.grow : 0;
   const propertySuitable =
-    showcase ||
-    (grow > demoPropertyEntry &&
-      (answers.horizon === "long" || answers.horizon === "extended") &&
-      !plan.belowTarget &&
-      plan.mix !== "Steady");
+    grow > demoPropertyEntry &&
+    (answers.horizon === "long" || answers.horizon === "extended") &&
+    !plan.belowTarget &&
+    plan.mix !== "Steady";
   const propertyAmount = propertySuitable ? demoPropertyEntry : 0;
-  const allocations = showcase
-    ? [
-        {
-          label: "Stocks",
-          detail: "Apple (AAPL) · Microsoft (MSFT) · NVIDIA (NVDA)",
-          amount: 150_000,
-          color: "#3158a5",
-        },
-        {
-          label: "Bonds",
-          detail: "Vanguard Total Bond Market ETF (BND)",
-          amount: 107_500,
-          color: "#7868a0",
-        },
-        { label: "Gold", detail: "Gold per gram (XAU)", amount: 90_000, color: "#b88634" },
-      ]
-    : [
-        {
-          label: "Stocks",
-          detail: "iShares MSCI World (ISAC)",
-          amount: grow - propertyAmount,
-          color: "#3158a5",
-        },
-      ];
-  if (propertySuitable) {
-    allocations.push({
+  const liquidAmount = grow - propertyAmount;
+  const stocks = Math.round(liquidAmount * 0.6);
+  const bonds = Math.round(liquidAmount * 0.3);
+  const allocations = [
+    { label: "Stocks", detail: "iShares MSCI World (ISAC)", amount: stocks, color: "#171717" },
+    {
+      label: "Bonds",
+      detail: "Vanguard Total Bond Market ETF (BND)",
+      amount: bonds,
+      color: "#757575",
+    },
+    {
+      label: "Gold",
+      detail: "Gold per gram (XAU)",
+      amount: liquidAmount - stocks - bonds,
+      color: "#B8902F",
+    },
+    {
       label: "Real estate",
       detail: "One demo property share, including the fee",
       amount: propertyAmount,
-      color: "#ba6c56",
-    });
-  }
+      color: "#b8b8b8",
+    },
+  ].filter(({ amount }) => amount > 0);
   let end = 0;
   const slices =
     grow > 0
@@ -82,7 +73,7 @@ export function StarterPortfolio({ answers }: { answers: ProfileAnswers }) {
         <div
           className="portfolio-ring"
           style={{
-            background: `conic-gradient(#69d9b0 ${surplus ? (grow / surplus) * 100 : 0}%, #3b5366 0)`,
+            background: `conic-gradient(#171717 ${surplus ? (grow / surplus) * 100 : 0}%, #d5d5d5 0)`,
           }}
         >
           <div>
@@ -92,7 +83,7 @@ export function StarterPortfolio({ answers }: { answers: ProfileAnswers }) {
         </div>
         <dl className="portfolio-legend">
           <div>
-            <dt>{t("Example amount to invest")}</dt>
+            <dt>{t("Suggested monthly Grow")}</dt>
             <dd>
               <AmountText value={grow} />
             </dd>
@@ -156,11 +147,9 @@ export function StarterPortfolio({ answers }: { answers: ProfileAnswers }) {
           </dl>
           <p>
             {t(
-              showcase
-                ? "This long-term demo mix illustrates diversification. Its value can fall, and the property share may be hard to sell early."
-                : propertySuitable
-                  ? "The property example fits within this amount and assumes you can hold it long term. Exiting early may be difficult."
-                  : "This example leaves out property shares to preserve flexibility or keep the plan simpler.",
+              propertySuitable
+                ? "The property example fits within this amount and assumes you can hold it long term. Exiting early may be difficult."
+                : "This example leaves out property shares to preserve flexibility or keep the plan simpler.",
             )}
           </p>
           {propertySuitable && (
@@ -169,6 +158,8 @@ export function StarterPortfolio({ answers }: { answers: ProfileAnswers }) {
             </Action>
           )}
         </section>
+      ) : !budget ? (
+        <Action to={root + "/situation?edit=true"}>{t("Complete your budget")}</Action>
       ) : (
         <p>{t("This example keeps your money available for your goals and expenses.")}</p>
       )}

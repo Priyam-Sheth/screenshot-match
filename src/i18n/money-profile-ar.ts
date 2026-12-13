@@ -1,4 +1,42 @@
 export const moneyProfileAr = {
+  "AI Team": "فريق الذكاء الاصطناعي",
+  "Add your first agent for market research, risk checks or team coordination.":
+    "أضف وكيلك الأول لأبحاث السوق أو مراجعة المخاطر أو تنسيق الفريق.",
+  "Adviser support": "دعم مستشار",
+  "Adviser · Demo profile": "مستشار · ملف تجريبي",
+  "Analyst Views": "آراء المحللين",
+  "Bills and family": "الفواتير والأسرة",
+  "Build an AI team and browse analyst views in one workspace.":
+    "كوّن فريق ذكاء اصطناعي وتصفّح آراء المحللين في مساحة عمل واحدة.",
+  "Build an AI team or see what analysts are saying.":
+    "كوّن فريق ذكاء اصطناعي أو اطّلع على آراء المحللين.",
+  "Cancel, don’t share my information": "إلغاء مشاركة معلوماتي",
+  Checked: "تم التحقق",
+  "Choose a prompt or ask your team a question.": "اختر سؤالاً مقترحاً أو اطرح سؤالاً على فريقك.",
+  "Choose an adviser": "اختر مستشاراً",
+  "Complete your budget": "أكمل ميزانيتك",
+  "Discuss the analyst consensus with AI": "ناقش إجماع المحللين مع الذكاء الاصطناعي",
+  "Everyday spending": "الإنفاق اليومي",
+  "Gold per gram (XAU)": "الذهب لكل غرام (XAU)",
+  "If the last year is bad": "إذا كان العام الأخير سيئاً",
+  "Invest AI Studio sections": "أقسام استوديو الاستثمار بالذكاء الاصطناعي",
+  "Left each month": "المتبقي شهرياً",
+  "Next adviser": "المستشار التالي",
+  "Open AI Studio": "افتح استوديو الذكاء الاصطناعي",
+  "Other expenses this month": "مصاريف أخرى هذا الشهر",
+  "Previous adviser": "المستشار السابق",
+  "Profile saved. Thanks for completing it.": "تم حفظ ملفك. شكراً لإكماله.",
+  "Suggested monthly Grow": "المبلغ الشهري المقترح للاستثمار",
+  "The property example fits within this amount and assumes you can hold it long term. Exiting early may be difficult.":
+    "يناسب المثال العقاري هذا المبلغ ويفترض قدرتك على الاحتفاظ به لمدة طويلة. قد يصعب البيع مبكراً.",
+  "This example leaves out property shares to preserve flexibility or keep the plan simpler.":
+    "يستبعد هذا المثال الحصص العقارية للحفاظ على المرونة أو لتبسيط الخطة.",
+  "Vanguard Total Bond Market ETF (BND)": "صندوق فانغارد المتداول لسوق السندات (BND)",
+  "With your consent, a connected bank could share this through AlTareq. Review or edit these demo amounts.":
+    "يمكن لبنك متصل مشاركة هذه المعلومات عبر «الطارق» بعد موافقتك. راجع هذه المبالغ التجريبية أو عدّلها.",
+  "{name} added": "تمت إضافة {name}",
+  "In this demo, 14 analysts rate Harbor Basin Buy, seven Hold and one Sell. The USD 93.20 consensus target is separate from the model’s USD 104.50 fair value estimate. The main disagreement is how weaker energy prices and higher project costs could affect cash flow. Open Analyst Views to compare the figures.":
+    "في هذا العرض التجريبي، يوصي 14 محللاً بشراء سهم هاربور بيسن، وسبعة بالاحتفاظ به، وواحد بالبيع. السعر المستهدف المتفق عليه، 93.20 دولاراً أمريكياً، منفصل عن تقدير القيمة العادلة البالغ 104.50 دولاراً أمريكياً. يدور الاختلاف حول أثر تراجع أسعار الطاقة وارتفاع تكاليف المشاريع على التدفقات النقدية. افتح آراء المحللين لمقارنة الأرقام.",
   Demo: "تجريبي",
   Fictional: "خيالي",
   "Demo data": "بيانات تجريبية",

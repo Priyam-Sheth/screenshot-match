@@ -20,7 +20,12 @@ import {
   type GoldAllocation,
 } from "@/lib/gold";
 import { seedBigPayments, type BigPayment } from "@/lib/big-payments";
-import { recommendPlan, type MoneyProfile, type ProfileAnswers } from "@/lib/money-profile/rules";
+import {
+  newProfile,
+  recommendPlan,
+  type MoneyProfile,
+  type ProfileAnswers,
+} from "@/lib/money-profile/rules";
 import {
   applyPaydayPlan,
   fitPlanToSalary,
@@ -1086,7 +1091,7 @@ export const useAppStore = create<AppStore>()(
     },
     {
       name: appSessionKey,
-      version: 3,
+      version: 4,
       migrate: (persisted, version) => {
         const { wallets, date, ...rest } = persisted as Omit<Partial<Snapshot>, "wallets"> & {
           date?: string;
@@ -1115,6 +1120,14 @@ export const useAppStore = create<AppStore>()(
               const entry = snapshots[day];
               if (entry) snapshots[day] = migrateBigPayments(entry, story);
             }
+          }
+        }
+        if (rest.moneyProfiles && version < 4) {
+          for (const story of ["arjun", "farah"] as const) {
+            const profile = rest.moneyProfiles[story];
+            const defaults = newProfile(story).facts;
+            if (profile?.saved) profile.saved.facts = { ...defaults, ...profile.saved.facts };
+            if (profile?.draft) profile.draft.facts = { ...defaults, ...profile.draft.facts };
           }
         }
         return { ...rest, demoNow, calendar, ...(migrated ? { wallets: migrated } : {}) };

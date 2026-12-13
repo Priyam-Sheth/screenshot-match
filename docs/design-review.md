@@ -789,3 +789,9 @@ Arabic Payday scored 85 on the first candidate pass and 86 on the rebuilt `6a99d
 Use AI opens the Studio. The library, installed team, role and reply selectors, and each reply identify the agents as demo content in English and Arabic. Removing the active agent returns the selector to Invest AI. Earlier replies retain the name they were shown with. AI + Analyst Views keeps its separate chat and fictional analyst coverage.
 
 The manual Chromium walkthrough installed, created, selected and removed agents at 390px. It checked the default speaker after removal, keyboard focus after Escape, the analyst consensus reply and the Earnings and Downgrades filters. Farah’s Arabic session confirmed the translated agent and reply labels on both paths at 320px. The team sheet and chat fit that width. The 219 tests, TypeScript, ESLint with zero warnings and production build passed. Mobile Lighthouse 13.7 scored 100 for Performance, Accessibility and Best Practices on Invest in both languages.
+
+## UI polish and unified Invest AI Studio
+
+The presenter presets seed the recurring budget for Arjun and Farah. The Starter Portfolio uses the same received-salary recommendation as the Money Profile and the monthly Grow shown in the demo is 200 dirhams for Arjun and 1,000 dirhams for Farah. The budget breakdown uses recurring expenses and the outlook shows dated cash flows. School fees already set aside stay excluded from the cash needed in the outlook.
+
+The Studio opens on AI Team from the investing choices. The existing analyst route opens the same Studio on Analyst Views. Agent names and replies retain their localized demo labels, and the analyst panel retains its fictional-data disclosure. The adviser action opens a demo callback confirmation. The browser check also covered the localized Studio and Starter Portfolio at 390 px.

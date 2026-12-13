@@ -315,6 +315,7 @@ export function Home() {
         )}
       </div>
       <div className="fs-home-details">
+        <h2 className="fs-home-invest-heading">{t("Start investing")}</h2>
         <div className="fs-actions">
           <Action to="/app/invest" secondary>
             Invest on your own

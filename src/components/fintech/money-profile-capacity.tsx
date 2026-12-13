@@ -37,6 +37,7 @@ function AmountField({
         max="10000000"
         step="0.01"
         inputMode="decimal"
+        placeholder="0"
         value={value === undefined ? "" : value / 100}
         onChange={(event) => {
           const { value, valueAsNumber, validity } = event.currentTarget;
@@ -127,7 +128,7 @@ export function CapacityAnalysis({ complete }: { complete: () => void }) {
   useEffect(() => {
     const started = Date.now();
     const timer = window.setInterval(() => {
-      const percent = Math.min(100, Math.floor((Date.now() - started) / 50));
+      const percent = Math.min(100, Math.floor((Date.now() - started) / 18));
       setProgress(percent);
       if (percent === 100) complete();
     }, 100);
@@ -147,6 +148,13 @@ export function CapacityAnalysis({ complete }: { complete: () => void }) {
         <strong aria-hidden="true">{progress}%</strong>
       </div>
       <p className="fs-muted">{t("Putting your budget together")}</p>
+      <ul className="capacity-checklist">
+        {["Salary", "Rent", "Family transfers", "Bills"].map((item, index) => (
+          <li key={item}>
+            {t(item)} {progress >= (index + 1) * 20 && <span aria-label={t("Checked")}>✓</span>}
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
@@ -166,7 +174,8 @@ export function CapacityResult({
 }) {
   const t = useCopy();
   const locale = localeFor(useLanguage());
-  const { current, months, reserve, balance } = estimateBudget(facts, answers, day);
+  const { current, cashFlowMonths, reserve, balance, billsAndFamily, everydaySpend } =
+    estimateBudget(facts, answers, day);
   const surplus = Math.max(0, balance);
   const share = current.income ? surplus / current.income : 0;
   const percent = new Intl.NumberFormat(locale, {
@@ -175,10 +184,13 @@ export function CapacityResult({
   }).format(share);
   const rows: [string, number][] = [
     ["Money in", current.income],
-    ["Expenses", current.expenses],
+    ["Bills and family", billsAndFamily],
+    ["Everyday spending", everydaySpend],
   ];
+  const otherExpenses = current.expenses - billsAndFamily - everydaySpend;
+  if (otherExpenses) rows.push(["Other expenses this month", otherExpenses]);
   if (reserve) rows.push(["Set aside for upcoming expenses", reserve]);
-  rows.push(["Estimated surplus", surplus]);
+  rows.push(["Left each month", surplus]);
   if (balance < 0) rows.push(["Estimated shortfall", -balance]);
   const spent = current.income ? Math.min(1, current.expenses / current.income) : 0;
   const reserved = current.income ? Math.min(1 - spent, reserve / current.income) : 0;
@@ -186,7 +198,7 @@ export function CapacityResult({
     <>
       <section className="capacity-summary">
         <h2>{monthLabel(current.month, locale)}</h2>
-        <p>
+        <p className="capacity-headline">
           {t("{share} of this month’s income is left after expenses and money set aside.", {
             share: percent,
           })}
@@ -226,7 +238,7 @@ export function CapacityResult({
           </p>
         )}
       </section>
-      <BudgetOutlook months={months} />
+      <BudgetOutlook months={cashFlowMonths} />
       <p>
         {t(
           surplus > 0
@@ -246,8 +258,8 @@ export function BudgetOutlook({ months }: { months: ReturnType<typeof estimateBu
   const language = useLanguage();
   const locale = localeFor(language);
   const hidden = useAppStore((state) => state.hiddenAmounts);
-  const [selected, setSelected] = useState(months[0]?.month);
-  const active = months.find((month) => month.month === selected) ?? months[0];
+  const [selected, setSelected] = useState("");
+  const active = months.find((month) => month.month === selected);
   const balances = months.map(({ income, expenses }) => income - expenses);
   const low = Math.min(0, ...balances);
   const high = Math.max(0, ...balances);
@@ -306,7 +318,11 @@ export function BudgetOutlook({ months }: { months: ReturnType<typeof estimateBu
       )}
       <label className="capacity-month">
         <span>{t("Month")}</span>
-        <select value={active?.month} onChange={(event) => setSelected(event.currentTarget.value)}>
+        <select
+          value={active?.month ?? ""}
+          onChange={(event) => setSelected(event.currentTarget.value)}
+        >
+          <option value="">{t("Select a month")}</option>
           {months.map(({ month }) => (
             <option key={month} value={month}>
               {monthLabel(month, locale)}

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { createPortal } from "react-dom";
+import { Link } from "@tanstack/react-router";
 import { ArrowDownLeft } from "@phosphor-icons/react/dist/csr/ArrowDownLeft";
 import { ArrowUpRight } from "@phosphor-icons/react/dist/csr/ArrowUpRight";
 import { Bell } from "@phosphor-icons/react/dist/csr/Bell";
@@ -14,7 +14,7 @@ import { chartGeometry } from "@/lib/chart-geometry";
 import { chartRanges, priceSeries, type ChartRange } from "@/lib/chart-series";
 import { signedPercent } from "@/lib/format/percent";
 import { useAppStore, useWallet } from "@/state/store";
-import { Action, Screen } from "./shared";
+import { Screen } from "./shared";
 
 const root = "/app/profile/money-profile";
 const tabs = [
@@ -156,10 +156,6 @@ export function ProMarketDesk() {
   const updateWallet = useAppStore((state) => state.updateWallet);
   const date = useAppStore((state) => state.demoNow);
   const locked = useAppStore((state) => state.locked);
-  const [navHost, setNavHost] = useState<HTMLElement | null>(null);
-  useEffect(() => {
-    setNavHost(document.getElementById("app-content")?.parentElement ?? null);
-  }, []);
   const put = useAppStore((state) => state.patchMoneyProfile);
   const alerts = useAppStore((state) => state.moneyProfiles[state.story]?.workspaceAlerts);
   const [section, setSection] = useState<(typeof tabs)[number][0]>("Markets");
@@ -268,6 +264,10 @@ export function ProMarketDesk() {
               {t("Search")}
             </Button>
           </div>
+          {nav}
+          <Link className="pro-support-link" to={root + "/support-type"}>
+            {t("Get guided support")}
+          </Link>
           {searchOpen && (
             <section className="market-chart-card" aria-label={t("Search instruments")}>
               <label className="money-profile-field">
@@ -335,16 +335,6 @@ export function ProMarketDesk() {
                 }}
               >
                 <div key={category} className="pro-panel-slide" data-slide={slide}>
-                  <div className="pro-trade-actions">
-                    <Button onClick={() => setTicket("Buy")}>
-                      <ArrowUpRight size={17} aria-hidden="true" />
-                      {t("Buy")}
-                    </Button>
-                    <Button onClick={() => setTicket("Sell")}>
-                      <ArrowDownLeft size={17} aria-hidden="true" />
-                      {t("Sell")}
-                    </Button>
-                  </div>
                   <QuoteRows rows={rows} open={open} />
                   <BrokerCards />
                 </div>
@@ -382,18 +372,6 @@ export function ProMarketDesk() {
           }}
         />
       </Sheet>
-      {navHost &&
-        createPortal(
-          <div className="pro-desk-dock" inert={locked}>
-            {!active && section === "Markets" && (
-              <Action className="pro-guidance-link" to={root + "/support-type"}>
-                {t("Get guided support")}
-              </Action>
-            )}
-            {nav}
-          </div>,
-          navHost,
-        )}
     </Screen>
   );
 }

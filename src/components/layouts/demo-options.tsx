@@ -33,6 +33,7 @@ export default function DemoOptions({ onAction }: { onAction?: () => void }) {
       app.setLocked(false);
       app.setDemoDate(demoDates.preview);
       const answers = defaultProfile(persona);
+      if (!variant) app.saveMoneyProfile(answers);
       app.patchMoneyProfile({
         draft:
           variant === "contradiction"

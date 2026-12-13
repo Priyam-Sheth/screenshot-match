@@ -1,6 +1,7 @@
 import { makeTranslator } from "./language";
 
 export const arabic = makeTranslator({
+  "Start investing": "ابدأ الاستثمار",
   "Profile saved": "تم حفظ ملفك",
   "Resume questionnaire": "تابع الاستبيان",
   "View your investing profile": "اعرض ملفك الاستثماري",
