@@ -20,6 +20,7 @@ import { Wallet } from "@phosphor-icons/react/dist/csr/Wallet";
 import { CardTexture } from "@/components/foundation/card-front";
 import {
   AmountText,
+  Button,
   Group,
   IconButton,
   ListRow,
@@ -34,11 +35,12 @@ import { potNames } from "@/data/scenarios";
 import { useCopy, useLanguage } from "@/i18n/language";
 import { homeContext, type HomeContext } from "@/lib/home-context";
 import { gregorianDate } from "@/lib/uae-dates";
+import { estimateBudget } from "@/lib/money-profile/budget";
 import { holdingsValue, setAsideValue, useAppStore, useWallet, walletTotal } from "@/state/store";
 import { Sparkline } from "./sparkline";
 import { Performance } from "./percent-display";
 import { percentOf, rateText } from "@/lib/format/percent";
-import { CopyValue, TransactionRow } from "./shared";
+import { Action, CopyValue, TransactionRow } from "./shared";
 import "./home.css";
 
 const potIcons = { bills: Receipt, safety: ShieldCheck };
@@ -186,6 +188,12 @@ export function Home() {
   const story = useAppStore((state) => state.story);
   const day = useAppStore((state) => state.demoNow);
   const signed = useAppStore((state) => Boolean(state.preapprovals[state.story]));
+  const moneyProfile = useAppStore((state) => state.moneyProfiles[state.story]);
+  const savedAnswers = moneyProfile?.saved;
+  const budget =
+    savedAnswers?.budget && savedAnswers.budgetDay
+      ? estimateBudget(savedAnswers.facts, savedAnswers.budget, savedAnswers.budgetDay)
+      : undefined;
   const profileCheck = useAppStore((state) => state.moneyProfiles[state.story]?.check);
   const hidden = useAppStore((state) => state.hiddenAmounts);
   const setPreferences = useAppStore((state) => state.setPreferences);
@@ -307,9 +315,47 @@ export function Home() {
         )}
       </div>
       <div className="fs-home-details">
-        {wallet.uaePass && (
+        <div className="fs-actions">
+          <Action to="/app/invest" secondary>
+            Invest on your own
+          </Action>
+          <Button asChild>
+            <Link
+              to="/app/profile/money-profile"
+              search={{ consent: !moneyProfile?.resumeAt && !savedAnswers }}
+            >
+              {t(
+                moneyProfile?.resumeAt
+                  ? "Resume questionnaire"
+                  : savedAnswers
+                    ? "View your investing profile"
+                    : "Get investing guidance",
+              )}
+            </Link>
+          </Button>
+        </div>
+        {moneyProfile?.investmentDecision === "later" && moneyProfile.saved && (
           <Group>
-            <ListRow title="Your money profile" to="/app/profile/money-profile" />
+            <ListRow
+              title="Profile saved"
+              subtitle={t(
+                "You can explore later. Find updates based on your profile in Notifications.",
+              )}
+              to="/app/notifications"
+            />
+            {budget && (
+              <ListRow
+                title="Your saved budget"
+                subtitle={
+                  <>
+                    {t("Estimated expenses")}
+                    {" · "}
+                    <AmountText value={budget.current.expenses} />
+                  </>
+                }
+                to="/app/profile/money-profile"
+              />
+            )}
           </Group>
         )}
         <Group title="Where your money is">

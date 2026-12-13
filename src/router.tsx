@@ -4,7 +4,11 @@ import { routeTree } from "./routeTree.gen";
 
 declare module "@tanstack/react-router" {
   interface HistoryState {
-    searchOrigin?: "/app/home" | "/app/invest";
+    searchOrigin?:
+      | "/app/home"
+      | "/app/invest"
+      | "/app/profile/money-profile/explore"
+      | "/app/profile/money-profile/both";
     restoreSearchFocus?: boolean;
   }
 }

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useLocation, useNavigate, useRouter } from "@tanstack/react-router";
 import { MagnifyingGlass } from "@phosphor-icons/react/dist/csr/MagnifyingGlass";
+import { Compass } from "@phosphor-icons/react/dist/csr/Compass";
 import { Star } from "@phosphor-icons/react/dist/csr/Star";
 import { useReducedMotion } from "framer-motion";
 import * as motion from "framer-motion/m";
@@ -138,6 +139,8 @@ export function Invest() {
   const systemReduced = useReducedMotion();
   const animateShared = !reduce && !systemReduced;
   const [tab, setTab] = useState<(typeof holdingsTabs)[number]>("Holdings");
+  const hasSavedProfile = useAppStore((state) => Boolean(state.moneyProfiles[state.story]?.saved));
+  const [recommendationsOpen, setRecommendationsOpen] = useState(false);
   const [sort, setSort] = useState<InvestmentSort>("Value");
   const positions = wallet.holdings
     .map((item) => ({
@@ -158,13 +161,37 @@ export function Invest() {
       title="Invest"
       inbox
       actions={
-        <IconButton
-          label="Search investments"
-          to="/app/invest/search"
-          state={{ searchOrigin: "/app/invest" }}
-        >
-          <MagnifyingGlass />
-        </IconButton>
+        <>
+          <IconButton
+            label="Search investments"
+            to="/app/invest/search"
+            state={{ searchOrigin: "/app/invest" }}
+          >
+            <MagnifyingGlass />
+          </IconButton>
+          <Sheet
+            title="Recommendations"
+            description="Answer a few questions about your goals, finances and comfort with risk. Your answers help us suggest options that fit you."
+            open={recommendationsOpen}
+            onOpenChange={setRecommendationsOpen}
+            trigger={
+              <Button variant="secondary" className="invest-recommendations">
+                <Compass aria-hidden="true" />
+                {t("Recommendations")}
+              </Button>
+            }
+          >
+            <p className="fs-muted">
+              {t("Suggestions are illustrative. Investment outcomes are not guaranteed.")}
+            </p>
+            <div className="fs-actions">
+              <Action to="/app/profile/money-profile">Continue</Action>
+              <Button variant="secondary" onClick={() => setRecommendationsOpen(false)}>
+                {t("Cancel")}
+              </Button>
+            </div>
+          </Sheet>
+        </>
       }
     >
       <AccountChart
@@ -290,25 +317,34 @@ export function Invest() {
       <Group title="Managed for you">
         <ListRow
           title="Get a portfolio matched to you"
-          subtitle="Not sure what to pick?"
-          to="/app/profile/money-profile"
+          subtitle={
+            hasSavedProfile
+              ? "See a starting allocation based on your saved profile."
+              : "Not sure what to pick?"
+          }
+          to={
+            hasSavedProfile
+              ? "/app/profile/money-profile/starter-portfolio"
+              : "/app/profile/money-profile"
+          }
         />
       </Group>
     </Screen>
   );
 }
-export function Search() {
+export function Search({ initialFilter }: { initialFilter?: (typeof searchFilters)[number] } = {}) {
   const t = useCopy();
   const [query, setQuery] = useState("");
   const [selectedFilter, setFilter] = useState<(typeof searchFilters)[number] | null>(null);
   const wallet = useWallet();
-  const filter = selectedFilter ?? (wallet.halalInvesting ? "Halal" : "All");
+  const filter = selectedFilter ?? initialFilter ?? (wallet.halalInvesting ? "Halal" : "All");
   const locked = useAppStore((state) => state.locked);
   const router = useRouter();
   const origin = useLocation({ select: (location) => location.state.searchOrigin });
   const results = assets.filter(
     (asset) =>
       (filter === "All" || (filter === "Halal" ? asset.halal : asset.kind === filter)) &&
+      (!initialFilter || selectedFilter !== null || !wallet.halalInvesting || asset.halal) &&
       `${asset.name} ${asset.ticker}`.toLowerCase().includes(query.trim().toLowerCase()),
   );
   const remember = (ticker: string) => {
@@ -328,7 +364,17 @@ export function Search() {
         restoreFocus={false}
         open={!locked}
         onOpenChange={(open) => {
-          if (!open) {
+          if (open) return;
+          if (
+            origin === "/app/profile/money-profile/explore" ||
+            origin === "/app/profile/money-profile/both"
+          ) {
+            void router.navigate({
+              to: "/app/profile/money-profile/$profileStep",
+              params: { profileStep: origin.endsWith("/both") ? "both" : "explore" },
+              replace: true,
+            });
+          } else {
             void router.navigate({
               to: origin ?? "/app/invest",
               replace: true,

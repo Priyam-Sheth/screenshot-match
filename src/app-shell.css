@@ -485,3 +485,14 @@ body:has(.fs-drawer[data-state="open"]) .fs-device > :is(.fs-scroll,.fs-nav-slot
 @media (max-width: 359px) { .fs-market-row .fs-sparkline { display: none; } }
 [data-performance] > span[aria-hidden] > bdi { white-space: nowrap; }
 .fs-home-header[data-finish="Black"] [data-performance] { display: inline-block; padding: .2rem .4rem; border-radius: .4rem; background: #fff; --dirham-ink: currentColor; }
+.fs-nav .invest-recommendations {
+  min-block-size: 2rem;
+  padding-inline: 0.65rem;
+  gap: 0.3rem;
+  font-size: 0.73rem;
+  white-space: nowrap;
+}
+.fs-nav .invest-recommendations svg {
+  inline-size: 0.9rem;
+  block-size: 0.9rem;
+}

@@ -1,6 +1,18 @@
 import { makeTranslator } from "./language";
 
 export const arabic = makeTranslator({
+  "Profile saved": "تم حفظ ملفك",
+  "Resume questionnaire": "تابع الاستبيان",
+  "View your investing profile": "اعرض ملفك الاستثماري",
+  "You can explore later. Find updates based on your profile in Notifications.":
+    "يمكنك الاستكشاف لاحقاً. ستجد تحديثات مناسبة لملفك في الإشعارات.",
+  "Your investing profile is ready": "ملفك الاستثماري جاهز",
+  "Steady profile · Learn how a cautious approach can still fluctuate.":
+    "ملف مستقر · تعرّف على التقلبات المحتملة حتى مع النهج الحذر.",
+  "Balanced profile · Learn how diversification can spread risk.":
+    "ملف متوازن · تعرّف كيف يوزّع التنويع المخاطر.",
+  "Growth profile · Learn what larger swings can mean for a long-term goal.":
+    "ملف نمو · تعرّف على أثر التقلبات الكبيرة على هدف طويل الأمد.",
   "Your January in review": "ملخّص يناير",
   "Paid out · Pending": "الدفع قيد المعالجة",
   "How the plan is calculated": "كيف تُحتسب الخطة؟",
@@ -999,6 +1011,19 @@ export const arabic = makeTranslator({
   "Retry preparing image": "حاول تجهيز الصورة مجدداً",
   "Recap image downloaded": "تم تنزيل صورة الملخّص",
   "Your money profile": "ملفك المالي",
+  "Invest on your own": "استثمر بنفسك",
+  "Get investing guidance": "احصل على توجيه للاستثمار",
+  "Before you begin": "قبل أن تبدأ",
+  "The questionnaire takes about 5 minutes.": "يستغرق الاستبيان نحو 5 دقائق.",
+  "Your answers help us understand your goals and tailor the guidance you see.":
+    "تساعدنا إجاباتك على فهم أهدافك وتقديم إرشادات تناسبك.",
+  "In this prototype, your answers stay in this browser session. They are used only to tailor your experience and recommendations.":
+    "في هذا النموذج الأولي، تبقى إجاباتك في جلسة التصفح هذه. تُستخدم فقط لتخصيص تجربتك والتوصيات التي تظهر لك.",
+  Recommendations: "التوصيات",
+  "Answer a few questions about your goals, finances and comfort with risk. Your answers help us suggest options that fit you.":
+    "أجب عن بعض الأسئلة حول أهدافك ووضعك المالي ومدى تقبّلك للمخاطر. تساعدنا إجاباتك في اقتراح خيارات تناسبك.",
+  "Suggestions are illustrative. Investment outcomes are not guaranteed.":
+    "الاقتراحات توضيحية. نتائج الاستثمار غير مضمونة.",
   "Explore your money profile": "استكشف ملفك المالي",
   "{percent} of salary": "{percent} من الراتب",
   "No fee": "بلا رسوم",

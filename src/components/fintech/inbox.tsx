@@ -1,3 +1,4 @@
+import { recommendPlan } from "@/lib/money-profile/rules";
 import { useCopy, useLanguage } from "@/i18n/language";
 import { uaeTime } from "@/lib/uae-dates";
 import { Check } from "@phosphor-icons/react/dist/csr/Check";
@@ -9,11 +10,30 @@ export function Inbox() {
   const t = useCopy();
   const language = useLanguage();
   const { notifications } = useWallet();
+  const story = useAppStore((state) => state.story);
+  const profile = useAppStore((state) => state.moneyProfiles[state.story]);
+  const mix =
+    profile?.saved && profile.investmentDecision === "later"
+      ? recommendPlan(story, profile.saved).mix
+      : undefined;
   const markRead = useAppStore((state) => state.markRead);
   return (
     <main className="fs-page">
       <NavBar title="Notifications" back="/app/home" />
       <Group>
+        {mix && (
+          <ListRow
+            title="Your investing profile is ready"
+            subtitle={t(
+              {
+                Steady: "Steady profile · Learn how a cautious approach can still fluctuate.",
+                Balanced: "Balanced profile · Learn how diversification can spread risk.",
+                Growth: "Growth profile · Learn what larger swings can mean for a long-term goal.",
+              }[mix],
+            )}
+            to="/app/profile/money-profile"
+          />
+        )}
         {notifications.map((item) => (
           <ListRow
             key={item.id}

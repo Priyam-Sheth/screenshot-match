@@ -759,3 +759,27 @@ The final pass kept the official dirham geometry and the same surrounding layout
 Holding rows put the period beneath the signed amount and percentage. This gives the instrument name enough width on the Arabic phone layout. RTL prose follows Arabic reading order, while signed figures and the dirham glyph stay together in a left-to-right run. Dark Home and recap cards use a light surface behind the signed movement so the specified green and red stay legible.
 
 Payday and the landing calculator keep amounts above their salary shares. The Money Profile outcome cards keep the bad-year example above the typical return. [Before and after captures](screens/prompt-9b/README.md) show both languages and sizes.
+
+## Group 6 · Guided investing handoff
+
+The budget outlook shows monthly income minus expenses, with a zero reference and a month selector for the underlying amounts. A saved profile exposes the same view through View budget outlook. The chart reflects monthly net cash flow and does not model an account balance.
+
+For the AED 4,700 demo surplus, the starter portfolio shows AED 4,000 of illustrative allocations and AED 700 still available. A narrow ring shows asset-class proportions and the legend pairs named example holdings with amounts and percentages. The payday Grow amount remains governed by the existing plan rules.
+
+The budget fields, outlook caption, market quotes and manager fee use the official dirham glyph. Screen readers hear the localised currency name. The venue selector keeps the ISO currency codes. The outlook counts only the unfunded part of an upcoming school bill, using the balance of the designated pot when the budget is captured. The demo retains each persona’s existing income-stability assumption when the questionnaire has no answer for it.
+
+Localised demo disclosures stay visible on initial chat screens, chat replies, individual quotes, price tables, charts and editorial items. Analyst coverage and manager profiles carry fictional labels. Neutral initials identify the fictional managers.
+
+Verification passed for 219 Vitest tests, TypeScript, ESLint with zero warnings and the production build. Chromium Playwright covered both personas and languages at 390px and 1440px. The final numeric-direction check reran all four phone combinations. The saved plan review and dated replay preserved all five canonical amounts for each persona. Axe found no violations or horizontal overflow in ten English and Arabic checks across the capacity, Markets Pro, AI, analyst and manager views at 320px.
+
+Mobile Lighthouse 13.7 used headless Chromium 149, simulated mobile throttling and the restored demo session. Accessibility and Best Practices scored 100 on all five tabs in both languages.
+
+| Tab | English performance | Arabic performance |
+|---|---:|---:|
+| Home | 99 | 100 |
+| Invest | 100 | 97 |
+| Payday | 100 | 94 |
+| Payments | 99 | 97 |
+| Profile | 100 | 100 |
+
+Arabic Payday scored 85 on the first candidate pass and 86 on the rebuilt `6a99d96` control. Candidate reruns scored 93 and 94. Largest Contentful Paint stayed at 1.1 seconds. Total Blocking Time moved from 600ms on the first candidate pass to 320ms and 290ms on the reruns.

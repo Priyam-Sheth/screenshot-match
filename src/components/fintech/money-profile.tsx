@@ -1,10 +1,13 @@
-import { useId, useState, type ReactNode } from "react";
+import { useCallback, useId, useState, type ReactNode } from "react";
 import { useNavigate, useParams, useSearch } from "@tanstack/react-router";
 import { AmountText, Button, Sheet } from "@/components/ui/app-kit";
+import { Dirham } from "@/components/ui/dirham";
 import { useCopy, useLanguage } from "@/i18n/language";
 import {
+  defaultProfile,
   goalEquivalent,
   horizonYears,
+  investingSteps,
   mixes,
   newProfile,
   outcomeRates,
@@ -12,6 +15,7 @@ import {
   profileSteps,
   profileUnderstanding,
   recommendPlan,
+  willingnessStepComplete,
   type ProfileAnswers,
   type ProfileFacts,
   type ProfileStep,
@@ -21,6 +25,15 @@ import { useAppStore, useWallet } from "@/state/store";
 import { Action, Screen } from "./shared";
 import { MoneyProfileCopy } from "./money-profile-copy";
 import { signedPercent, spokenPercent } from "@/lib/format/percent";
+import {
+  BudgetOutlook,
+  CapacityAnalysis,
+  CapacityQuestions,
+  CapacityResult,
+} from "./money-profile-capacity";
+import { estimateBudget } from "@/lib/money-profile/budget";
+import { InvestingNext } from "./money-profile-next";
+import { PropertyDetails } from "./money-profile-property";
 import "./money-profile.css";
 
 const root = "/app/profile/money-profile";
@@ -90,11 +103,6 @@ const experience = {
   none: "None yet",
 };
 const halalChoices = { yes: "Yes", no: "No", later: "Ask me later" };
-const help = {
-  self: "I’ll decide myself",
-  explain: "Explain as I go",
-  adviser: "Talk to a licensed adviser sometimes",
-};
 const firstAnswers = {
   0: "It drops a little, not to zero",
   1: "It all goes to zero",
@@ -292,11 +300,9 @@ function FactList({
 function Found({
   answers,
   patch,
-  day,
 }: {
   answers: ProfileAnswers;
   patch: (update: Partial<ProfileAnswers>) => void;
-  day: string;
 }) {
   const t = useCopy();
   const [field, setField] = useState<keyof ProfileFacts | null>(null);
@@ -309,42 +315,9 @@ function Found({
     number >= 0 &&
     number <= (cushion ? 120 : 10_000_000) &&
     (field !== "salary" || number > 0);
-  if (!answers.source)
-    return (
-      <>
-        <p>
-          {t(
-            "We read salary deposits, rent and bill payments, and transfers abroad with your consent.",
-          )}
-        </p>
-        <p>{t("We never move money without your approval or sell your data.")}</p>
-        <p className="fs-muted">{t("Connected through UAE open finance (AlTareq). Demo data.")}</p>
-        <Effect why="These facts show how much loss you could afford." />
-        <Button
-          onClick={() =>
-            patch({
-              source: "connected",
-              capturedOn: day,
-              dependants: answers.dependants ?? (answers.facts.family ? ["abroad"] : undefined),
-            })
-          }
-        >
-          {t("Connect")}
-        </Button>
-        <Button variant="secondary" onClick={() => patch({ source: "manual", capturedOn: day })}>
-          {t("Enter it myself")}
-        </Button>
-      </>
-    );
   return (
     <>
-      <p>
-        {t(
-          answers.source === "connected"
-            ? "This is your capacity side. We read it so you don’t have to type it."
-            : "Review the demo amounts. Edit each one to enter your own facts.",
-        )}
-      </p>
+      <p>{t("Review the demo amounts. Edit each one to enter your own facts.")}</p>
       <FactList
         answers={answers}
         edit={(key) => {
@@ -353,7 +326,7 @@ function Found({
         }}
       />
       <Effect
-        why="These facts show how much loss you could afford."
+        why="These amounts help us estimate how much is left after regular expenses."
         change="Your facts set aside money for bills and family first."
       />
       <Sheet
@@ -364,7 +337,14 @@ function Found({
         }}
       >
         <label className="money-profile-field">
-          {t(cushion ? "Months of costs" : "Amount in dirhams")}
+          {cushion ? (
+            t("Months of costs")
+          ) : (
+            <span>
+              {t("Amount")} <Dirham />
+              <span className="sr-only"> {t("UAE dirhams")}</span>
+            </span>
+          )}
           <input
             type="number"
             min={0}
@@ -388,42 +368,6 @@ function Found({
           {t("Save")}
         </Button>
       </Sheet>
-    </>
-  );
-}
-
-function Situation({ answers, patch }: QuestionProps) {
-  const stable = answers.stability === "steady" || answers.stability === "fine";
-  return (
-    <>
-      <Choices
-        title="How steady does your income feel for the next 12 months?"
-        options={stability}
-        value={answers.stability}
-        onChange={(value) => patch({ stability: value })}
-      />
-      <Effect
-        why="In the UAE your visa is tied to your job, so a change can mean a gap. If income could change, we keep a bigger cushion before investing."
-        change={
-          answers.stability &&
-          (stable ? "We aim for 3 months of costs." : "We aim for 6 months of costs.")
-        }
-      />
-      <Choices
-        title="Who relies on this income?"
-        options={dependants}
-        value={answers.dependants}
-        multi
-        onChange={(value) => patch({ dependants: toggle(answers.dependants, value, "self") })}
-      />
-      <Effect
-        why="People who depend on you make a loss harder to absorb."
-        change={
-          answers.dependants?.length
-            ? "Family stays protected. We’re more cautious while your cushion is below target."
-            : undefined
-        }
-      />
     </>
   );
 }
@@ -680,8 +624,6 @@ function Understanding({ answers, patch }: QuestionProps) {
 }
 
 function Preferences({ answers, patch }: QuestionProps) {
-  const t = useCopy();
-  const [confirmed, setConfirmed] = useState(false);
   return (
     <>
       <Choices
@@ -694,31 +636,6 @@ function Preferences({ answers, patch }: QuestionProps) {
         why="You decide whether your investments should be screened."
         change={answers.halal && "Your choice filters the investments we show you."}
       />
-      <Choices
-        title="How much help do you want?"
-        options={help}
-        value={answers.help}
-        onChange={(value) => patch({ help: value })}
-      />
-      <Effect
-        why="You can read explanations, make your own decisions or ask to speak to someone."
-        change={answers.help && "We’ll show the kind of help you picked."}
-      />
-      {answers.help === "adviser" && (
-        <Sheet
-          title="Request a call"
-          trigger={<Button variant="secondary">{t("Request a call")}</Button>}
-        >
-          <p>
-            {t(
-              confirmed
-                ? "Your demo request is saved. No one will call you."
-                : "This is a demo adviser request. The prototype won’t send your details.",
-            )}
-          </p>
-          {!confirmed && <Button onClick={() => setConfirmed(true)}>{t("Confirm request")}</Button>}
-        </Sheet>
-      )}
     </>
   );
 }
@@ -764,10 +681,30 @@ export function CalculationSheet() {
 }
 
 export function MoneyProfileScreen() {
+  const { consent } = useSearch({ strict: false });
+  return <MoneyProfileCopy>{consent ? <ProfileConsent /> : <ProfileEditor />}</MoneyProfileCopy>;
+}
+
+function ProfileConsent() {
+  const t = useCopy();
   return (
-    <MoneyProfileCopy>
-      <ProfileEditor />
-    </MoneyProfileCopy>
+    <Screen title="Before you begin" back="/app/home">
+      <div className="fs-block">
+        <p>{t("The questionnaire takes about 5 minutes.")}</p>
+        <p>{t("Your answers help us understand your goals and tailor the guidance you see.")}</p>
+        <p className="fs-muted">
+          {t(
+            "In this prototype, your answers stay in this browser session. They are used only to tailor your experience and recommendations.",
+          )}
+        </p>
+      </div>
+      <div className="fs-actions">
+        <Action to={root}>Continue</Action>
+        <Action to="/app/home" secondary>
+          Cancel
+        </Action>
+      </div>
+    </Screen>
   );
 }
 
@@ -786,25 +723,81 @@ function ProfileEditor() {
   const answer = profile?.draft ?? profile?.saved ?? newProfile(story);
   const patch = (update: Partial<ProfileAnswers>) => put({ draft: { ...answer, ...update } });
   const recommendation = recommendPlan(story, answer, seen.receivedSalary);
-  const go = (next: ProfileStep) =>
-    void navigate({
-      to: "/app/profile/money-profile/$profileStep",
-      params: { profileStep: next },
-      search: { ...(edit === true ? { edit } : {}), ...(order ? { order } : {}) },
-    });
+  const go = useCallback(
+    (next: ProfileStep | "capacity-analysis" | "capacity-result") =>
+      void navigate({
+        to: "/app/profile/money-profile/$profileStep",
+        params: { profileStep: next },
+        replace: next === "capacity-result",
+        search: { ...(edit === true ? { edit } : {}), ...(order ? { order } : {}) },
+      }),
+    [navigate, edit, order],
+  );
+  const showCapacityResult = useCallback(() => go("capacity-result"), [go]);
+  if (profileStep === "capacity-analysis" || profileStep === "capacity-result") {
+    const analyzing = profileStep === "capacity-analysis";
+    return (
+      <Screen
+        title={analyzing ? "Analyzing your budget" : "Your budget at a glance"}
+        back={root + "/situation" + (edit ? "?edit=true" : "")}
+        className="money-profile-screen capacity-screen"
+      >
+        {!answer.budget || !answer.budgetDay ? (
+          <Button onClick={() => go("situation")}>{t("Your situation")}</Button>
+        ) : analyzing ? (
+          <CapacityAnalysis complete={showCapacityResult} />
+        ) : (
+          <CapacityResult
+            facts={answer.facts}
+            answers={answer.budget}
+            day={answer.budgetDay}
+            onContinue={() => {
+              if (edit) {
+                save(answer);
+                void navigate({ to: "/app/profile/money-profile" });
+              } else go("goal");
+            }}
+            onHome={() => void navigate({ to: "/app/home" })}
+          />
+        )}
+      </Screen>
+    );
+  }
+  if (profile?.saved && profileStep?.startsWith("property-")) {
+    return <PropertyDetails id={profileStep.slice("property-".length)} profile={profile.saved} />;
+  }
+  const nextScreen = investingSteps.find((item) => item === profileStep);
+  const publicPreviewSteps = [
+    "invest-modes",
+    "workspace",
+    "ai-brief",
+    "analyst-desk",
+    "support-type",
+    "managers",
+    "manager-contact",
+  ];
+  if (nextScreen && (profile?.saved || publicPreviewSteps.includes(nextScreen)))
+    return <InvestingNext key={nextScreen} step={nextScreen} profile={profile ?? {}} />;
   const result = () => void navigate({ to: "/app/profile/money-profile" });
+  const home = () => void navigate({ to: "/app/home" });
   if (!step) return <MoneyProfileResult />;
   const index = profileSteps.indexOf(step);
-  const skip: Record<ProfileStep, Partial<ProfileAnswers>> = {
-    found: { source: undefined, capturedOn: undefined },
-    situation: { stability: undefined, dependants: undefined },
-    goal: { goal: undefined, horizon: undefined, staying: undefined, currency: undefined },
-    outcomes: { mix: undefined, mixOverride: undefined, reaction: undefined },
-    understanding: {},
-    preferences: { halal: undefined, help: undefined },
-  };
-  const advance = (skipped = false) => {
-    const updated = skipped ? { ...answer, ...skip[step] } : answer;
+  const capacityStep = step === "found" || step === "situation";
+  const advance = () => {
+    if (!willingnessStepComplete(step, answer)) return;
+    const updated =
+      step === "found"
+        ? {
+            ...answer,
+            source: answer.source ?? ("tarif-demo" as const),
+            capturedOn: answer.capturedOn ?? day,
+          }
+        : answer;
+    if (step === "found" && !edit) {
+      put({ draft: updated });
+      go("situation");
+      return;
+    }
     if (order && step === "understanding") {
       if (profile?.saved) put({ saved: updated, draft: undefined });
       else put({ draft: updated });
@@ -812,19 +805,26 @@ function ProfileEditor() {
         to: "/app/invest/order/$ticker/$side",
         params: { ticker: order, side: "buy" },
       });
-    } else if (step === "preferences" && !profileUnderstanding(updated).complete) {
-      put({ draft: updated });
-      go("understanding");
-    } else if (edit || step === "preferences") {
+    } else if (edit) {
       save(updated);
       result();
+    } else if (step === "preferences") {
+      const firstMissing = profileSteps
+        .slice(2)
+        .find((item) => !willingnessStepComplete(item, updated));
+      if (firstMissing) {
+        go(firstMissing);
+        return;
+      }
+      save(updated);
+      put({ resumeAt: undefined, investmentDecision: undefined });
+      result();
     } else {
-      if (skipped) patch(skip[step]);
       const next = profileSteps[index + 1];
       if (next) go(next);
     }
   };
-  const blocked = step === "understanding" && !profileUnderstanding(answer).complete;
+  const blocked = !willingnessStepComplete(step, answer);
   return (
     <Screen
       title={stepNames[step]}
@@ -834,24 +834,55 @@ function ProfileEditor() {
           : edit
             ? root
             : index
-              ? `${root}/${profileSteps[index - 1]}`
+              ? `${root}/${step === "goal" && answer.budgetDay ? "capacity-result" : profileSteps[index - 1]}`
               : "/app/profile"
       }
-      className="money-profile-screen"
+      className="money-profile-screen capacity-screen"
     >
-      {!order && !edit && (
-        <nav aria-label={t("Money profile steps")}>
-          <ol className="money-profile-progress">
-            {profileSteps.map((item) => (
-              <li key={item} aria-current={item === step ? "step" : undefined}>
-                {t(stepNames[item])}
-              </li>
-            ))}
-          </ol>
-        </nav>
+      {capacityStep && (
+        <div
+          className="capacity-dots"
+          role="img"
+          aria-label={t("Step {step} of 2", { step: step === "found" ? 1 : 2 })}
+        >
+          <span data-active={step === "found"} />
+          <span data-active={step === "situation"} />
+        </div>
       )}
-      {step === "found" && <Found answers={answer} patch={patch} day={day} />}
-      {step === "situation" && <Situation answers={answer} patch={patch} />}
+      {!capacityStep && !order && !edit && (
+        <div
+          className="capacity-dots"
+          role="img"
+          aria-label={t("Step {step} of 4", { step: index - 1 })}
+        >
+          {profileSteps.slice(2).map((item) => (
+            <span key={item} data-active={item === step} />
+          ))}
+        </div>
+      )}
+      {step === "found" && <Found answers={answer} patch={patch} />}
+      {step === "situation" && (
+        <CapacityQuestions
+          answers={answer.budget ?? {}}
+          day={answer.budgetDay ?? day}
+          change={(budget) => patch({ budget })}
+          submit={() => {
+            const school = seen.bigPayments.find(
+              ({ kind, due }) => kind === "school" && due === answer.facts.schoolDue,
+            );
+            patch({
+              budget: answer.budget ?? {},
+              budgetDay: answer.budgetDay ?? day,
+              stability: answer.stability ?? defaultProfile(story).stability,
+              facts: {
+                ...answer.facts,
+                schoolSetAside: answer.facts.schoolSetAside ?? school?.balance ?? 0,
+              },
+            });
+            go("capacity-analysis");
+          }}
+        />
+      )}
       {step === "goal" && <GoalQuestions answers={answer} patch={patch} />}
       {step === "outcomes" && (
         <OutcomePicker
@@ -863,8 +894,8 @@ function ProfileEditor() {
       )}
       {step === "understanding" && <Understanding answers={answer} patch={patch} />}
       {step === "preferences" && <Preferences answers={answer} patch={patch} />}
-      <div className="money-profile-actions">
-        {(step !== "found" || answer.source) && (
+      {step !== "situation" && (
+        <div className="money-profile-actions">
           <Button disabled={blocked} onClick={() => advance()}>
             {t(
               edit
@@ -874,26 +905,29 @@ function ProfileEditor() {
                   : "Continue",
             )}
           </Button>
-        )}
-        {step !== "understanding" && (
-          <Button variant="text" onClick={() => advance(true)}>
-            {t("Skip for now")}
-          </Button>
-        )}
-        {!order && (
-          <Button
-            variant="text"
-            aria-pressed={Boolean(answer.notYet)}
-            onClick={() => patch({ notYet: !answer.notYet })}
-          >
-            {t(answer.notYet ? "Switch Grow on" : "Not yet")}
-          </Button>
-        )}
-      </div>
-      {answer.notYet && (
-        <p className="money-profile-callout" role="status">
-          {t("Grow is at zero. Switch it on whenever you’re ready.")}
-        </p>
+          {!capacityStep && !order && !edit && (
+            <>
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  put({ draft: answer, resumeAt: step });
+                  home();
+                }}
+              >
+                {t("Save for later")}
+              </Button>
+              <Button
+                variant="text"
+                onClick={() => {
+                  put({ draft: undefined, resumeAt: undefined });
+                  home();
+                }}
+              >
+                {t("Cancel")}
+              </Button>
+            </>
+          )}
+        </div>
       )}
     </Screen>
   );
@@ -911,12 +945,19 @@ function MoneyProfileResult() {
   const wallet = useWallet();
   const saved = profile?.saved;
   const restart = () => {
-    put({ draft: newProfile(story) });
+    put({ draft: newProfile(story), resumeAt: undefined });
     void navigate({
       to: "/app/profile/money-profile/$profileStep",
       params: { profileStep: "found" },
     });
   };
+  if (profile?.draft && profile.resumeAt)
+    return (
+      <Screen title="Your money profile" back="/app/home" className="money-profile-screen">
+        <p>{t("Your answers are saved in this session.")}</p>
+        <Action to={root + "/" + profile.resumeAt}>{t("Resume questionnaire")}</Action>
+      </Screen>
+    );
   if (!saved)
     return (
       <Screen title="Your money profile" back="/app/profile" className="money-profile-screen">
@@ -1053,140 +1094,196 @@ function MoneyProfileResult() {
   const selection = (value: string | undefined) => t(value ?? "Not answered");
   return (
     <Screen title="Your money profile" back="/app/profile" className="money-profile-screen">
-      <ul className="money-profile-summary">
-        {cards.map((card) => (
-          <li key={card.key}>
-            <div>
-              <h2>{card.title}</h2>
-              <p>{card.detail}</p>
-            </div>
-            {edit(card.key)}
-          </li>
-        ))}
-      </ul>
-      {saved.notYet && (
-        <p className="money-profile-callout">
-          {t("Grow is at zero. Switch it on whenever you’re ready.")}
+      <section className="investment-profile-intro">
+        <p className="fs-muted" role="status">
+          {t("Profile saved")}
         </p>
-      )}
-      {(signed || wallet.approved) && (
-        <p className="fs-muted">
-          {t(
-            "Your signed plan stays as approved. Profile changes apply when you review a new plan.",
-          )}
-        </p>
-      )}
-      <Action to="/app/payday/review">What this means for your plan</Action>
-      <section className="money-profile-section">
-        <h2>{t("Data we read")}</h2>
+        <h2>{t("{mix} profile", { mix: t(computed.mix) })}</h2>
         <p>
           {t(
-            saved.source === "connected"
-              ? "AlTareq open finance · Demo data"
-              : saved.source === "manual"
-                ? "Entered by you"
-                : "Demo assumptions",
+            {
+              Steady: "You prefer smaller swings and a more cautious approach.",
+              Balanced: "You’re comfortable with some ups and downs to pursue longer-term growth.",
+              Growth: "You’re comfortable with larger swings in pursuit of longer-term growth.",
+            }[computed.mix],
           )}
-          {saved.capturedOn ? ` · ${date(saved.capturedOn)}` : ""}
         </p>
-        <FactList answers={saved} edit={() => goEdit("found")} />
-      </section>
-      <section className="money-profile-section">
-        <h2>{t("Your answers")}</h2>
-        <ul className="money-profile-facts">
-          <li>
-            <div>
-              <strong>{t(stepNames.situation)}</strong>
-              <div>
-                {selection(saved.stability && stability[saved.stability])} ·{" "}
-                {saved.dependants?.map((key) => t(dependants[key])).join(" · ") ||
-                  t("Not answered")}
-              </div>
-            </div>
-            {edit("situation")}
-          </li>
-          <li>
-            <div>
-              <strong>{t(stepNames.goal)}</strong>
-              <div>
-                {selection(saved.goal && goals[saved.goal])} ·{" "}
-                {selection(saved.horizon && horizons[saved.horizon])} ·{" "}
-                {selection(saved.currency && currencies[saved.currency])}
-              </div>
-              <small>
-                {t("Staying in the UAE")} · {selection(saved.staying && staying[saved.staying])}
-              </small>
-            </div>
-            {edit("goal")}
-          </li>
-          <li>
-            <div>
-              <strong>{t(stepNames.outcomes)}</strong>
-              <div>
-                {selection(saved.mix)} · {selection(saved.reaction && reactions[saved.reaction])}
-              </div>
-            </div>
-            {edit("outcomes")}
-          </li>
-          <li>
-            <div>
-              <strong>{t(stepNames.understanding)}</strong>
-              <div>
-                {saved.experience?.map((key) => t(experience[key])).join(" · ") ||
-                  t("Not answered")}
-              </div>
-              <small>
-                {selection(
-                  saved.diversification === undefined
-                    ? undefined
-                    : firstAnswers[saved.diversification as keyof typeof firstAnswers],
-                )}{" "}
-                ·{" "}
-                {selection(
-                  saved.pastReturns === undefined
-                    ? undefined
-                    : secondAnswers[saved.pastReturns as keyof typeof secondAnswers],
-                )}
-              </small>
-            </div>
-            {edit("understanding")}
-          </li>
-          <li>
-            <div>
-              <strong>{t(stepNames.preferences)}</strong>
-              <div>
-                {selection(saved.halal && halalChoices[saved.halal])} ·{" "}
-                {selection(saved.help && help[saved.help])}
-              </div>
-            </div>
-            {edit("preferences")}
-          </li>
-        </ul>
-      </section>
-      <CalculationSheet />
-      <Button variant="secondary" onClick={restart}>
-        {t("Redo the profile")}
-      </Button>
-      {saved.source === "connected" && (
-        <Sheet
-          title="Disconnect salary account"
-          trigger={<Button variant="text">{t("Disconnect salary account")}</Button>}
-        >
-          <p>
-            {t(
-              "Salary, bills and transfers won’t refresh from AlTareq. You can edit the last values yourself. Your signed plan stays as approved.",
-            )}
-          </p>
+        <div className="money-profile-actions">
+          <Action to={root + "/main-need"}>{t("Explore investing now")}</Action>
           <Button
+            variant="secondary"
             onClick={() => {
-              save({ ...saved, source: "manual" });
-              put({ check: undefined });
+              put({ investmentDecision: "later" });
+              void navigate({ to: "/app/home" });
             }}
           >
-            {t("Disconnect salary account")}
+            {t("Not today")}
           </Button>
-        </Sheet>
+        </div>
+      </section>
+      {saved.budget && saved.budgetDay && (
+        <details className="investment-profile-details">
+          <summary>{t("View budget outlook")}</summary>
+          <BudgetOutlook
+            months={estimateBudget(saved.facts, saved.budget, saved.budgetDay).months}
+          />
+        </details>
       )}
+      <details className="investment-profile-details">
+        <summary>{t("View profile details")}</summary>
+        <div>
+          <ul className="money-profile-summary">
+            {cards.map((card) => (
+              <li key={card.key}>
+                <div>
+                  <h2>{card.title}</h2>
+                  <p>{card.detail}</p>
+                </div>
+                {edit(card.key)}
+              </li>
+            ))}
+          </ul>
+          {saved.notYet && (
+            <p className="money-profile-callout">
+              {t("Grow is at zero. Switch it on whenever you’re ready.")}
+            </p>
+          )}
+          {(signed || wallet.approved) && (
+            <p className="fs-muted">
+              {t(
+                "Your signed plan stays as approved. Profile changes apply when you review a new plan.",
+              )}
+            </p>
+          )}
+          <Action to="/app/payday/review">What this means for your plan</Action>
+          <section className="money-profile-section">
+            <h2>{t("Data we read")}</h2>
+            <p>
+              {t(
+                saved.source === "tarif-demo"
+                  ? "Demo data"
+                  : saved.source === "connected"
+                    ? "AlTareq open finance · Demo data"
+                    : saved.source === "manual"
+                      ? "Entered by you"
+                      : "Demo assumptions",
+              )}
+              {saved.capturedOn ? ` · ${date(saved.capturedOn)}` : ""}
+            </p>
+            <FactList answers={saved} edit={() => goEdit("found")} />
+          </section>
+          <section className="money-profile-section">
+            <h2>{t("Your answers")}</h2>
+            <ul className="money-profile-facts">
+              <li>
+                <div>
+                  <strong>{t(stepNames.situation)}</strong>
+                  <div>
+                    {saved.budget && saved.budgetDay ? (
+                      <>
+                        {t("Estimated surplus")}
+                        {" · "}
+                        <AmountText
+                          value={Math.max(
+                            0,
+                            estimateBudget(saved.facts, saved.budget, saved.budgetDay).balance,
+                          )}
+                        />
+                      </>
+                    ) : (
+                      <>
+                        {selection(saved.stability && stability[saved.stability])}
+                        {" · "}
+                        {saved.dependants?.map((key) => t(dependants[key])).join(" · ") ||
+                          t("Not answered")}
+                      </>
+                    )}
+                  </div>
+                </div>
+                {edit("situation")}
+              </li>
+              <li>
+                <div>
+                  <strong>{t(stepNames.goal)}</strong>
+                  <div>
+                    {selection(saved.goal && goals[saved.goal])} ·{" "}
+                    {selection(saved.horizon && horizons[saved.horizon])} ·{" "}
+                    {selection(saved.currency && currencies[saved.currency])}
+                  </div>
+                  <small>
+                    {t("Staying in the UAE")} · {selection(saved.staying && staying[saved.staying])}
+                  </small>
+                </div>
+                {edit("goal")}
+              </li>
+              <li>
+                <div>
+                  <strong>{t(stepNames.outcomes)}</strong>
+                  <div>
+                    {selection(saved.mix)} ·{" "}
+                    {selection(saved.reaction && reactions[saved.reaction])}
+                  </div>
+                </div>
+                {edit("outcomes")}
+              </li>
+              <li>
+                <div>
+                  <strong>{t(stepNames.understanding)}</strong>
+                  <div>
+                    {saved.experience?.map((key) => t(experience[key])).join(" · ") ||
+                      t("Not answered")}
+                  </div>
+                  <small>
+                    {selection(
+                      saved.diversification === undefined
+                        ? undefined
+                        : firstAnswers[saved.diversification as keyof typeof firstAnswers],
+                    )}{" "}
+                    ·{" "}
+                    {selection(
+                      saved.pastReturns === undefined
+                        ? undefined
+                        : secondAnswers[saved.pastReturns as keyof typeof secondAnswers],
+                    )}
+                  </small>
+                </div>
+                {edit("understanding")}
+              </li>
+              <li>
+                <div>
+                  <strong>{t(stepNames.preferences)}</strong>
+                  <div>{selection(saved.halal && halalChoices[saved.halal])}</div>
+                </div>
+                {edit("preferences")}
+              </li>
+            </ul>
+          </section>
+          <CalculationSheet />
+          <Button variant="secondary" onClick={restart}>
+            {t("Redo the profile")}
+          </Button>
+          {saved.source === "connected" && (
+            <Sheet
+              title="Disconnect salary account"
+              trigger={<Button variant="text">{t("Disconnect salary account")}</Button>}
+            >
+              <p>
+                {t(
+                  "Salary, bills and transfers won’t refresh from AlTareq. You can edit the last values yourself. Your signed plan stays as approved.",
+                )}
+              </p>
+              <Button
+                onClick={() => {
+                  save({ ...saved, source: "manual" });
+                  put({ check: undefined });
+                }}
+              >
+                {t("Disconnect salary account")}
+              </Button>
+            </Sheet>
+          )}
+        </div>
+      </details>
     </Screen>
   );
 }

@@ -8,6 +8,7 @@ import {
   profileOutcomes,
   profileUnderstanding,
   recommendPlan,
+  willingnessStepComplete,
 } from "@/lib/money-profile/rules";
 import { useAppStore } from "@/state/store";
 
@@ -181,5 +182,18 @@ describe("money profile persistence and consent", () => {
       planHeld: true,
     });
     expect(confirmed.wallets.arjun.bigPayments).toEqual(held.wallets.arjun.bigPayments);
+  });
+});
+
+describe("required willingness answers", () => {
+  it("accepts explicit zero answers and requires the complete set of responses", () => {
+    expect(willingnessStepComplete("understanding", { ...arjun, pastReturns: 0 })).toBe(true);
+    expect(willingnessStepComplete("goal", newProfile("arjun"))).toBe(false);
+    expect(willingnessStepComplete("outcomes", { ...newProfile("arjun"), mix: "Steady" })).toBe(
+      false,
+    );
+    expect(willingnessStepComplete("preferences", { ...newProfile("arjun"), halal: "no" })).toBe(
+      true,
+    );
   });
 });

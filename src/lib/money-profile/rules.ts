@@ -1,5 +1,6 @@
 import { currencyRates, initialPlan, type PlanParts } from "@/data/app-demo";
 import type { Story } from "@/data/scenarios";
+import { estimateBudget, type BudgetAnswers } from "./budget";
 
 export const profileSteps = [
   "found",
@@ -8,6 +9,21 @@ export const profileSteps = [
   "outcomes",
   "understanding",
   "preferences",
+] as const;
+export const investingSteps = [
+  "main-need",
+  "starter-portfolio",
+  "workspace",
+  "invest-modes",
+  "analyst-desk",
+  "ai-brief",
+  "support",
+  "support-type",
+  "managers",
+  "manager-contact",
+  "explore",
+  "property",
+  "both",
 ] as const;
 export type ProfileStep = (typeof profileSteps)[number];
 export type Stability = "steady" | "fine" | "could-change" | "changing";
@@ -30,15 +46,18 @@ export type ProfileFacts = {
   rentNext?: number;
   schoolDue?: string;
   schoolNext?: number;
+  schoolSetAside?: number;
   family: number;
   usualBills: number;
   cushionMonths: number;
 };
 
 export type ProfileAnswers = {
-  source?: "connected" | "manual" | undefined;
+  source?: "connected" | "manual" | "tarif-demo" | undefined;
   capturedOn?: string | undefined;
   facts: ProfileFacts;
+  budget?: BudgetAnswers;
+  budgetDay?: string;
   edited?: (keyof ProfileFacts)[];
   stability?: Stability | undefined;
   dependants?: Dependant[] | undefined;
@@ -61,6 +80,13 @@ export type ProfileAnswers = {
 export type MoneyProfile = {
   draft?: ProfileAnswers | undefined;
   saved?: ProfileAnswers;
+  resumeAt?: ProfileStep | undefined;
+  investmentDecision?: "explore" | "later" | undefined;
+  ongoingSupport?: "self" | "ai" | "professional" | "both" | undefined;
+  demoManager?: string | undefined;
+  savedProperties?: string[];
+  workspaceAlerts?: Record<string, number>;
+  chatPortfolio?: string[];
   fundOrderCompleted?: boolean;
   check?: ProfileCheck | undefined;
   dismissedChecks?: ProfileCheck[];
@@ -171,6 +197,21 @@ export function profileUnderstanding(answers: ProfileAnswers) {
   return { complete, needsExplanation };
 }
 
+export function willingnessStepComplete(step: ProfileStep, answers: ProfileAnswers) {
+  switch (step) {
+    case "goal":
+      return Boolean(answers.goal && answers.horizon && answers.staying && answers.currency);
+    case "outcomes":
+      return Boolean(answers.mix && answers.reaction);
+    case "understanding":
+      return profileUnderstanding(answers).complete;
+    case "preferences":
+      return answers.halal !== undefined;
+    default:
+      return true;
+  }
+}
+
 export function firstFundStep(profile: MoneyProfile | undefined) {
   if (profile?.fundOrderCompleted) return "ready";
   const answer = profile?.saved ?? profile?.draft;
@@ -235,8 +276,15 @@ export function recommendPlan(
     Math.max(minimum, Math.round((availableSalary * rate) / 10_000) * 10_000),
   );
   const restricted = stability === "changing" && belowTarget;
-  const plannedGrow = restricted ? 0 : roundedGrow;
-  const chosenGrow = profile.growOverride ?? plannedGrow;
+  const budget =
+    profile.budget && profile.budgetDay
+      ? estimateBudget(facts, profile.budget, profile.budgetDay)
+      : undefined;
+  const budgetLimit = budget
+    ? Math.max(0, Math.min(budget.balance, budget.recurringSurplus))
+    : Infinity;
+  const plannedGrow = restricted ? 0 : Math.min(roundedGrow, budgetLimit);
+  const chosenGrow = Math.min(profile.growOverride ?? plannedGrow, budgetLimit);
   const shift = short || profile.notYet;
 
   const billsDue = Math.max(
